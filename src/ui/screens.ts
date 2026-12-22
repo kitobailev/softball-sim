@@ -6,12 +6,12 @@ import { h } from './dom';
 import { canFillScreen, fillScreen } from './turn';
 import { skillList, text } from './words';
 
-const screen = (name: string, ...children: Parameters<typeof h>[2][]) => h('section', { class: `screen ${name}` }, ...children);
-const col = (...children: Parameters<typeof h>[2][]) => h('div', { class: 'col' }, ...children);
-const big = (label: string, onclick: () => void) => h('button', { class: 'go', onclick }, label);
-const small = (label: string, onclick: () => void) => h('button', { class: 'choice', onclick }, label);
+export const screen = (name: string, ...children: Parameters<typeof h>[2][]) => h('section', { class: `screen ${name}` }, ...children);
+export const col = (...children: Parameters<typeof h>[2][]) => h('div', { class: 'col' }, ...children);
+export const big = (label: string, onclick: () => void) => h('button', { class: 'go', onclick }, label);
+export const small = (label: string, onclick: () => void) => h('button', { class: 'choice', onclick }, label);
 
-export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onPractice(): void }) {
+export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onSeason(): void; onPractice(): void }) {
   return screen(
     'home split',
     backdrop('office'),
@@ -19,7 +19,7 @@ export function homeScreen(o: { resume: string | null; onResume(): void; onMatch
     col(
       o.resume && h('div', { class: 'card' }, h('p', {}, 'Match in progress'), h('p', {}, o.resume), big('Carry on', o.onResume)),
       o.resume ? small('New match', o.onMatch) : big('Play a match', o.onMatch),
-      small('Batting practice', o.onPractice),
+      h('div', { class: 'pair' }, small('Season', o.onSeason), small('Batting practice', o.onPractice)),
       canFillScreen() && small('Full screen', fillScreen),
     ),
   );
@@ -34,7 +34,7 @@ export function howScreen(part: keyof typeof text.how, onDone: () => void) {
   );
 }
 
-function radios<T extends { id: string; name: string }>(label: string, cls: string, list: T[], chosen: T, onPick: (item: T) => void) {
+export function radios<T extends { id: string; name: string }>(label: string, cls: string, list: T[], chosen: T, onPick: (item: T) => void) {
   const group = h('div', { class: cls, role: 'radiogroup', 'aria-label': label });
   const draw = (current: T) => {
     group.replaceChildren(
@@ -119,12 +119,12 @@ export function lineupScreen(o: { team: TeamSheet; during: boolean; onDone(): vo
   return screen('roster split', col(h('h1', {}, during ? 'Change line-up' : 'Your line-up'), body), col(!during && tabs, about, big(during ? 'Done' : 'To the toss', o.onDone)));
 }
 
-type Park = (typeof PARKS)[number];
+export type Park = (typeof PARKS)[number];
 export function walkScreen(park: string) {
   return screen('walk', h('h1', {}, `Walking to ${park}`));
 }
 
-export function tossScreen(o: { opponent: string; difficulty: Difficulty; onDifficulty(d: Difficulty): void; park: Park; onPark(p: Park): void; onDone(userBatsFirst: boolean): void }) {
+export function tossScreen(o: { opponent: string; difficulty: Difficulty; onDifficulty(d: Difficulty): void; park: Park; /** Left out when the match has to be at this park. */ onPark?(p: Park): void; onDone(userBatsFirst: boolean): void }) {
   const el = screen('toss');
   const call = (heads: boolean) => {
     const landed = Math.random() < 0.5;
@@ -139,7 +139,7 @@ export function tossScreen(o: { opponent: string; difficulty: Difficulty; onDiff
   };
   el.append(
     h('div', { class: 'split' },
-      col(h('h1', {}, 'Coin toss'), h('p', {}, `v ${o.opponent}`), h('p', {}, 'Where?'), radios('Where?', 'places', PARKS, o.park, o.onPark)),
+      col(h('h1', {}, 'Coin toss'), h('p', {}, `v ${o.opponent}`), ...(o.onPark ? [h('p', {}, 'Where?'), radios('Where?', 'places', PARKS, o.park, o.onPark)] : [h('p', {}, o.park.name)])),
       col(
         h('p', {}, 'How hard?'),
         radios('How hard?', 'levels', matchTuning.difficulties, o.difficulty, o.onDifficulty),
@@ -153,14 +153,24 @@ export function tossScreen(o: { opponent: string; difficulty: Difficulty; onDiff
 
 const ordinal = (n: number) => `${n}${['st', 'nd', 'rd'][n - 1] ?? 'th'}`;
 
+/** The most innings that fit on a small phone. After that, a long match shows the latest ones. */
+const INNINGS_SHOWN = 6;
+/** Each name has a row to itself, so long names and big innings both fit. */
 function lineScore(match: Match) {
-  const { line, teams } = match.state;
-  const innings = Math.max(match.innings, line[0].length);
-  const head = h('tr', {}, h('th', {}, ''), ...Array.from({ length: innings }, (_, i) => h('th', { scope: 'col' }, `${i + 1}`)), h('th', { scope: 'col' }, 'R'));
-  const rows = teams.map((t, i) =>
-    h('tr', {}, h('th', { scope: 'row' }, t.name), ...Array.from({ length: innings }, (_, n) => h('td', {}, line[i][n] === undefined ? '-' : `${line[i][n]}`)), h('td', { class: 'total' }, `${match.score[i]}`)),
+  const { teams, line, inning } = match.state;
+  const last = Math.max(match.innings, inning);
+  const from = Math.max(0, last - INNINGS_SHOWN);
+  const innings = Array.from({ length: last - from }, (_, i) => from + i);
+  const total = (text: string, tag: 'th' | 'td') => h(tag, tag === 'th' ? { scope: 'col' } : { class: 'total' }, text);
+  return h(
+    'table',
+    { class: 'line score' },
+    h('tr', {}, ...innings.map((i) => h('th', { scope: 'col' }, `${i + 1}`)), total('R', 'th')),
+    ...teams.flatMap((team, t) => [
+      h('tr', { class: 'name' }, h('th', { scope: 'rowgroup', colspan: `${innings.length + 1}` }, team.name)),
+      h('tr', {}, ...innings.map((i) => h('td', {}, `${line[t][i] ?? '-'}`)), total(`${match.score[t]}`, 'td')),
+    ]),
   );
-  return h('table', { class: 'line' }, head, ...rows);
 }
 
 export function breakScreen(o: { match: Match; changes: Substitution[]; onLineup(): void; onDone(): void }) {
@@ -186,7 +196,7 @@ export function pubScreen(o: { match: Match; onDone(): void }) {
 const outcome = (match: Match) => (match.winner === null ? 'A draw' : match.winner === match.state.user ? 'You win!' : 'Beaten this time');
 
 const HITS = ['single', 'double', 'triple', 'homeRun'];
-export function summaryScreen(o: { match: Match; onAgain(): void; onHome(): void }) {
+export function summaryScreen(o: { match: Match; next: { label: string; run(): void }; onHome?(): void }) {
   const { match } = o;
   const s = match.state;
   const user = s.user!;
@@ -212,7 +222,7 @@ export function summaryScreen(o: { match: Match; onAgain(): void; onHome(): void
       longest && fact('Furthest hit', `${name(longest.batter)}, ${longest.feet} feet`),
       fact('Catches', `${catches}`),
     ),
-    h('div', { class: 'pair' }, small('Home', o.onHome), big('Play again', o.onAgain))),
+    o.onHome ? h('div', { class: 'pair' }, small('Home', o.onHome), big(o.next.label, o.next.run)) : big(o.next.label, o.next.run)),
   );
 }
 

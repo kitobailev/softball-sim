@@ -101,6 +101,7 @@ export class FieldScene extends Phaser.Scene {
   private toPaint: (() => void)[] = [];
 
   private venue = tuning.venue;
+  private ground?: string;
   private worker = new ParkWorker();
   private order = 0;
   private painted: { key: string; ready: Promise<void> } | null = null;
@@ -129,14 +130,15 @@ export class FieldScene extends Phaser.Scene {
     if (!this.park) return;
     this.scale.resize(Math.round(stage.width * stage.detail), Math.round(stage.height * stage.detail));
     this.fitStage();
-    if (this.painted) void this.setPark(this.venue);
+    if (this.painted) void this.setPark(this.venue, this.ground);
     if (this.view) this.paintBatter(this.view.batter.id);
   }
   /** Paints a park in the background. Ready once there is enough to play on. */
-  setPark(venue: string): Promise<void> {
-    const key = [venue, stage.width, stage.height, stage.detail].join();
+  setPark(venue: string, ground?: string): Promise<void> {
+    const key = [venue, ground, stage.width, stage.height, stage.detail].join();
     if (this.painted?.key === key) return this.painted.ready;
     this.venue = venue;
+    this.ground = ground;
     const id = ++this.order;
     const ready = new Promise<void>((done) => {
       this.worker.onmessage = ({ data: p }: MessageEvent<ParkPicture>) => {
@@ -151,7 +153,7 @@ export class FieldScene extends Phaser.Scene {
     });
     // Never show one park's close view on another.
     if (this.textures.exists('park-close') && this.cam !== CLOSE) this.textures.remove('park-close');
-    this.worker.postMessage({ id, size: { ...stage }, venue, ground: groundAt(venue) } satisfies ParkOrder);
+    this.worker.postMessage({ id, size: { ...stage }, venue, ground: groundAt(venue, ground) } satisfies ParkOrder);
     this.painted = { key, ready };
     return ready;
   }

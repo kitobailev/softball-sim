@@ -1,5 +1,6 @@
 {
   "season": 2026,
+  "groundShiftDays": { "min": -12, "max": 12, "note": "How far a hot or wet summer moves the state of Hyde Park. First guess." },
   "weeks": [
     {
       "date": "2026-04-01",

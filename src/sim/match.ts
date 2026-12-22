@@ -7,7 +7,7 @@ import { LivePlay, type BatterResult, type Fielders, type Out, type PlaySummary 
 import { createRng, type Rng } from './rng';
 import { substitute, type TeamSheet } from './team';
 
-export type Stage = 'league' | 'knockout';
+export type Stage = keyof typeof rules.match.innings;
 /** One finished at bat. Match reports are written from these, so keep them truthful and complete. */
 export interface LogEntry {
   inning: number;
@@ -41,6 +41,8 @@ export interface MatchState {
   difficulty: string;
   /** Which park, so the ground plays the same after a save. */
   venue: string;
+  /** How baked the ground is. */
+  ground: string;
   rng: number;
 }
 
@@ -50,7 +52,7 @@ export class Match {
     this.rng = createRng(state.rng);
   }
 
-  static create(first: TeamSheet, second: TeamSheet, seed: number, options: { user?: 0 | 1; stage?: Stage; difficulty?: string; venue?: string } = {}) {
+  static create(first: TeamSheet, second: TeamSheet, seed: number, options: { user?: 0 | 1; stage?: Stage; difficulty?: string; venue?: string; ground?: string } = {}) {
     return new Match({
       stage: options.stage ?? 'league',
       teams: [first, second],
@@ -67,6 +69,7 @@ export class Match {
       keyMomentsUsed: 0,
       difficulty: difficulty(options.difficulty ?? null).id,
       venue: options.venue ?? tuning.venue,
+      ground: options.ground ?? groundAt(options.venue ?? tuning.venue).id,
       rng: seed,
     });
   }
@@ -114,7 +117,7 @@ export class Match {
   }
   startPlay(ball: BattedBall, control?: 'running' | 'fielding'): LivePlay {
     return new LivePlay({
-      ground: groundAt(this.state.venue),
+      ground: groundAt(this.state.venue, this.state.ground),
       ball,
       control,
       batter: this.batter,

@@ -29,6 +29,19 @@ async function startMatch(page: Page) {
 const atThePark = (page: Page) => expect(page.locator('.hud')).toBeVisible();
 const state = (page: Page) => page.evaluate(() => window.softball.match().snapshot());
 
+const store = (page: Page, key: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(`softball.${k}`) ?? 'null')?.data, key);
+/**
+ * The saved match is as it was left, apart from the workings of an at bat that had only just begun, which starts again.
+ * Once it reopens, the other side may bat on straight away, so after that only the past is compared.
+ */
+async function carriesOn(page: Page, key: string, before: { log: unknown[]; keyMomentsUsed: number; rng: number }) {
+  const { keyMomentsUsed, rng, ...left } = before;
+  expect(await store(page, key)).toMatchObject(left);
+  await button(page, 'Carry on').tap();
+  await atThePark(page);
+  expect((await state(page)).log.slice(0, before.log.length)).toEqual(before.log);
+}
+
 test('a whole match can be played with the thumb controls', async ({ page }) => {
   await startMatch(page);
   const seconds = await page.evaluate(() => window.person.playFor(2400, window.person.finished));
@@ -51,9 +64,7 @@ test('a match can be closed and carried on later', async ({ page }) => {
   expect(before.log.length).toBeGreaterThan(3);
 
   await open(page);
-  await button(page, 'Carry on').tap();
-  await atThePark(page);
-  expect(await state(page)).toEqual(before);
+  await carriesOn(page, 'match', before);
 });
 
 test('pausing stops the game, and carrying on restarts it', async ({ page }) => {
@@ -97,21 +108,23 @@ test('batting practice runs in real time with real touches', async ({ page }) =>
   }).toPass({ timeout: 45_000 });
 });
 
+/** Anything outside the screen, or with words that do not fit its box. */
+const findMisfits = (page: Page) => page.evaluate(() => {
+  const bad: string[] = [];
+  for (const el of document.querySelectorAll<HTMLElement>('#ui *')) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || el.closest('.spoken') || el.closest('.squad, .bench, .around')) continue;
+    if (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1) bad.push(`outside: ${el.className} ${el.innerText}`);
+    if (el.matches('button, .screen, .card, .col') && (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2)) bad.push(`too full: ${el.className} ${el.innerText}`);
+  }
+  return bad;
+});
+
 // A small phone, a phone with browser bars showing, and a long thin one.
 for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
   test(`everything fits at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    /** Anything outside the screen, or with words that do not fit its box. */
-    const misfits = () => page.evaluate(() => {
-      const bad: string[] = [];
-      for (const el of document.querySelectorAll<HTMLElement>('#ui *')) {
-        const r = el.getBoundingClientRect();
-        if (!r.width || el.closest('.spoken') || el.closest('.squad, .bench')) continue;
-        if (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1) bad.push(`outside: ${el.className} ${el.innerText}`);
-        if (el.matches('button, .screen, .card, .col') && (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2)) bad.push(`too full: ${el.className} ${el.innerText}`);
-      }
-      return bad;
-    });
+    const misfits = () => findMisfits(page);
     await open(page);
     expect(await misfits(), 'home').toEqual([]);
     await button(page, 'Batting practice').tap();
@@ -193,4 +206,78 @@ test('one thumb can aim while the other holds the button', async ({ page }) => {
   });
   expect(moved.bunting).toBe(true);
   expect(moved.by).toBeGreaterThan(0.2);
+});
+
+
+test('a season match can be played, left and carried on, and counts in the table', async ({ page }) => {
+  await open(page);
+  await button(page, 'Season').tap();
+  await button(page, 'Next week').tap();
+  await button(page, 'Simulate').tap();
+  await button(page, 'Carry on').tap();
+  await button(page, 'Next').tap();
+  await expect(page.getByRole('heading', { name: 'Round 1' })).toBeVisible();
+  await button(page, 'Play').tap();
+  await button(page, 'To the toss').tap();
+  await expect(page.getByText('Hyde Park')).toBeVisible();
+  await button(page, 'Heads').tap();
+  await page.locator('.toss .go').first().tap();
+  await atThePark(page);
+  await page.evaluate(() => window.person.playFor(60));
+  await page.evaluate(() => window.person.playFor(60, () => window.softball.scene.phase === 'ready'));
+  const before = await state(page);
+
+  await open(page);
+  await expect(button(page, 'Carry on')).toHaveCount(0);
+  await button(page, 'Season').tap();
+  await carriesOn(page, 'season.match', before);
+  await page.evaluate(() => window.person.playFor(2400, window.person.finished));
+  const score = await page.evaluate(() => window.person.score());
+  await button(page, 'Carry on').tap();
+  await expect(page.locator('.results .league .us')).toContainText('Basemakers');
+  const ours = (await store(page, 'season')).results.find((r: { stage: string; teams: string[] }) => r.stage === 'round1' && r.teams.includes('basemakers'));
+  expect([...ours.score].sort()).toEqual([...score].sort());
+  expect(await store(page, 'season.album')).toHaveLength(2);
+  expect(await store(page, 'season.match')).toBeUndefined();
+});
+
+for (const [width, height] of [[640, 360], [667, 331]]) {
+  test(`a whole season can be simulated at ${width} x ${height}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height });
+    await open(page);
+    await button(page, 'Season').tap();
+    const found: string[] = [];
+    for (let i = 0; i < 80 && !(await button(page, 'New season').isVisible()); i++) {
+      await expect(page.locator('.around')).toHaveCount(0, { timeout: 30_000 });
+      found.push(...(await findMisfits(page)));
+      if (i % 9 === 0 && (await button(page, 'Home').isVisible())) for (const board of ['Tables', 'Knockouts']) {
+        await button(page, board).tap();
+        found.push(...(await findMisfits(page)));
+        await button(page, 'Back').tap();
+      }
+      const simulate = button(page, 'Simulate');
+      if (await simulate.isVisible()) await simulate.tap();
+      else await page.locator('.screen .go').tap();
+    }
+    found.push(...(await findMisfits(page)));
+    expect([...new Set(found)]).toEqual([]);
+    expect((await store(page, 'season')).results).toHaveLength(173);
+    await button(page, 'New season').tap();
+    await expect(page.locator('.hub')).toContainText('Season 2');
+  });
+}
+
+test('the score table fits long names, big innings and extra innings', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  await startMatch(page);
+  const saved = await state(page);
+  const side = saved.user === 0 ? 1 : 0;
+  saved.teams[side].name = 'Rowntree\'s Fruit Pistols';
+  Object.assign(saved, { inning: 9, half: 1, phase: 'break', stage: 'knockout', line: [Array(9).fill(12), Array(9).fill(12)] });
+  await page.evaluate((data) => { const v = JSON.parse(localStorage.getItem('softball.match')!).version; localStorage.setItem('softball.match', JSON.stringify({ version: v, data })); }, saved);
+  await page.goto('/?debug');
+  await button(page, 'Carry on').tap();
+  await expect(page.locator('.score')).toContainText('108');
+  expect(await findMisfits(page)).toEqual([]);
 });

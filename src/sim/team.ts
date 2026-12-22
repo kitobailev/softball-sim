@@ -37,12 +37,12 @@ export function basemakers(): TeamSheet {
   };
 }
 
-/** A made-up team as good as the real one's record. The same team always gets the same players. boost raises or lowers their skills. */
-export function opposition(id: string, boost = { batting: 0, fielding: 0 }): TeamSheet {
+/** A made-up team as good as the real one's record. The same team always gets the same players. boost raises or lowers every skill, and extra is points to share between them. */
+export function opposition(id: string, boost = { batting: 0, fielding: 0 }, extra = 0): TeamSheet {
   const team = teams.teams.find((t) => t.id === id)!;
   const rng = createRng([...id].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0), 7));
   const pool = [...names.first];
-  const total = matchTuning.opponentSkillTotal.base + matchTuning.opponentSkillTotal.perStrength * team.strength;
+  const total = matchTuning.opponentSkillTotal.base + matchTuning.opponentSkillTotal.perStrength * team.strength + extra;
   const list = POSITIONS.map((pos, i): Player => {
     const name = pool.splice(Math.floor(rng.next() * pool.length), 1)[0];
     const skills = Object.fromEntries(skillData.skills.map((s) => [s.id, skillData.startingMin])) as unknown as Skills;

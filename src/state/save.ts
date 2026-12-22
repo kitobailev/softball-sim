@@ -4,10 +4,16 @@ import type { MatchState } from '../sim/match';
  * Saves stay on this device. Every save carries a version number. When the format changes, raise VERSION
  * and add a step to MIGRATIONS that turns the previous version into the new one. Never edit an old step.
  */
-export const VERSION = 2;
+export const VERSION = 3;
 const MIGRATIONS: Record<number, (data: never) => unknown> = {
   // Matches gained a park. Everything before that was played at Hyde Park.
   1: (data: unknown) => (data && typeof data === 'object' && 'half' in data ? { ...data, venue: 'hyde-park' } : data),
+  // Matches gained a state of the ground. Until then Hyde Park was always green.
+  2: (data: unknown) => {
+    if (!data || typeof data !== 'object' || !('half' in data)) return data;
+    const { venue } = data as { venue?: string };
+    return { ...data, ground: venue === 'regents-park' ? 'grass' : venue === 'finsbury-park' ? 'clay' : 'green' };
+  },
 };
 
 const PREFIX = 'softball.';
@@ -50,8 +56,12 @@ export function remove(key: string) {
   }
 }
 
-export const matchSave = {
-  load: () => read<MatchState>('match'),
-  store: (state: MatchState) => write('match', state),
-  clear: () => remove('match'),
-};
+/** A quick match and a season match are kept apart, so starting one never loses the other. */
+const matchSlot = (key: string) => ({
+  load: () => read<MatchState>(key),
+  store: (state: MatchState) => write(key, state),
+  clear: () => remove(key),
+});
+export type MatchSave = ReturnType<typeof matchSlot>;
+export const matchSave = matchSlot('match');
+export const seasonMatchSave = matchSlot('season.match');

@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:browser": "vite build && playwright test",
+    "seasons": "node tools/seasons.mjs",
     "validate": "node tools/validate-data.mjs"
   },
   "dependencies": {

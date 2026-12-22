@@ -3,13 +3,15 @@ import Phaser from 'phaser';
 import { App } from './game/App';
 import { MatchFlow } from './game/MatchFlow';
 import { practise } from './game/Practice';
-import { difficulty, matchTuning, PARKS, tuning } from './sim/config';
+import { prepare } from './game/prepare';
+import { SeasonFlow } from './game/SeasonFlow';
+import { matchTuning, tuning } from './sim/config';
 import { Match } from './sim/match';
-import { basemakers, opposition, type TeamSheet } from './sim/team';
-import { matchSave, read, write } from './state/save';
+import { basemakers, opposition } from './sim/team';
+import { matchSave, read, write, type MatchSave } from './state/save';
 import './style.css';
 import { FieldScene } from './ui/FieldScene';
-import { homeScreen, lineupScreen, practiceScreen, tossScreen } from './ui/screens';
+import { homeScreen, practiceScreen } from './ui/screens';
 import { turnScreen } from './ui/turn';
 import { MIN, stage } from './ui/view';
 
@@ -44,59 +46,29 @@ const app = new App(document.getElementById('ui')!, scene, () => unit);
 let current: MatchFlow | null = null;
 document.body.append(turnScreen(() => app.pause()));
 
-function play(match: Match) {
-  current = new MatchFlow(app, match, { home, again: newMatch });
+function play(match: Match, save: MatchSave, leave: ConstructorParameters<typeof MatchFlow>[3]) {
+  current = new MatchFlow(app, match, save, leave);
   current.auto = debug.auto;
-  void app.atPark(match.state.venue, () => current!.start());
+  void app.atPark(match.state.venue, match.state.ground, () => current!.start());
 }
-function savedMatch(): Match | null {
-  const state = matchSave.load();
-  return state && new Match(state);
-}
+const quick = (match: Match) => play(match, matchSave, { home, next: { label: 'Play again', run: newMatch } });
 
 function home() {
   app.playing(null);
-  const saved = savedMatch();
+  const state = matchSave.load();
+  const saved = state && new Match(state);
   const resume = saved && saved.state.teams.map((t, i) => `${t.name} ${saved.score[i]}`).join(', ');
-  app.open(homeScreen({ resume, onResume: () => play(saved!), onMatch: newMatch, onPractice: practice }));
+  app.open(homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSeason: () => new SeasonFlow(app, { home, play }).show(), onPractice: practice }));
 }
 function newMatch() {
-  app.playing(null);
-  const team = read<TeamSheet>('lineup') ?? basemakers();
-  let level = difficulty(read('difficulty'));
-  let park = PARKS.find((p) => p.id === read('venue')) ?? PARKS.find((p) => p.id === tuning.venue)!;
-  app.open(
-    lineupScreen({
-      team,
-      during: false,
-      onDone: () => {
-        write('lineup', team);
-        void scene.setPark(park.id);
-        app.open(
-          tossScreen({
-            opponent: opposition(matchTuning.opponent).name,
-            difficulty: level,
-            onDifficulty: (d) => {
-              level = d;
-              write('difficulty', d.id);
-            },
-            park,
-            onPark: (p) => {
-              park = p;
-              write('venue', p.id);
-              void scene.setPark(p.id);
-            },
-            onDone: (batFirst) => {
-              const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-              const ours = structuredClone(team);
-              const opponent = opposition(matchTuning.opponent, level.opponentBoost);
-              play(batFirst ? Match.create(ours, opponent, seed, { user: 0, difficulty: level.id, venue: park.id }) : Match.create(opponent, ours, seed, { user: 1, difficulty: level.id, venue: park.id }));
-            },
-          }),
-        );
-      },
-    }),
-  );
+  prepare(app, {
+    opponent: opposition(matchTuning.opponent).name,
+    onReady: ({ team, level, venue, batFirst }) => {
+      const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+      const them = opposition(matchTuning.opponent, level.opponentBoost);
+      quick(Match.create(batFirst ? team : them, batFirst ? them : team, seed, { user: batFirst ? 0 : 1, difficulty: level.id, venue }));
+    },
+  });
 }
 function practice() {
   app.playing(null);

@@ -11,7 +11,9 @@
     },
     "tieBreakers": [
       "headToHead",
-      "runDifference"
+      "runDifference",
+      "runsFor",
+      "lots"
     ],
     "tieBreakersConfirmed": false,
     "tieBreakersNote": "Inferred. In 2026 some level teams finished above rivals with better run difference, so run difference is not first.",

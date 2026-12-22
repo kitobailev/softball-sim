@@ -1,0 +1,136 @@
+import { Match, type MatchState } from '../sim/match';
+import { createMatch, groundFor, isDone, isOver, newSeason, nextWeek, ourFinish, ourFixture, record, scoreFor, simulateFixture, toPlay, fixtures, US, venueFor, type Fixture, type SeasonState } from '../sim/season';
+import { read, seasonMatchSave, write } from '../state/save';
+import { summaryScreen } from '../ui/screens';
+import { aroundScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Honour } from '../ui/seasonScreens';
+import type { App } from './App';
+import type { MatchFlow } from './MatchFlow';
+import { chosenLevel, ourTeam, prepare } from './prepare';
+
+/** A match we have finished this season, kept whole so its report can be written later. */
+export interface AlbumEntry {
+  fixture: Fixture;
+  match: MatchState;
+}
+const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
+
+/** Takes the Basemakers through a season, a week at a time. Saved after everything that changes it. */
+export class SeasonFlow {
+  private season: SeasonState;
+  constructor(
+    private readonly app: App,
+    private readonly o: { home(): void; play(match: Match, save: typeof seasonMatchSave, leave: ConstructorParameters<typeof MatchFlow>[3]): void },
+  ) {
+    this.season = read<SeasonState>('season') ?? this.begin(1);
+  }
+
+  private begin(number: number) {
+    const s = newSeason(seed(), number);
+    write('season', s);
+    write('season.album', []);
+    seasonMatchSave.clear();
+    return s;
+  }
+  private save() {
+    write('season', this.season);
+  }
+
+  /** Goes to wherever the season has got to. */
+  show = (): void => {
+    const { season: s, app } = this;
+    app.playing(null);
+    if (isOver(s)) return this.end();
+    const ours = ourFixture(s);
+    if (ours && isDone(s, ours)) return toPlay(s).length ? void this.playOthers() : this.results();
+    const saved = ours && seasonMatchSave.load();
+    const match = saved ? new Match(saved) : null;
+    app.open(
+      hubScreen(s, {
+        ...this.links,
+        fixture: ours,
+        saved: match && match.state.teams.map((t, i) => `${t.name} ${match.score[i]}`).join(', '),
+        onPlay: () => (match ? this.play(ours!, match) : this.prepare(ours!)),
+        onSimulate: () => {
+          const played = simulateFixture(s, ours!, { us: ourTeam(), difficulty: chosenLevel().id });
+          this.remember(ours!, played);
+          app.open(summaryScreen({ match: played, next: { label: 'Carry on', run: this.show } }));
+        },
+        onNext: () => {
+          if (toPlay(s).length) return void this.playOthers();
+          if (fixtures(s).length) return this.results();
+          this.moveOn();
+        },
+      }),
+    );
+  };
+  private links = {
+    onTables: () => this.app.open(tablesScreen(this.season, this.show)),
+    onKnockouts: () => this.app.open(knockoutsScreen(this.season, this.show)),
+    onHome: () => this.o.home(),
+  };
+  private moveOn = () => {
+    nextWeek(this.season);
+    if (isOver(this.season)) {
+      const finish = ourFinish(this.season);
+      if (finish) write('season.honours', [...this.honours(), { number: this.season.number, ...finish }]);
+    }
+    this.save();
+    this.show();
+  };
+  private honours = () => read<Honour[]>('season.honours') ?? [];
+
+  private prepare(f: Fixture) {
+    const at = { venue: venueFor(f.stage), ground: groundFor(this.season, f.stage) };
+    prepare(this.app, {
+      opponent: teamName(f.teams.find((t) => t !== US)!),
+      at,
+      onReady: ({ team, level, batFirst }) => {
+        const us = f.teams.indexOf(US) as 0 | 1;
+        this.play(f, createMatch(this.season, f, { us: team, difficulty: level.id, watched: true, batFirst: batFirst ? us : us === 0 ? 1 : 0 }));
+      },
+    });
+  }
+  private play(f: Fixture, match: Match) {
+    this.o.play(match, seasonMatchSave, {
+      home: this.o.home,
+      next: { label: 'Carry on', run: this.show },
+      finished: (m) => {
+        record(this.season, f, scoreFor(f, m));
+        this.remember(f, m);
+      },
+    });
+  }
+  private remember(fixture: Fixture, match: Match) {
+    write('season.album', [...(read<AlbumEntry[]>('season.album') ?? []), { fixture, match: match.snapshot() }]);
+    this.save();
+  }
+
+  /** Every other match this week, a few at a time so the screen keeps moving. */
+  private async playOthers() {
+    const { season: s, app } = this;
+    const { el, progress } = aroundScreen();
+    app.open(el);
+    const list = toPlay(s);
+    for (const [i, f] of list.entries()) {
+      simulateFixture(s, f);
+      progress((i + 1) / list.length);
+      await new Promise((done) => setTimeout(done, 0));
+    }
+    this.save();
+    this.results();
+  }
+  private results() {
+    this.app.open(resultsScreen(this.season, { ...this.links, onNext: this.moveOn }));
+  }
+  private end() {
+    this.app.open(
+      seasonEndScreen(this.season, this.honours(), {
+        ...this.links,
+        onAgain: () => {
+          this.season = this.begin(this.season.number + 1);
+          this.show();
+        },
+      }),
+    );
+  }
+}

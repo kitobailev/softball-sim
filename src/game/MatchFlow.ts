@@ -2,7 +2,7 @@ import { matchTuning } from '../sim/config';
 import { playOut } from '../sim/computer';
 import type { LogEntry, Match } from '../sim/match';
 import type { LivePlay } from '../sim/play';
-import { matchSave } from '../state/save';
+import type { MatchSave } from '../state/save';
 import type { AtBatView } from '../ui/FieldScene';
 import { breakScreen, lineupScreen, pubScreen, summaryScreen } from '../ui/screens';
 import { resultText, text, tickerText, type Role } from '../ui/words';
@@ -18,7 +18,9 @@ export class MatchFlow {
   constructor(
     private readonly app: App,
     readonly match: Match,
-    private readonly leave: { home(): void; again(): void },
+    private readonly save: MatchSave,
+    /** finished is called as soon as the last ball is dead. next is what to do after the summary. */
+    private readonly leave: { home(): void; next: { label: string; run(): void }; finished?(match: Match): void },
   ) {}
 
   start() {
@@ -30,7 +32,7 @@ export class MatchFlow {
 
   private next() {
     const { match, app } = this;
-    this.save();
+    this.store();
     app.hud.showMatch(match);
     app.scene.progress = Math.min(1, (match.state.inning - 1 + match.state.half / 2) / (match.innings - 0.5));
     if (match.state.phase === 'over') return this.finish();
@@ -43,8 +45,8 @@ export class MatchFlow {
     if (match.isKeyMoment()) return this.takeTheField();
     this.watch();
   }
-  private save() {
-    matchSave.store(this.match.snapshot());
+  private store() {
+    this.save.store(this.match.snapshot());
   }
 
   private view(role: Role): AtBatView {
@@ -64,7 +66,7 @@ export class MatchFlow {
         const [big, small] = text.calls[role][o.call as keyof typeof text.calls.bat];
         app.say(big, why || small);
         match.state.count = o.count;
-        this.save();
+        this.store();
       },
       onEnd: (end) => {
         const entry = end.result === 'play' ? match.finishPlay(end.play.summary()) : end.result === 'walk' ? match.finishWalk() : match.finishStrikeout();
@@ -129,7 +131,7 @@ export class MatchFlow {
     const { match, app } = this;
     const user = match.state.user!;
     const changes = match.makePlannedSubstitutions(user);
-    this.save();
+    this.store();
     app.clearTicker();
     app.say('');
     app.hud.showNow('');
@@ -151,7 +153,7 @@ export class MatchFlow {
                 team: match.state.teams[user],
                 during: true,
                 onDone: () => {
-                  this.save();
+                  this.store();
                   changes.length = 0;
                   show();
                 },
@@ -163,9 +165,10 @@ export class MatchFlow {
     if (this.auto) carryOn();
   }
   private finish() {
-    matchSave.clear();
+    this.leave.finished?.(this.match);
+    this.save.clear();
     this.app.playing(null);
-    const summary = () => this.app.open(summaryScreen({ match: this.match, onAgain: this.leave.again, onHome: this.leave.home }));
+    const summary = () => this.app.open(summaryScreen({ match: this.match, next: this.leave.next, onHome: this.leave.home }));
     this.app.open(pubScreen({ match: this.match, onDone: summary }));
   }
 }

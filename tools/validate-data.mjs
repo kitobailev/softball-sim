@@ -65,6 +65,10 @@ const me = slot('basemakers');
 const stages = calendar.weeks.map((w) => w.stage);
 for (const s of [...rules.knockouts.rounds, 'round1', 'round5']) check(stages.includes(s), `Calendar has no ${s}`);
 check(calendar.weeks.every((w, i, a) => i === 0 || a[i - 1].date < w.date), 'Calendar is out of order');
+const friendlies = history.results2026.filter((r) => r.stage === 'friendly');
+check(friendlies.length > 0, 'There is no friendly for the season to start with');
+check(rules.season.tieBreakers.at(-1) === 'lots', 'The last tie-breaker must always give an answer');
+check(calendar.groundShiftDays.min <= calendar.groundShiftDays.max, 'The weather range is the wrong way round');
 unique(events.events.map((e) => e.id), 'event id');
 unique(reports.formats.map((f) => f.id), 'report format id');
 unique(venues.venues.map((v) => v.id), 'venue id');
@@ -90,6 +94,8 @@ for (const a of match.alignments) {
   for (const [pos, [x, y]] of Object.entries(a.positions)) check(pos === 'C' || Math.abs(x) <= y, `${a.name} alignment has ${pos} in foul ground`);
 }
 unique(match.difficulties.map((d) => d.id), 'difficulty id');
+for (const d of match.difficulties) check(['batting', 'fielding'].every((k) => Number.isFinite(d.simulatedBoost?.[k])), `${d.name} has no strength for simulated matches`);
+for (const r of rules.knockouts.rounds) check(match.opponentSkillTotal.laterRounds[r] >= 0, `No strength is set for ${r}`);
 check(match.difficulties.some((d) => d.id === match.defaultDifficulty), 'Unknown default difficulty');
 for (const n of names.first) check(!everyone.some((p) => p.name.split(' ')[0] === n), `Made-up player shares a Basemaker's name: ${n}`);
 const venue = venues.venues.find((v) => v.id === atBat.venue);

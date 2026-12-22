@@ -2,6 +2,24 @@
 
 Newest first.
 
+## Questions for Keith
+
+Each has a neutral default in the game for now.
+
+- **Teams level on points:** what splits them? The game uses the match between them, then run difference, runs scored and drawing lots.
+- **Knockout ties:** the pattern for the Plate and Shield is worked out from the Cup's. Is it right?
+- **Losers of the Cup last 16:** their competition is called "Second chance" in the game, so that no sponsor is named. What should it be called?
+- **League draw:** season 1 uses the real 2026 leagues, and later seasons are drawn at random. Is that what you want?
+- **Difficulty:** knockout opponents get stronger each round when you play by hand. Does the final feel hard but fair?
+- **Pub:** your notes say bright green, and a July 2025 photo shows dark green. Drawn dark. Which is it?
+- **Regent's Park:** is the pitch near the Hub, and which way does it face?
+- **Hyde Park and Regent's Park:** there were no team photos of either that could be opened, so both are drawn from public ones. Do they look right?
+- **Office and Finsbury Park:** do they look right?
+- **2023 Plate final:** what was the score?
+- **Andy, Harry and Kate:** which positions do they play?
+- **Veterans:** who should be on the list?
+- **Players' looks:** descriptions from each person, when they are ready.
+
 ## 22 December 2026: art stage, Keith
 
 - **Art:** start now, more detailed and sharper. Player descriptions will follow over time.

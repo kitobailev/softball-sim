@@ -1,0 +1,252 @@
+import calendar from '../../data/calendar.json';
+import history from '../../data/history.json';
+import teamData from '../../data/teams.json';
+import { difficulty, matchTuning, PARKS, rules } from './config';
+import { Match, type Stage } from './match';
+import { createRng } from './rng';
+import { basemakers, opposition, type TeamSheet } from './team';
+
+/** A whole season as plain data: who is in which league, how far we have got, and every score. Tables and brackets are worked out from these. */
+export interface SeasonState {
+  number: number;
+  seed: number;
+  /** Team ids, one list for each league. */
+  leagues: string[][];
+  /** Position in the calendar. Past the end once the season is over. */
+  week: number;
+  results: Result[];
+}
+export const COMPETITIONS = ['cup', 'plate', 'shield', 'bluestepCup'] as const;
+export type Knockout = (typeof COMPETITIONS)[number];
+export type Competition = 'friendly' | 'league' | Knockout;
+export interface Fixture {
+  stage: string;
+  competition: Competition;
+  /** League number, or which tie in the round. Counted from 0. */
+  slot: number;
+  /** Which match within a league's round. 0 for a knockout tie. */
+  game: number;
+  teams: [string, string];
+}
+export interface Result extends Fixture {
+  score: [number, number];
+}
+export interface Row {
+  team: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  runsFor: number;
+  runsAgainst: number;
+  points: number;
+}
+
+export const US = 'basemakers';
+export const LEAGUES = rules.season.leagues;
+const SIZE = rules.season.teamsPerLeague;
+const ROUNDS = rules.knockouts.rounds;
+const real2026 = () => Array.from({ length: LEAGUES }, (_, l) => teamData.teams.filter((t) => t.league === l + 1).map((t) => t.id));
+
+const shuffled = <T,>(list: T[], seed: number) => {
+  const rng = createRng(seed);
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng.next() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+};
+/** A seed of its own for each thing in a season, so the order they are worked out in never matters. */
+const seedFor = (season: SeasonState, ...what: (string | number)[]) => [...what.join('/')].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), season.seed ^ 2166136261) >>> 0;
+
+/** The first season uses the real 2026 leagues. After that the draw is made afresh. */
+export function newSeason(seed: number, number = 1): SeasonState {
+  const drawn = shuffled(teamData.teams.map((t) => t.id), seed);
+  const leagues = number === 1 ? real2026() : Array.from({ length: LEAGUES }, (_, l) => drawn.slice(l * SIZE, (l + 1) * SIZE));
+  return { number, seed, leagues, week: 0, results: [] };
+}
+
+export const weekOf = (s: SeasonState) => calendar.weeks[s.week] as (typeof calendar.weeks)[number] | undefined;
+export const isOver = (s: SeasonState) => s.week >= calendar.weeks.length;
+
+// League
+
+/** Everyone meets everyone once: one team stays put and the rest move round a place each time. */
+export function leagueRound(s: SeasonState, league: number, round: number): [string, string][] {
+  const [first, ...rest] = order(s, league);
+  const turned = [...rest.slice(round), ...rest.slice(0, round)];
+  const list = [first, ...turned];
+  return Array.from({ length: SIZE / 2 }, (_, i): [string, string] => [list[i], list[SIZE - 1 - i]]);
+}
+/** The fixed team meets the last in the list, so our opponents are listed to come up in the order they really did. */
+function order(s: SeasonState, league: number): string[] {
+  const teams = s.leagues[league];
+  if (s.number === 1 && teams.includes(US)) {
+    const met = history.results2026.filter((r) => r.stage === 'league').map((r) => r.opponent);
+    if (met.length === SIZE - 1 && met.every((id) => teams.includes(id))) return [US, ...met.slice(1), met[0]];
+  }
+  return shuffled(teams, seedFor(s, 'order', league));
+}
+
+export function table(s: SeasonState, league: number): Row[] {
+  const rows = new Map(s.leagues[league].map((team): [string, Row] => [team, { team, played: 0, won: 0, drawn: 0, lost: 0, runsFor: 0, runsAgainst: 0, points: 0 }]));
+  const games = s.results.filter((r) => r.competition === 'league' && r.slot === league);
+  for (const g of games) add(rows, g);
+  return rank([...rows.values()], games, (id) => seedFor(s, 'lots', id));
+}
+function add(rows: Map<string, Row>, { teams, score }: Result) {
+  const { win, draw, loss } = rules.season.points;
+  teams.forEach((id, i) => {
+    const row = rows.get(id)!;
+    const [us, them] = [score[i], score[1 - i]];
+    row.played++;
+    row.runsFor += us;
+    row.runsAgainst += them;
+    if (us > them) row.won++;
+    else if (us < them) row.lost++;
+    else row.drawn++;
+    row.points += us > them ? win : us < them ? loss : draw;
+  });
+}
+/** Sorts by points, then by each of the tie-breakers in data/rules.json in turn. */
+export function rank(rows: Row[], games: Result[], lots: (id: string) => number, breakers = ['points', ...rules.season.tieBreakers]): Row[] {
+  if (rows.length < 2 || !breakers.length) return rows;
+  const [by, ...rest] = breakers;
+  const value = VALUES[by](rows, games, lots);
+  const groups = new Map<number, Row[]>();
+  for (const r of rows) groups.set(value(r), [...(groups.get(value(r)) ?? []), r]);
+  return [...groups].sort((a, b) => b[0] - a[0]).flatMap(([, tied]) => rank(tied, games, lots, rest));
+}
+const VALUES: Record<string, (rows: Row[], games: Result[], lots: (id: string) => number) => (r: Row) => number> = {
+  points: () => (r) => r.points,
+  /** Points from only the matches between the teams who are level. */
+  headToHead: (rows, games) => {
+    const own = new Map(rows.map((r): [string, Row] => [r.team, { ...r, points: 0 }]));
+    for (const g of games) if (g.teams.every((t) => own.has(t))) add(own, g);
+    return (r) => own.get(r.team)!.points;
+  },
+  runDifference: () => (r) => r.runsFor - r.runsAgainst,
+  runsFor: () => (r) => r.runsFor,
+  lots: (_, __, lots) => (r) => lots(r.team),
+};
+export const knowsTieBreaker = (id: string) => id in VALUES;
+
+// Knockouts
+
+const resultOf = (s: SeasonState, stage: string, competition: Competition, slot: number) => s.results.find((r) => r.stage === stage && r.competition === competition && r.slot === slot);
+const side = (r: Result, won: boolean) => r.teams[r.score[0] > r.score[1] === won ? 0 : 1];
+
+/** The ties in one round of a competition, or none if it has not been reached. */
+export function ties(s: SeasonState, competition: Knockout, stage: string): Fixture[] {
+  const round = ROUNDS.indexOf(stage);
+  const make = (pairs: (string | undefined)[][]) =>
+    pairs.every((p) => p.every(Boolean)) ? pairs.map((p, slot): Fixture => ({ stage, competition, slot, game: 0, teams: p as [string, string] })) : [];
+  const pairUp = (from: Knockout, before: string, winners: boolean) => {
+    const all = Array.from({ length: 16 >> ROUNDS.indexOf(before) >> 1 }, (_, i) => resultOf(s, before, from, i)).map((r) => r && side(r, winners));
+    return make(Array.from({ length: all.length / 2 }, (_, i) => [all[i * 2], all[i * 2 + 1]]));
+  };
+  if (competition === 'bluestepCup') {
+    const start = ROUNDS.indexOf(rules.knockouts.bluestepCup.startsAt);
+    if (round < start) return [];
+    return round === start ? pairUp('cup', ROUNDS[start - 1], false) : pairUp(competition, ROUNDS[round - 1], true);
+  }
+  if (round > 0) return pairUp(competition, ROUNDS[round - 1], true);
+  if (s.results.filter((r) => r.competition === 'league').length < LEAGUES * (SIZE / 2) * (SIZE - 1)) return [];
+  const tables = Array.from({ length: LEAGUES }, (_, l) => table(s, l));
+  // The Cup's pattern of first and second places works the same way for the lower pairs.
+  const step = rules.knockouts[competition][0] - 1;
+  return make(rules.knockouts.cupLast16.map((tie) => tie.map((seat) => { const [league, place] = seat.split('-').map(Number); return tables[league - 1][place - 1 + step].team; })));
+}
+export function winnerOf(s: SeasonState, competition: Knockout): string | null {
+  const final = resultOf(s, ROUNDS[ROUNDS.length - 1], competition, 0);
+  return final ? side(final, true) : null;
+}
+
+// Week by week
+
+/** Every match this week. */
+export function fixtures(s: SeasonState): Fixture[] {
+  const stage = weekOf(s)?.stage ?? '';
+  if (stage === 'preseason') return [{ stage, competition: 'friendly', slot: 0, game: 0, teams: [US, friendlyOpponent(s)] }];
+  const round = /^round(\d)$/.exec(stage);
+  if (round) return s.leagues.flatMap((_, slot) => leagueRound(s, slot, Number(round[1]) - 1).map((teams, game): Fixture => ({ stage, competition: 'league', slot, game, teams })));
+  return ROUNDS.includes(stage) ? COMPETITIONS.flatMap((c) => ties(s, c, stage)) : [];
+}
+/** A real friendly from 2026, as long as they are not in our league. */
+function friendlyOpponent(s: SeasonState) {
+  const ours = s.leagues.find((l) => l.includes(US))!;
+  const known = history.results2026.filter((r) => r.stage === 'friendly').map((r) => r.opponent);
+  return [...known, ...s.leagues.flat()].find((id) => !ours.includes(id))!;
+}
+export const isDone = (s: SeasonState, f: Fixture) => s.results.some((r) => same(r, f));
+const same = (a: Fixture, b: Fixture) => a.stage === b.stage && a.competition === b.competition && a.slot === b.slot && a.game === b.game;
+export const ourFixture = (s: SeasonState) => fixtures(s).find((f) => f.teams.includes(US)) ?? null;
+export const toPlay = (s: SeasonState) => fixtures(s).filter((f) => !isDone(s, f));
+
+export function record(s: SeasonState, f: Fixture, score: [number, number]) {
+  if (isDone(s, f)) throw new Error(`Already played: ${f.stage} ${f.teams.join(' v ')}`);
+  if (COMPETITIONS.includes(f.competition as Knockout) && score[0] === score[1]) throw new Error('A knockout match needs a winner');
+  s.results.push({ stage: f.stage, competition: f.competition, slot: f.slot, game: f.game, teams: [...f.teams], score: [...score] });
+}
+/** Moves to the next week. Every match has to have been played. */
+export function nextWeek(s: SeasonState) {
+  if (toPlay(s).length) throw new Error('There are matches left to play this week');
+  s.week++;
+}
+
+/** Friendlies are at Regent's Park, the final is at Finsbury Park and everything else is at Hyde Park. */
+export function venueFor(stage: string) {
+  const use = stage === 'preseason' ? 'friendly' : stage.startsWith('round') ? 'league' : stage;
+  return PARKS.find((p) => p.use.includes(use))!.id;
+}
+/** Hot spells bring the baked ground on early, wet ones hold it back. Different each season. */
+export function groundFor(s: SeasonState, stage: string): string {
+  const park = PARKS.find((p) => p.id === venueFor(stage))!;
+  const date = calendar.weeks.find((w) => w.stage === stage)!.date;
+  const { min, max } = calendar.groundShiftDays;
+  const shift = createRng(seedFor(s, 'weather')).range(min, max);
+  const day = new Date(Date.parse(date) + shift * 86_400_000).toISOString().slice(5, 10);
+  const stages = park.groundStages as { id: string; from?: string }[];
+  return ([...stages].reverse().find((g) => !g.from || g.from <= day) ?? stages[0]).id;
+}
+export function matchStage({ competition, stage }: Fixture): Stage {
+  if (competition === 'friendly' || competition === 'league') return 'league';
+  return stage === 'final' ? `${competition}Final` : 'knockout';
+}
+
+/** Gets a fixture ready to play. batFirst is which of its two teams bats first. */
+export function createMatch(s: SeasonState, f: Fixture, o: { batFirst?: 0 | 1; us?: TeamSheet; difficulty?: string; watched?: boolean } = {}) {
+  const seed = seedFor(s, 'match', f.stage, f.competition, f.slot, f.game);
+  const batFirst = o.batFirst ?? (createRng(seed).next() < 0.5 ? 0 : 1);
+  const level = difficulty(o.difficulty ?? null);
+  const user = f.teams.indexOf(US);
+  const tougher: Record<string, number> = matchTuning.opponentSkillTotal.laterRounds;
+  const sheet = (id: string) => (id === US ? structuredClone(o.us ?? basemakers()) : user < 0 ? opposition(id, undefined, matchTuning.opponentSkillTotal.withoutUs) : o.watched ? opposition(id, level.opponentBoost, tougher[f.stage]) : opposition(id, level.simulatedBoost));
+  const order = [f.teams[batFirst], f.teams[1 - batFirst]];
+  return Match.create(sheet(order[0]), sheet(order[1]), seed, {
+    user: user < 0 ? undefined : (order.indexOf(US) as 0 | 1),
+    stage: matchStage(f),
+    difficulty: o.watched ? level.id : undefined,
+    venue: venueFor(f.stage),
+    ground: groundFor(s, f.stage),
+  });
+}
+/** A match's score in the order the fixture lists the teams. */
+export const scoreFor = (f: Fixture, m: Match): [number, number] => (m.state.teams[0].id === f.teams[0] ? m.score : [m.score[1], m.score[0]]);
+export function simulateFixture(s: SeasonState, f: Fixture, o: { us?: TeamSheet; difficulty?: string } = {}) {
+  const match = createMatch(s, f, o).simulate();
+  record(s, f, scoreFor(f, match));
+  return match;
+}
+
+/** How our season ended, or null while there is still something to play for. */
+export function ourFinish(s: SeasonState): { competition: Knockout; stage: string; won: boolean } | null {
+  const last = [...s.results].reverse().find((r) => COMPETITIONS.includes(r.competition as Knockout) && r.teams.includes(US));
+  if (!last) return null;
+  const won = side(last, true) === US;
+  if (won && last.stage !== ROUNDS[ROUNDS.length - 1]) return null;
+  // Losing in the Cup's first round leads on to another competition.
+  if (!won && last.competition === 'cup' && last.stage === ROUNDS[0]) return null;
+  return { competition: last.competition as Knockout, stage: last.stage, won };
+}

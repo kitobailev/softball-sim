@@ -66,9 +66,9 @@ describe('parks', () => {
   });
 });
 
-it('a match saved before parks were added carries on at Hyde Park', () => {
+it('matches saved before parks and seasons were added can carry on', () => {
   const store = (data: unknown) => ({ getItem: () => JSON.stringify({ version: 1, data }), setItem: () => {} });
-  expect(read('match', store({ half: 0, inning: 2 }))).toEqual({ half: 0, inning: 2, venue: 'hyde-park' });
+  expect(read('match', store({ half: 0, inning: 2 }))).toEqual({ half: 0, inning: 2, venue: 'hyde-park', ground: 'green' });
   expect(read('lineup', store({ id: 'basemakers' }))).toEqual({ id: 'basemakers' });
   expect(read('difficulty', store('league'))).toBe('league');
 });

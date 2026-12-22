@@ -36,10 +36,10 @@ export class App {
     screen.querySelector<HTMLElement>('.go')?.focus({ preventScroll: true });
   }
   /** Goes to a park. Shows a short message if it is not painted yet. */
-  async atPark(venue: string, then: () => void) {
+  async atPark(venue: string, ground: string | undefined, then: () => void) {
     const name = PARKS.find((p) => p.id === venue)!.name;
     this.open(walkScreen(name));
-    await this.scene.setPark(venue);
+    await this.scene.setPark(venue, ground);
     this.close();
     then();
   }

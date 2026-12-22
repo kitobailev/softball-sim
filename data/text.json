@@ -74,6 +74,19 @@
   },
   "bases": ["Home", "1st", "2nd", "3rd", "Home"],
   "risk": { "safe": "Safe", "close": "Close", "risky": "Risky" },
+  "season": {
+    "competitions": { "friendly": "Friendly", "league": "League", "cup": "Cup", "plate": "Plate", "shield": "Shield", "bluestepCup": "Second chance" },
+    "competitionsNote": "Second chance is a placeholder name, so that no sponsor is named.",
+    "rounds": { "last16": "Last 16", "quarterFinal": "Quarters", "semiFinal": "Semis", "final": "Final" },
+    "outIn": { "last16": "the last 16", "quarterFinal": "the quarter-finals", "semiFinal": "the semi-finals", "final": "the final" },
+    "ground": { "green": "Green and soft", "patchy": "Getting patchy", "tundra": "The Tundra", "grass": "Grass", "clay": "Clay" },
+    "groundArrives": { "patchy": "Hyde Park is going brown. The ball will run a bit.", "tundra": "The Tundra has arrived. Everything runs, nothing is soft." },
+    "rest": "Feet up this week.",
+    "draw": "Eight leagues of six. First and second go to the Cup, third and fourth to the Plate, fifth and sixth to the Shield.",
+    "out": "No match for us this week. There is still a trophy to follow.",
+    "notDrawn": "Drawn once the league is finished.",
+    "around": "Around the parks"
+  },
   "keyMoment": {
     "loaded": ["Bases loaded", "You're in the field"],
     "twoOut": ["Two out, runners on", "You're in the field"],
