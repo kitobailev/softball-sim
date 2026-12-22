@@ -14,6 +14,7 @@ export interface BattedBall {
   /** Degrees from straight ahead. Negative is towards left field. */
   spray: number;
   height: number;
+  bunted?: boolean;
 }
 
 export function timingWindow(contact: number) {
@@ -59,5 +60,6 @@ export function bunt(pitch: Pitch, aim: Aim, skills: Skills, rng: Rng): BattedBa
     launch: b.launchBase + (pitch.h - aim.h) * b.launchPerFoot + rng.gauss(b.launchNoise),
     spray: (aim.x - pitch.x) * b.sprayPerFoot + rng.gauss(b.sprayNoise),
     height: pitch.h,
+    bunted: true,
   };
 }

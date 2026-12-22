@@ -1,0 +1,88 @@
+import squad from '../../data/basemakers.json';
+import names from '../../data/names.json';
+import skillData from '../../data/skills.json';
+import teams from '../../data/teams.json';
+import { matchTuning, POSITIONS, type Player, type Position, type Skills } from './config';
+import { createRng } from './rng';
+
+export interface Substitution {
+  afterInnings: number;
+  on: string;
+  off: string;
+}
+export interface TeamSheet {
+  id: string;
+  name: string;
+  players: Record<string, Player>;
+  batting: string[];
+  fielding: Record<Position, string>;
+  bench: string[];
+  planned: Substitution[];
+}
+
+const teamName = (id: string) => teams.teams.find((t) => t.id === id)!.name;
+
+export function basemakers(): TeamSheet {
+  const available = squad.players.filter((p) => p.agreedToAppear === true);
+  const { batting, fielding, plannedSubstitutions } = squad.defaultLineup;
+  return {
+    id: squad.teamId,
+    name: teamName(squad.teamId),
+    players: Object.fromEntries(available.map((p) => [p.id, { id: p.id, name: p.name, skills: { ...p.skills } }])),
+    batting: [...batting],
+    fielding: { ...fielding },
+    bench: available.map((p) => p.id).filter((id) => !batting.includes(id)),
+    planned: plannedSubstitutions.map(({ afterInnings, on, off }) => ({ afterInnings, on, off })),
+  };
+}
+
+/** A made-up team as good as the real one's record. The same team always gets the same players. */
+export function opposition(id: string): TeamSheet {
+  const team = teams.teams.find((t) => t.id === id)!;
+  const rng = createRng([...id].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0), 7));
+  const pool = [...names.first];
+  const total = matchTuning.opponentSkillTotal.base + matchTuning.opponentSkillTotal.perStrength * team.strength;
+  const list = POSITIONS.map((pos, i): Player => {
+    const name = pool.splice(Math.floor(rng.next() * pool.length), 1)[0];
+    const skills = Object.fromEntries(skillData.skills.map((s) => [s.id, skillData.startingMin])) as unknown as Skills;
+    const keys = Object.keys(skills) as (keyof Skills)[];
+    if (pos === 'P') skills.pitching = 6;
+    for (let left = total - keys.reduce((sum, k) => sum + skills[k], 0); left > 0; ) {
+      const k = keys[Math.floor(rng.next() * keys.length)];
+      if (skills[k] < skillData.startingMax) {
+        skills[k]++;
+        left--;
+      }
+    }
+    return { id: `${id}-${i + 1}`, name, skills };
+  });
+  return {
+    id,
+    name: team.name,
+    players: Object.fromEntries(list.map((p) => [p.id, p])),
+    batting: list.map((p) => p.id).sort(() => rng.next() - 0.5),
+    fielding: Object.fromEntries(POSITIONS.map((pos, i) => [pos, list[i].id])) as Record<Position, string>,
+    bench: [],
+    planned: [],
+  };
+}
+
+/** Brings someone on. They take the same batting slot and fielding position. */
+export function substitute(team: TeamSheet, on: string, off: string) {
+  const slot = team.batting.indexOf(off);
+  const seat = team.bench.indexOf(on);
+  if (slot < 0 || seat < 0) throw new Error(`Cannot bring ${on} on for ${off}`);
+  team.batting[slot] = on;
+  team.bench[seat] = off;
+  for (const pos of POSITIONS) if (team.fielding[pos] === off) team.fielding[pos] = on;
+}
+export function swapBatting(team: TeamSheet, a: string, b: string) {
+  team.batting = team.batting.map((id) => (id === a ? b : id === b ? a : id));
+}
+export function swapFielding(team: TeamSheet, a: string, b: string) {
+  for (const pos of POSITIONS) {
+    const id = team.fielding[pos];
+    team.fielding[pos] = id === a ? b : id === b ? a : id;
+  }
+}
+export const positionOf = (team: TeamSheet, id: string) => POSITIONS.find((pos) => team.fielding[pos] === id);

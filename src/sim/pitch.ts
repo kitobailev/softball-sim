@@ -43,7 +43,7 @@ export function makePitch(x: number, h: number, apex: number, startX = 0, pitchi
   return { x, h, apex, startX, duration, readAt, strike: isStrike(x, h, apex) };
 }
 
-export function throwPitch(pitching: number, rng: Rng): Pitch {
+export function throwPitch(pitching: number, rng: Rng, chosenApex?: number): Pitch {
   const p = tuning.pitch;
   const z = tuning.strikeZone;
   const edge = bySkill(p.skill.edgeBias, pitching);
@@ -58,7 +58,9 @@ export function throwPitch(pitching: number, rng: Rng): Pitch {
   const halfH = (z.shoulder - z.knee) / 2;
   const x = reach() * z.halfWidth + rng.gauss(error * 0.7);
   const h = clamp(midH + reach() * halfH + rng.gauss(error), 0.3, 5.5);
-  const apex = clamp(rng.range(p.apexRange[0], p.apexRange[1]) + rng.gauss(bySkill(p.skill.arcError, pitching)), 5.6, 14);
+  const wanted = chosenApex ?? rng.range(p.apexRange[0], p.apexRange[1]);
+  const arcError = bySkill(chosenApex === undefined ? p.skill.arcError : p.meter.error, pitching);
+  const apex = clamp(wanted + rng.gauss(arcError), 5.6, 14);
   return makePitch(x, h, apex, rng.range(-0.5, 0.5), pitching);
 }
 

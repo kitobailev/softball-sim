@@ -3,10 +3,10 @@ import { AtBat } from '../src/sim/atBat';
 import { rules, tuning } from '../src/sim/config';
 import { bunt, swing } from '../src/sim/contact';
 import { applyCall } from '../src/sim/count';
-import { isFair, isFairBall } from '../src/sim/fielding';
+import { isFair, isFairBall } from '../src/sim/ballPath';
 import { isStrike, makePitch, pitchPosition } from '../src/sim/pitch';
 import { createRng } from '../src/sim/rng';
-import { average, simulate } from './bot';
+import { average, simulate } from './helpers';
 
 const at = (balls: number, strikes: number) => ({ balls, strikes });
 
@@ -83,8 +83,7 @@ describe('contact', () => {
   it('makes a foul bunt with two strikes an out', () => {
     // Find a seed whose bunt goes foul, then replay it with two strikes.
     for (let seed = 0; seed < 500; seed++) {
-      const ab = new AtBat(average, 5, seed);
-      ab.count = at(0, 2);
+      const ab = new AtBat(average, 5, createRng(seed), at(0, 2));
       const pitch = ab.nextPitch();
       const out = ab.respond({ type: 'bunt', aim: { x: pitch.x + 0.9, h: pitch.h } });
       if (out.call !== 'foul') continue;
@@ -95,10 +94,10 @@ describe('contact', () => {
   });
   it('replays exactly from the same seed', () => {
     const play = () => {
-      const ab = new AtBat(average, 5, 42);
+      const ab = new AtBat(average, 5, createRng(42));
       const pitch = ab.nextPitch();
-      const { path: _path, play: p2, ...rest } = ab.respond({ type: 'swing', tapTime: pitch.duration - 0.05, aim: { x: pitch.x, h: pitch.h } });
-      return { pitch, rest, result: p2?.result, spot: p2?.spot };
+      const { path: _path, ...rest } = ab.respond({ type: 'swing', tapTime: pitch.duration - 0.05, aim: { x: pitch.x, h: pitch.h } });
+      return { pitch, rest };
     };
     expect(play()).toEqual(play());
   });
@@ -121,7 +120,7 @@ describe('skills make a visible difference', () => {
   it('swinging beats never swinging, even against a wild pitcher', () => {
     let walks = 0;
     for (let i = 0; i < 2000; i++) {
-      const ab = new AtBat(average, 3, i);
+      const ab = new AtBat(average, 3, createRng(i));
       while (!ab.result) {
         ab.nextPitch();
         ab.respond({ type: 'leave' });
@@ -132,6 +131,10 @@ describe('skills make a visible difference', () => {
   });
   it('Pitching keeps batters off base', () => {
     expect(simulate({}, 9).onBase).toBeLessThan(simulate({}, 3).onBase - 0.05);
+  });
+  it('bunting is useful but not better than hitting', () => {
+    expect(simulate({}, 5, 4000, true).onBase).toBeLessThan(simulate({}, 5).onBase - 0.05);
+    expect(simulate({}, 5, 4000, true).onBase).toBeGreaterThan(0.3);
   });
   it('Speed beats out more bunts', () => {
     expect(simulate({ speed: 8 }, 5, 4000, true).hits).toBeGreaterThan(simulate({ speed: 4 }, 5, 4000, true).hits + 0.05);
