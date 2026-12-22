@@ -154,6 +154,7 @@ export function drawPerson(b: Brush, x: number, y: number, s: number, pose: Pose
     const shoulder: Pt = [neck[0] + off, neck[1] - 0.38];
     limb(skin, elbow, 0.21, hand, 0.15);
     limb(kit.sleeves, shoulder, 0.36 * wide, part(shoulder, elbow, 0.95), 0.28);
+    if (fine > 11) for (const t of [0.72, 0.88]) limb(kit.shoulders, part(shoulder, elbow, t), 0.3, part(shoulder, elbow, t + 0.03), 0.295);
   };
   const w = side ? 0.12 : 0.78 * wide;
   leg(pose.legs[0], side ? 0.05 : 0.36);
@@ -166,6 +167,9 @@ export function drawPerson(b: Brush, x: number, y: number, s: number, pose: Pose
   const yoke = ramp(kit.shoulders);
   const shirt: Pattern = (u, v, tone) => {
     if (v < 0.17 + (1 - Math.abs(u)) * 0.05) return yoke[tone];
+    // Navy sides, and stripes round the hem
+    if (fine >= 11 && v > 0.8) return v > 0.93 ? ramp(kit.sleeves)[tone] : v > 0.87 ? null : yoke[tone];
+    if (fine >= 11 && Math.abs(u) > 0.86) return yoke[tone];
     if (fine < 11 || kit.pinstripe === kit.body) return null;
     return Math.abs((((Math.asin(u) * 4.6 + 50) % 1) + 1) % 1 - 0.5) < 0.1 ? stripe : null;
   };
@@ -177,7 +181,7 @@ export function drawPerson(b: Brush, x: number, y: number, s: number, pose: Pose
     [hip[0] - waist * wide, hip[1] - 0.1], [part(neck, hip, 0.5)[0] - (chest - 0.1) * wide, part(neck, hip, 0.5)[1]], [neck[0] - chest * wide, neck[1] - 0.2],
   ];
   b.shape(ramp(kit.body), corners.map(at), shirt);
-  if (fine > 9) limb('#23263A', [hip[0] - waist * wide + 0.1, hip[1] - 0.05], 0.1, [hip[0] + waist * wide - 0.1, hip[1] - 0.05], 0.1);
+  if (fine > 9 && fine < 11) limb('#23263A', [hip[0] - waist * wide + 0.1, hip[1] - 0.05], 0.1, [hip[0] + waist * wide - 0.1, hip[1] - 0.05], 0.1);
 
   if (pose.bat) {
     const hands = pose.arms[1][1];

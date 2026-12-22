@@ -95,6 +95,11 @@ for (const n of names.first) check(!everyone.some((p) => p.name.split(' ')[0] ==
 const venue = venues.venues.find((v) => v.id === atBat.venue);
 check(venue?.groundStages?.some((g) => g.id === atBat.groundStage), 'At bat uses an unknown venue or ground stage');
 for (const v of venues.venues.filter((v) => v.type === 'match')) check(v.art && v.groundStages?.every((g) => g.groundBallSpeed > 0 && g.bare >= 0 && g.bare <= 1), `${v.name} needs art and a ground`);
+const FEATURES = readFileSync(new URL('../src/ui/art/parks.ts', import.meta.url), 'utf8');
+for (const v of venues.venues.filter((v) => v.type === 'match' && v.art)) {
+  check(v.art.belt > 0 && v.art.trees?.length > 0 && v.art.trees.every((t) => t.height > 0 && t.width > 0 && t.at >= -0.1 && t.at <= 1.1), `${v.name} has a tree that cannot be drawn`);
+  for (const f of v.art.features) check(new RegExp(`^  ${f.type}: \\['(back|mid|front|frame)'`, 'm').test(FEATURES), `${v.name} has a feature that cannot be drawn: ${f.type}`);
+}
 const looks = load('looks');
 for (const p of everyone) if (p.look) {
   check(!p.look.skin || looks.skin[p.look.skin], `${p.name} has an unknown skin colour`);

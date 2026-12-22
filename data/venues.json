@@ -92,21 +92,21 @@
           "#3A4A2A",
           "#8A8540"
         ],
-        "treeShape": "round",
         "diamond": "worn",
         "safetyPlate": "#E8762C",
         "features": [
+          {
+            "type": "mansions"
+          },
+          {
+            "type": "pavilion",
+            "at": 0.655
+          },
           {
             "type": "shadeTree",
             "x": -150,
             "y": 215,
             "height": 78
-          },
-          {
-            "type": "shadeTree",
-            "x": 128,
-            "y": 250,
-            "height": 88
           },
           {
             "type": "shadeTree",
@@ -124,7 +124,45 @@
             "type": "frame",
             "side": "right"
           }
-        ]
+        ],
+        "trees": [
+          {
+            "at": 0.02,
+            "height": 46,
+            "width": 52
+          },
+          {
+            "at": 0.13,
+            "height": 34,
+            "width": 40
+          },
+          {
+            "at": 0.42,
+            "height": 31,
+            "width": 34
+          },
+          {
+            "at": 0.505,
+            "height": 26,
+            "width": 28
+          },
+          {
+            "at": 0.8,
+            "height": 33,
+            "width": 38
+          },
+          {
+            "at": 0.89,
+            "height": 42,
+            "width": 46
+          },
+          {
+            "at": 0.99,
+            "height": 50,
+            "width": 54
+          }
+        ],
+        "belt": 16
       }
     },
     {
@@ -238,12 +276,11 @@
           "#44562F",
           "#9B8C3F"
         ],
-        "treeShape": "round",
         "diamond": "worn",
         "features": [
           {
             "type": "tower",
-            "at": 0.85
+            "at": 0.84
           },
           {
             "type": "memorial",
@@ -256,7 +293,50 @@
             "type": "frame",
             "side": "both"
           }
-        ]
+        ],
+        "trees": [
+          {
+            "at": 0,
+            "height": 48,
+            "width": 56
+          },
+          {
+            "at": 0.09,
+            "height": 38,
+            "width": 44
+          },
+          {
+            "at": 0.2,
+            "height": 42,
+            "width": 50
+          },
+          {
+            "at": 0.265,
+            "height": 33,
+            "width": 36
+          },
+          {
+            "at": 0.41,
+            "height": 37,
+            "width": 44
+          },
+          {
+            "at": 0.47,
+            "height": 30,
+            "width": 34
+          },
+          {
+            "at": 0.93,
+            "height": 34,
+            "width": 40
+          },
+          {
+            "at": 1.01,
+            "height": 48,
+            "width": 54
+          }
+        ],
+        "belt": 21
       }
     },
     {
@@ -272,7 +352,7 @@
         "dirt mound",
         "chalk lines",
         "backstop with tall netting",
-        "red and blue gazebos",
+        "pink and blue gazebos",
         "green railings",
         "poplars and gabled brick houses",
         "seated crowd",
@@ -307,34 +387,13 @@
         }
       ],
       "art": {
-        "sky": [
-          "#4F6A95",
-          "#6480A8",
-          "#7995B7",
-          "#9FB0C6",
-          "#C7D1DB",
-          "#EBCFB4",
-          "#F6B98A"
-        ],
+        "sky": ["#3A5F9C", "#4F78B2", "#6C93C4", "#94AFD0", "#C2CEDC", "#EBD3B8", "#F8C795"],
         "sun": {
-          "x": 0.2,
-          "up": 6
+          "x": 0.26,
+          "up": 12
         },
-        "grass": [
-          "#33352A",
-          "#454430",
-          "#585037",
-          "#6B6240",
-          "#81744A",
-          "#A08C58",
-          "#C9AC72"
-        ],
-        "dirt": [
-          "#74452F",
-          "#965A3D",
-          "#B67752",
-          "#D79A70"
-        ],
+        "grass": ["#33331F", "#4A472A", "#665F37", "#857A45", "#A5945A", "#C4AE6E", "#E2CD8E"],
+        "dirt": ["#7A5441", "#9C7258", "#BE9474", "#DDB994"],
         "treesFar": [
           "#33453C",
           "#425443",
@@ -353,11 +412,19 @@
           "#44562F",
           "#9B8C3F"
         ],
-        "treeShape": "poplar",
         "diamond": "clay",
         "features": [
           {
-            "type": "houses"
+            "type": "flats",
+            "at": 0.86
+          },
+          {
+            "type": "houses",
+            "at": 0.86
+          },
+          {
+            "type": "bus",
+            "at": 0.57
           },
           {
             "type": "railings",
@@ -365,11 +432,9 @@
           },
           {
             "type": "gazebos",
-            "colors": [
-              "#C5393A",
-              "#2F5FA8"
-            ]
+            "colors": ["#D8476A", "#3E8CC4"]
           },
+          { "type": "poleNets", "at": 0.63 },
           {
             "type": "crowd"
           },
@@ -379,7 +444,84 @@
           {
             "type": "netting"
           }
-        ]
+        ],
+        "trees": [
+          {
+            "at": 0.03,
+            "height": 40,
+            "width": 42
+          },
+          {
+            "at": 0.12,
+            "height": 50,
+            "width": 13,
+            "poplar": true
+          },
+          {
+            "at": 0.155,
+            "height": 43,
+            "width": 11,
+            "poplar": true
+          },
+          {
+            "at": 0.36,
+            "height": 30,
+            "width": 34
+          },
+          {
+            "at": 0.46,
+            "height": 46,
+            "width": 12,
+            "poplar": true
+          },
+          {
+            "at": 0.49,
+            "height": 52,
+            "width": 13,
+            "poplar": true
+          },
+          {
+            "at": 0.523,
+            "height": 44,
+            "width": 11,
+            "poplar": true
+          },
+          {
+            "at": 0.7,
+            "height": 28,
+            "width": 32
+          },
+          {
+            "at": 0.79,
+            "height": 48,
+            "width": 12,
+            "poplar": true
+          },
+          {
+            "at": 0.822,
+            "height": 54,
+            "width": 13,
+            "poplar": true
+          },
+          {
+            "at": 0.856,
+            "height": 47,
+            "width": 12,
+            "poplar": true
+          },
+          {
+            "at": 0.888,
+            "height": 51,
+            "width": 12,
+            "poplar": true
+          },
+          {
+            "at": 0.97,
+            "height": 36,
+            "width": 40
+          }
+        ],
+        "belt": 9
       }
     },
     {
@@ -402,19 +544,32 @@
           "#6477A3",
           "#9490AE",
           "#CBA6A2",
-          "#F0C48E"
+          "#F0C48E",
+          "#FFE3A6"
         ],
-        "stone": "#EFE6D2",
+        "stone": "#EDE6D6",
         "shade": "#B9A992",
         "cat": "#1D1C26",
         "stripes": [
-          "#C5393A",
-          "#2F6FA8",
-          "#3C8C5A",
+          "#B8433F",
+          "#4A66B8",
+          "#4C8A4E",
           "#E0AE3C"
         ],
         "pavement": "#8D8A8C",
-        "glow": "#FFD98A"
+        "glow": "#FFD98A",
+        "sun": {
+          "x": 0.8,
+          "up": 10
+        },
+        "leaves": [
+          "#22332D",
+          "#33492F",
+          "#567038",
+          "#B9A452"
+        ],
+        "bays": "#4B4C58",
+        "blue": "#6E8FE0"
       }
     },
     {
@@ -436,15 +591,15 @@
       "featuresConfirmed": false,
       "art": {
         "sky": [
-          "#2F3B66",
-          "#4A5583",
-          "#7B729A",
-          "#B98C98",
-          "#E8AE86"
+          "#3B4A7A",
+          "#566593",
+          "#8580A4",
+          "#C49A9C",
+          "#EDB98A",
+          "#FFE0A0"
         ],
-        "front": "#1E9A4B",
-        "frontDark": "#126B36",
-        "brick": "#8E4A3A",
+        "front": "#17624A",
+        "brick": "#B08A54",
         "gold": "#F2C75C",
         "glow": "#FFCF7A",
         "pavement": "#5F5C68",
@@ -454,6 +609,23 @@
           "#F2F2EC",
           "#3C8C5A",
           "#E0AE3C"
+        ],
+        "sun": {
+          "x": 0.62,
+          "up": 30
+        },
+        "leaves": [
+          "#1B2A28",
+          "#2C402E",
+          "#48602F",
+          "#A8953F"
+        ],
+        "flowers": [
+          "#E0457E",
+          "#F06C9B",
+          "#D93A5C",
+          "#F7A6C0",
+          "#C23A78"
         ]
       }
     }
