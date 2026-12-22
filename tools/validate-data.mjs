@@ -1,0 +1,84 @@
+// Checks that everything in data/ is consistent. Run: node tools/validate-data.mjs
+import { readFileSync } from 'node:fs';
+const load = (n) => JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url), 'utf8'));
+const [rules, teams, squad, skills, venues, calendar, events, history, reports, vibes] =
+  ['rules', 'teams', 'basemakers', 'skills', 'venues', 'calendar', 'events', 'history', 'report-formats', 'vibes'].map(load);
+const errors = [];
+const check = (ok, msg) => { if (!ok) errors.push(msg); };
+const unique = (list, what) => check(new Set(list).size === list.length, `Duplicate ${what}`);
+
+// Teams
+const teamIds = teams.teams.map((t) => t.id);
+unique(teamIds, 'team id');
+check(teams.teams.length === rules.season.leagues * rules.season.teamsPerLeague, 'Wrong number of teams');
+for (let l = 1; l <= rules.season.leagues; l++) {
+  const finishes = teams.teams.filter((t) => t.league === l).map((t) => t.record2026.finish).sort();
+  check(finishes.join() === '1,2,3,4,5,6', `League ${l} finishes are wrong`);
+}
+let scored = 0, conceded = 0;
+for (const t of teams.teams) {
+  const r = t.record2026;
+  scored += r.runsFor; conceded += r.runsAgainst;
+  check(r.won + r.drawn + r.lost === r.played, `${t.name}: results do not add up`);
+  check(r.points === r.won * rules.season.points.win + r.drawn * rules.season.points.draw, `${t.name}: points are wrong`);
+  check(t.strength >= 1 && t.strength <= 10, `${t.name}: strength out of range`);
+}
+check(scored === conceded, 'Runs scored and conceded do not match');
+
+// Players
+const skillIds = skills.skills.map((s) => s.id);
+const playerIds = squad.players.map((p) => p.id);
+const everyone = [...squad.players, ...squad.legends];
+unique(everyone.map((p) => p.id), 'player or legend id');
+for (const p of everyone) {
+  check(Object.keys(p.skills).sort().join() === [...skillIds].sort().join(), `${p.name}: skill list is wrong`);
+  const v = Object.values(p.skills);
+  if (p.ignoresSkillTotal) check(v.every((n) => n === skills.max), `${p.name}: should have the maximum in every skill`);
+  check(p.ignoresSkillTotal || v.reduce((a, b) => a + b, 0) === skills.startingTotal, `${p.name}: skills must total ${skills.startingTotal}`);
+  check(p.ignoresSkillTotal || v.every((n) => Number.isInteger(n) && n >= skills.startingMin && n <= skills.startingMax), `${p.name}: a skill is outside ${skills.startingMin}-${skills.startingMax}`);
+  check(p.positions.every((x) => x in rules.positions), `${p.name}: unknown position`);
+  check(p.trait?.name && p.trait?.effect, `${p.name}: trait is incomplete`);
+}
+check(squad.legends.some((l) => l.id === squad.legendRules.secretCode.legend), 'Secret code points to an unknown legend');
+for (const l of squad.legends) check(l.unlock in squad.legendRules.unlocks, `${l.name}: unknown unlock`);
+for (const [name, lineup] of [['Default', squad.defaultLineup], ['Cup final', squad.cupFinal2026Lineup]]) {
+const { fielding, batting } = lineup;
+check(Object.keys(fielding).sort().join() === Object.keys(rules.positions).sort().join(), `${name} line-up does not fill every position`);
+check([...Object.values(fielding)].sort().join() === [...batting].sort().join(), `Fielders and batters differ in the ${name} line-up`);
+batting.forEach((id) => check(playerIds.includes(id), `Unknown player in line-up: ${id}`));
+for (const s of lineup.plannedSubstitutions ?? []) check(playerIds.includes(s.on) && !batting.includes(s.on) && fielding[s.position] === s.off, `${name} line-up has a bad substitution`);
+}
+
+// Knockouts: every first and second place appears once, and the real 2026 Cup run fits the bracket
+const seeds = rules.knockouts.cupLast16.flat();
+unique(seeds, 'Cup seed');
+check(seeds.length === 16 && seeds.every((s) => /^[1-8]-[12]$/.test(s)), 'Cup bracket is wrong');
+const byId = Object.fromEntries(teams.teams.map((t) => [t.id, t]));
+const slot = (id) => seeds.indexOf(`${byId[id].league}-${byId[id].record2026.finish}`);
+const me = slot('basemakers');
+['last16', 'quarterFinal', 'semiFinal', 'final'].forEach((stage, i) => {
+  const opp = slot(history.results2026.find((r) => r.stage === stage).opponent);
+  check(opp >= 0 && me >> (i + 1) === opp >> (i + 1) && me >> i !== opp >> i, `Bracket does not fit the real ${stage}`);
+});
+
+// Everything else
+const stages = calendar.weeks.map((w) => w.stage);
+for (const s of [...rules.knockouts.rounds, 'round1', 'round5']) check(stages.includes(s), `Calendar has no ${s}`);
+check(calendar.weeks.every((w, i, a) => i === 0 || a[i - 1].date < w.date), 'Calendar is out of order');
+unique(events.events.map((e) => e.id), 'event id');
+unique(reports.formats.map((f) => f.id), 'report format id');
+unique(venues.venues.map((v) => v.id), 'venue id');
+check(vibes.start >= vibes.min && vibes.start <= vibes.max, 'Vibes start is out of range');
+for (const r of history.results2026) check(teamIds.includes(r.opponent), `Unknown opponent: ${r.opponent}`);
+for (const m of history.leagueMvps) check(everyone.some((p) => p.id === m.player), `Unknown league MVP: ${m.player}`);
+for (const m of history.mvps2026) check(playerIds.includes(m.player), `Unknown MVP: ${m.player}`);
+for (const [id, runs] of Object.entries(history.cupFinal2026ByInnings)) {
+  const f = history.results2026.find((r) => r.stage === 'final');
+  check(runs.reduce((a, b) => a + b, 0) === (id === 'basemakers' ? f.for : f.against), `Final innings do not add up for ${id}`);
+}
+const hex = JSON.stringify([venues, squad.kit]).match(/"#[^"]*"/g) ?? [];
+check(hex.every((c) => /^"#[0-9A-F]{6}"$/.test(c)), 'A colour is not a valid hex code');
+
+if (errors.length) { console.error(`${errors.length} problem(s):\n- ${errors.join('\n- ')}`); process.exit(1); }
+const waiting = everyone.filter((p) => p.agreedToAppear === null).length;
+console.log(`Data is consistent: ${teamIds.length} teams, ${playerIds.length} players, ${squad.legends.length} legends. Still to ask about appearing: ${waiting}.`);

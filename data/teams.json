@@ -1,0 +1,777 @@
+{
+  "season": 2026,
+  "strengthNote": "5.5 + run difference per match / 5, rounded, limited to 1-10.",
+  "rosterNote": "Generate fictional players for every team except the Basemakers. No charity logos.",
+  "teams": [
+    {
+      "id": "mighty-cruks",
+      "name": "Mighty CRUK's",
+      "league": 1,
+      "record2026": {
+        "finish": 1,
+        "played": 5,
+        "won": 4,
+        "drawn": 1,
+        "lost": 0,
+        "runsFor": 80,
+        "runsAgainst": 41,
+        "points": 13
+      },
+      "strength": 7
+    },
+    {
+      "id": "the-crabs",
+      "name": "The Crabs",
+      "league": 1,
+      "record2026": {
+        "finish": 2,
+        "played": 5,
+        "won": 4,
+        "drawn": 0,
+        "lost": 1,
+        "runsFor": 86,
+        "runsAgainst": 54,
+        "points": 12
+      },
+      "strength": 7
+    },
+    {
+      "id": "sloths-and-centipedes",
+      "name": "Sloths and Centipedes",
+      "league": 1,
+      "record2026": {
+        "finish": 3,
+        "played": 5,
+        "won": 3,
+        "drawn": 0,
+        "lost": 2,
+        "runsFor": 73,
+        "runsAgainst": 60,
+        "points": 9
+      },
+      "strength": 6
+    },
+    {
+      "id": "wombatters",
+      "name": "Wombatters",
+      "league": 1,
+      "record2026": {
+        "finish": 4,
+        "played": 5,
+        "won": 1,
+        "drawn": 1,
+        "lost": 3,
+        "runsFor": 41,
+        "runsAgainst": 68,
+        "points": 4
+      },
+      "strength": 4
+    },
+    {
+      "id": "ams-cobras",
+      "name": "AMS Cobras",
+      "league": 1,
+      "record2026": {
+        "finish": 5,
+        "played": 5,
+        "won": 1,
+        "drawn": 0,
+        "lost": 4,
+        "runsFor": 70,
+        "runsAgainst": 72,
+        "points": 3
+      },
+      "strength": 5
+    },
+    {
+      "id": "the-bearos",
+      "name": "The BearOs",
+      "league": 1,
+      "record2026": {
+        "finish": 6,
+        "played": 5,
+        "won": 0,
+        "drawn": 2,
+        "lost": 3,
+        "runsFor": 41,
+        "runsAgainst": 96,
+        "points": 2
+      },
+      "strength": 3
+    },
+    {
+      "id": "age-against-the-machine",
+      "name": "Age Against the Machine",
+      "league": 2,
+      "record2026": {
+        "finish": 1,
+        "played": 5,
+        "won": 5,
+        "drawn": 0,
+        "lost": 0,
+        "runsFor": 71,
+        "runsAgainst": 23,
+        "points": 15
+      },
+      "strength": 7
+    },
+    {
+      "id": "st-sluggers",
+      "name": "St Sluggers",
+      "league": 2,
+      "record2026": {
+        "finish": 2,
+        "played": 5,
+        "won": 4,
+        "drawn": 0,
+        "lost": 1,
+        "runsFor": 100,
+        "runsAgainst": 57,
+        "points": 12
+      },
+      "strength": 7
+    },
+    {
+      "id": "hits-creek",
+      "name": "Hits Creek",
+      "league": 2,
+      "record2026": {
+        "finish": 3,
+        "played": 5,
+        "won": 3,
+        "drawn": 0,
+        "lost": 2,
+        "runsFor": 47,
+        "runsAgainst": 43,
+        "points": 9
+      },
+      "strength": 6
+    },
+    {
+      "id": "foodfighters",
+      "name": "Foodfighters",
+      "league": 2,
+      "record2026": {
+        "finish": 4,
+        "played": 5,
+        "won": 2,
+        "drawn": 0,
+        "lost": 3,
+        "runsFor": 63,
+        "runsAgainst": 68,
+        "points": 6
+      },
+      "strength": 5
+    },
+    {
+      "id": "fairtrade-tea-rexes",
+      "name": "Fairtrade Tea-Rexes",
+      "league": 2,
+      "record2026": {
+        "finish": 5,
+        "played": 4,
+        "won": 0,
+        "drawn": 0,
+        "lost": 4,
+        "runsFor": 17,
+        "runsAgainst": 67,
+        "points": 0
+      },
+      "strength": 3
+    },
+    {
+      "id": "msf-manta-rays",
+      "name": "MSF Manta Rays",
+      "league": 2,
+      "record2026": {
+        "finish": 6,
+        "played": 4,
+        "won": 0,
+        "drawn": 0,
+        "lost": 4,
+        "runsFor": 0,
+        "runsAgainst": 40,
+        "points": 0
+      },
+      "strength": 5,
+      "note": "Record looks like four 10-0 walkovers, so strength is set to average."
+    },
+    {
+      "id": "ssafa-the-tins",
+      "name": "SSAFA & The Tins",
+      "league": 3,
+      "record2026": {
+        "finish": 1,
+        "played": 5,
+        "won": 5,
+        "drawn": 0,
+        "lost": 0,
+        "runsFor": 112,
+        "runsAgainst": 72,
+        "points": 15
+      },
+      "strength": 7
+    },
+    {
+      "id": "the-allsorts",
+      "name": "The Allsorts",
+      "league": 3,
+      "record2026": {
+        "finish": 2,
+        "played": 5,
+        "won": 4,
+        "drawn": 0,
+        "lost": 1,
+        "runsFor": 128,
+        "runsAgainst": 59,
+        "points": 12
+      },
+      "strength": 8
+    },
+    {
+      "id": "the-rebel-mammoths",
+      "name": "The Rebel Mammoths",
+      "league": 3,
+      "record2026": {
+        "finish": 3,
+        "played": 5,
+        "won": 2,
+        "drawn": 1,
+        "lost": 2,
+        "runsFor": 75,
+        "runsAgainst": 103,
+        "points": 7
+      },
+      "strength": 4
+    },
+    {
+      "id": "triple-threat",
+      "name": "Triple Threat",
+      "league": 3,
+      "record2026": {
+        "finish": 4,
+        "played": 5,
+        "won": 2,
+        "drawn": 1,
+        "lost": 2,
+        "runsFor": 129,
+        "runsAgainst": 127,
+        "points": 7
+      },
+      "strength": 6
+    },
+    {
+      "id": "pandamonium",
+      "name": "Pandamonium",
+      "league": 3,
+      "record2026": {
+        "finish": 5,
+        "played": 5,
+        "won": 0,
+        "drawn": 1,
+        "lost": 4,
+        "runsFor": 47,
+        "runsAgainst": 69,
+        "points": 1
+      },
+      "strength": 5
+    },
+    {
+      "id": "throw-and-catch22",
+      "name": "Throw and Catch22",
+      "league": 3,
+      "record2026": {
+        "finish": 6,
+        "played": 5,
+        "won": 0,
+        "drawn": 1,
+        "lost": 4,
+        "runsFor": 36,
+        "runsAgainst": 97,
+        "points": 1
+      },
+      "strength": 3
+    },
+    {
+      "id": "shablamnesty",
+      "name": "Shablamnesty",
+      "league": 4,
+      "record2026": {
+        "finish": 1,
+        "played": 5,
+        "won": 4,
+        "drawn": 0,
+        "lost": 1,
+        "runsFor": 107,
+        "runsAgainst": 76,
+        "points": 12
+      },
+      "strength": 7
+    },
+    {
+      "id": "the-comix",
+      "name": "The Comix",
+      "league": 4,
+      "record2026": {
+        "finish": 2,
+        "played": 5,
+        "won": 4,
+        "drawn": 0,
+        "lost": 1,
+        "runsFor": 163,
+        "runsAgainst": 70,
+        "points": 12
+      },
+      "strength": 9
+    },
+    {
+      "id": "rescue-pitches",
+      "name": "Rescue Pitches",
+      "league": 4,
+      "record2026": {
+        "finish": 3,
+        "played": 5,
+        "won": 3,
+        "drawn": 0,
+        "lost": 2,
+        "runsFor": 86,
+        "runsAgainst": 58,
+        "points": 9
+      },
+      "strength": 7
+    },
+    {
+      "id": "spankies",
+      "name": "Spankies",
+      "league": 4,
+      "record2026": {
+        "finish": 4,
+        "played": 5,
+        "won": 3,
+        "drawn": 0,
+        "lost": 2,
+        "runsFor": 78,
+        "runsAgainst": 80,
+        "points": 9
+      },
+      "strength": 5
+    },
+    {
+      "id": "london-raiders",
+      "name": "London Raiders",
+      "league": 4,
+      "record2026": {
+        "finish": 5,
+        "played": 5,
+        "won": 1,
+        "drawn": 0,
+        "lost": 4,
+        "runsFor": 69,
+        "runsAgainst": 125,
+        "points": 3
+      },
+      "strength": 3
+    },
+    {
+      "id": "team-sally-army",
+      "name": "Team Sally Army",
+      "league": 4,
+      "record2026": {
+        "finish": 6,
+        "played": 5,
+        "won": 0,
+        "drawn": 0,
+        "lost": 5,
+        "runsFor": 25,
+        "runsAgainst": 119,
+        "points": 0
+      },
+      "strength": 2
+    },
+    {
+      "id": "basemakers",
+      "name": "Basemakers",
+      "league": 5,
+      "record2026": {
+        "finish": 1,
+        "played": 5,
+        "won": 5,
+        "drawn": 0,
+        "lost": 0,
+        "runsFor": 137,
+        "runsAgainst": 21,
+        "points": 15
+      },
+      "strength": 10,
+      "featured": true
+    },
+    {
+      "id": "dt-underdogs",
+      "name": "DT Underdogs",
+      "league": 5,
+      "record2026": {
+        "finish": 2,
+        "played": 5,
+        "won": 4,
+        "drawn": 0,
+        "lost": 1,
+        "runsFor": 88,
+        "runsAgainst": 58,
+        "points": 12
+      },
+      "strength": 7
+    },
+    {
+      "id": "the-globetrotters",
+      "name": "The Globetrotters",
+      "league": 5,
+      "record2026": {
+        "finish": 3,
+        "played": 5,
+        "won": 2,
+        "drawn": 0,
+        "lost": 3,
+        "runsFor": 81,
+        "runsAgainst": 78,
+        "points": 6
+      },
+      "strength": 6
+    },
+    {
+      "id": "the-relief-pitchers",
+      "name": "The Relief Pitchers",
+      "league": 5,
+      "record2026": {
+        "finish": 4,
+        "played": 5,
+        "won": 2,
+        "drawn": 0,
+        "lost": 3,
+        "runsFor": 65,
+        "runsAgainst": 113,
+        "points": 6
+      },
+      "strength": 4
+    },
+    {
+      "id": "quit-your-pitching",
+      "name": "Quit your pitching",
+      "league": 5,
+      "record2026": {
+        "finish": 5,
+        "played": 5,
+        "won": 1,
+        "drawn": 0,
+        "lost": 4,
+        "runsFor": 58,
+        "runsAgainst": 95,
+        "points": 3
+      },
+      "strength": 4
+    },
+    {
+      "id": "girlguiding",
+      "name": "Girlguiding",
+      "league": 5,
+      "record2026": {
+        "finish": 6,
+        "played": 5,
+        "won": 1,
+        "drawn": 0,
+        "lost": 4,
+        "runsFor": 14,
+        "runsAgainst": 78,
+        "points": 3
+      },
+      "strength": 3
+    },
+    {
+      "id": "geckos-and-only-st-john",
+      "name": "Geckos and only St John",
+      "league": 6,
+      "record2026": {
+        "finish": 1,
+        "played": 5,
+        "won": 5,
+        "drawn": 0,
+        "lost": 0,
+        "runsFor": 113,
+        "runsAgainst": 53,
+        "points": 15
+      },
+      "strength": 8
+    },
+    {
+      "id": "snapdragons",
+      "name": "Snapdragons",
+      "league": 6,
+      "record2026": {
+        "finish": 2,
+        "played": 5,
+        "won": 3,
+        "drawn": 1,
+        "lost": 1,
+        "runsFor": 59,
+        "runsAgainst": 42,
+        "points": 10
+      },
+      "strength": 6
+    },
+    {
+      "id": "rowntrees-fruit-pistols",
+      "name": "Rowntree's Fruit Pistols",
+      "league": 6,
+      "record2026": {
+        "finish": 3,
+        "played": 5,
+        "won": 3,
+        "drawn": 1,
+        "lost": 1,
+        "runsFor": 68,
+        "runsAgainst": 73,
+        "points": 10
+      },
+      "strength": 5
+    },
+    {
+      "id": "nspcc-narwhals",
+      "name": "NSPCC Narwhals",
+      "league": 6,
+      "record2026": {
+        "finish": 4,
+        "played": 5,
+        "won": 2,
+        "drawn": 0,
+        "lost": 3,
+        "runsFor": 73,
+        "runsAgainst": 78,
+        "points": 6
+      },
+      "strength": 5
+    },
+    {
+      "id": "wellcome-funderbolts",
+      "name": "Wellcome Funderbolts",
+      "league": 6,
+      "record2026": {
+        "finish": 5,
+        "played": 5,
+        "won": 1,
+        "drawn": 0,
+        "lost": 4,
+        "runsFor": 38,
+        "runsAgainst": 57,
+        "points": 3
+      },
+      "strength": 5
+    },
+    {
+      "id": "the-big-softies",
+      "name": "The Big Softies",
+      "league": 6,
+      "record2026": {
+        "finish": 6,
+        "played": 5,
+        "won": 0,
+        "drawn": 0,
+        "lost": 5,
+        "runsFor": 33,
+        "runsAgainst": 81,
+        "points": 0
+      },
+      "strength": 4
+    },
+    {
+      "id": "the-unpreventables",
+      "name": "The Unpreventables",
+      "league": 7,
+      "record2026": {
+        "finish": 1,
+        "played": 5,
+        "won": 4,
+        "drawn": 0,
+        "lost": 1,
+        "runsFor": 67,
+        "runsAgainst": 46,
+        "points": 12
+      },
+      "strength": 6
+    },
+    {
+      "id": "parkinsons-peacocks",
+      "name": "Parkinson's Peacocks",
+      "league": 7,
+      "record2026": {
+        "finish": 2,
+        "played": 5,
+        "won": 4,
+        "drawn": 0,
+        "lost": 1,
+        "runsFor": 97,
+        "runsAgainst": 69,
+        "points": 12
+      },
+      "strength": 7
+    },
+    {
+      "id": "homing-pigeons",
+      "name": "Homing Pigeons",
+      "league": 7,
+      "record2026": {
+        "finish": 3,
+        "played": 5,
+        "won": 3,
+        "drawn": 0,
+        "lost": 2,
+        "runsFor": 115,
+        "runsAgainst": 81,
+        "points": 9
+      },
+      "strength": 7
+    },
+    {
+      "id": "crisis-catastrophes",
+      "name": "Crisis Catastrophes",
+      "league": 7,
+      "record2026": {
+        "finish": 4,
+        "played": 5,
+        "won": 2,
+        "drawn": 0,
+        "lost": 3,
+        "runsFor": 51,
+        "runsAgainst": 66,
+        "points": 6
+      },
+      "strength": 5
+    },
+    {
+      "id": "green-pandas",
+      "name": "Green Pandas",
+      "league": 7,
+      "record2026": {
+        "finish": 5,
+        "played": 5,
+        "won": 2,
+        "drawn": 0,
+        "lost": 3,
+        "runsFor": 63,
+        "runsAgainst": 78,
+        "points": 6
+      },
+      "strength": 5
+    },
+    {
+      "id": "kings-2-be",
+      "name": "King's 2 be",
+      "league": 7,
+      "record2026": {
+        "finish": 6,
+        "played": 5,
+        "won": 0,
+        "drawn": 0,
+        "lost": 5,
+        "runsFor": 29,
+        "runsAgainst": 82,
+        "points": 0
+      },
+      "strength": 3
+    },
+    {
+      "id": "charlies-angels",
+      "name": "Charlie's Angels",
+      "league": 8,
+      "record2026": {
+        "finish": 1,
+        "played": 5,
+        "won": 4,
+        "drawn": 0,
+        "lost": 1,
+        "runsFor": 87,
+        "runsAgainst": 64,
+        "points": 12
+      },
+      "strength": 6
+    },
+    {
+      "id": "cells-angels",
+      "name": "Cells Angels",
+      "league": 8,
+      "record2026": {
+        "finish": 2,
+        "played": 5,
+        "won": 3,
+        "drawn": 1,
+        "lost": 1,
+        "runsFor": 79,
+        "runsAgainst": 65,
+        "points": 10
+      },
+      "strength": 6
+    },
+    {
+      "id": "sparks-of-fury",
+      "name": "Sparks of Fury",
+      "league": 8,
+      "record2026": {
+        "finish": 3,
+        "played": 5,
+        "won": 3,
+        "drawn": 0,
+        "lost": 2,
+        "runsFor": 121,
+        "runsAgainst": 77,
+        "points": 9
+      },
+      "strength": 7
+    },
+    {
+      "id": "goshtriches",
+      "name": "GOSHtriches",
+      "league": 8,
+      "record2026": {
+        "finish": 4,
+        "played": 5,
+        "won": 2,
+        "drawn": 0,
+        "lost": 3,
+        "runsFor": 59,
+        "runsAgainst": 80,
+        "points": 6
+      },
+      "strength": 5
+    },
+    {
+      "id": "water-raiders",
+      "name": "Water Raiders",
+      "league": 8,
+      "record2026": {
+        "finish": 5,
+        "played": 5,
+        "won": 1,
+        "drawn": 1,
+        "lost": 3,
+        "runsFor": 63,
+        "runsAgainst": 83,
+        "points": 4
+      },
+      "strength": 5
+    },
+    {
+      "id": "the-trusty-ducks",
+      "name": "The Trusty Ducks",
+      "league": 8,
+      "record2026": {
+        "finish": 6,
+        "played": 5,
+        "won": 1,
+        "drawn": 0,
+        "lost": 4,
+        "runsFor": 51,
+        "runsAgainst": 91,
+        "points": 3
+      },
+      "strength": 4
+    }
+  ]
+}

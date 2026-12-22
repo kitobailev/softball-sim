@@ -1,0 +1,171 @@
+{
+  "timeOfDay": [
+    "bright evening",
+    "golden hour",
+    "dusk"
+  ],
+  "camera": "Low behind home plate, looking past the batter to the outfield. Portrait.",
+  "venues": [
+    {
+      "id": "regents-park",
+      "name": "Regent's Park",
+      "type": "match",
+      "use": [
+        "friendly",
+        "training"
+      ],
+      "surface": "grass",
+      "features": [
+        "wide flat outfield",
+        "dark treeline",
+        "large shady trees",
+        "bags and bikes as base camp",
+        "white home plate with orange safety plate"
+      ],
+      "mechanics": [
+        "lowSunGlare"
+      ],
+      "palette": {
+        "sky": "#96BBE1",
+        "lateSky": "#8591A1",
+        "sunGlow": "#DCCBA9",
+        "treeline": "#222F2E",
+        "leaves": "#6F6D32",
+        "grass": "#57622D",
+        "goldenGrass": "#493F1D"
+      }
+    },
+    {
+      "id": "hyde-park",
+      "name": "Hyde Park",
+      "type": "match",
+      "use": [
+        "league",
+        "last16",
+        "quarterFinal",
+        "semiFinal"
+      ],
+      "surface": "seasonal",
+      "features": [
+        "old football pitches",
+        "one white goalpost where Arty sits",
+        "avenues of tall trees",
+        "Albert Memorial on the skyline",
+        "tower block above the trees",
+        "other matches alongside",
+        "clipboard on the grass as line-up screen"
+      ],
+      "mechanics": [
+        "tundra",
+        "lowSunGlare"
+      ],
+      "groundStages": [
+        {
+          "id": "green",
+          "name": "Green",
+          "from": "05-01",
+          "groundBallSpeed": 0.85,
+          "bounce": 0.9,
+          "badHopChance": 0,
+          "color": "#6E713C"
+        },
+        {
+          "id": "patchy",
+          "name": "Patchy",
+          "from": "06-15",
+          "groundBallSpeed": 1.0,
+          "bounce": 1.0,
+          "badHopChance": 0.08,
+          "color": "#82692E"
+        },
+        {
+          "id": "tundra",
+          "name": "The Tundra",
+          "from": "07-10",
+          "groundBallSpeed": 1.25,
+          "bounce": 1.25,
+          "badHopChance": 0.04,
+          "dust": true,
+          "color": "#E6B77F"
+        }
+      ],
+      "groundStageNote": "Heat moves the stage on early; a wet spell delays it. Announce the Tundra once a season.",
+      "palette": {
+        "greySky": "#CDD0DF",
+        "sunset": "#FEEFC4",
+        "duskGrass": "#202B1A",
+        "tundraClose": "#968875"
+      }
+    },
+    {
+      "id": "finsbury-park",
+      "name": "Finsbury Park",
+      "type": "match",
+      "use": [
+        "final"
+      ],
+      "surface": "clay",
+      "features": [
+        "clay base paths",
+        "dirt mound",
+        "chalk lines",
+        "backstop with tall netting",
+        "red and blue gazebos",
+        "green railings",
+        "poplars and gabled brick houses",
+        "seated crowd",
+        "umpire in black and white stripes"
+      ],
+      "mechanics": [
+        "crowdPressure",
+        "trueBounce"
+      ],
+      "ending": [
+        "banner photo",
+        "medals",
+        "cup lift",
+        "pub"
+      ],
+      "palette": {
+        "sky": "#7995B7",
+        "outfield": "#615442",
+        "clay": "#746253",
+        "clayEvening": "#B67752",
+        "lateSky": "#C7D1DB"
+      }
+    },
+    {
+      "id": "office",
+      "name": "The office, Mornington Crescent",
+      "type": "hub",
+      "use": [
+        "availability",
+        "fixtures",
+        "messages"
+      ],
+      "features": [
+        "art deco front",
+        "giant black cats at the entrance"
+      ],
+      "featuresConfirmed": false
+    },
+    {
+      "id": "pub",
+      "name": "The Sheephaven Bay",
+      "type": "hub",
+      "use": [
+        "morale",
+        "mentoring",
+        "quiz",
+        "chicken game"
+      ],
+      "features": [
+        "bright green front",
+        "sports shirts on the walls",
+        "darts",
+        "Monday quiz"
+      ],
+      "featuresConfirmed": false
+    }
+  ]
+}

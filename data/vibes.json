@@ -1,0 +1,23 @@
+{
+  "min": 0,
+  "max": 100,
+  "start": 50,
+  "face": "arty",
+  "changes": {
+    "homeRun": 6,
+    "catch": 3,
+    "doublePlay": 8,
+    "blooper": 4,
+    "strikeout": -2,
+    "disputedCall": -4,
+    "goodSnacks": 8,
+    "rightTunes": 6,
+    "costume": 5,
+    "win": 10,
+    "loss": -6,
+    "pubTrip": 8,
+    "poorTurnout": -8
+  },
+  "atMaximum": "Unlocks one slow-motion catch",
+  "note": "Mistakes earn Vibes through the blooper reel. First guesses; tune by playtest."
+}

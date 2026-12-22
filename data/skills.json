@@ -1,0 +1,124 @@
+{
+  "startingTotal": 35,
+  "startingMin": 3,
+  "startingMax": 8,
+  "max": 10,
+  "skillsNeverFall": true,
+  "showNumbersToPlayer": false,
+  "titleBands": [
+    [
+      1,
+      4
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      8,
+      10
+    ]
+  ],
+  "growth": {
+    "sources": [
+      "training",
+      "match",
+      "pubMentoring"
+    ],
+    "progressToNextLevel": {
+      "3": 3,
+      "4": 4,
+      "5": 5,
+      "6": 7,
+      "7": 9,
+      "8": 12,
+      "9": 16
+    },
+    "progressPerSource": {
+      "goodDrill": 1,
+      "greatDrill": 2,
+      "matchUse": 1,
+      "mentorTip": 1
+    },
+    "note": "Growth values are first guesses. Tune by playtest."
+  },
+  "skills": [
+    {
+      "id": "power",
+      "name": "Power",
+      "effect": "How far a hit travels",
+      "drill": "Tyre swing",
+      "titles": [
+        "Dink specialist",
+        "Gap finder",
+        "Other side of the park"
+      ]
+    },
+    {
+      "id": "contact",
+      "name": "Contact",
+      "effect": "Size of the timing window",
+      "drill": "Batting cage",
+      "titles": [
+        "Artful nudger",
+        "Clean striker",
+        "Never misses"
+      ]
+    },
+    {
+      "id": "discipline",
+      "name": "Discipline",
+      "effect": "How early a bad pitch is flagged",
+      "drill": "Leave it!",
+      "titles": [
+        "Eternal optimist",
+        "Picky eater",
+        "Human strike zone"
+      ]
+    },
+    {
+      "id": "speed",
+      "name": "Speed",
+      "effect": "Time between bases",
+      "drill": "Race for the last sausage roll",
+      "titles": [
+        "Scenic route",
+        "Brisk commuter",
+        "Victoria line"
+      ]
+    },
+    {
+      "id": "catching",
+      "name": "Catching",
+      "effect": "Size of the catch zone",
+      "drill": "High balls over the picnic",
+      "titles": [
+        "Juggler",
+        "Safe pair",
+        "Ball magnet"
+      ]
+    },
+    {
+      "id": "throwing",
+      "name": "Throwing",
+      "effect": "Speed and accuracy to base",
+      "drill": "Knock the can off the cool box",
+      "titles": [
+        "Second class post",
+        "First class",
+        "Special delivery"
+      ]
+    },
+    {
+      "id": "pitching",
+      "name": "Pitching",
+      "effect": "Control of the arc",
+      "drill": "Land it in the bucket",
+      "titles": [
+        "Abstract artist",
+        "On the plate",
+        "Arc de Triomphe"
+      ]
+    }
+  ]
+}

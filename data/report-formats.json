@@ -1,0 +1,105 @@
+{
+  "unlockNote": "Dispatch is available from the start; others unlock through the season.",
+  "placeholders": [
+    "score",
+    "opponent",
+    "venue",
+    "mvp",
+    "oppositionMvp",
+    "homeRuns",
+    "bestCatch",
+    "bloopers",
+    "events",
+    "weather",
+    "groundStage"
+  ],
+  "formats": [
+    {
+      "id": "dispatch",
+      "name": "Captain's dispatch",
+      "unlock": "start",
+      "sections": [
+        "admin grumble",
+        "innings summary",
+        "one unlikely catch",
+        "pub sign-off"
+      ]
+    },
+    {
+      "id": "innings",
+      "name": "Innings by innings",
+      "unlock": "match2",
+      "sections": [
+        "pre-match scenes",
+        "titled innings",
+        "beamers",
+        "awards",
+        "injury report",
+        "fines committee"
+      ]
+    },
+    {
+      "id": "review",
+      "name": "Performance review",
+      "unlock": "match3",
+      "sections": [
+        "what went well",
+        "what could go better",
+        "development items",
+        "objectives with status",
+        "ratings"
+      ]
+    },
+    {
+      "id": "epic-email",
+      "name": "The epic email",
+      "unlock": "match4",
+      "sections": [
+        "apology for poor notes",
+        "weather",
+        "the incident",
+        "the real reason for writing",
+        "sign-off"
+      ]
+    },
+    {
+      "id": "magazine",
+      "name": "Gossip magazine",
+      "unlock": "last16",
+      "sections": [
+        "cover star MVP interview",
+        "match story",
+        "horoscopes",
+        "Dr Dan's advice",
+        "next issue"
+      ]
+    },
+    {
+      "id": "adventure",
+      "name": "Choose your own adventure",
+      "unlock": "quarterFinal",
+      "sections": [
+        "pick a player",
+        "three choices",
+        "one bad ending",
+        "true ending"
+      ]
+    },
+    {
+      "id": "comic",
+      "name": "Comic strip",
+      "unlock": "semiFinal",
+      "sections": [
+        "four panels from the biggest moments"
+      ]
+    },
+    {
+      "id": "song",
+      "name": "Song",
+      "unlock": "final",
+      "sections": [
+        "original verse and chorus from match events"
+      ]
+    }
+  ]
+}

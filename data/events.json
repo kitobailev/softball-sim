@@ -1,0 +1,120 @@
+{
+  "chancePerMatch": {
+    "preMatch": 0.5,
+    "inMatch": 0.6
+  },
+  "events": [
+    {
+      "id": "tube-strike",
+      "name": "Tube strike",
+      "basis": "2026 league calendar",
+      "phase": "preMatch",
+      "weight": 4,
+      "effect": "Some players arrive an innings late. Cancelling is not allowed."
+    },
+    {
+      "id": "england-match",
+      "name": "England match night",
+      "basis": "2026 league calendar",
+      "phase": "preMatch",
+      "weight": 4,
+      "effect": "Lower turnout, or agree an earlier start."
+    },
+    {
+      "id": "extreme-heat",
+      "name": "Extreme heat",
+      "basis": "League rules, June 2026",
+      "phase": "preMatch",
+      "weight": 3,
+      "effect": "Tired legs, or postpone. Moves Hyde Park towards the Tundra."
+    },
+    {
+      "id": "rain-video",
+      "name": "Rain video in the team chat",
+      "basis": "Globetrotters, 2026",
+      "phase": "preMatch",
+      "weight": 4,
+      "effect": "Check whether it is real before calling the match off."
+    },
+    {
+      "id": "oppo-short",
+      "name": "Opposition short of players",
+      "basis": "Several matches, 2025 and 2026",
+      "phase": "preMatch",
+      "weight": 6,
+      "effect": "Lend players, play on or claim the win. Lending earns fair play."
+    },
+    {
+      "id": "oppo-kit-late",
+      "name": "Opposition kit is late",
+      "basis": "Feministas, 2025",
+      "phase": "preMatch",
+      "weight": 3,
+      "effect": "More warm-up, less daylight."
+    },
+    {
+      "id": "captain-gig",
+      "name": "The captain has a gig",
+      "basis": "Globetrotters, 2026",
+      "phase": "preMatch",
+      "weight": 2,
+      "effect": "Finish quickly for a bonus."
+    },
+    {
+      "id": "duck-or-goose",
+      "name": "Duck or goose?",
+      "basis": "Snapdragons, 2026",
+      "phase": "inMatch",
+      "weight": 3,
+      "effect": "A large bird stops play for a vote. It is a goose."
+    },
+    {
+      "id": "crow-fox",
+      "name": "Crow attacks fox in the outfield",
+      "basis": "Real match, 2023",
+      "phase": "inMatch",
+      "weight": 1,
+      "effect": "Play halts. Vibes rise."
+    },
+    {
+      "id": "volleyball",
+      "name": "Volleyball next door",
+      "basis": "Geckos, 2026",
+      "phase": "inMatch",
+      "weight": 2,
+      "effect": "A huge home run lands in someone else's game."
+    },
+    {
+      "id": "football-drift",
+      "name": "Football match drifts across",
+      "basis": "2019 notes",
+      "phase": "inMatch",
+      "weight": 3,
+      "effect": "Lose part of the outfield for one innings."
+    },
+    {
+      "id": "generous-umpire",
+      "name": "Generous umpiring",
+      "basis": "Feministas and Globetrotters",
+      "phase": "inMatch",
+      "weight": 5,
+      "effect": "Replay the pitch, or concede and gain fair play."
+    },
+    {
+      "id": "wet-turf",
+      "name": "Wet turf",
+      "basis": "Globetrotters, 2026",
+      "phase": "inMatch",
+      "weight": 3,
+      "effect": "Fielders may slide past the ball. Only after rain."
+    },
+    {
+      "id": "calling-by-committee",
+      "name": "Calling by committee",
+      "basis": "Globetrotters, 2026",
+      "phase": "inMatch",
+      "weight": 3,
+      "effect": "Too many base callers. The runner hesitates."
+    }
+  ]
+}

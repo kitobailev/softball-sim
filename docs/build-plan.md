@@ -1,0 +1,55 @@
+# Build plan
+
+Finish and play-test each stage before starting the next.
+
+## Stage 1: one at bat
+
+Pitch arrives, player aims and swings or leaves it, result is shown.
+
+**Done when:**
+
+- Strikes, balls, fouls, outs and walks follow `data/rules.json`.
+- Power, Contact, Discipline and Pitching each make a visible difference.
+- Automated tests cover the count, the strike zone, and fair or foul.
+- Someone who has not read the rules can hit the ball within a minute.
+
+## Stage 2: a full match
+
+Four innings at Hyde Park against one opponent, with fielding, running and scoring.
+
+**Done when:**
+
+- The default line-up can play a complete match, including forced runners and three outs.
+- The batting order carries over between innings.
+- A match can be paused, closed and resumed.
+- A match takes five to eight minutes.
+
+## Stage 3: a season
+
+All 48 teams, simulated results, tables, knockouts and the calendar.
+
+**Done when:**
+
+- Simulated teams average roughly 14.5 runs a match over 100 seasons.
+- Every team reaches the right knockout competition.
+- The Basemakers do not win the Cup every time on League difficulty.
+
+## Stage 4: team life
+
+Office, training, snacks, tunes, pub, Vibes, traits, events, photo and album. Legends as guests and pub mentors.
+
+**Needs from the team:** each player's choices. Everyone has agreed to appear.
+
+**Done when:** every choice around a match changes something in it.
+
+## Stage 5: match reports
+
+Event log, then report formats in the order they unlock, with image export.
+
+**Needs from the team:** copies of the match reports in `reports/`. The authors have agreed.
+
+**Done when:** ten generated reports in a row are accurate and read differently.
+
+## Stage 6: career, remaining parks and polish
+
+Career mode, Regent's Park, Finsbury Park finals night, the Old Faces match, the Mind Mavericks final boss, sound and accessibility.

@@ -1,0 +1,1494 @@
+{
+  "teamId": "basemakers",
+  "note": "First names only. Skills are drafts until each player sets their own. The squad and legends are happy to appear. Maddy did not play in 2026 and returns for 2027. mainstay: automatic selection always picks this player when available. veteran: named in the 2019 match notes; add others as the team confirms them.",
+  "kit": {
+    "home": {
+      "body": "#FFFFFF",
+      "pinstripe": "#383C4E",
+      "sleeves": "#C52F2F",
+      "shoulders": "#383C4E",
+      "trim": [
+        "#C52F2F",
+        "#383C4E"
+      ]
+    },
+    "alternates": [
+      {
+        "id": "all-red-sleeves",
+        "sleeves": "#C52F2F",
+        "shoulders": "#C52F2F"
+      },
+      {
+        "id": "red",
+        "body": "#C52F2F",
+        "sleeves": "#C52F2F"
+      }
+    ],
+    "crest": "Red softball with \"the Basemakers\" script. No BHF, league or sponsor logos."
+  },
+  "mascot": {
+    "id": "arty",
+    "name": "Arty",
+    "look": "Red knitted heart with googly eyes and small blue-green and pink vessels on top",
+    "roles": [
+      "Vibes meter face",
+      "tutorial guide",
+      "in every team photo",
+      "watches from the goalpost at Hyde Park"
+    ],
+    "outfits": [
+      "bare",
+      "cap and striped shirt"
+    ]
+  },
+  "defaultLineup": {
+    "source": "Draft for 2027: the 2026 Cup final line-up with Maddy added. The player can change it.",
+    "fielding": {
+      "P": "keith",
+      "SS": "aarnav",
+      "1B": "maddy",
+      "2B": "zoe-c",
+      "3B": "sara",
+      "C": "jamie",
+      "LF": "gavin",
+      "LC": "tom",
+      "RC": "emily",
+      "RF": "joe"
+    },
+    "batting": [
+      "keith",
+      "zoe-c",
+      "gavin",
+      "emily",
+      "aarnav",
+      "maddy",
+      "tom",
+      "sara",
+      "joe",
+      "jamie"
+    ],
+    "plannedSubstitutions": [
+      {
+        "afterInnings": 2,
+        "on": "milly",
+        "off": "emily",
+        "position": "RC"
+      }
+    ]
+  },
+  "cupFinal2026Lineup": {
+    "source": "Planned first innings of the 2026 Cup final. Use for the classic match.",
+    "fielding": {
+      "P": "keith",
+      "SS": "aarnav",
+      "1B": "zoe-c",
+      "2B": "emily",
+      "3B": "sara",
+      "C": "jamie",
+      "LF": "gavin",
+      "LC": "tom",
+      "RC": "milly",
+      "RF": "joe"
+    },
+    "batting": [
+      "keith",
+      "zoe-c",
+      "gavin",
+      "emily",
+      "aarnav",
+      "milly",
+      "tom",
+      "sara",
+      "joe",
+      "jamie"
+    ]
+  },
+  "players": [
+    {
+      "id": "aarnav",
+      "name": "Aarnav",
+      "role": "player",
+      "positions": [
+        "SS"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 16,
+        "teamSheets": 6
+      },
+      "skills": {
+        "power": 7,
+        "contact": 4,
+        "discipline": 4,
+        "speed": 7,
+        "catching": 5,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Lap of honour",
+        "description": "Home runs fill Vibes faster",
+        "trigger": "homeRun",
+        "effect": "vibesMultiplier",
+        "value": 2,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "High-fives on a home run",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "dan",
+      "name": "Dan",
+      "role": "player",
+      "positions": [
+        "RF"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 7,
+        "teamSheets": 4
+      },
+      "skills": {
+        "power": 4,
+        "contact": 7,
+        "discipline": 4,
+        "speed": 5,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Bends the laws of physics",
+        "description": "Slow-motion catch or impossible hit, once a match",
+        "trigger": "oncePerMatch",
+        "effect": "slowMotion",
+        "value": 1,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "Doctor of plasma physics",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": true,
+      "agreedToAppear": true
+    },
+    {
+      "id": "emily",
+      "name": "Emily",
+      "role": "player",
+      "positions": [
+        "2B",
+        "RC"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 19,
+        "teamSheets": 6
+      },
+      "skills": {
+        "power": 7,
+        "contact": 4,
+        "discipline": 4,
+        "speed": 4,
+        "catching": 5,
+        "throwing": 7,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Direct hit",
+        "description": "Fastest throw to base",
+        "trigger": "throw",
+        "effect": "throwSpeedMultiplier",
+        "value": 1.25,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "esen",
+      "name": "Esen",
+      "role": "player",
+      "positions": [
+        "C"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 3,
+        "teamSheets": 3
+      },
+      "skills": {
+        "power": 4,
+        "contact": 5,
+        "discipline": 7,
+        "speed": 4,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Dis-Esen-pline",
+        "description": "Spots bad pitches early",
+        "trigger": "pitchThrown",
+        "effect": "earlyBallCue",
+        "value": 1,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "finn",
+      "name": "Finn",
+      "role": "player",
+      "positions": [
+        "RF"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 5,
+        "teamSheets": 4
+      },
+      "skills": {
+        "power": 4,
+        "contact": 7,
+        "discipline": 4,
+        "speed": 7,
+        "catching": 5,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Stop press",
+        "description": "Match reports earn extra Vibes",
+        "trigger": "matchReport",
+        "effect": "vibesMultiplier",
+        "value": 1.5,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "Beamers",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "gavin",
+      "name": "Gavin",
+      "role": "player",
+      "positions": [
+        "LF",
+        "LC"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 14,
+        "teamSheets": 6
+      },
+      "skills": {
+        "power": 7,
+        "contact": 5,
+        "discipline": 4,
+        "speed": 4,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Quiet clearance",
+        "description": "Hits harder with runners on base",
+        "trigger": "runnersOn",
+        "effect": "powerBonus",
+        "value": 1,
+        "status": "placeholder"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "grace",
+      "name": "Grace",
+      "role": "player",
+      "positions": [
+        "2B",
+        "RC",
+        "C"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 3,
+        "teamSheets": 3
+      },
+      "skills": {
+        "power": 4,
+        "contact": 7,
+        "discipline": 4,
+        "speed": 5,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Hit parade",
+        "description": "A hit makes the next hit easier",
+        "trigger": "afterOwnHit",
+        "effect": "nextBatterContactBonus",
+        "value": 1,
+        "status": "placeholder"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "jamie",
+      "name": "Jamie",
+      "role": "player",
+      "positions": [
+        "C"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 13,
+        "teamSheets": 5
+      },
+      "skills": {
+        "power": 4,
+        "contact": 5,
+        "discipline": 4,
+        "speed": 4,
+        "catching": 7,
+        "throwing": 7,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "House rules",
+        "description": "Starts the chicken mini-game at the pub",
+        "trigger": "pub",
+        "effect": "miniGame",
+        "value": "chicken",
+        "status": "draft"
+      },
+      "look": {
+        "notes": "The chicken game",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "joe",
+      "name": "Joe",
+      "role": "player",
+      "positions": [
+        "LF",
+        "RF"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 6,
+        "teamSheets": 5
+      },
+      "skills": {
+        "power": 7,
+        "contact": 5,
+        "discipline": 4,
+        "speed": 4,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Practice swing",
+        "description": "Makes the opposition stand further back",
+        "trigger": "atBatStart",
+        "effect": "infieldDepthBonus",
+        "value": 1,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "Gangster out",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "kat",
+      "name": "Kat",
+      "role": "player",
+      "positions": [
+        "C",
+        "3B"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 11,
+        "teamSheets": 6
+      },
+      "skills": {
+        "power": 4,
+        "contact": 5,
+        "discipline": 4,
+        "speed": 7,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Zoom",
+        "description": "Gives runners a burst for home",
+        "trigger": "runnerHeadingHome",
+        "effect": "speedMultiplier",
+        "value": 1.2,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "Zooming noises",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "keith",
+      "name": "Keith",
+      "role": "viceCaptain",
+      "positions": [
+        "P"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 18,
+        "teamSheets": 6
+      },
+      "skills": {
+        "power": 7,
+        "contact": 4,
+        "discipline": 4,
+        "speed": 4,
+        "catching": 5,
+        "throwing": 4,
+        "pitching": 7
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Leave the first",
+        "description": "Taking the first pitch builds a bigger swing. Tunes last an extra innings",
+        "trigger": "firstPitchTaken",
+        "effect": "powerBonus",
+        "value": 2,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "Runs the tunes",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": true,
+      "agreedToAppear": true
+    },
+    {
+      "id": "maddy",
+      "name": "Maddy",
+      "role": "player",
+      "positions": [
+        "1B"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 0,
+        "teamSheets": 0
+      },
+      "skills": {
+        "power": 4,
+        "contact": 5,
+        "discipline": 4,
+        "speed": 7,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "The pirouette",
+        "description": "Spins off first base to turn a tricky pick-up into an out",
+        "trigger": "groundBall",
+        "effect": "fieldAndThrowInstantly",
+        "value": 1,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": true,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "mike",
+      "name": "Mike",
+      "role": "player",
+      "positions": [
+        "RF"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 4,
+        "teamSheets": 3
+      },
+      "skills": {
+        "power": 4,
+        "contact": 7,
+        "discipline": 4,
+        "speed": 4,
+        "catching": 5,
+        "throwing": 7,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Table setter",
+        "description": "The next batter gets a boost",
+        "trigger": "afterOwnHit",
+        "effect": "nextBatterPowerBonus",
+        "value": 1,
+        "status": "placeholder"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "milly",
+      "name": "Milly",
+      "role": "player",
+      "positions": [
+        "RC",
+        "1B"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 13,
+        "teamSheets": 4
+      },
+      "skills": {
+        "power": 4,
+        "contact": 7,
+        "discipline": 7,
+        "speed": 4,
+        "catching": 5,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Class is permanent",
+        "description": "Never has a bad streak",
+        "trigger": "always",
+        "effect": "ignoreFormPenalty",
+        "value": 1,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "Always leave the first one",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": "Exactly three small beers",
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "mitch",
+      "name": "Mitch",
+      "role": "player",
+      "positions": [
+        "SS"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 7,
+        "teamSheets": 4
+      },
+      "skills": {
+        "power": 4,
+        "contact": 5,
+        "discipline": 4,
+        "speed": 7,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "The magic glove",
+        "description": "Ordinary catches earn double Vibes",
+        "trigger": "routineCatch",
+        "effect": "vibesMultiplier",
+        "value": 2,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "Gilet and loafers",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "pat",
+      "name": "Pat",
+      "role": "player",
+      "positions": [
+        "LF",
+        "RF"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 6,
+        "teamSheets": 5
+      },
+      "skills": {
+        "power": 4,
+        "contact": 5,
+        "discipline": 4,
+        "speed": 7,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Worldy",
+        "description": "Wider reach at full sprint",
+        "trigger": "catchWhileRunning",
+        "effect": "catchRadiusMultiplier",
+        "value": 1.25,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "paul",
+      "name": "Paul",
+      "role": "player",
+      "positions": [
+        "SS",
+        "LF"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 7,
+        "teamSheets": 6
+      },
+      "skills": {
+        "power": 7,
+        "contact": 5,
+        "discipline": 4,
+        "speed": 4,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "The Seer",
+        "description": "Glimpses the next pitch",
+        "trigger": "pitchThrown",
+        "effect": "previewPitch",
+        "value": 1,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "Weekly horoscopes",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": true,
+      "agreedToAppear": true
+    },
+    {
+      "id": "pete",
+      "name": "Pete",
+      "role": "player",
+      "positions": [
+        "RF"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 1,
+        "teamSheets": 1
+      },
+      "skills": {
+        "power": 4,
+        "contact": 7,
+        "discipline": 7,
+        "speed": 4,
+        "catching": 5,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "The voice",
+        "description": "Better advice to runners",
+        "trigger": "baseRunning",
+        "effect": "clearerRiskCue",
+        "value": 1,
+        "status": "placeholder"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "rhys",
+      "name": "Rhys",
+      "role": "player",
+      "positions": [
+        "LF"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 10,
+        "teamSheets": 6
+      },
+      "skills": {
+        "power": 7,
+        "contact": 4,
+        "discipline": 4,
+        "speed": 7,
+        "catching": 5,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "With-a-bat",
+        "description": "Gains power whenever a team-mate is out",
+        "trigger": "teamMateOut",
+        "effect": "powerBonus",
+        "value": 1,
+        "status": "placeholder"
+      },
+      "look": {
+        "notes": "Rhys With-a-bat",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "sara",
+      "name": "Sara",
+      "role": "player",
+      "positions": [
+        "3B"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 18,
+        "teamSheets": 6
+      },
+      "skills": {
+        "power": 4,
+        "contact": 7,
+        "discipline": 4,
+        "speed": 5,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Prime real estate",
+        "description": "Harder to get out at third",
+        "trigger": "onThirdBase",
+        "effect": "safeChanceBonus",
+        "value": 1,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "tom",
+      "name": "Tom",
+      "role": "player",
+      "positions": [
+        "LC",
+        "LF"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 15,
+        "teamSheets": 6
+      },
+      "skills": {
+        "power": 7,
+        "contact": 4,
+        "discipline": 4,
+        "speed": 7,
+        "catching": 5,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Different postcode",
+        "description": "Extra distance",
+        "trigger": "cleanHit",
+        "effect": "distanceMultiplier",
+        "value": 1.15,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "Salsa at third base",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "tori",
+      "name": "Tori",
+      "role": "player",
+      "positions": [
+        "3B",
+        "C"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 4,
+        "teamSheets": 2
+      },
+      "skills": {
+        "power": 4,
+        "contact": 7,
+        "discipline": 4,
+        "speed": 5,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Tremendous stance",
+        "description": "Holds the ball under pressure",
+        "trigger": "runnersOn",
+        "effect": "catchRadiusMultiplier",
+        "value": 1.2,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "will",
+      "name": "Will",
+      "role": "captain",
+      "positions": [
+        "P"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 7,
+        "teamSheets": 6
+      },
+      "skills": {
+        "power": 4,
+        "contact": 4,
+        "discipline": 7,
+        "speed": 4,
+        "catching": 5,
+        "throwing": 4,
+        "pitching": 7
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "The team talk",
+        "description": "Clears a losing streak and refocuses everyone",
+        "trigger": "oncePerMatch",
+        "effect": "resetFormAndBoostVibes",
+        "value": 15,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "Maximum softball",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": "Victory brandy",
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": true,
+      "agreedToAppear": true
+    },
+    {
+      "id": "will-jr",
+      "name": "Will Jr",
+      "role": "player",
+      "positions": [
+        "RF"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 8,
+        "teamSheets": 6
+      },
+      "skills": {
+        "power": 4,
+        "contact": 5,
+        "discipline": 4,
+        "speed": 7,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Which Will?",
+        "description": "Confuses the opposition",
+        "trigger": "oncePerMatch",
+        "effect": "fielderHesitates",
+        "value": 1,
+        "status": "placeholder"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "zoe-c",
+      "name": "Zoe C",
+      "role": "player",
+      "positions": [
+        "1B",
+        "2B"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 21,
+        "teamSheets": 6
+      },
+      "skills": {
+        "power": 4,
+        "contact": 7,
+        "discipline": 4,
+        "speed": 5,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Safe as houses",
+        "description": "Hard ground balls never bounce away",
+        "trigger": "groundBall",
+        "effect": "noFumble",
+        "value": 1,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "Shins of steel",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    },
+    {
+      "id": "zoe-j",
+      "name": "Zoe J",
+      "role": "player",
+      "positions": [
+        "1B"
+      ],
+      "season2026": {
+        "plannedFieldingInnings": 14,
+        "teamSheets": 4
+      },
+      "skills": {
+        "power": 4,
+        "contact": 7,
+        "discipline": 4,
+        "speed": 5,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Joey J",
+        "description": "An alter ego who appears at random with a boost",
+        "trigger": "randomInnings",
+        "effect": "allSkillsBonus",
+        "value": 1,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "Joey J",
+        "hair": null,
+        "accessories": []
+      },
+      "bats": null,
+      "walkUpTune": null,
+      "snack": null,
+      "drink": null,
+      "lineupGroup": null,
+      "mainstay": false,
+      "veteran": false,
+      "agreedToAppear": true
+    }
+  ],
+  "legends": [
+    {
+      "id": "andy",
+      "name": "Andy",
+      "positions": [],
+      "lastSeenInNotes": "2025",
+      "skills": {
+        "power": 7,
+        "contact": 7,
+        "discipline": 4,
+        "speed": 4,
+        "catching": 5,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Crisp wrestler",
+        "description": "Takes an innings to open a bag of crisps, then shares them round",
+        "trigger": "oncePerMatch",
+        "effect": "vibesBoost",
+        "value": 10,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "Patchwork denim shorts",
+        "hair": null,
+        "accessories": []
+      },
+      "unlock": "winFirstMatch",
+      "lineupGroup": null,
+      "agreedToAppear": true
+    },
+    {
+      "id": "harry",
+      "name": "Harry",
+      "positions": [],
+      "lastSeenInNotes": "2025",
+      "skills": {
+        "power": 4,
+        "contact": 4,
+        "discipline": 4,
+        "speed": 7,
+        "catching": 5,
+        "throwing": 7,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Quick break",
+        "description": "Comes back from a break refreshed and faster",
+        "trigger": "oncePerMatch",
+        "effect": "speedMultiplier",
+        "value": 1.2,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "unlock": "playThreeMatches",
+      "lineupGroup": null,
+      "agreedToAppear": true
+    },
+    {
+      "id": "helen",
+      "name": "Helen",
+      "positions": [
+        "2B"
+      ],
+      "lastSeenInNotes": "2019",
+      "skills": {
+        "power": 4,
+        "contact": 5,
+        "discipline": 4,
+        "speed": 4,
+        "catching": 7,
+        "throwing": 7,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Double act",
+        "description": "Quicker outs at second, quicker still alongside Paul",
+        "trigger": "outAtSecond",
+        "effect": "throwSpeedMultiplier",
+        "value": 1.2,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "unlock": "turnDoublePlay",
+      "lineupGroup": null,
+      "agreedToAppear": true
+    },
+    {
+      "id": "jules",
+      "name": "Jules",
+      "positions": [
+        "1B"
+      ],
+      "lastSeenInNotes": "2019",
+      "skills": {
+        "power": 4,
+        "contact": 5,
+        "discipline": 4,
+        "speed": 7,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "Running commentary",
+        "description": "Chats about running at first base. The next runner gets a burst",
+        "trigger": "onFirstBase",
+        "effect": "speedMultiplier",
+        "value": 1.15,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "unlock": "fiveOutsAtFirst",
+      "lineupGroup": null,
+      "agreedToAppear": true
+    },
+    {
+      "id": "kate",
+      "name": "Kate",
+      "positions": [],
+      "lastSeenInNotes": "2019",
+      "skills": {
+        "power": 4,
+        "contact": 5,
+        "discipline": 7,
+        "speed": 4,
+        "catching": 7,
+        "throwing": 4,
+        "pitching": 4
+      },
+      "skillsStatus": "draft",
+      "trait": {
+        "name": "The stop",
+        "description": "Once a match, stops a ball that looked certain to get through",
+        "trigger": "oncePerMatch",
+        "effect": "guaranteedStop",
+        "value": 1,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "unlock": "winWithoutErrors",
+      "lineupGroup": null,
+      "agreedToAppear": true
+    },
+    {
+      "id": "rachel",
+      "name": "Rachel",
+      "positions": [
+        "P",
+        "C",
+        "1B",
+        "2B",
+        "3B",
+        "SS",
+        "LF",
+        "LC",
+        "RC",
+        "RF"
+      ],
+      "lastSeenInNotes": "2023",
+      "skills": {
+        "power": 10,
+        "contact": 10,
+        "discipline": 10,
+        "speed": 10,
+        "catching": 10,
+        "throwing": 10,
+        "pitching": 10
+      },
+      "skillsStatus": "confirmed",
+      "trait": {
+        "name": "Cheat code",
+        "description": "Rewinds the last play once a match and has another go",
+        "trigger": "oncePerMatch",
+        "effect": "rewindPlay",
+        "value": 1,
+        "status": "draft"
+      },
+      "look": {
+        "notes": "",
+        "hair": null,
+        "accessories": []
+      },
+      "unlock": "reachFinal",
+      "lineupGroup": null,
+      "agreedToAppear": true,
+      "ignoresSkillTotal": true
+    }
+  ],
+  "legendRules": {
+    "positionsNote": "An empty positions list means the legend can play anywhere until someone confirms it.",
+    "guestsPerMatch": 1,
+    "guestAllowedIn": [
+      "friendly",
+      "league"
+    ],
+    "mentorBonus": {
+      "progress": 1,
+      "note": "A veteran or legend at the pub passes on one tip a week, in one of their two best skills."
+    },
+    "secretCode": {
+      "legend": "rachel",
+      "where": "title screen",
+      "input": [
+        "1B",
+        "2B",
+        "3B",
+        "home",
+        "1B",
+        "2B",
+        "3B",
+        "home"
+      ],
+      "hint": "Tap the bases in order, twice round",
+      "note": "An alternative to reaching a final. Do not mention it anywhere in the game."
+    },
+    "unlocks": {
+      "winFirstMatch": "Win a match",
+      "playThreeMatches": "Play three matches",
+      "turnDoublePlay": "Turn a double play",
+      "fiveOutsAtFirst": "Make five outs at first base in a season",
+      "winWithoutErrors": "Win without a fielding error",
+      "reachFinal": "Reach a final"
+    },
+    "oldFacesMatch": {
+      "name": "Old Faces",
+      "venue": "regents-park",
+      "stage": "preseason",
+      "teams": [
+        "current squad",
+        "legends and veterans"
+      ],
+      "note": "Six legends and four veterans make ten. The current squad fields everyone else."
+    }
+  }
+}

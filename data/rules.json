@@ -1,0 +1,173 @@
+{
+  "source": "https://www.charitysoftball.co.uk/page/3_rules.html (read 22 December 2026)",
+  "season": {
+    "leagues": 8,
+    "teamsPerLeague": 6,
+    "leagueMatchesPerTeam": 5,
+    "points": {
+      "win": 3,
+      "draw": 1,
+      "loss": 0
+    },
+    "tieBreakers": [
+      "headToHead",
+      "runDifference"
+    ],
+    "tieBreakersConfirmed": false,
+    "tieBreakersNote": "Inferred. In 2026 some level teams finished above rivals with better run difference, so run difference is not first.",
+    "walkoverScore": [
+      10,
+      0
+    ],
+    "walkoverScoreNote": "Inferred from the 2026 tables."
+  },
+  "knockouts": {
+    "cup": [
+      1,
+      2
+    ],
+    "plate": [
+      3,
+      4
+    ],
+    "shield": [
+      5,
+      6
+    ],
+    "bluestepCup": {
+      "entrants": "losers of the Cup last 16",
+      "startsAt": "quarterFinal",
+      "quarterFinalPairing": "losers of last 16 ties 1 and 2 meet, then 3 and 4, 5 and 6, 7 and 8"
+    },
+    "rounds": [
+      "last16",
+      "quarterFinal",
+      "semiFinal",
+      "final"
+    ],
+    "cupLast16": [
+      [
+        "1-1",
+        "2-2"
+      ],
+      [
+        "3-1",
+        "4-2"
+      ],
+      [
+        "5-1",
+        "6-2"
+      ],
+      [
+        "7-1",
+        "8-2"
+      ],
+      [
+        "2-1",
+        "1-2"
+      ],
+      [
+        "4-1",
+        "3-2"
+      ],
+      [
+        "6-1",
+        "5-2"
+      ],
+      [
+        "8-1",
+        "7-2"
+      ]
+    ],
+    "cupLast16Note": "Format is league-position. Inferred from the 2026 results that are known; adjacent ties meet in the next round. Use the same pattern for Plate and Shield."
+  },
+  "match": {
+    "innings": {
+      "league": 4,
+      "knockout": 4,
+      "cupFinal": 5,
+      "plateFinal": 5,
+      "shieldFinal": 4,
+      "bluestepCupFinal": 4
+    },
+    "drawsAllowed": [
+      "league"
+    ],
+    "knockoutTie": "extra innings until there is a winner",
+    "outsPerHalfInning": 3,
+    "firstToBat": "coin toss winner chooses",
+    "mercyRule": null
+  },
+  "lineup": {
+    "fielders": 10,
+    "maxIdentifyingAsMale": 5,
+    "minWithoutCaptainAgreement": 8,
+    "groupNote": "Each player chooses how they are listed. Never infer it. If unset, do not block a line-up.",
+    "shortTeams": "Players who do not identify as male may bat twice to fill gaps.",
+    "battingOrder": "Fixed for the match and carried over between innings. A substitute takes the same slot.",
+    "substitutions": "between innings only",
+    "basemakersPractice": "The team sheets appear to alternate the batting order. This is team practice, not a published rule."
+  },
+  "positions": {
+    "P": "Pitcher",
+    "C": "Home plate",
+    "1B": "First base",
+    "2B": "Second base",
+    "3B": "Third base",
+    "SS": "Shortstop",
+    "LF": "Left field",
+    "LC": "Left centre field",
+    "RC": "Right centre field",
+    "RF": "Right field"
+  },
+  "pitch": {
+    "arcFeet": {
+      "min": 6,
+      "max": 12
+    },
+    "strikeZone": "over the plate between knee and shoulder"
+  },
+  "atBat": {
+    "strikesForOut": 3,
+    "ballsForWalk": 4,
+    "foulIsStrike": true,
+    "foulOnTwoStrikesIsOut": true,
+    "swingAndMissIsStrike": true,
+    "buntAllowed": true,
+    "walkForcesRunners": true
+  },
+  "running": {
+    "leadOffs": false,
+    "stealing": false,
+    "sliding": "out",
+    "safetyBases": true,
+    "runnersReturnOnCatch": true,
+    "baseCoaches": [
+      "1B",
+      "3B"
+    ]
+  },
+  "batThrow": {
+    "first": "warning",
+    "second": "batter out and one run deducted",
+    "third": "as second, and the batter leaves the match"
+  },
+  "outs": [
+    "strikeout",
+    "caught",
+    "force out",
+    "tagged"
+  ],
+  "afterMatch": {
+    "mvp": "chosen by the opposition",
+    "fairPlayScore": {
+      "min": 1,
+      "max": 5
+    }
+  },
+  "balance": {
+    "targetRunsPerTeamPerMatch": 14.5,
+    "basemakersAverage2026": 30.25,
+    "note": "League average includes walkovers. The Basemakers figure covers the eight matches played."
+  }
+}

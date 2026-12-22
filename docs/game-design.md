@@ -1,0 +1,100 @@
+# Game design
+
+## In one paragraph
+
+Take a charity softball team from April friendlies to finals night. Matches are quick, warm and slightly chaotic, and what happens around them matters as much as the score. It should make a Basemaker laugh in the first minute and still be on their phone in August.
+
+## Principles
+
+1. **One good at bat first.** If hitting the ball is not fun, nothing else matters.
+2. **Kind by design.** Players differ in style, not worth.
+3. **Everything feeds the match report.** If something funny happens, the game remembers it.
+4. **Place matters.** Each park looks and plays differently.
+5. **Short sessions.** A match takes five to eight minutes and can be paused at any time.
+
+## Modes
+
+- **Quick match:** any two teams, any park.
+- **Manager:** run the Basemakers for a season. Availability, line-ups, substitutions and Vibes. Matches can be played or simulated.
+- **Career:** create a new starter, train, earn a place, and one day be lifted as Catch of the Day.
+
+All three use the same match engine.
+
+## The weekly loop
+
+1. **Office:** who is available, messages from the opposition captain, pre-match events.
+2. **Training:** one or two drills of about 20 seconds each.
+3. **Park:** snacks, drinks, tunes, optional costume, line-up on the clipboard, then the match.
+4. **Team photo:** the opposition choose the MVP, who is held up sideways like a caught fish. The player chooses the opposition's MVP in return.
+5. **Pub:** mentoring, mini-games, Monday quiz.
+6. **Match report:** generated and saved to the season album.
+
+## Playing a match
+
+| Action | Control | Skills used |
+| --- | --- | --- |
+| Bat | Drag to aim, tap to swing. Do nothing to leave the pitch | Contact, Power, Discipline |
+| Bunt | Hold instead of tapping | Contact |
+| Pitch | Hold and release on an arc meter. Legal arc is 6 to 12 feet | Pitching |
+| Field | Nearest fielder runs automatically. Tap to catch, tap a base to throw | Catching, Throwing, Speed |
+| Run | Tap to send a runner, with a clear risk cue | Speed |
+
+- The camera sits low behind home plate and looks past the batter to the outfield.
+- Real scores are high. League teams averaged 14.5 runs a match in 2026, so expect plenty of hits.
+- Offer three difficulty levels: Friendly, League and Finals Night.
+- Always show the count, outs, innings, score and runners.
+
+## Skills
+
+Seven skills, defined in `data/skills.json`. Everyone starts with 35 points in total. Skills never fall. The game shows titles, such as "Scenic route" or "Victoria line" for Speed, and keeps the numbers hidden. Each player also has one signature trait in `data/basemakers.json`.
+
+Short dips from heat or a late night affect the whole team and wear off.
+
+## Legends and veterans
+
+Data is in `legends` and `legendRules` in `data/basemakers.json`.
+
+- **Legends** are former players. Each is unlocked by a team moment, such as a first double play, and arrives with a short "old face" scene.
+- **Rachel** is the top legend: MVP of the whole league in 2023, across all teams. She is brilliant at everything, so she is the one exception to the 35-point rule: 10 in every skill, any position, and one rewind of a play per match. Unlock her by reaching a final, or with the secret code on the title screen in `legendRules.secretCode`. She gets the grandest entrance.
+- **Guest spot:** one legend can join a friendly or league match. Knockout matches are for the current squad.
+- **Veterans** are long-serving current players. They stay in the squad as normal and can also mentor.
+- **Mentoring:** a veteran or legend at the pub passes on one tip a week in one of their best skills.
+- **Old Faces match:** a preseason game at Regent's Park between the current squad and the legends and veterans.
+- Never make jokes about age or fitness. The tone is "look who's here".
+
+Maddy returns for 2027 as a mainstay, so automatic selection always picks her when she is available.
+
+## Vibes
+
+A shared morale meter with Arty's face on it. Values are in `data/vibes.json`. Snacks, tunes, catches, costumes and pub trips raise it. Poor turnout and disputed calls lower it. Dropped catches and wild swings go into the blooper reel and raise it. A full meter unlocks one slow-motion catch.
+
+## Places
+
+Details and palettes are in `data/venues.json`.
+
+- **Regent's Park:** gentle start. Flat grass, shady trees, low golden sun that hides high balls.
+- **Hyde Park:** most of the season. The ground changes from Green to Patchy to the Tundra, when balls run fast and bounce high.
+- **Finsbury Park:** the final only. Clay, netting, gazebos and a crowd. It should feel like a different game.
+- **Office and pub:** simple illustrated hubs with a few things to tap.
+
+## Team rituals
+
+- **Maximum softball:** the season objective, shown as a progress bar.
+- **Beamers:** home runs.
+- **No calling by committee:** too many base callers confuse the runner.
+- **Spooky Ghost:** a player who fields for both sides when numbers are short.
+- **Fines committee:** light-hearted fines that pay for snacks.
+- **Walk at the captain's pace:** reach the park within 13.5 minutes.
+- **Victory brandy:** save it for the final.
+- **Chicken:** a clucking elimination game at the pub.
+
+## Match reports
+
+Formats are in `data/report-formats.json`. Each is filled from a log of real match events, so a report never claims something that did not happen. Export as an image for the team chat. Text is mild by default, with an optional "full team talk" setting.
+
+## Look and sound
+
+- 16-bit pixel art, warm evening light, long shadows that lengthen as innings pass.
+- White pinstripe shirt, red sleeves, navy shoulders, red softball crest.
+- Original chiptune music. The team's real playlist can be linked, not included.
+- Text large enough to read outdoors. Never rely on colour alone. Support reduced motion and mute.

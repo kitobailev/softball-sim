@@ -1,0 +1,154 @@
+{
+  "cup": {
+    "winners": [
+      2004,
+      2007,
+      2016,
+      2026
+    ],
+    "runnersUp": [
+      2024
+    ]
+  },
+  "results2026": [
+    {
+      "date": "2026-05-07",
+      "stage": "friendly",
+      "opponent": "ssafa-the-tins",
+      "for": 26,
+      "against": 12,
+      "note": "Approximate score"
+    },
+    {
+      "date": "2026-05-11",
+      "stage": "league",
+      "opponent": "girlguiding",
+      "for": 36,
+      "against": 1,
+      "note": "Team sheet says 12 May"
+    },
+    {
+      "date": "2026-05-18",
+      "stage": "league",
+      "opponent": "dt-underdogs",
+      "for": 24,
+      "against": 12,
+      "note": ""
+    },
+    {
+      "date": "2026-05-27",
+      "stage": "friendly",
+      "opponent": "geckos-and-only-st-john",
+      "for": 19,
+      "against": 9,
+      "note": "Regent's Park. Date inferred from the report"
+    },
+    {
+      "date": "2026-06-01",
+      "stage": "league",
+      "opponent": "the-relief-pitchers",
+      "for": 35,
+      "against": 5,
+      "note": "Team sheet says 18 June"
+    },
+    {
+      "date": "2026-06-08",
+      "stage": "league",
+      "opponent": "the-globetrotters",
+      "for": 32,
+      "against": 3,
+      "note": ""
+    },
+    {
+      "date": "2026-06-22",
+      "stage": "league",
+      "opponent": "quit-your-pitching",
+      "for": 10,
+      "against": 0,
+      "note": "Walkover. Quit your pitching did not turn up"
+    },
+    {
+      "date": "2026-07-08",
+      "stage": "last16",
+      "opponent": "snapdragons",
+      "for": 32,
+      "against": 0,
+      "note": "Good candidate for a playable classic"
+    },
+    {
+      "date": "2026-07-22",
+      "stage": "quarterFinal",
+      "opponent": "the-unpreventables",
+      "for": 28,
+      "against": 5,
+      "note": ""
+    },
+    {
+      "date": "2026-07-28",
+      "stage": "semiFinal",
+      "opponent": "mighty-cruks",
+      "for": 23,
+      "against": 4,
+      "note": "Team sheet says 27 July"
+    },
+    {
+      "date": "2026-08-05",
+      "stage": "final",
+      "opponent": "shablamnesty",
+      "for": 32,
+      "against": 13,
+      "note": ""
+    }
+  ],
+  "cupFinal2026ByInnings": {
+    "basemakers": [
+      12,
+      15,
+      0,
+      4,
+      1
+    ],
+    "shablamnesty": [
+      1,
+      0,
+      3,
+      6,
+      3
+    ]
+  },
+  "leagueMvps": [
+    {
+      "season": 2023,
+      "player": "rachel",
+      "note": "MVP of the whole season, across all teams"
+    }
+  ],
+  "mvps2026": [
+    {
+      "match": "ssafa-the-tins",
+      "player": "mitch"
+    },
+    {
+      "match": "geckos-and-only-st-john",
+      "player": "zoe-c"
+    },
+    {
+      "match": "dt-underdogs",
+      "player": "aarnav"
+    },
+    {
+      "match": "the-globetrotters",
+      "player": "zoe-j"
+    },
+    {
+      "match": "snapdragons",
+      "player": "milly"
+    }
+  ],
+  "rival": {
+    "name": "Mind Mavericks",
+    "why": "Beat the Basemakers 19-8 in the 2024 Cup final and 11-8 in the 2025 semi-final. Not in the 2026 league.",
+    "use": "Secret final boss",
+    "strength": 10
+  }
+}
