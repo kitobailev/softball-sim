@@ -34,9 +34,15 @@ All 48 teams, simulated results, tables, knockouts and the calendar.
 - Every team reaches the right knockout competition.
 - The Basemakers do not win the Cup every time on League difficulty.
 
-## Next: art
+## Art, built before stage 3
 
-After the turn to landscape and before the season. Aim for the look in `art-style/landscape-mockup.png`, but without its goalposts and with Arty off the pitch: twice the detail, evening light, long shadows, animated players, then dust, a camera that follows the ball, and beamer celebrations.
+Three parks, the office, the pub, animated players, a camera that follows high balls, dust, long shadows and beamer celebrations.
+
+**Still to do:**
+
+- Players' own looks, as each person describes themselves.
+- Keith to check the office, pub and Finsbury Park against the real places.
+- Hyde Park's patchy and Tundra ground is drawn, but only appears once the season calendar decides when.
 
 ## Stage 4: team life
 
@@ -58,4 +64,4 @@ Event log, then report formats in the order they unlock, with image export.
 
 ## Stage 6: career, remaining parks and polish
 
-Career mode, Regent's Park, Finsbury Park finals night, the Old Faces match, the Mind Mavericks final boss, sound and accessibility.
+Career mode, crowd pressure and the rest of Finsbury Park finals night, the Old Faces match, the Mind Mavericks final boss, sound and accessibility.

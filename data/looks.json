@@ -1,0 +1,39 @@
+{
+  "note": "How people are drawn. Fill in hair, accessories and, if they like, skin, style, build and height under look in basemakers.json, once a player has described themselves. Anything left out uses the default. Never guess a real person's look.",
+  "default": {
+    "skin": "medium",
+    "hair": "brown",
+    "style": "short",
+    "build": 1,
+    "height": 1,
+    "cap": true
+  },
+  "skin": {
+    "light": "#E3B48F",
+    "medium": "#CF966F",
+    "tan": "#B97F57",
+    "brown": "#8D5A3C",
+    "dark": "#5E3B2A"
+  },
+  "hair": {
+    "black": "#241C1E",
+    "brown": "#5A3522",
+    "ginger": "#B5552B",
+    "blond": "#C99A4E",
+    "grey": "#9A9794",
+    "red": "#8C2F2A"
+  },
+  "styles": [
+    "short",
+    "long",
+    "ponytail",
+    "curly",
+    "bald"
+  ],
+  "accessories": [
+    "cap",
+    "beard",
+    "glasses",
+    "shorts"
+  ]
+}

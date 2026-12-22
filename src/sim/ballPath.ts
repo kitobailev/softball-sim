@@ -1,4 +1,4 @@
-import { ground, matchTuning } from './config';
+import { groundAt, matchTuning, tuning, type Ground } from './config';
 import type { BattedBall } from './contact';
 import { GRAVITY } from './pitch';
 
@@ -25,7 +25,8 @@ export function isFairBall(ball: BattedBall): boolean {
   return isFair(Math.sin(a), Math.cos(a));
 }
 
-export function ballPath(ball: BattedBall): Path {
+const usual = groundAt(tuning.venue);
+export function ballPath(ball: BattedBall, ground: Ground = usual): Path {
   const up = (ball.launch * Math.PI) / 180;
   const side = (ball.spray * Math.PI) / 180;
   const vh = ball.speed * Math.cos(up);

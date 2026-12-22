@@ -21,7 +21,7 @@
   const press = () => { send(main(), 'pointerdown'); pressed = true; };
   const release = () => { send(main(), 'pointerup'); pressed = false; };
   const dragTo = (x, h) => {
-    const unit = document.getElementById('stage').clientWidth / game.scale.width;
+    const unit = document.getElementById('stage').clientWidth / window.softball.stage.width;
     const k = (215 / 14) * unit;
     const field = document.getElementById('field');
     send(field, 'pointerdown', 100, 300);

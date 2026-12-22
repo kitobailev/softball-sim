@@ -13,7 +13,9 @@ A mobile-first retro softball game, made for one real team to play. The code is 
 - TypeScript (strict), Phaser 3 and Vite, delivered as an installable web app that works offline.
 - Landscape, two thumbs: left aims, right presses. 60fps on a mid-range phone.
 - Nothing but players, bases and the ball goes on the pitch. No goalposts. Arty sits off to the side with the bags.
-- The stage is at least 320x180 game pixels and grows to fill the phone. Art scales by whole device pixels, with nearest-neighbour rendering. Lay things out from the middle or an edge, never from a fixed width.
+- The stage is at least 320x180 game pixels and grows to fill the phone. Art is drawn at about twice that detail and scales by whole device pixels, with nearest-neighbour rendering. Lay things out from the middle or an edge, never from a fixed width.
+- All art is drawn in code, in `src/ui/art/`: `paint.ts` has the tools, `people.ts` the figures and poses, `parks.ts` the parks, `places.ts` the office and pub. Colours and what is in each park come from `data/venues.json`. Parks are painted in a web worker so the game never stutters.
+- Players are drawn from `look` in `data/basemakers.json`, using the options in `data/looks.json`. Anyone who has not described themselves gets the neutral default.
 - Saves stay on the device. No accounts, server, analytics or adverts.
 - Put match logic in `src/sim/` with no Phaser imports, so matches can run without graphics.
 - Use a seeded random number generator in `src/sim/`, so any match can be replayed in a test.

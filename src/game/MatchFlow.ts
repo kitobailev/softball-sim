@@ -4,7 +4,7 @@ import type { LogEntry, Match } from '../sim/match';
 import type { LivePlay } from '../sim/play';
 import { matchSave } from '../state/save';
 import type { AtBatView } from '../ui/FieldScene';
-import { breakScreen, lineupScreen, summaryScreen } from '../ui/screens';
+import { breakScreen, lineupScreen, pubScreen, summaryScreen } from '../ui/screens';
 import { resultText, text, tickerText, type Role } from '../ui/words';
 import type { App } from './App';
 
@@ -32,6 +32,7 @@ export class MatchFlow {
     const { match, app } = this;
     this.save();
     app.hud.showMatch(match);
+    app.scene.progress = Math.min(1, (match.state.inning - 1 + match.state.half / 2) / (match.innings - 0.5));
     if (match.state.phase === 'over') return this.finish();
     if (match.state.phase === 'break') return this.takeBreak();
     app.hud.showNow(`${match.batter.name} to bat`);
@@ -54,6 +55,8 @@ export class MatchFlow {
       batting: match.userIsBatting ? 'us' : 'them',
       batter: match.batter,
       atBat: match.startAtBat(),
+      fielders: match.fielders,
+      on: match.state.bases.map((id) => (id ? match.batting.players[id] : null)),
       startPlay: (ball) => match.startPlay(ball, this.auto ? undefined : role === 'bat' ? 'running' : 'fielding'),
       onPitch: (o, why) => {
         app.hud.showCount(o.count);
@@ -72,6 +75,7 @@ export class MatchFlow {
   private show(entry: LogEntry, role: Role) {
     this.app.say(...resultText(entry, role));
     this.app.hud.showMatch(this.match);
+    if (entry.result === 'homeRun' && role === 'bat') this.app.scene.celebrate();
     this.app.scene.after(flow.afterPlay, () => this.next());
   }
 
@@ -82,7 +86,7 @@ export class MatchFlow {
   // The opposition batting
 
   private announce([big, small]: string[], then: () => void) {
-    this.app.scene.rest('them');
+    this.app.scene.rest('them', this.match.fielders);
     this.app.say(big, small);
     this.app.scene.after(flow.keyMomentIntro, then);
   }
@@ -99,7 +103,7 @@ export class MatchFlow {
   /** Quick commentary, unless the ball goes up and there is a catch to be had. */
   private watch() {
     const { match, app } = this;
-    app.scene.rest('them');
+    app.scene.rest('them', match.fielders);
     app.say('');
     const outcome = playOut(match.startAtBat());
     if (outcome.result === 'inPlay') {
@@ -129,7 +133,7 @@ export class MatchFlow {
     app.clearTicker();
     app.say('');
     app.hud.showNow('');
-    app.scene.rest(match.userIsBatting ? 'us' : 'them');
+    app.scene.rest(match.userIsBatting ? 'us' : 'them', match.fielders);
     const carryOn = () => {
       app.close();
       match.startNextHalf();
@@ -161,6 +165,7 @@ export class MatchFlow {
   private finish() {
     matchSave.clear();
     this.app.playing(null);
-    this.app.open(summaryScreen({ match: this.match, onAgain: this.leave.again, onHome: this.leave.home }));
+    const summary = () => this.app.open(summaryScreen({ match: this.match, onAgain: this.leave.again, onHome: this.leave.home }));
+    this.app.open(pubScreen({ match: this.match, onDone: summary }));
   }
 }

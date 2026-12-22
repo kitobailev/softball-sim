@@ -1,5 +1,5 @@
 import { AtBat } from './atBat';
-import { difficulty, matchTuning, POSITIONS, rules, type Player } from './config';
+import { difficulty, groundAt, matchTuning, POSITIONS, rules, tuning, type Player } from './config';
 import { playOut } from './computer';
 import type { BattedBall } from './contact';
 import type { Count } from './count';
@@ -39,6 +39,8 @@ export interface MatchState {
   phase: 'atBat' | 'break' | 'over';
   keyMomentsUsed: number;
   difficulty: string;
+  /** Which park, so the ground plays the same after a save. */
+  venue: string;
   rng: number;
 }
 
@@ -48,7 +50,7 @@ export class Match {
     this.rng = createRng(state.rng);
   }
 
-  static create(first: TeamSheet, second: TeamSheet, seed: number, options: { user?: 0 | 1; stage?: Stage; difficulty?: string } = {}) {
+  static create(first: TeamSheet, second: TeamSheet, seed: number, options: { user?: 0 | 1; stage?: Stage; difficulty?: string; venue?: string } = {}) {
     return new Match({
       stage: options.stage ?? 'league',
       teams: [first, second],
@@ -64,6 +66,7 @@ export class Match {
       phase: 'atBat',
       keyMomentsUsed: 0,
       difficulty: difficulty(options.difficulty ?? null).id,
+      venue: options.venue ?? tuning.venue,
       rng: seed,
     });
   }
@@ -91,6 +94,10 @@ export class Match {
   get pitcher(): Player {
     return this.fielding.players[this.fielding.fielding.P];
   }
+  get fielders(): Fielders {
+    const { fielding, players } = this.fielding;
+    return Object.fromEntries(POSITIONS.map((pos) => [pos, players[fielding[pos]]])) as Fielders;
+  }
   get score(): [number, number] {
     const sum = (runs: number[]) => runs.reduce((a, b) => a + b, 0);
     return [sum(this.state.line[0]), sum(this.state.line[1])];
@@ -106,14 +113,14 @@ export class Match {
     return new AtBat(this.batter.skills, this.pitcher.skills.pitching, this.rng, { ...this.state.count }, timing);
   }
   startPlay(ball: BattedBall, control?: 'running' | 'fielding'): LivePlay {
-    const { fielding, players } = this.fielding;
     return new LivePlay({
+      ground: groundAt(this.state.venue),
       ball,
       control,
       batter: this.batter,
       on: this.state.bases.map((id) => (id ? this.batting.players[id] : null)),
       outs: this.state.outs,
-      fielders: Object.fromEntries(POSITIONS.map((pos) => [pos, players[fielding[pos]]])) as Fielders,
+      fielders: this.fielders,
       rng: this.rng,
     });
   }

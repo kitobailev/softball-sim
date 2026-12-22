@@ -94,6 +94,14 @@ check(match.difficulties.some((d) => d.id === match.defaultDifficulty), 'Unknown
 for (const n of names.first) check(!everyone.some((p) => p.name.split(' ')[0] === n), `Made-up player shares a Basemaker's name: ${n}`);
 const venue = venues.venues.find((v) => v.id === atBat.venue);
 check(venue?.groundStages?.some((g) => g.id === atBat.groundStage), 'At bat uses an unknown venue or ground stage');
+for (const v of venues.venues.filter((v) => v.type === 'match')) check(v.art && v.groundStages?.every((g) => g.groundBallSpeed > 0 && g.bare >= 0 && g.bare <= 1), `${v.name} needs art and a ground`);
+const looks = load('looks');
+for (const p of everyone) if (p.look) {
+  check(!p.look.skin || looks.skin[p.look.skin], `${p.name} has an unknown skin colour`);
+  check(!p.look.hair || looks.hair[p.look.hair], `${p.name} has an unknown hair colour`);
+  check(p.look.accessories.every((a) => looks.accessories.includes(a)), `${p.name} has an accessory that cannot be drawn yet`);
+  check(!p.look.style || looks.styles.includes(p.look.style), `${p.name} has an unknown hair style`);
+}
 unique(atBat.pitchers.map((p) => p.id), 'pitcher id');
 check(atBat.pitchers.every((p) => p.pitching >= 1 && p.pitching <= skills.max), 'A pitcher is outside the skill range');
 

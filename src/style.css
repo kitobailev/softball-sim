@@ -1,4 +1,4 @@
-/* --u sizes buttons and words: the screen is always at least 320 x 180 of them. --px is one pixel of the art. Both are set in main.ts. */
+/* --u sizes buttons and words: the screen is always at least 320 x 180 of them. Set in main.ts, with the size of the picture. */
 :root { --left: env(safe-area-inset-left, 0px); --right: env(safe-area-inset-right, 0px); --foot: calc(env(safe-area-inset-bottom, 0px) / 2); }
 * { box-sizing: border-box; margin: 0; }
 html, body {
@@ -7,7 +7,7 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 body { display: grid; place-items: center; font-family: 'Press Start 2P', monospace; color: #fff; }
-#stage { position: relative; width: calc(var(--wide) * var(--px)); height: calc(var(--tall) * var(--px)); overflow: hidden; }
+#stage { position: relative; width: var(--wide); height: var(--tall); overflow: hidden; }
 #field, #ui { position: absolute; inset: 0; }
 #field canvas { width: 100% !important; height: 100% !important; image-rendering: pixelated; display: block; }
 button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: none; }
@@ -93,7 +93,14 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .home, .toss, .paused, .how, .break, .summary { justify-content: center; }
 .screen h1 { font-size: calc(11 * var(--u)); font-weight: 400; line-height: 1.4; color: #ffd75e; }
 .screen h2 { font-size: calc(7 * var(--u)); font-weight: 400; color: #d9dcea; }
-.home h1 { font-size: calc(15 * var(--u)); }
+.backdrop { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.home > :not(.backdrop), .pub > .card { position: relative; }
+.home h1 { font-size: calc(14 * var(--u)); align-self: start; text-shadow: calc(1.5 * var(--u)) calc(1.5 * var(--u)) 0 #20242f; }
+.home .choice { box-shadow: 0 0 0 calc(0.5 * var(--u)) #20242f; }
+.pub { justify-content: flex-end; align-items: flex-end; }
+.pub .card { width: 52%; background: #2b3041f2; box-shadow: 0 0 0 calc(1 * var(--u)) #20242f; }
+.walk { justify-content: center; align-items: center; }
+.places .choice { font-size: calc(5 * var(--u)); }
 .tips { display: grid; gap: calc(5 * var(--u)); font-size: calc(6 * var(--u)); }
 .how b { color: #ffd75e; font-weight: 400; }
 .card { background: #383c4e; padding: calc(5 * var(--u)); display: grid; gap: calc(4 * var(--u)); }
@@ -107,7 +114,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .practice .col:last-child, .roster .col:last-child { justify-content: space-between; }
 .squad { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(3 * var(--u)); align-content: start; padding: var(--u); }
 .squad button { touch-action: pan-y; }
-.pitchers, .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(3 * var(--u)); }
+.pitchers, .levels, .places { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(3 * var(--u)); }
 .blurb { color: #d9dcea; font-size: calc(6 * var(--u)); }
 
 /* Skills, on a three-block scale */
@@ -142,6 +149,5 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .line .total { color: #ffd75e; font-size: calc(8 * var(--u)); }
 .facts { list-style: none; }
 .facts li { display: grid; gap: calc(1 * var(--u)); font-size: calc(6 * var(--u)); }
-.coin { width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%; background: #ffd75e; align-self: center; box-shadow: inset 0 calc(-4 * var(--u)) 0 #b98d1e; }
 .after.screen { top: auto; background: none; display: grid; grid-template-columns: 1fr 1.3fr 1.3fr; gap: calc(4 * var(--u)); }
 [hidden] { display: none !important; }

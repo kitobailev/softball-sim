@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { App } from './game/App';
 import { MatchFlow } from './game/MatchFlow';
 import { practise } from './game/Practice';
-import { difficulty, matchTuning, tuning } from './sim/config';
+import { difficulty, matchTuning, PARKS, tuning } from './sim/config';
 import { Match } from './sim/match';
 import { basemakers, opposition, type TeamSheet } from './sim/team';
 import { matchSave, read, write } from './state/save';
@@ -13,21 +13,23 @@ import { homeScreen, lineupScreen, practiceScreen, tossScreen } from './ui/scree
 import { turnScreen } from './ui/turn';
 import { MIN, stage } from './ui/view';
 
-// The picture fills the screen. Game pixels are always a whole number of device pixels, so the art stays crisp.
+// The picture fills the screen. Art pixels are always a whole number of device pixels, so they stay crisp.
+/** About this many art pixels to each game pixel. The exact number depends on the screen. */
+const DETAIL = 2.1;
 let unit = 1;
 function fit() {
   const dpr = window.devicePixelRatio || 1;
-  const room = Math.min(innerWidth / MIN.width, innerHeight / MIN.height);
-  unit = Math.max(1, Math.floor(room * dpr)) / dpr;
-  const size = (space: number, min: number, max: number) => Math.min(max, Math.max(min, Math.floor(space / unit + 0.01)));
-  stage.width = size(innerWidth, MIN.width, 480);
-  stage.height = size(innerHeight, MIN.height, 240);
+  unit = Math.min(innerWidth / MIN.width, innerHeight / MIN.height);
+  const pixel = Math.max(1, Math.round((unit * dpr) / DETAIL)) / dpr;
+  const across = Math.floor(Math.min(innerWidth, unit * 480) / pixel + 0.01);
+  const down = Math.floor(Math.min(innerHeight, unit * 240) / pixel + 0.01);
+  stage.detail = unit / pixel;
+  stage.width = across / stage.detail;
+  stage.height = down / stage.detail;
   const css = document.documentElement.style;
-  css.setProperty('--px', `${unit}px`);
-  css.setProperty('--wide', String(stage.width));
-  css.setProperty('--tall', String(stage.height));
-  // Buttons and words need no pixel grid, so they use all the room there is.
-  css.setProperty('--u', `${room}px`);
+  css.setProperty('--u', `${unit}px`);
+  css.setProperty('--wide', `${across * pixel}px`);
+  css.setProperty('--tall', `${down * pixel}px`);
 }
 fit();
 addEventListener('contextmenu', (e) => e.preventDefault());
@@ -36,6 +38,7 @@ const scene = new FieldScene();
 addEventListener('resize', () => {
   fit();
   scene.resize();
+  dispatchEvent(new Event('stagechange'));
 });
 const app = new App(document.getElementById('ui')!, scene, () => unit);
 let current: MatchFlow | null = null;
@@ -44,7 +47,7 @@ document.body.append(turnScreen(() => app.pause()));
 function play(match: Match) {
   current = new MatchFlow(app, match, { home, again: newMatch });
   current.auto = debug.auto;
-  current.start();
+  void app.atPark(match.state.venue, () => current!.start());
 }
 function savedMatch(): Match | null {
   const state = matchSave.load();
@@ -61,12 +64,14 @@ function newMatch() {
   app.playing(null);
   const team = read<TeamSheet>('lineup') ?? basemakers();
   let level = difficulty(read('difficulty'));
+  let park = PARKS.find((p) => p.id === read('venue')) ?? PARKS.find((p) => p.id === tuning.venue)!;
   app.open(
     lineupScreen({
       team,
       during: false,
       onDone: () => {
         write('lineup', team);
+        void scene.setPark(park.id);
         app.open(
           tossScreen({
             opponent: opposition(matchTuning.opponent).name,
@@ -75,11 +80,17 @@ function newMatch() {
               level = d;
               write('difficulty', d.id);
             },
+            park,
+            onPark: (p) => {
+              park = p;
+              write('venue', p.id);
+              void scene.setPark(p.id);
+            },
             onDone: (batFirst) => {
               const seed = crypto.getRandomValues(new Uint32Array(1))[0];
               const ours = structuredClone(team);
               const opponent = opposition(matchTuning.opponent, level.opponentBoost);
-              play(batFirst ? Match.create(ours, opponent, seed, { user: 0, difficulty: level.id }) : Match.create(opponent, ours, seed, { user: 1, difficulty: level.id }));
+              play(batFirst ? Match.create(ours, opponent, seed, { user: 0, difficulty: level.id, venue: park.id }) : Match.create(opponent, ours, seed, { user: 1, difficulty: level.id, venue: park.id }));
             },
           }),
         );
@@ -110,8 +121,8 @@ const debug = { auto: false };
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'field',
-  width: stage.width,
-  height: stage.height,
+  width: Math.round(stage.width * stage.detail),
+  height: Math.round(stage.height * stage.detail),
   pixelArt: true,
   banner: false,
   audio: { noAudio: true },
@@ -121,5 +132,5 @@ const game = new Phaser.Game({
   callbacks: { postBoot: () => home() },
 });
 if (new URLSearchParams(location.search).has('debug')) {
-  Object.assign(window, { softball: { game, scene, debug, match: () => current?.match } });
+  Object.assign(window, { softball: { game, scene, stage, debug, match: () => current?.match } });
 }

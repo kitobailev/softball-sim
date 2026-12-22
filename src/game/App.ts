@@ -1,9 +1,10 @@
+import { PARKS } from '../sim/config';
 import { read, write } from '../state/save';
 import { Controls } from '../ui/Controls';
 import { h } from '../ui/dom';
 import type { FieldScene } from '../ui/FieldScene';
 import { Hud } from '../ui/Hud';
-import { howScreen, pauseScreen } from '../ui/screens';
+import { howScreen, pauseScreen, walkScreen } from '../ui/screens';
 import type { text } from '../ui/words';
 
 /** Holds the parts every mode shares: the field, the thumb controls, the scoreboard and the screens. */
@@ -33,6 +34,14 @@ export class App {
   open(screen: HTMLElement) {
     this.screens.replaceChildren(screen);
     screen.querySelector<HTMLElement>('.go')?.focus({ preventScroll: true });
+  }
+  /** Goes to a park. Shows a short message if it is not painted yet. */
+  async atPark(venue: string, then: () => void) {
+    const name = PARKS.find((p) => p.id === venue)!.name;
+    this.open(walkScreen(name));
+    await this.scene.setPark(venue);
+    this.close();
+    then();
   }
   close() {
     this.screens.replaceChildren();

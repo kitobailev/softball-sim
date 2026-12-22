@@ -1,6 +1,7 @@
 {
   "note": "Running, fielding, computer players and match flow. Feet and seconds. Pairs in \"skill\" blocks are the values at skill 1 and skill 10.",
   "opponent": "dt-underdogs",
+  "practiceVenue": "regents-park",
   "opponentKit": {
     "body": "#4F8FBF",
     "pinstripe": "#4F8FBF",

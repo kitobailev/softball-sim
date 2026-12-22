@@ -33,6 +33,98 @@
         "leaves": "#6F6D32",
         "grass": "#57622D",
         "goldenGrass": "#493F1D"
+      },
+      "groundStages": [
+        {
+          "id": "grass",
+          "name": "Grass",
+          "groundBallSpeed": 0.85,
+          "bounce": 0.9,
+          "badHopChance": 0,
+          "bare": 0,
+          "color": "#57622D"
+        }
+      ],
+      "art": {
+        "sky": [
+          "#6E95C9",
+          "#83A9D8",
+          "#96BBE1",
+          "#B4CBE0",
+          "#DCCBA9",
+          "#F0D9A2",
+          "#FCE9B8"
+        ],
+        "sun": {
+          "x": 0.3,
+          "up": 12
+        },
+        "grass": [
+          "#222F2E",
+          "#33432B",
+          "#48562B",
+          "#57622D",
+          "#6F7A36",
+          "#96944A",
+          "#D2BF68"
+        ],
+        "dirt": [
+          "#493F1D",
+          "#6A5A33",
+          "#8C7848",
+          "#B79F66"
+        ],
+        "treesFar": [
+          "#222F2E",
+          "#2B3A33",
+          "#3A4A38",
+          "#6F6D32"
+        ],
+        "treesMid": [
+          "#1B2725",
+          "#26352B",
+          "#3C4B2C",
+          "#6F6D32"
+        ],
+        "treesNear": [
+          "#16211F",
+          "#223025",
+          "#3A4A2A",
+          "#8A8540"
+        ],
+        "treeShape": "round",
+        "diamond": "worn",
+        "safetyPlate": "#E8762C",
+        "features": [
+          {
+            "type": "shadeTree",
+            "x": -150,
+            "y": 215,
+            "height": 78
+          },
+          {
+            "type": "shadeTree",
+            "x": 128,
+            "y": 250,
+            "height": 88
+          },
+          {
+            "type": "shadeTree",
+            "x": 205,
+            "y": 235,
+            "height": 70
+          },
+          {
+            "type": "picnics"
+          },
+          {
+            "type": "bikes"
+          },
+          {
+            "type": "frame",
+            "side": "right"
+          }
+        ]
       }
     },
     {
@@ -67,16 +159,18 @@
           "groundBallSpeed": 0.85,
           "bounce": 0.9,
           "badHopChance": 0,
-          "color": "#6E713C"
+          "color": "#6E713C",
+          "bare": 0.12
         },
         {
           "id": "patchy",
           "name": "Patchy",
           "from": "06-15",
-          "groundBallSpeed": 1.0,
-          "bounce": 1.0,
+          "groundBallSpeed": 1,
+          "bounce": 1,
           "badHopChance": 0.08,
-          "color": "#82692E"
+          "color": "#82692E",
+          "bare": 0.45
         },
         {
           "id": "tundra",
@@ -86,7 +180,8 @@
           "bounce": 1.25,
           "badHopChance": 0.04,
           "dust": true,
-          "color": "#E6B77F"
+          "color": "#E6B77F",
+          "bare": 0.9
         }
       ],
       "groundStageNote": "Heat moves the stage on early; a wet spell delays it. Announce the Tundra once a season.",
@@ -95,6 +190,73 @@
         "sunset": "#FEEFC4",
         "duskGrass": "#202B1A",
         "tundraClose": "#968875"
+      },
+      "art": {
+        "sky": [
+          "#5B6F9E",
+          "#7788AD",
+          "#9A9FB8",
+          "#C4B2B4",
+          "#E8C4A0",
+          "#F7D796",
+          "#FFE9AD"
+        ],
+        "sun": {
+          "x": 0.74,
+          "up": 17
+        },
+        "grass": [
+          "#2C3A26",
+          "#3D4A28",
+          "#53602E",
+          "#6D7436",
+          "#8B8A42",
+          "#B3A552",
+          "#D9C46A"
+        ],
+        "dirt": [
+          "#5B4630",
+          "#7D6140",
+          "#A08154",
+          "#C8A56C"
+        ],
+        "treesFar": [
+          "#6B6A5C",
+          "#80795F",
+          "#9B8D63",
+          "#C9AB6C"
+        ],
+        "treesMid": [
+          "#2C3A35",
+          "#41503A",
+          "#647043",
+          "#B59D50"
+        ],
+        "treesNear": [
+          "#1A2526",
+          "#293A2C",
+          "#44562F",
+          "#9B8C3F"
+        ],
+        "treeShape": "round",
+        "diamond": "worn",
+        "features": [
+          {
+            "type": "tower",
+            "at": 0.85
+          },
+          {
+            "type": "memorial",
+            "at": 0.62
+          },
+          {
+            "type": "otherMatches"
+          },
+          {
+            "type": "frame",
+            "side": "both"
+          }
+        ]
       }
     },
     {
@@ -132,6 +294,92 @@
         "clay": "#746253",
         "clayEvening": "#B67752",
         "lateSky": "#C7D1DB"
+      },
+      "groundStages": [
+        {
+          "id": "clay",
+          "name": "Clay",
+          "groundBallSpeed": 1.1,
+          "bounce": 1,
+          "badHopChance": 0,
+          "bare": 0.1,
+          "color": "#615442"
+        }
+      ],
+      "art": {
+        "sky": [
+          "#4F6A95",
+          "#6480A8",
+          "#7995B7",
+          "#9FB0C6",
+          "#C7D1DB",
+          "#EBCFB4",
+          "#F6B98A"
+        ],
+        "sun": {
+          "x": 0.2,
+          "up": 6
+        },
+        "grass": [
+          "#33352A",
+          "#454430",
+          "#585037",
+          "#6B6240",
+          "#81744A",
+          "#A08C58",
+          "#C9AC72"
+        ],
+        "dirt": [
+          "#74452F",
+          "#965A3D",
+          "#B67752",
+          "#D79A70"
+        ],
+        "treesFar": [
+          "#33453C",
+          "#425443",
+          "#58684A",
+          "#94885A"
+        ],
+        "treesMid": [
+          "#22332D",
+          "#304434",
+          "#48593A",
+          "#8F8449"
+        ],
+        "treesNear": [
+          "#1A2526",
+          "#293A2C",
+          "#44562F",
+          "#9B8C3F"
+        ],
+        "treeShape": "poplar",
+        "diamond": "clay",
+        "features": [
+          {
+            "type": "houses"
+          },
+          {
+            "type": "railings",
+            "color": "#2F5D46"
+          },
+          {
+            "type": "gazebos",
+            "colors": [
+              "#C5393A",
+              "#2F5FA8"
+            ]
+          },
+          {
+            "type": "crowd"
+          },
+          {
+            "type": "umpire"
+          },
+          {
+            "type": "netting"
+          }
+        ]
       }
     },
     {
@@ -147,7 +395,27 @@
         "art deco front",
         "giant black cats at the entrance"
       ],
-      "featuresConfirmed": false
+      "featuresConfirmed": false,
+      "art": {
+        "sky": [
+          "#46598A",
+          "#6477A3",
+          "#9490AE",
+          "#CBA6A2",
+          "#F0C48E"
+        ],
+        "stone": "#EFE6D2",
+        "shade": "#B9A992",
+        "cat": "#1D1C26",
+        "stripes": [
+          "#C5393A",
+          "#2F6FA8",
+          "#3C8C5A",
+          "#E0AE3C"
+        ],
+        "pavement": "#8D8A8C",
+        "glow": "#FFD98A"
+      }
     },
     {
       "id": "pub",
@@ -165,7 +433,29 @@
         "darts",
         "Monday quiz"
       ],
-      "featuresConfirmed": false
+      "featuresConfirmed": false,
+      "art": {
+        "sky": [
+          "#2F3B66",
+          "#4A5583",
+          "#7B729A",
+          "#B98C98",
+          "#E8AE86"
+        ],
+        "front": "#1E9A4B",
+        "frontDark": "#126B36",
+        "brick": "#8E4A3A",
+        "gold": "#F2C75C",
+        "glow": "#FFCF7A",
+        "pavement": "#5F5C68",
+        "shirts": [
+          "#C5393A",
+          "#2F5FA8",
+          "#F2F2EC",
+          "#3C8C5A",
+          "#E0AE3C"
+        ]
+      }
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { ballPath, type Path } from './ballPath';
-import { alignment, bySkill, matchTuning, POSITIONS, type Alignment, type Player, type Position } from './config';
+import { alignment, bySkill, matchTuning, POSITIONS, type Alignment, type Ground, type Player, type Position } from './config';
 import type { BattedBall } from './contact';
 import type { Rng } from './rng';
 
@@ -69,6 +69,7 @@ export interface PlaySetup {
   fielders: Fielders;
   rng: Rng;
   positions?: Alignment;
+  ground?: Ground;
   /** Which side, if any, a person is controlling. */
   control?: 'running' | 'fielding';
 }
@@ -102,7 +103,7 @@ export class LivePlay {
   private runsVoid = false;
 
   constructor(private readonly setup: PlaySetup) {
-    this.path = ballPath(setup.ball);
+    this.path = ballPath(setup.ball, setup.ground);
     // Infielders see the batter square up and charge in.
     this.reaction = setup.ball.bunted ? field.onBunt.reaction : field.reaction;
     this.boost = setup.ball.bunted ? field.onBunt.speedBoost : 1;

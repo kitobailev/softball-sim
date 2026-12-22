@@ -1,6 +1,7 @@
-import { matchTuning, POSITIONS, rules, tuning, type Difficulty, type Player } from '../sim/config';
+import { matchTuning, PARKS, POSITIONS, rules, tuning, type Difficulty, type Player } from '../sim/config';
 import type { Match } from '../sim/match';
 import { positionOf, substitute, swapBatting, swapFielding, type Substitution, type TeamSheet } from '../sim/team';
+import { backdrop } from './art/places';
 import { h } from './dom';
 import { canFillScreen, fillScreen } from './turn';
 import { skillList, text } from './words';
@@ -13,6 +14,7 @@ const small = (label: string, onclick: () => void) => h('button', { class: 'choi
 export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onPractice(): void }) {
   return screen(
     'home split',
+    backdrop('office'),
     h('h1', {}, text.title),
     col(
       o.resume && h('div', { class: 'card' }, h('p', {}, 'Match in progress'), h('p', {}, o.resume), big('Carry on', o.onResume)),
@@ -117,7 +119,12 @@ export function lineupScreen(o: { team: TeamSheet; during: boolean; onDone(): vo
   return screen('roster split', col(h('h1', {}, during ? 'Change line-up' : 'Your line-up'), body), col(!during && tabs, about, big(during ? 'Done' : 'To the toss', o.onDone)));
 }
 
-export function tossScreen(o: { opponent: string; difficulty: Difficulty; onDifficulty(d: Difficulty): void; onDone(userBatsFirst: boolean): void }) {
+type Park = (typeof PARKS)[number];
+export function walkScreen(park: string) {
+  return screen('walk', h('h1', {}, `Walking to ${park}`));
+}
+
+export function tossScreen(o: { opponent: string; difficulty: Difficulty; onDifficulty(d: Difficulty): void; park: Park; onPark(p: Park): void; onDone(userBatsFirst: boolean): void }) {
   const el = screen('toss');
   const call = (heads: boolean) => {
     const landed = Math.random() < 0.5;
@@ -132,7 +139,7 @@ export function tossScreen(o: { opponent: string; difficulty: Difficulty; onDiff
   };
   el.append(
     h('div', { class: 'split' },
-      col(h('h1', {}, 'Coin toss'), h('div', { class: 'coin' }), h('p', {}, `v ${o.opponent}`)),
+      col(h('h1', {}, 'Coin toss'), h('p', {}, `v ${o.opponent}`), h('p', {}, 'Where?'), radios('Where?', 'places', PARKS, o.park, o.onPark)),
       col(
         h('p', {}, 'How hard?'),
         radios('How hard?', 'levels', matchTuning.difficulties, o.difficulty, o.onDifficulty),
@@ -170,13 +177,20 @@ export function breakScreen(o: { match: Match; changes: Substitution[]; onLineup
   );
 }
 
+/** After the match, everyone ends up here. */
+export function pubScreen(o: { match: Match; onDone(): void }) {
+  const { match } = o;
+  const { teams } = match.state;
+  return screen('pub', backdrop('pub'), h('div', { class: 'card' }, h('h1', {}, outcome(match)), ...teams.map((t, i) => h('p', {}, `${t.name} ${match.score[i]}`)), big('How it went', o.onDone)));
+}
+const outcome = (match: Match) => (match.winner === null ? 'A draw' : match.winner === match.state.user ? 'You win!' : 'Beaten this time');
+
 const HITS = ['single', 'double', 'triple', 'homeRun'];
 export function summaryScreen(o: { match: Match; onAgain(): void; onHome(): void }) {
   const { match } = o;
   const s = match.state;
   const user = s.user!;
   const team = s.teams[user];
-  const heading = match.winner === null ? 'A draw' : match.winner === user ? 'You win!' : 'Beaten this time';
   const ours = s.log.filter((e) => e.half === user);
   const count = (test: (e: (typeof ours)[number]) => boolean) => {
     const tally = new Map<string, number>();
@@ -191,7 +205,7 @@ export function summaryScreen(o: { match: Match; onAgain(): void; onHome(): void
   const fact = (label: string, value: string) => h('li', {}, h('span', {}, label), h('b', {}, value));
   return screen(
     'summary split',
-    col(h('h1', {}, heading), lineScore(match)),
+    col(h('h1', {}, outcome(match)), lineScore(match)),
     col(h('ul', { class: 'facts card' },
       hits && fact('Most hits', `${name(hits[0])}, ${hits[1]}`),
       beamers.length > 0 && fact('Beamers', beamers.map(([id, n]) => (n > 1 ? `${name(id)} x${n}` : name(id))).join(', ')),

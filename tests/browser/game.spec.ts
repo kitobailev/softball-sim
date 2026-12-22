@@ -23,7 +23,10 @@ async function startMatch(page: Page) {
   await button(page, 'To the toss').tap();
   await button(page, 'Heads').tap();
   await page.locator('.toss .go').first().tap();
+  await atThePark(page);
 }
+/** The park is painted in the background, so wait for it. */
+const atThePark = (page: Page) => expect(page.locator('.hud')).toBeVisible();
 const state = (page: Page) => page.evaluate(() => window.softball.match().snapshot());
 
 test('a whole match can be played with the thumb controls', async ({ page }) => {
@@ -49,6 +52,7 @@ test('a match can be closed and carried on later', async ({ page }) => {
 
   await open(page);
   await button(page, 'Carry on').tap();
+  await atThePark(page);
   expect(await state(page)).toEqual(before);
 });
 
@@ -121,6 +125,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
     await button(page, 'Heads').tap();
     expect(await misfits(), 'toss result').toEqual([]);
     await page.locator('.toss .go').first().tap();
+    await atThePark(page);
     // Look at each new screen and set of buttons through a whole match.
     const found: string[] = [];
     for (let i = 0; i < 90 && !(await page.evaluate(() => window.person.finished())); i++) {

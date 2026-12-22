@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 22 December 2026: art stage, Keith
+
+- **Art:** start now, more detailed and sharper. Player descriptions will follow over time.
+- **Places:** at least Hyde Park, Regent's Park and Finsbury Park, plus the office and the pub. All drawn.
+
 ## 22 December 2026: full match, Keith
 
 - **Gameplay:** pretty good across the board.

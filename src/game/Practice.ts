@@ -27,6 +27,8 @@ export function practise(app: App, batter: Player, pitcher: PitcherPreset, leave
       batting: 'us',
       batter,
       atBat: new AtBat(batter.skills, pitcher.pitching, rng),
+      fielders,
+      on: [null, null, null],
       startPlay: (ball) => new LivePlay({ ball, batter, on: [null, null, null], outs: 0, fielders, rng, control: 'running' }),
       onPitch: (o, why) => {
         app.hud.showCount(o.count);
@@ -41,6 +43,5 @@ export function practise(app: App, batter: Player, pitcher: PitcherPreset, leave
       },
     });
   };
-  app.close();
-  app.explainOnce('batting', go);
+  void app.atPark(matchTuning.practiceVenue, () => app.explainOnce('batting', go));
 }

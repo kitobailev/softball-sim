@@ -4,7 +4,7 @@ A mobile-first retro softball game, made for one real team.
 
 **Play it:** https://kitobailev.github.io/softball-sim/
 
-Stage 2 of the [build plan](docs/build-plan.md) is playable: a full four-innings match, plus batting practice.
+Stage 2 of the [build plan](docs/build-plan.md) is playable: a full four-innings match at any of three London parks, plus batting practice.
 
 ## Working on it
 

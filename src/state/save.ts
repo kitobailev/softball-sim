@@ -4,8 +4,11 @@ import type { MatchState } from '../sim/match';
  * Saves stay on this device. Every save carries a version number. When the format changes, raise VERSION
  * and add a step to MIGRATIONS that turns the previous version into the new one. Never edit an old step.
  */
-export const VERSION = 1;
-const MIGRATIONS: Record<number, (data: never) => unknown> = {};
+export const VERSION = 2;
+const MIGRATIONS: Record<number, (data: never) => unknown> = {
+  // Matches gained a park. Everything before that was played at Hyde Park.
+  1: (data: unknown) => (data && typeof data === 'object' && 'half' in data ? { ...data, venue: 'hyde-park' } : data),
+};
 
 const PREFIX = 'softball.';
 interface Saved {

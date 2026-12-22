@@ -40,5 +40,11 @@ export function bySkill(pair: number[], skill: number): number {
   return pair[0] + ((pair[1] - pair[0]) * (skill - 1)) / 9;
 }
 
-const venue = venues.venues.find((v) => v.id === tuning.venue)!;
-export const ground = venue.groundStages!.find((g) => g.id === tuning.groundStage)!;
+export type Ground = { id: string; groundBallSpeed: number; color: string; bare: number };
+export const PARKS = venues.venues.filter((v) => v.type === 'match');
+/** How the ground plays at a park. Hyde Park changes through the summer; the others stay the same. */
+export function groundAt(venueId: string, stage: string = tuning.groundStage): Ground {
+  const stages = PARKS.find((v) => v.id === venueId)?.groundStages;
+  if (!stages) throw new Error(`No ground for venue: ${venueId}`);
+  return stages.find((g) => g.id === stage) ?? stages[0];
+}
