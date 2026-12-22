@@ -9,7 +9,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     channel: process.env.CI ? undefined : 'msedge',
-    viewport: { width: 390, height: 750 },
+    viewport: { width: 844, height: 390 },
     hasTouch: true,
     isMobile: true,
     deviceScaleFactor: 2,

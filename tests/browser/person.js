@@ -21,7 +21,7 @@
   const press = () => { send(main(), 'pointerdown'); pressed = true; };
   const release = () => { send(main(), 'pointerup'); pressed = false; };
   const dragTo = (x, h) => {
-    const unit = document.getElementById('stage').clientWidth / 180;
+    const unit = document.getElementById('stage').clientWidth / game.scale.width;
     const k = (215 / 14) * unit;
     const field = document.getElementById('field');
     send(field, 'pointerdown', 100, 300);
@@ -64,11 +64,13 @@
     playFor(seconds, until = () => false) {
       game.loop.sleep();
       let t = 0;
-      for (; t < seconds && !until(); t += 1 / 60) {
+      for (; t < seconds; t += 1 / 60) {
         now += 1000 / 60;
         // Every frame runs in full, but only some are painted. Painting is slow without a graphics card.
         if (frame++ % 15 === 0) game.step(now, 1000 / 60);
         else scene.update(now);
+        // Checked before acting, so a new screen can be looked at before it is dismissed.
+        if (until()) break;
         act();
       }
       return t;

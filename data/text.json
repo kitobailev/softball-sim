@@ -2,9 +2,9 @@
   "title": "Basemakers Softball",
   "how": {
     "batting": [
-      ["Drag", "anywhere to move the target onto the ball."],
-      ["Tap SWING", "as the ring closes on the ball."],
-      ["Hold SWING", "before the pitch to bunt. Slide to aim, let go to pull out."],
+      ["Left thumb:", "drag to move the target onto the ball."],
+      ["Right thumb:", "tap SWING as the ring closes on the ball."],
+      ["Hold SWING", "before the pitch to bunt. Drag to aim, let go to pull out."],
       ["Do nothing", "to leave a bad one."],
       ["Once it's hit,", "tap a runner to send them to the base shown."]
     ],

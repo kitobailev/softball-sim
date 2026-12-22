@@ -1,5 +1,4 @@
-// A picture to compare layouts, not game code. The backdrops are saved as PNGs so phones load them quickly.
-// Add ?draw to the address to draw them afresh from the code below.
+// How the landscape mock-up was drawn. Reference for the art stage, not game code and not run by anything.
 const VIEWS = {
   landscape: { W: 640, H: 360, hor: 128, f: 335, back: 14, eye: 5.6 },
   portrait: { W: 360, H: 640, hor: 222, f: 430, back: 14, eye: 5.6 },

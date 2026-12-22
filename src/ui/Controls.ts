@@ -18,15 +18,18 @@ export interface ControlEvents {
   drag(dx: number, dy: number): void;
 }
 
-/** Everything the thumb touches during play. The scene says what to show; this turns touches into events. */
+/** Everything the thumbs touch during play. The scene says what to show; this turns touches into events. */
 export class Controls {
   private label = h('span');
   private note = h('small');
   private button = h('button', { class: 'main', hidden: true }, this.label, this.note);
   private grid = h('div', { class: 'choices', hidden: true });
   private shown = '';
-  private dragging: { id: number; x: number; y: number } | null = null;
-  readonly el = h('div', { class: 'controls' }, this.button, this.grid);
+  /** Every finger that is down, so one thumb can aim while the other swings. */
+  private fingers = new Map<number, { x: number; y: number }>();
+  private hint = h('p', { class: 'hint', hidden: true }, 'Drag here to aim');
+  private aimed = 0;
+  readonly el = h('div', { class: 'controls' }, this.hint, this.button, this.grid);
 
   constructor(
     private readonly events: ControlEvents,
@@ -45,25 +48,25 @@ export class Controls {
       }
       this.press(e.timeStamp);
       // Sliding the same thumb aims a bunt.
-      this.dragging = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      this.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) this.button.addEventListener(type, letGo);
     addEventListener('blur', letGo);
 
     addEventListener('pointerdown', (e) => {
-      if (!(e.target as HTMLElement).closest('button, .screen')) this.dragging = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      if (!(e.target as HTMLElement).closest('button, .screen')) this.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     });
     addEventListener('pointermove', (e) => {
-      const d = this.dragging;
-      if (!d || d.id !== e.pointerId) return;
-      events.drag((e.clientX - d.x) / this.unit(), (e.clientY - d.y) / this.unit());
+      const d = this.fingers.get(e.pointerId);
+      if (!d) return;
+      const [dx, dy] = [(e.clientX - d.x) / this.unit(), (e.clientY - d.y) / this.unit()];
+      events.drag(dx, dy);
+      this.aimed += Math.hypot(dx, dy);
       d.x = e.clientX;
       d.y = e.clientY;
     });
     for (const type of ['pointerup', 'pointercancel'] as const) {
-      addEventListener(type, (e) => {
-        if (this.dragging?.id === e.pointerId) this.dragging = null;
-      });
+      addEventListener(type, (e) => this.fingers.delete(e.pointerId));
     }
 
     // Keyboard: space for the main button, arrows to aim, number keys for choices.
@@ -93,6 +96,8 @@ export class Controls {
   show(mode: ControlMode) {
     this.button.hidden = mode.kind !== 'button';
     this.grid.hidden = mode.kind !== 'choices';
+    // Goes away for good once they have the idea.
+    this.hint.hidden = !(mode.kind === 'button' && mode.look === 'swing' && this.aimed < 150);
     if (mode.kind === 'button') {
       this.button.dataset.look = mode.look;
       setText(this.label, mode.label);

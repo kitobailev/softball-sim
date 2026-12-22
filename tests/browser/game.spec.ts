@@ -93,25 +93,81 @@ test('batting practice runs in real time with real touches', async ({ page }) =>
   }).toPass({ timeout: 45_000 });
 });
 
-test('nothing runs off the side of the screen', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 640 });
-  await startMatch(page);
-  const wide = () => page.evaluate(() => {
-    const edge = document.getElementById('stage')!.getBoundingClientRect().right + 1;
-    return [...document.querySelectorAll('#ui *')].filter((el) => el.getBoundingClientRect().right > edge && !el.closest('[hidden]')).map((el) => el.className);
-  });
-  expect(await wide()).toEqual([]);
-  // Watch every button through half a match for text that does not fit.
-  const clipped = await page.evaluate(() => {
-    const found = new Set<string>();
-    window.person.playFor(200, () => {
-      for (const b of document.querySelectorAll<HTMLElement>('.controls button')) {
-        if (b.offsetParent && (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1)) found.add(b.innerText);
+// A small phone, a phone with browser bars showing, and a long thin one.
+for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
+  test(`everything fits at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    /** Anything outside the screen, or with words that do not fit its box. */
+    const misfits = () => page.evaluate(() => {
+      const bad: string[] = [];
+      for (const el of document.querySelectorAll<HTMLElement>('#ui *')) {
+        const r = el.getBoundingClientRect();
+        if (!r.width || el.closest('.spoken') || el.closest('.squad, .bench')) continue;
+        if (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1) bad.push(`outside: ${el.className} ${el.innerText}`);
+        if (el.matches('button, .screen, .card, .col') && (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2)) bad.push(`too full: ${el.className} ${el.innerText}`);
       }
-      return window.person.finished();
+      return bad;
     });
-    return [...found];
+    await open(page);
+    expect(await misfits(), 'home').toEqual([]);
+    await button(page, 'Batting practice').tap();
+    expect(await misfits(), 'practice').toEqual([]);
+    await button(page, 'Back').tap();
+    await button(page, 'Play a match').tap();
+    await page.locator('.person').first().tap();
+    expect(await misfits(), 'line-up').toEqual([]);
+    await button(page, 'To the toss').tap();
+    expect(await misfits(), 'toss').toEqual([]);
+    await button(page, 'Heads').tap();
+    expect(await misfits(), 'toss result').toEqual([]);
+    await page.locator('.toss .go').first().tap();
+    // Look at each new screen and set of buttons through a whole match.
+    const found: string[] = [];
+    for (let i = 0; i < 90 && !(await page.evaluate(() => window.person.finished())); i++) {
+      found.push(...(await misfits()));
+      await page.evaluate(() => {
+        const what = () => document.querySelector('.screen')?.className + [...document.querySelectorAll<HTMLElement>('.controls button')].filter((b) => b.offsetParent).map((b) => b.innerText).join();
+        const before = what();
+        let t = 0;
+        window.person.playFor(60, () => ++t > 60 && what() !== before);
+      });
+    }
+    await page.evaluate(() => window.person.playFor(2400, window.person.finished));
+    found.push(...(await misfits()));
+    expect([...new Set(found)]).toEqual([]);
   });
-  expect(clipped).toEqual([]);
-  expect(await wide()).toEqual([]);
+}
+
+test('holding the phone upright pauses and asks you to turn it', async ({ page }) => {
+  await startMatch(page);
+  for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();
+  await page.setViewportSize({ width: 390, height: 750 });
+  await expect(page.getByText('Turn your phone sideways')).toBeVisible();
+  expect(await page.evaluate(() => window.softball.scene.paused)).toBe(true);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.getByText('Turn your phone sideways')).toBeHidden();
+  await button(page, 'Carry on').tap();
+  // The picture is redrawn to fill the turned screen.
+  const gap = await page.evaluate(() => innerWidth - document.getElementById('stage')!.clientWidth);
+  expect(gap).toBeLessThan(8);
+});
+
+test('one thumb can aim while the other holds the button', async ({ page }) => {
+  await open(page);
+  await button(page, 'Batting practice').tap();
+  await button(page, 'Bat').tap();
+  await button(page, 'Play ball').tap();
+  const moved = await page.evaluate(() => {
+    const { scene, game } = window.softball;
+    game.loop.sleep();
+    const send = (el: Element, type: string, pointerId: number, x: number) => el.dispatchEvent(new PointerEvent(type, { pointerId, bubbles: true, clientX: x, clientY: 200 }));
+    const field = document.getElementById('field')!;
+    send(field, 'pointerdown', 1, 100);
+    send(document.querySelector('.main')!, 'pointerdown', 2, 700);
+    const before = scene.aim.x;
+    send(field, 'pointermove', 1, 115);
+    return { bunting: scene.bunting, by: scene.aim.x - before };
+  });
+  expect(moved.bunting).toBe(true);
+  expect(moved.by).toBeGreaterThan(0.2);
 });

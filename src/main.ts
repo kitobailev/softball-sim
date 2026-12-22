@@ -10,23 +10,36 @@ import { matchSave, read, write } from './state/save';
 import './style.css';
 import { FieldScene } from './ui/FieldScene';
 import { homeScreen, lineupScreen, practiceScreen, tossScreen } from './ui/screens';
-import { HEIGHT, WIDTH } from './ui/view';
+import { turnScreen } from './ui/turn';
+import { MIN, stage } from './ui/view';
 
-// The 180x320 stage always scales by whole device pixels, so the art stays crisp.
+// The picture fills the screen. Game pixels are always a whole number of device pixels, so the art stays crisp.
 let unit = 1;
 function fit() {
   const dpr = window.devicePixelRatio || 1;
-  const whole = Math.max(1, Math.floor(Math.min((innerWidth * dpr) / WIDTH, (innerHeight * dpr) / HEIGHT)));
-  unit = whole / dpr;
-  document.documentElement.style.setProperty('--u', `${unit}px`);
+  const room = Math.min(innerWidth / MIN.width, innerHeight / MIN.height);
+  unit = Math.max(1, Math.floor(room * dpr)) / dpr;
+  const size = (space: number, min: number, max: number) => Math.min(max, Math.max(min, Math.floor(space / unit + 0.01)));
+  stage.width = size(innerWidth, MIN.width, 480);
+  stage.height = size(innerHeight, MIN.height, 240);
+  const css = document.documentElement.style;
+  css.setProperty('--px', `${unit}px`);
+  css.setProperty('--wide', String(stage.width));
+  css.setProperty('--tall', String(stage.height));
+  // Buttons and words need no pixel grid, so they use all the room there is.
+  css.setProperty('--u', `${room}px`);
 }
 fit();
-addEventListener('resize', fit);
 addEventListener('contextmenu', (e) => e.preventDefault());
 
 const scene = new FieldScene();
+addEventListener('resize', () => {
+  fit();
+  scene.resize();
+});
 const app = new App(document.getElementById('ui')!, scene, () => unit);
 let current: MatchFlow | null = null;
+document.body.append(turnScreen(() => app.pause()));
 
 function play(match: Match) {
   current = new MatchFlow(app, match, { home, again: newMatch });
@@ -97,8 +110,8 @@ const debug = { auto: false };
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'field',
-  width: WIDTH,
-  height: HEIGHT,
+  width: stage.width,
+  height: stage.height,
   pixelArt: true,
   banner: false,
   audio: { noAudio: true },

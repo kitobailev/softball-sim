@@ -8,7 +8,7 @@ import { aimRadius, timingWindow, type Aim, type BattedBall } from '../sim/conta
 import { ballFlagTime, pitchPosition, type Pitch } from '../sim/pitch';
 import { baseSpot, type LivePlay, type Runner } from '../sim/play';
 import type { Choice, ControlMode } from './Controls';
-import { BATTER, BATTING, drawBatter, drawFielder, drawPark, feetPerPixel, FIELDING, HEIGHT, POSES, project, WIDTH, type Camera, type Kit, type Pose } from './view';
+import { BATTER, BATTING, drawBatter, drawFielder, drawPark, feetPerPixel, FIELDING, POSES, project, stage, type Camera, type Kit, type Pose } from './view';
 import { text, type Role } from './words';
 
 export type Side = 'us' | 'them';
@@ -78,15 +78,8 @@ export class FieldScene extends Phaser.Scene {
   }
 
   create() {
-    const paint = (key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) => {
-      const tex = this.textures.createCanvas(key, w, h)!;
-      draw(tex.getContext());
-      tex.refresh();
-    };
-    const palette = venues.venues.find((v) => v.id === tuning.venue)!.palette as unknown as Record<string, string>;
-    const sky = { grey: palette.greySky, sunset: palette.sunset };
-    paint('park', WIDTH, HEIGHT, (c) => drawPark(c, sky, ground.color, BATTING));
-    paint('park-high', WIDTH, HEIGHT, (c) => drawPark(c, sky, ground.color, FIELDING));
+    const paint = this.paint.bind(this);
+    this.paintPark();
     this.park = this.add.image(0, 0, 'park').setOrigin(0);
 
     const positions = matchTuning.alignments[0].positions;
@@ -106,10 +99,28 @@ export class FieldScene extends Phaser.Scene {
     }
     for (const pos of POSITIONS) this.fielders[pos] = this.add.image(0, 0, `them-${pos}-low`).setOrigin(0.5, 1);
     for (let i = 0; i < 4; i++) this.runners.push(this.add.image(0, 0, 'runner-us').setOrigin(0.5, 1).setVisible(false));
-    const foot = project(-3.1, 0.2, 0);
-    this.batter = this.add.image(Math.round(foot.x), Math.round(foot.y), 'batter-us-ready').setOrigin(BATTER.footX / BATTER.width, 105 / BATTER.height).setDepth(1000);
+    this.batter = this.add.image(0, 0, 'batter-us-ready').setOrigin(BATTER.footX / BATTER.width, 105 / BATTER.height).setDepth(1000);
     this.shapes = this.add.graphics().setDepth(2000);
     this.setView(BATTING);
+  }
+  private paint(key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
+    if (this.textures.exists(key)) this.textures.remove(key);
+    const tex = this.textures.createCanvas(key, w, h)!;
+    draw(tex.getContext());
+    tex.refresh();
+  }
+  private paintPark() {
+    const palette = venues.venues.find((v) => v.id === tuning.venue)!.palette as unknown as Record<string, string>;
+    const sky = { grey: palette.greySky, sunset: palette.sunset };
+    this.paint('park', stage.width, stage.height, (c) => drawPark(c, sky, ground.color, BATTING));
+    this.paint('park-high', stage.width, stage.height, (c) => drawPark(c, sky, ground.color, FIELDING));
+  }
+  /** Call after the stage changes size, such as when a phone is turned. */
+  resize() {
+    if (!this.park) return;
+    this.scale.resize(stage.width, stage.height);
+    this.paintPark();
+    this.setView(this.cam);
   }
 
   // Called by the game flow
@@ -292,18 +303,18 @@ export class FieldScene extends Phaser.Scene {
     if (this.phase === 'play') return this.playControls(this.play!, v.role);
     if (v.role === 'pitch') {
       if (this.phase !== 'ready') return { kind: 'none' };
-      return { kind: 'button', look: 'pitch', label: 'PITCH', note: this.meterStart === null ? 'Hold, let go in the gold' : 'Let go!' };
+      return { kind: 'button', look: 'pitch', label: 'PITCH', note: this.meterStart === null ? 'Hold, then let go' : 'Let go!' };
     }
     return this.bunting
-      ? { kind: 'button', look: 'bunt', label: 'BUNT', note: 'Slide to aim' }
+      ? { kind: 'button', look: 'bunt', label: 'BUNT', note: 'Drag to aim' }
       : { kind: 'button', look: 'swing', label: 'SWING', note: 'Hold early to bunt' };
   }
   private playControls(play: LivePlay, role: Role): ControlMode {
     if (play.over || this.cam !== FIELDING) return { kind: 'none' };
     if (role === 'pitch') {
-      if (play.canCatch()) return { kind: 'button', look: 'catch', label: 'CATCH', note: 'Tap as the ring closes' };
+      if (play.canCatch()) return { kind: 'button', look: 'catch', label: 'CATCH', note: 'As the ring closes' };
       const heading = new Set(play.runners.filter((r) => !r.out && !r.home && r.at !== r.target).map((r) => r.target));
-      const choices = [3, 2, 1, 4].map((base): Choice => ({
+      const choices = [2, 3, 1, 4].map((base): Choice => ({
         key: String(base),
         label: `${heading.has(base) ? '* ' : ''}${text.bases[base]}`,
         note: '',
@@ -330,7 +341,8 @@ export class FieldScene extends Phaser.Scene {
     const high = cam === FIELDING;
     const fielding = this.side === 'us' ? 'them' : 'us';
     this.park.setTexture(high ? 'park-high' : 'park');
-    this.batter.setVisible(!high);
+    const foot = project(-3.1, 0.2, 0);
+    this.batter.setVisible(!high).setPosition(Math.round(foot.x), Math.round(foot.y));
     for (const r of this.runners) r.setVisible(false).setTexture(`runner-${this.side}`);
     for (const pos of POSITIONS) {
       const [x, y] = matchTuning.alignments[0].positions[pos];
@@ -420,7 +432,7 @@ export class FieldScene extends Phaser.Scene {
   }
   private drawMeter(g: Graphics) {
     const [lo, hi] = meter.apex;
-    const [top, height, x, width] = [118, 110, 156, 10];
+    const [top, height, x, width] = [BATTING.horizon - 14, 106, Math.round(stage.width / 2) + 42, 10];
     const y = (apex: number) => Math.round(top + height - ((apex - lo) / (hi - lo)) * height);
     const { min, max } = { min: 6, max: 12 };
     g.fillStyle(0x20242f, 1).fillRect(x - 2, top - 2, width + 4, height + 4);
@@ -480,7 +492,13 @@ export class FieldScene extends Phaser.Scene {
     const shadow = project(x, y, 0, this.cam);
     const p = project(x, y, z, this.cam);
     const r = Math.max(2, 0.3 * p.scale);
+    const high = p.y < -r;
     g.fillStyle(0x20242f, 0.35).fillEllipse(shadow.x, shadow.y, r * 2.4, Math.max(1, r * 0.8));
+    if (high) {
+      // Above the top of the screen: an arrow keeps track of it.
+      for (const [size, col] of [[6, 0x20242f], [4, 0xf4f06a]]) g.fillStyle(col, 1).fillTriangle(p.x, 6 - size, p.x - size, 6 + size, p.x + size, 6 + size);
+      return;
+    }
     g.fillStyle(0x20242f, 1).fillCircle(p.x, p.y, r + 1);
     g.fillStyle(0xf4f06a, 1).fillCircle(p.x, p.y, r);
   }

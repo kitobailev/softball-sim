@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 22 December 2026: full match, Keith
+
+- **Gameplay:** pretty good across the board.
+- **Landscape:** chosen over portrait after comparing mock-ups. Controls now use two thumbs.
+- **Looks:** wants it far more detailed and interesting. A proper art stage comes next, before the season.
+- **Goalposts:** remove them, and get Arty off the pitch. Done.
+
 ## 22 December 2026: stage 2 requests, Keith
 
 - **Fielding only the key moments:** fine for now, a whole innings would take too long.

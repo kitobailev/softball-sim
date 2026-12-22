@@ -34,6 +34,10 @@ All 48 teams, simulated results, tables, knockouts and the calendar.
 - Every team reaches the right knockout competition.
 - The Basemakers do not win the Cup every time on League difficulty.
 
+## Next: art
+
+After the turn to landscape and before the season. Aim for the look in `art-style/landscape-mockup.png`, but without its goalposts and with Arty off the pitch: twice the detail, evening light, long shadows, animated players, then dust, a camera that follows the ball, and beamer celebrations.
+
 ## Stage 4: team life
 
 Includes tactical fields: choose where the fielders stand, before and during an innings.
