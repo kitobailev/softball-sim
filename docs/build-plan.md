@@ -36,6 +36,8 @@ All 48 teams, simulated results, tables, knockouts and the calendar.
 
 ## Stage 4: team life
 
+Includes tactical fields: choose where the fielders stand, before and during an innings.
+
 Office, training, snacks, tunes, pub, Vibes, traits, events, photo and album. Legends as guests and pub mentors.
 
 **Needs from the team:** each player's choices. Everyone has agreed to appear.

@@ -1,0 +1,198 @@
+import { matchTuning, POSITIONS, rules, tuning, type Difficulty, type Player } from '../sim/config';
+import type { Match } from '../sim/match';
+import { positionOf, substitute, swapBatting, swapFielding, type Substitution, type TeamSheet } from '../sim/team';
+import { h } from './dom';
+import { skillList, text } from './words';
+
+const screen = (name: string, ...children: Parameters<typeof h>[2][]) => h('section', { class: `screen ${name}` }, ...children);
+const big = (label: string, onclick: () => void) => h('button', { class: 'go', onclick }, label);
+const small = (label: string, onclick: () => void) => h('button', { class: 'choice', onclick }, label);
+
+export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onPractice(): void }) {
+  return screen(
+    'home',
+    h('h1', {}, text.title),
+    o.resume && h('div', { class: 'card' }, h('p', {}, 'Match in progress'), h('p', {}, o.resume), big('Carry on', o.onResume)),
+    o.resume ? small('New match', o.onMatch) : big('Play a match', o.onMatch),
+    small('Batting practice', o.onPractice),
+  );
+}
+
+export function howScreen(part: keyof typeof text.how, onDone: () => void) {
+  return screen(
+    'how',
+    h('h1', {}, part === 'batting' ? 'Batting' : 'In the field'),
+    ...text.how[part].map(([a, b]) => h('p', {}, h('b', {}, a), ` ${b}`)),
+    big(part === 'batting' ? 'Play ball' : 'Got it', onDone),
+  );
+}
+
+function radios<T extends { id: string; name: string }>(label: string, cls: string, list: T[], chosen: T, onPick: (item: T) => void) {
+  const group = h('div', { class: cls, role: 'radiogroup', 'aria-label': label });
+  const draw = (current: T) => {
+    group.replaceChildren(
+      ...list.map((item) =>
+        h('button', { class: 'choice', role: 'radio', 'aria-checked': String(item.id === current.id), onclick: () => { draw(item); onPick(item); } }, item.name),
+      ),
+    );
+  };
+  draw(chosen);
+  return group;
+}
+
+export type PitcherPreset = (typeof tuning.pitchers)[number];
+export function practiceScreen(o: { players: Player[]; player: Player; pitcher: PitcherPreset; onStart(player: Player, pitcher: PitcherPreset): void; onBack(): void }) {
+  let { player, pitcher } = o;
+  const about = h('div', { class: 'card' });
+  const describe = () => about.replaceChildren(skillList(player, ['power', 'contact', 'discipline', 'speed'], true), h('p', { class: 'blurb' }, pitcher.blurb));
+  describe();
+  return screen(
+    'practice',
+    h('h1', {}, 'Batting practice'),
+    h('h2', {}, 'Who is batting?'),
+    radios('Who is batting?', 'squad', o.players, player, (p) => { player = p; describe(); }),
+    about,
+    h('h2', {}, 'Who is pitching?'),
+    radios('Who is pitching?', 'pitchers', tuning.pitchers, pitcher, (p) => { pitcher = p; describe(); }),
+    h('div', { class: 'pair' }, small('Back', o.onBack), big('Bat', () => o.onStart(player, pitcher))),
+  );
+}
+
+/**
+ * Tap one player, then another. Before a match that swaps their batting slots or positions.
+ * Between innings the batting order is fixed, so it swaps positions or brings someone on.
+ */
+export function lineupScreen(o: { team: TeamSheet; during: boolean; onDone(): void }) {
+  const { team, during } = o;
+  let mode: 'batting' | 'fielding' = during ? 'fielding' : 'batting';
+  let picked: string | null = null;
+  const body = h('div', { class: 'lineup' });
+  const about = h('div', { class: 'card' });
+  const tabs = h('div', { class: 'pair' });
+
+  const tap = (id: string) => {
+    if (picked === null || picked === id) picked = picked === id ? null : id;
+    else {
+      const playing = [picked, id].map((x) => team.batting.includes(x));
+      if (playing[0] !== playing[1]) substitute(team, playing[0] ? id : picked, playing[0] ? picked : id);
+      else if (playing[0]) (mode === 'batting' ? swapBatting : swapFielding)(team, picked, id);
+      // Changing the line-up by hand overrides anything planned for these players.
+      const changed = [picked, id];
+      if (playing[0] !== playing[1]) team.planned = team.planned.filter((p) => !changed.includes(p.on) && !changed.includes(p.off));
+      picked = null;
+    }
+    draw();
+  };
+  const person = (id: string, prefix: string) =>
+    h('button', { class: 'person', 'aria-pressed': String(id === picked), onclick: () => tap(id) }, h('small', {}, prefix), team.players[id].name);
+
+  const draw = () => {
+    const rows =
+      mode === 'batting'
+        ? team.batting.map((id, i) => person(id, `${i + 1}`))
+        : POSITIONS.map((pos) => person(team.fielding[pos], pos));
+    body.replaceChildren(h('div', { class: 'list' }, ...rows), h('div', { class: 'list bench' }, ...team.bench.map((id) => person(id, '-'))));
+    if (!during) {
+      tabs.replaceChildren(
+        ...(['batting', 'fielding'] as const).map((m) =>
+          h('button', { class: 'choice', 'aria-pressed': String(m === mode), onclick: () => { mode = m; draw(); } }, m === 'batting' ? 'Batting' : 'Fielding'),
+        ),
+      );
+    }
+    if (picked) {
+      const p = team.players[picked];
+      const where = positionOf(team, picked);
+      about.replaceChildren(
+        h('p', {}, h('b', {}, p.name), where ? ` ${rules.positions[where]}` : ' On the bench'),
+        skillList(p, ['power', 'contact', 'discipline', 'speed', 'catching', 'throwing', 'pitching'], false),
+      );
+    } else about.replaceChildren(h('p', {}, 'Tap a player to see their skills. Tap another to swap them.'));
+  };
+  draw();
+  return screen('roster', h('h1', {}, during ? 'Change line-up' : 'Your line-up'), !during && tabs, body, about, big(during ? 'Done' : 'To the toss', o.onDone));
+}
+
+export function tossScreen(o: { opponent: string; difficulty: Difficulty; onDifficulty(d: Difficulty): void; onDone(userBatsFirst: boolean): void }) {
+  const el = screen('toss', h('h1', {}, 'Coin toss'), h('div', { class: 'coin' }), h('p', {}, `v ${o.opponent}`), radios('How hard?', 'levels', matchTuning.difficulties, o.difficulty, o.onDifficulty), h('p', {}, 'Your call'));
+  const call = (heads: boolean) => {
+    const landed = Math.random() < 0.5;
+    const won = landed === heads;
+    const side = landed ? 'Heads' : 'Tails';
+    if (won) {
+      el.replaceChildren(h('h1', {}, `${side}! You win the toss`), h('p', {}, 'Bat or field first?'), h('div', { class: 'pair' }, big('Bat', () => o.onDone(true)), big('Field', () => o.onDone(false))));
+    } else {
+      const theyBat = Math.random() < 0.5;
+      el.replaceChildren(h('h1', {}, `${side}. They win the toss`), h('p', {}, `${o.opponent} will ${theyBat ? 'bat' : 'field'} first.`), big('Play ball', () => o.onDone(!theyBat)));
+    }
+  };
+  el.append(h('div', { class: 'pair' }, big('Heads', () => call(true)), big('Tails', () => call(false))));
+  return el;
+}
+
+const ordinal = (n: number) => `${n}${['st', 'nd', 'rd'][n - 1] ?? 'th'}`;
+
+function lineScore(match: Match) {
+  const { line, teams } = match.state;
+  const innings = Math.max(match.innings, line[0].length);
+  const head = h('tr', {}, h('th', {}, ''), ...Array.from({ length: innings }, (_, i) => h('th', { scope: 'col' }, `${i + 1}`)), h('th', { scope: 'col' }, 'R'));
+  const rows = teams.map((t, i) =>
+    h('tr', {}, h('th', { scope: 'row' }, t.name), ...Array.from({ length: innings }, (_, n) => h('td', {}, line[i][n] === undefined ? '-' : `${line[i][n]}`)), h('td', { class: 'total' }, `${match.score[i]}`)),
+  );
+  return h('table', { class: 'line' }, head, ...rows);
+}
+
+export function breakScreen(o: { match: Match; changes: Substitution[]; onLineup(): void; onDone(): void }) {
+  const { match, changes } = o;
+  const s = match.state;
+  const next = s.half === 0 ? s.teams[1] : s.teams[0];
+  const team = s.teams[s.user!];
+  return screen(
+    'break',
+    h('h1', {}, `${s.half === 0 ? 'Middle' : 'End'} of ${ordinal(s.inning)}`),
+    lineScore(match),
+    ...changes.map((c) => h('p', { class: 'card' }, `As planned, ${team.players[c.on].name} comes on for ${team.players[c.off].name}.`)),
+    h('p', {}, `${next.name} to bat.`),
+    h('div', { class: 'pair' }, small('Line-up', o.onLineup), big('Play on', o.onDone)),
+  );
+}
+
+const HITS = ['single', 'double', 'triple', 'homeRun'];
+export function summaryScreen(o: { match: Match; onAgain(): void; onHome(): void }) {
+  const { match } = o;
+  const s = match.state;
+  const user = s.user!;
+  const team = s.teams[user];
+  const heading = match.winner === null ? 'A draw' : match.winner === user ? 'You win!' : 'Beaten this time';
+  const ours = s.log.filter((e) => e.half === user);
+  const count = (test: (e: (typeof ours)[number]) => boolean) => {
+    const tally = new Map<string, number>();
+    for (const e of ours) if (test(e)) tally.set(e.batter, (tally.get(e.batter) ?? 0) + 1);
+    return [...tally].sort((a, b) => b[1] - a[1]);
+  };
+  const name = (id: string) => team.players[id].name;
+  const hits = count((e) => HITS.includes(e.result))[0];
+  const beamers = count((e) => e.result === 'homeRun');
+  const longest = ours.filter((e) => HITS.includes(e.result)).sort((a, b) => (b.feet ?? 0) - (a.feet ?? 0))[0];
+  const catches = s.log.filter((e) => e.half !== user && e.result === 'caught').length;
+  const fact = (label: string, value: string) => h('li', {}, h('span', {}, label), h('b', {}, value));
+  return screen(
+    'summary',
+    h('h1', {}, heading),
+    lineScore(match),
+    h('ul', { class: 'facts card' },
+      hits && fact('Most hits', `${name(hits[0])}, ${hits[1]}`),
+      beamers.length > 0 && fact('Beamers', beamers.map(([id, n]) => (n > 1 ? `${name(id)} x${n}` : name(id))).join(', ')),
+      longest && fact('Furthest hit', `${name(longest.batter)}, ${longest.feet} feet`),
+      fact('Catches', `${catches}`),
+    ),
+    big('Play again', o.onAgain),
+    small('Home', o.onHome),
+  );
+}
+
+export function pauseScreen(o: { onResume(): void; onHow(): void; onQuit(): void; quitLabel: string }) {
+  return screen('paused', h('h1', {}, 'Paused'), big('Carry on', o.onResume), small('How to play', o.onHow), small(o.quitLabel, o.onQuit));
+}
+export function againScreen(o: { onAgain(): void; onChange(): void; onHome(): void }) {
+  return h('div', { class: 'after screen' }, big('Go again', o.onAgain), h('div', { class: 'pair' }, small('Change players', o.onChange), small('Home', o.onHome)));
+}

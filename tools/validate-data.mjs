@@ -81,9 +81,19 @@ check(hex.every((c) => /^"#[0-9A-F]{6}"$/.test(c)), 'A colour is not a valid hex
 
 // At bat tuning
 const atBat = load('at-bat');
+const match = load('match');
+const names = load('names');
+check(teamIds.includes(match.opponent), 'Unknown opponent in match.json');
+unique(match.alignments.map((a) => a.id), 'alignment id');
+for (const a of match.alignments) {
+  check(Object.keys(a.positions).sort().join() === Object.keys(rules.positions).sort().join(), `${a.name} alignment does not place all ten fielders`);
+  for (const [pos, [x, y]] of Object.entries(a.positions)) check(pos === 'C' || Math.abs(x) <= y, `${a.name} alignment has ${pos} in foul ground`);
+}
+unique(match.difficulties.map((d) => d.id), 'difficulty id');
+check(match.difficulties.some((d) => d.id === match.defaultDifficulty), 'Unknown default difficulty');
+for (const n of names.first) check(!everyone.some((p) => p.name.split(' ')[0] === n), `Made-up player shares a Basemaker's name: ${n}`);
 const venue = venues.venues.find((v) => v.id === atBat.venue);
 check(venue?.groundStages?.some((g) => g.id === atBat.groundStage), 'At bat uses an unknown venue or ground stage');
-check(Object.keys(atBat.fielding.positions).sort().join() === Object.keys(rules.positions).sort().join(), 'At bat fielders do not fill every position');
 unique(atBat.pitchers.map((p) => p.id), 'pitcher id');
 check(atBat.pitchers.every((p) => p.pitching >= 1 && p.pitching <= skills.max), 'A pitcher is outside the skill range');
 

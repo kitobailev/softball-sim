@@ -23,7 +23,8 @@ This is a long-term project and quality matters more than speed. Every stage sho
 
 - Keep three layers apart: rules and maths in `src/sim/`, drawing and screens in `src/ui/`, content and balance in `data/`.
 - Fix the cause, not the symptom. Tidy code that a new feature has outgrown before adding to it.
-- Every rule, and every bug fixed, gets a test. Check balance by simulating many at bats or matches, with margins bigger than chance.
+- One engine plays every match. `src/sim/play.ts` runs a ball in play the same way whether a person is tapping or nobody is watching.
+- Every rule, and every bug fixed, gets a test. `npm test` covers the rules, `npm run test:browser` plays the built game at phone size. Check balance by simulating many at bats or matches, with margins bigger than chance.
 - Give saved data a version number, and carry old saves forward when the format changes.
 - Add a dependency only when it clearly earns its place.
 - Judge how it feels on a real phone. Record play-test feedback in `docs/playtest-log.md`.
@@ -31,6 +32,7 @@ This is a long-term project and quality matters more than speed. Every stage sho
 ## Rules for working
 
 - Load content from `data/`. Never hard-code names, rules, colours or balance numbers.
+- When the save format changes, raise `VERSION` in `src/state/save.ts` and add a migration.
 - Run `node tools/validate-data.mjs` after changing anything in `data/`.
 - `docs/` and `data/` hold known gaps, marked `Confirmed: false`, `draft`, `placeholder` or `null`. Do not invent facts about real people to fill them. Ask, or use a neutral default.
 - Stop at the end of each stage, say how to try it on a phone, and wait for feedback.
@@ -40,7 +42,7 @@ This is a long-term project and quality matters more than speed. Every stage sho
 
 - Every named Basemaker is a real person. Jokes should be ones they would enjoy.
 - Show a player or legend only when `agreedToAppear` is `true`. The current squad and legends are set to `true`.
-- Never show a low skill as a number or an insult. Show its title from `data/skills.json`.
+- Show skills on a three-block scale, with the title from `data/skills.json` where there is room. Never show the underlying number, and never word a low skill as an insult.
 - Leave out health, relationships and anything private, even if it appears in a match report.
 - No BHF, league, sponsor or charity logos. Opposition players are fictional.
 - Music and sound must be original or licensed for use. No recordings of commercial songs.

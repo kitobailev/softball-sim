@@ -1,0 +1,19 @@
+import { defineConfig } from '@playwright/test';
+
+/** Plays the built game in a real browser at phone size. Uses the Edge already on this PC, or Chromium on GitHub. */
+export default defineConfig({
+  testDir: 'tests/browser',
+  timeout: 60_000,
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  use: {
+    baseURL: 'http://localhost:4173',
+    channel: process.env.CI ? undefined : 'msedge',
+    viewport: { width: 390, height: 750 },
+    hasTouch: true,
+    isMobile: true,
+    deviceScaleFactor: 2,
+    trace: 'retain-on-failure',
+  },
+  webServer: { command: 'node node_modules/vite/bin/vite.js preview --port 4173 --strictPort', port: 4173, reuseExistingServer: !process.env.CI },
+});

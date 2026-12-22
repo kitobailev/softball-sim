@@ -1,4 +1,4 @@
-import { tuning } from '../sim/config';
+import { matchTuning } from '../sim/config';
 
 export const WIDTH = 180;
 export const HEIGHT = 320;
@@ -76,7 +76,7 @@ export function drawPark(c: Ctx, sky: { grey: string; sunset: string }, grass: s
   box(c, '#f2f2f2', post.x + 19, post.y - 11, 1, 11);
   box(c, '#c52f2f', post.x + 3, post.y - 14, 3, 3);
   // Foul lines and bases
-  const b = tuning.running.basePath / Math.SQRT2;
+  const b = matchTuning.running.basePath / Math.SQRT2;
   for (const side of [-1, 1]) {
     for (let d = 3; d < 150; d += 0.2) {
       const p = at(side * d, d, 0);
@@ -136,7 +136,7 @@ const SHAPES: Record<Pose, PoseShape> = {
 };
 export const BATTER = { width: 86, height: 110, footX: 31 };
 
-interface Kit {
+export interface Kit {
   body: string;
   pinstripe: string;
   sleeves: string;

@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 22 December 2026: stage 2 requests, Keith
+
+- **Fielding only the key moments:** fine for now, a whole innings would take too long.
+- **Tactical fields:** wanted at some point. Positions already live in `alignments` in `data/match.json`. Planned for stage 4.
+- **Skills:** show them visually on a three-point scale, as well as or instead of the titles. Done.
+- **Opposition:** detail does not matter while building.
+
+Measured with a scripted player that times most swings well: matches last about 6 to 13 minutes, longest when one side runs away with it. Check against real play.
+
 ## 22 December 2026: stage 1, Keith
 
 - **Swing timing:** about right, from a small sample. Left alone.

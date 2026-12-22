@@ -1,0 +1,166 @@
+import { matchTuning } from '../sim/config';
+import { playOut } from '../sim/computer';
+import type { LogEntry, Match } from '../sim/match';
+import type { LivePlay } from '../sim/play';
+import { matchSave } from '../state/save';
+import type { AtBatView } from '../ui/FieldScene';
+import { breakScreen, lineupScreen, summaryScreen } from '../ui/screens';
+import { resultText, text, tickerText, type Role } from '../ui/words';
+import type { App } from './App';
+
+const flow = matchTuning.flow;
+
+/** Runs a match from wherever it has got to. Saved after every pitch and every at bat. */
+export class MatchFlow {
+  /** The computer plays for the person too. Used for testing. */
+  auto = false;
+
+  constructor(
+    private readonly app: App,
+    readonly match: Match,
+    private readonly leave: { home(): void; again(): void },
+  ) {}
+
+  start() {
+    this.app.close();
+    this.app.scene.stop();
+    this.app.playing({ label: 'Save and quit', run: this.leave.home });
+    this.next();
+  }
+
+  private next() {
+    const { match, app } = this;
+    this.save();
+    app.hud.showMatch(match);
+    if (match.state.phase === 'over') return this.finish();
+    if (match.state.phase === 'break') return this.takeBreak();
+    app.hud.showNow(`${match.batter.name} to bat`);
+    if (match.userIsBatting) {
+      app.clearTicker();
+      return app.explainOnce('batting', () => this.playAtBat('bat'));
+    }
+    if (match.isKeyMoment()) return this.takeTheField();
+    this.watch();
+  }
+  private save() {
+    matchSave.store(this.match.snapshot());
+  }
+
+  private view(role: Role): AtBatView {
+    const { match, app } = this;
+    return {
+      role,
+      auto: this.auto,
+      batting: match.userIsBatting ? 'us' : 'them',
+      batter: match.batter,
+      atBat: match.startAtBat(),
+      startPlay: (ball) => match.startPlay(ball, this.auto ? undefined : role === 'bat' ? 'running' : 'fielding'),
+      onPitch: (o, why) => {
+        app.hud.showCount(o.count);
+        if (o.result) return;
+        const [big, small] = text.calls[role][o.call as keyof typeof text.calls.bat];
+        app.say(big, why || small);
+        match.state.count = o.count;
+        this.save();
+      },
+      onEnd: (end) => {
+        const entry = end.result === 'play' ? match.finishPlay(end.play.summary()) : end.result === 'walk' ? match.finishWalk() : match.finishStrikeout();
+        this.show(entry, role);
+      },
+    };
+  }
+  private show(entry: LogEntry, role: Role) {
+    this.app.say(...resultText(entry, role));
+    this.app.hud.showMatch(this.match);
+    this.app.scene.after(flow.afterPlay, () => this.next());
+  }
+
+  private playAtBat(role: Role) {
+    this.app.scene.playAtBat(this.view(role));
+  }
+
+  // The opposition batting
+
+  private announce([big, small]: string[], then: () => void) {
+    this.app.scene.rest('them');
+    this.app.say(big, small);
+    this.app.scene.after(flow.keyMomentIntro, then);
+  }
+  private takeTheField() {
+    const s = this.match.state;
+    const on = s.bases.filter(Boolean).length;
+    const why = on === 3 ? 'loaded' : s.outs === 2 && on > 0 ? 'twoOut' : on === 0 && s.outs === 0 && s.inning < this.match.innings ? 'first' : 'tight';
+    this.app.clearTicker();
+    this.app.explainOnce('fielding', () => {
+      s.keyMomentsUsed++;
+      this.announce(text.keyMoment[why], () => this.playAtBat('pitch'));
+    });
+  }
+  /** Quick commentary, unless the ball goes up and there is a catch to be had. */
+  private watch() {
+    const { match, app } = this;
+    app.scene.rest('them');
+    app.say('');
+    const outcome = playOut(match.startAtBat());
+    if (outcome.result === 'inPlay') {
+      const live: LivePlay = match.startPlay(outcome.ball!, this.auto ? undefined : 'fielding');
+      if (match.isChance(live)) {
+        app.clearTicker();
+        return app.explainOnce('fielding', () => {
+          match.state.keyMomentsUsed++;
+          this.announce(text.keyMoment.chance, () => app.scene.playBall(this.view('pitch'), live));
+        });
+      }
+    }
+    const entry =
+      outcome.result === 'walk' ? match.finishWalk() : outcome.result === 'strikeout' ? match.finishStrikeout() : match.finishPlay(match.startPlay(outcome.ball!).finish());
+    app.tick(tickerText(match, entry));
+    app.hud.showMatch(match);
+    app.scene.after(flow.tickerTime, () => this.next());
+  }
+
+  // Between innings and at the end
+
+  private takeBreak() {
+    const { match, app } = this;
+    const user = match.state.user!;
+    const changes = match.makePlannedSubstitutions(user);
+    this.save();
+    app.clearTicker();
+    app.say('');
+    app.hud.showNow('');
+    app.scene.rest(match.userIsBatting ? 'us' : 'them');
+    const carryOn = () => {
+      app.close();
+      match.startNextHalf();
+      this.next();
+    };
+    const show = () =>
+      app.open(
+        breakScreen({
+          match,
+          changes,
+          onDone: carryOn,
+          onLineup: () =>
+            app.open(
+              lineupScreen({
+                team: match.state.teams[user],
+                during: true,
+                onDone: () => {
+                  this.save();
+                  changes.length = 0;
+                  show();
+                },
+              }),
+            ),
+        }),
+      );
+    show();
+    if (this.auto) carryOn();
+  }
+  private finish() {
+    matchSave.clear();
+    this.app.playing(null);
+    this.app.open(summaryScreen({ match: this.match, onAgain: this.leave.again, onHome: this.leave.home }));
+  }
+}

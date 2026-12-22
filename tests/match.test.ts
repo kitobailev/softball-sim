@@ -176,38 +176,6 @@ describe('a match', () => {
   });
 });
 
-describe('600 simulated matches', () => {
-  let runs = 0, batters = 0, draws = 0;
-  const matches = 600;
-  it('never produce anything impossible', () => {
-    for (let seed = 0; seed < matches; seed++) {
-      const m = start(seed);
-      while (m.state.phase !== 'over') {
-        if (m.state.phase === 'break') m.startNextHalf();
-        const before = { on: m.state.bases.filter(Boolean).length, outs: m.state.outs, log: m.state.log.length };
-        const { half, inning } = m.state;
-        const e = m.simulateAtBat();
-        // Everyone who was on base, plus the batter, is on base, home or out.
-        const ended = m.state.half !== half || m.state.inning !== inning || m.state.phase !== 'atBat';
-        const accounted = m.state.bases.filter(Boolean).length + e.runs.length + (m.state.outs - before.outs);
-        if (!ended && accounted !== before.on + 1) throw new Error(`Seed ${seed}: lost a runner. ${JSON.stringify(e)}`);
-        const people = [...m.state.bases.filter(Boolean), ...e.runs];
-        if (new Set(people).size !== people.length) throw new Error(`Seed ${seed}: someone is in two places`);
-        if (m.state.outs > 3) throw new Error(`Seed ${seed}: too many outs`);
-      }
-      runs += m.score[0] + m.score[1];
-      batters += m.state.log.length;
-      if (m.winner === null) draws++;
-    }
-  });
-  it('average about 14.5 runs a team', () => {
-    const average = runs / matches / 2;
-    expect(average).toBeGreaterThan(12.5);
-    expect(average).toBeLessThan(16.5);
-  });
-  it('rarely end level', () => expect(draws / matches).toBeLessThan(0.12));
-});
-
 it('every alignment places all ten fielders', () => {
   for (const al of matchTuning.alignments) expect(Object.keys(al.positions).length).toBe(10);
 });

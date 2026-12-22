@@ -29,6 +29,7 @@ export class AtBat {
     readonly pitching: number,
     readonly rng: Rng,
     public count: Count = { balls: 0, strikes: 0 },
+    readonly timingScale = 1,
   ) {}
 
   /** Give an apex, in feet, when a person is choosing the arc. */
@@ -50,7 +51,7 @@ export class AtBat {
     } else {
       ball =
         action.type === 'swing'
-          ? swing(pitch, action.tapTime, action.aim, this.batter, this.rng)
+          ? swing(pitch, action.tapTime, action.aim, this.batter, this.rng, this.timingScale)
           : bunt(pitch, action.aim, this.batter, this.rng);
       call = !ball ? 'swingingStrike' : isFairBall(ball) ? 'inPlay' : 'foul';
     }

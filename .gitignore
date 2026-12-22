@@ -4,3 +4,5 @@ dist/
 reports/
 reference/*
 !reference/README.md
+test-results/
+playwright-report/

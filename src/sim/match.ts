@@ -1,5 +1,5 @@
 import { AtBat } from './atBat';
-import { matchTuning, POSITIONS, rules, type Player } from './config';
+import { difficulty, matchTuning, POSITIONS, rules, type Player } from './config';
 import { playOut } from './computer';
 import type { BattedBall } from './contact';
 import type { Count } from './count';
@@ -38,6 +38,7 @@ export interface MatchState {
   log: LogEntry[];
   phase: 'atBat' | 'break' | 'over';
   keyMomentsUsed: number;
+  difficulty: string;
   rng: number;
 }
 
@@ -47,7 +48,7 @@ export class Match {
     this.rng = createRng(state.rng);
   }
 
-  static create(first: TeamSheet, second: TeamSheet, seed: number, options: { user?: 0 | 1; stage?: Stage } = {}) {
+  static create(first: TeamSheet, second: TeamSheet, seed: number, options: { user?: 0 | 1; stage?: Stage; difficulty?: string } = {}) {
     return new Match({
       stage: options.stage ?? 'league',
       teams: [first, second],
@@ -62,6 +63,7 @@ export class Match {
       log: [],
       phase: 'atBat',
       keyMomentsUsed: 0,
+      difficulty: difficulty(options.difficulty ?? null).id,
       rng: seed,
     });
   }
@@ -100,7 +102,8 @@ export class Match {
   }
 
   startAtBat(): AtBat {
-    return new AtBat(this.batter.skills, this.pitcher.skills.pitching, this.rng, { ...this.state.count });
+    const timing = this.userIsBatting ? difficulty(this.state.difficulty).timing : 1;
+    return new AtBat(this.batter.skills, this.pitcher.skills.pitching, this.rng, { ...this.state.count }, timing);
   }
   startPlay(ball: BattedBall, control?: 'running' | 'fielding'): LivePlay {
     const { fielding, players } = this.fielding;

@@ -1,0 +1,76 @@
+// A stand-in for a person, run inside the page. It watches the game through ?debug, but acts only
+// through the same buttons and drags a thumb would use. Frames are stepped by hand, so a full
+// match takes seconds and does not depend on how fast the computer is.
+(() => {
+  const { game, scene, match } = window.softball;
+  const seen = {};
+  const count = (what) => (seen[what] = (seen[what] ?? 0) + 1);
+  let now = performance.now();
+  let pressed = false;
+  const rand = (() => {
+    let a = 12345;
+    return () => ((a = (a * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  })();
+  const send = (el, type, x = 0, y = 0) => {
+    const e = new PointerEvent(type, { pointerId: 9, bubbles: true, cancelable: true, clientX: x, clientY: y });
+    Object.defineProperty(e, 'timeStamp', { value: now });
+    el.dispatchEvent(e);
+  };
+  const main = () => document.querySelector('.main');
+  const press = () => { send(main(), 'pointerdown'); pressed = true; };
+  const release = () => { send(main(), 'pointerup'); pressed = false; };
+  const dragTo = (x, h) => {
+    const unit = document.getElementById('stage').clientWidth / 180;
+    const k = (215 / 14) * unit;
+    const field = document.getElementById('field');
+    send(field, 'pointerdown', 100, 300);
+    send(field, 'pointermove', 100 + (x - scene.aim.x) * k, 300 - (h - scene.aim.h) * k);
+    send(field, 'pointerup');
+  };
+
+  let pitch = null, tapAt = 0, letGoAt = 0, play = null, catchAt = 0, sent = 0;
+  function act() {
+    const look = main().hidden ? null : main().dataset.look;
+    if (scene.phase === 'flight' && scene.view.role === 'bat') {
+      if (pitch !== scene.pitch) {
+        pitch = scene.pitch;
+        tapAt = pitch.strike || rand() < 0.3 ? pitch.duration - 0.05 + (rand() - 0.5) * 0.3 : Infinity;
+        dragTo(pitch.x + (rand() - 0.5) * 0.7, pitch.h + (rand() - 0.5) * 0.7);
+      }
+      if (scene.clock >= tapAt && !pressed) { count('swing'); press(); release(); tapAt = Infinity; }
+    } else if (look === 'pitch') {
+      if (!pressed) { count('pitch'); press(); letGoAt = scene.clock + 0.95 + rand() * 0.2; }
+      else if (scene.clock >= letGoAt) release();
+    } else if (scene.phase === 'play') {
+      if (play !== scene.play) { play = scene.play; catchAt = play.meetTime + (rand() - 0.5) * 0.5; sent = 0; }
+      const buttons = [...document.querySelectorAll('.choices:not([hidden]) button')];
+      if (look === 'catch' && play.t >= catchAt) { count('catch tap'); press(); release(); catchAt = Infinity; }
+      else if (buttons.length && scene.view.role === 'pitch') {
+        const target = buttons.find((b) => b.dataset.tone === 'target');
+        if (target && !sent) { count('throw'); sent = 1; send(target, 'pointerdown'); }
+      } else if (buttons.length && sent < 1 && play.t > 1) {
+        const go = buttons.find((b) => b.dataset.tone !== 'risky');
+        if (go) { count(`send: ${go.dataset.tone}`); sent++; send(go, 'pointerdown'); }
+      }
+    }
+    const next = document.querySelector('.screen .go');
+    if (next && !document.querySelector('.summary')) { count('screen'); next.click(); }
+  }
+
+  /** Plays for up to this many seconds of game time, or until `until` is true. */
+  window.person = {
+    seen,
+    playFor(seconds, until = () => false) {
+      game.loop.sleep();
+      let t = 0;
+      for (; t < seconds && !until(); t += 1 / 60) {
+        now += 1000 / 60;
+        game.step(now, 1000 / 60);
+        act();
+      }
+      return t;
+    },
+    finished: () => !!document.querySelector('.summary'),
+    score: () => match()?.score,
+  };
+})();

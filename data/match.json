@@ -46,7 +46,7 @@
     "wildDelay": 1.1,
     "fumbleDelay": 1.4,
     "groundDrag": 24,
-    "settle": 0.6,
+    "settle": 0.4,
     "holdLimit": 3,
     "tagMargin": 0.2,
     "skill": {
@@ -108,16 +108,49 @@
   "flow": {
     "pace": {
       "running": 1,
-      "fielding": 0.8
+      "fielding": 0.8,
+      "fast": 2.6,
+      "fastAfter": 3.4
     },
-    "readyTime": 1.2,
-    "afterPitch": 0.9,
-    "afterPlay": 1.1,
-    "tickerTime": 0.55,
-    "keyMomentIntro": 1.2,
+    "readyTime": 0.85,
+    "afterPitch": 0.65,
+    "afterPlay": 0.85,
+    "tickerTime": 0.42,
+    "keyMomentIntro": 0.95,
     "keyMoments": {
-      "perHalfInning": 3,
+      "perHalfInning": 2,
       "chanceHang": 1.7
+    },
+    "minThrowChoice": 0.5
+  },
+  "difficulties": [
+    {
+      "id": "friendly",
+      "name": "Friendly",
+      "opponentBoost": {
+        "batting": -1,
+        "fielding": 0
+      },
+      "timing": 1.15
+    },
+    {
+      "id": "league",
+      "name": "League",
+      "opponentBoost": {
+        "batting": 0,
+        "fielding": 2
+      },
+      "timing": 1
+    },
+    {
+      "id": "finals",
+      "name": "Finals night",
+      "opponentBoost": {
+        "batting": 1,
+        "fielding": 3
+      },
+      "timing": 0.88
     }
-  }
+  ],
+  "defaultDifficulty": "league"
 }

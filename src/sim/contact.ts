@@ -17,8 +17,9 @@ export interface BattedBall {
   bunted?: boolean;
 }
 
-export function timingWindow(contact: number) {
-  return bySkill(tuning.swing.skill.timingWindow, contact);
+/** scale widens or narrows it for the chosen difficulty. */
+export function timingWindow(contact: number, scale = 1) {
+  return bySkill(tuning.swing.skill.timingWindow, contact) * scale;
 }
 export function aimRadius(contact: number) {
   return bySkill(tuning.swing.skill.aimRadius, contact);
@@ -33,9 +34,9 @@ function missBy(pitch: Pitch, aim: Aim) {
  * A full swing. tapTime is seconds after release. Returns null for a miss.
  * Early pulls it left, late sends it right. Aiming under the ball lifts it.
  */
-export function swing(pitch: Pitch, tapTime: number, aim: Aim, skills: Skills, rng: Rng): BattedBall | null {
+export function swing(pitch: Pitch, tapTime: number, aim: Aim, skills: Skills, rng: Rng, timingScale = 1): BattedBall | null {
   const s = tuning.swing;
-  const timing = (tapTime + s.delay - pitch.duration) / timingWindow(skills.contact);
+  const timing = (tapTime + s.delay - pitch.duration) / timingWindow(skills.contact, timingScale);
   const off = missBy(pitch, aim) / aimRadius(skills.contact);
   if (Math.abs(timing) > 1 || off > 1) return null;
   const quality = (1 - s.timingQualityLoss * timing ** 2) * (1 - s.aimQualityLoss * off ** 2);

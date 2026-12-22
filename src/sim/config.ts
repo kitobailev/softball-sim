@@ -30,6 +30,11 @@ export function alignment(id = 'standard'): Alignment {
   return found.positions;
 }
 
+export type Difficulty = (typeof matchTuning.difficulties)[number];
+export function difficulty(id: string | null): Difficulty {
+  return matchTuning.difficulties.find((d) => d.id === id) ?? matchTuning.difficulties.find((d) => d.id === matchTuning.defaultDifficulty)!;
+}
+
 /** Reads a [value at skill 1, value at skill 10] pair. */
 export function bySkill(pair: number[], skill: number): number {
   return pair[0] + ((pair[1] - pair[0]) * (skill - 1)) / 9;

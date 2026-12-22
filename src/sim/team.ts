@@ -20,6 +20,7 @@ export interface TeamSheet {
   planned: Substitution[];
 }
 
+const FIELDING_SKILLS: (keyof Skills)[] = ['catching', 'throwing', 'pitching'];
 const teamName = (id: string) => teams.teams.find((t) => t.id === id)!.name;
 
 export function basemakers(): TeamSheet {
@@ -36,8 +37,8 @@ export function basemakers(): TeamSheet {
   };
 }
 
-/** A made-up team as good as the real one's record. The same team always gets the same players. */
-export function opposition(id: string): TeamSheet {
+/** A made-up team as good as the real one's record. The same team always gets the same players. boost raises or lowers their skills. */
+export function opposition(id: string, boost = { batting: 0, fielding: 0 }): TeamSheet {
   const team = teams.teams.find((t) => t.id === id)!;
   const rng = createRng([...id].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0), 7));
   const pool = [...names.first];
@@ -54,6 +55,7 @@ export function opposition(id: string): TeamSheet {
         left--;
       }
     }
+    for (const k of keys) skills[k] = Math.min(skillData.max, Math.max(1, skills[k] + boost[FIELDING_SKILLS.includes(k) ? 'fielding' : 'batting']));
     return { id: `${id}-${i + 1}`, name, skills };
   });
   return {

@@ -41,12 +41,14 @@ All three use the same match engine.
 
 - The camera sits low behind home plate and looks past the batter to the outfield.
 - Real scores are high. League teams averaged 14.5 runs a match in 2026, so expect plenty of hits.
+- The player bats for everyone, but only fields the key moments: up to two an innings, such as bases loaded, a tight finish or a high ball. The rest of the opposition's innings goes by as quick commentary. This keeps matches short.
+- Later: tactical fields, such as outfield deep, infield in, or shaded to one side. Each is a new entry in `alignments` in `data/match.json`.
 - Offer three difficulty levels: Friendly, League and Finals Night.
 - Always show the count, outs, innings, score and runners.
 
 ## Skills
 
-Seven skills, defined in `data/skills.json`. Everyone starts with 35 points in total. Skills never fall. The game shows titles, such as "Scenic route" or "Victoria line" for Speed, and keeps the numbers hidden. Each player also has one signature trait in `data/basemakers.json`.
+Seven skills, defined in `data/skills.json`. Everyone starts with 35 points in total. Skills never fall. The game shows each skill as one, two or three blocks, with a title such as "Scenic route" or "Victoria line" for Speed, and keeps the numbers hidden. Each player also has one signature trait in `data/basemakers.json`.
 
 Short dips from heat or a late night affect the whole team and wear off.
 
