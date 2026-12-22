@@ -1,0 +1,66 @@
+/* --u is one game pixel. main.ts sets it so the 180x320 stage always scales by whole device pixels. */
+* { box-sizing: border-box; margin: 0; }
+html, body {
+  height: 100%; overflow: hidden; overscroll-behavior: none; background: #20242f;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body { display: grid; place-items: center; font-family: 'Press Start 2P', monospace; color: #fff; }
+#stage { position: relative; width: calc(180 * var(--u)); height: calc(320 * var(--u)); overflow: hidden; }
+#field, #ui { position: absolute; inset: 0; }
+#field canvas { width: 100% !important; height: 100% !important; image-rendering: pixelated; display: block; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: none; }
+button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offset: calc(1 * var(--u)); }
+
+.hud {
+  position: absolute; inset: 0 0 auto; padding: calc(5 * var(--u)) calc(6 * var(--u));
+  background: #383c4ee6; display: flex; justify-content: space-between; align-items: center;
+  font-size: calc(8 * var(--u)); pointer-events: none;
+}
+.hud .count { display: grid; gap: calc(3 * var(--u)); font-size: calc(7 * var(--u)); }
+.hud .row { display: flex; gap: calc(2 * var(--u)); align-items: center; justify-content: flex-end; }
+.pip { width: calc(6 * var(--u)); height: calc(6 * var(--u)); border: calc(1 * var(--u)) solid #fff; }
+.pip.on { background: #ffd75e; border-color: #ffd75e; }
+.strikes .pip.on { background: #ff6b5e; border-color: #ff6b5e; }
+.hud small { display: block; font-size: calc(6 * var(--u)); margin-top: calc(3 * var(--u)); color: #d9dcea; }
+
+.call {
+  position: absolute; left: 0; right: 0; top: calc(38 * var(--u)); text-align: center; pointer-events: none;
+  font-size: calc(12 * var(--u)); line-height: 1.4;
+  text-shadow: var(--u) var(--u) 0 #20242f, calc(-1 * var(--u)) var(--u) 0 #20242f, var(--u) calc(-1 * var(--u)) 0 #20242f, calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #20242f;
+}
+.call small { display: block; font-size: calc(7 * var(--u)); }
+
+.swing {
+  position: absolute; left: calc(20 * var(--u)); right: calc(20 * var(--u)); bottom: calc(8 * var(--u));
+  height: calc(46 * var(--u)); background: #c52f2f; font-size: calc(14 * var(--u));
+  box-shadow: inset 0 calc(-4 * var(--u)) 0 #8f1f22, 0 0 0 calc(1 * var(--u)) #20242f;
+}
+.swing small { display: block; font-size: calc(6 * var(--u)); margin-top: calc(4 * var(--u)); }
+.swing.down { box-shadow: inset 0 calc(3 * var(--u)) 0 #8f1f22, 0 0 0 calc(1 * var(--u)) #20242f; }
+.swing.bunting { background: #38557e; }
+
+.panel {
+  position: absolute; inset: 0; background: #2b3041; padding: calc(10 * var(--u)) calc(8 * var(--u));
+  display: flex; flex-direction: column; gap: calc(7 * var(--u)); font-size: calc(7 * var(--u)); line-height: 1.5;
+}
+.panel h1 { font-size: calc(12 * var(--u)); font-weight: 400; line-height: 1.4; color: #ffd75e; }
+.panel h2 { font-size: calc(7 * var(--u)); font-weight: 400; color: #d9dcea; }
+.squad {
+  flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: calc(3 * var(--u)); align-content: start; padding: calc(2 * var(--u));
+}
+.squad button { touch-action: pan-y; }
+.choice { background: #454c64; padding: calc(6 * var(--u)) calc(1 * var(--u)); font-size: calc(6 * var(--u)); }
+.choice[aria-checked='true'] { background: #c52f2f; box-shadow: 0 0 0 calc(1 * var(--u)) #fff; }
+.titles { background: #383c4e; padding: calc(5 * var(--u)); font-size: calc(6 * var(--u)); line-height: 1.8; }
+.titles b { color: #ffd75e; font-weight: 400; }
+.pitchers { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(3 * var(--u)); }
+.go { background: #c52f2f; padding: calc(9 * var(--u)); font-size: calc(10 * var(--u)); box-shadow: inset 0 calc(-3 * var(--u)) 0 #8f1f22; }
+.after { position: absolute; left: calc(12 * var(--u)); right: calc(12 * var(--u)); bottom: calc(8 * var(--u)); display: grid; gap: calc(4 * var(--u)); }
+.after .choice { font-size: calc(7 * var(--u)); }
+.how { position: absolute; inset: auto calc(8 * var(--u)) calc(60 * var(--u)); background: #20242fee; padding: calc(8 * var(--u)); font-size: calc(7 * var(--u)); line-height: 1.7; }
+.how p + p { margin-top: calc(4 * var(--u)); }
+.how b { color: #ffd75e; font-weight: 400; }
+.how .go { width: 100%; margin-top: calc(7 * var(--u)); }
+[hidden] { display: none !important; }

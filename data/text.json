@@ -1,0 +1,26 @@
+{
+  "title": "One at bat",
+  "how": [
+    ["Drag", "anywhere to move the target onto the ball."],
+    ["Tap SWING", "as the ring closes on the ball."],
+    ["Hold SWING", "before the pitch to bunt. Slide to aim, let go to pull out."],
+    ["Do nothing", "to leave a bad one."]
+  ],
+  "calls": {
+    "ball": ["Ball", "Good eye"],
+    "calledStrike": ["Strike", "That one was good"],
+    "swingingStrike": ["Swing and a miss", ""],
+    "foul": ["Foul", "Counts as a strike"]
+  },
+  "missed": { "early": "A bit early", "late": "A bit late", "aim": "Right on time, wrong place", "bunt": "Bunt missed it" },
+  "results": {
+    "walk": ["Walk", "Take first base"],
+    "strikeout": ["Out on strikes", "Next one is yours"],
+    "caught": ["Caught", ""],
+    "forceOut": ["Out at first", "Close one"],
+    "single": ["Single!", ""],
+    "double": ["Double!", ""],
+    "triple": ["Triple!", ""],
+    "homeRun": ["Beamer!", "Home run"]
+  }
+}

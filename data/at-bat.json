@@ -1,0 +1,75 @@
+{
+  "note": "First guesses for stage 1. Tune by playtest. Feet and seconds. Pairs in 'skill' blocks are the values at skill 1 and skill 10.",
+  "strikeZone": { "halfWidth": 0.87, "knee": 1.6, "shoulder": 4.6 },
+  "pitch": {
+    "distance": 50,
+    "releaseHeight": 3,
+    "slowdown": 1.35,
+    "apexRange": [7, 11],
+    "skill": {
+      "placementError": [1.0, 0.4],
+      "arcError": [1.1, 0.25],
+      "edgeBias": [0, 1.1],
+      "markerAt": [0.12, 0.62]
+    }
+  },
+  "swing": {
+    "delay": 0.05,
+    "aimLimit": { "x": 1.6, "low": 0.9, "high": 5.3 },
+    "skill": {
+      "timingWindow": [0.08, 0.28],
+      "aimRadius": [0.65, 1.7],
+      "exitSpeed": [72, 116],
+      "ballFlagAt": [0.85, 0.35]
+    },
+    "timingQualityLoss": 0.65,
+    "aimQualityLoss": 0.6,
+    "chasePenalty": 2,
+    "minSpeedShare": 0.35,
+    "launchBase": 13,
+    "launchPerFoot": 20,
+    "launchNoise": 6,
+    "sprayPerTiming": 54,
+    "sprayNoise": 5
+  },
+  "bunt": {
+    "radiusBonus": 0.15,
+    "speed": [22, 40],
+    "launchBase": -12,
+    "launchPerFoot": 32,
+    "launchNoise": 5,
+    "sprayPerFoot": 45,
+    "sprayNoise": 11
+  },
+  "running": { "basePath": 65, "startDelay": 0.35, "skill": { "speed": [15.5, 23.5] } },
+  "fielding": {
+    "reaction": 0.55,
+    "speed": 9.8,
+    "reach": 3.5,
+    "reachHeight": 7.5,
+    "pickup": 0.75,
+    "throwSpeed": 72,
+    "catchChance": 0.86,
+    "fumbleDelay": 1.6,
+    "groundDrag": 24,
+    "positions": {
+      "P": [0, 50],
+      "C": [0, -4],
+      "1B": [40, 58],
+      "2B": [19, 84],
+      "SS": [-21, 84],
+      "3B": [-40, 58],
+      "LF": [-112, 145],
+      "LC": [-42, 190],
+      "RC": [42, 190],
+      "RF": [112, 145]
+    }
+  },
+  "pitchers": [
+    { "id": "gentle", "name": "Gentle", "blurb": "Friendly, if a bit wild", "pitching": 3 },
+    { "id": "steady", "name": "Steady", "blurb": "Knows where the plate is", "pitching": 5 },
+    { "id": "crafty", "name": "Crafty", "blurb": "Lives on the edges", "pitching": 9 }
+  ],
+  "venue": "hyde-park",
+  "groundStage": "green"
+}

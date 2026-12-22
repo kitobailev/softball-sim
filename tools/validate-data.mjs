@@ -79,6 +79,14 @@ for (const [id, runs] of Object.entries(history.cupFinal2026ByInnings)) {
 const hex = JSON.stringify([venues, squad.kit]).match(/"#[^"]*"/g) ?? [];
 check(hex.every((c) => /^"#[0-9A-F]{6}"$/.test(c)), 'A colour is not a valid hex code');
 
+// At bat tuning
+const atBat = load('at-bat');
+const venue = venues.venues.find((v) => v.id === atBat.venue);
+check(venue?.groundStages?.some((g) => g.id === atBat.groundStage), 'At bat uses an unknown venue or ground stage');
+check(Object.keys(atBat.fielding.positions).sort().join() === Object.keys(rules.positions).sort().join(), 'At bat fielders do not fill every position');
+unique(atBat.pitchers.map((p) => p.id), 'pitcher id');
+check(atBat.pitchers.every((p) => p.pitching >= 1 && p.pitching <= skills.max), 'A pitcher is outside the skill range');
+
 if (errors.length) { console.error(`${errors.length} problem(s):\n- ${errors.join('\n- ')}`); process.exit(1); }
 const waiting = everyone.filter((p) => p.agreedToAppear === null).length;
 console.log(`Data is consistent: ${teamIds.length} teams, ${playerIds.length} players, ${squad.legends.length} legends. Still to ask about appearing: ${waiting}.`);
