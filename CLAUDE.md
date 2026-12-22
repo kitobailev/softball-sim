@@ -17,6 +17,17 @@ A mobile-first retro softball game, made for one real team to play. The code is 
 - Put match logic in `src/sim/` with no Phaser imports, so matches can run without graphics.
 - Use a seeded random number generator in `src/sim/`, so any match can be replayed in a test.
 
+## Built to last
+
+This is a long-term project and quality matters more than speed. Every stage should leave the game easier to change.
+
+- Keep three layers apart: rules and maths in `src/sim/`, drawing and screens in `src/ui/`, content and balance in `data/`.
+- Fix the cause, not the symptom. Tidy code that a new feature has outgrown before adding to it.
+- Every rule, and every bug fixed, gets a test. Check balance by simulating many at bats or matches, with margins bigger than chance.
+- Give saved data a version number, and carry old saves forward when the format changes.
+- Add a dependency only when it clearly earns its place.
+- Judge how it feels on a real phone. Record play-test feedback in `docs/playtest-log.md`.
+
 ## Rules for working
 
 - Load content from `data/`. Never hard-code names, rules, colours or balance numbers.

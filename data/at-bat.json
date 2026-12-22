@@ -4,7 +4,7 @@
   "pitch": {
     "distance": 50,
     "releaseHeight": 3,
-    "slowdown": 1.35,
+    "slowdown": 1.2,
     "apexRange": [7, 11],
     "skill": {
       "placementError": [1.0, 0.4],
