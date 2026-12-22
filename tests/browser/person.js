@@ -7,6 +7,7 @@
   const count = (what) => (seen[what] = (seen[what] ?? 0) + 1);
   let now = performance.now();
   let pressed = false;
+  let frame = 0;
   const rand = (() => {
     let a = 12345;
     return () => ((a = (a * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
@@ -65,7 +66,9 @@
       let t = 0;
       for (; t < seconds && !until(); t += 1 / 60) {
         now += 1000 / 60;
-        game.step(now, 1000 / 60);
+        // Every frame runs in full, but only some are painted. Painting is slow without a graphics card.
+        if (frame++ % 15 === 0) game.step(now, 1000 / 60);
+        else scene.update(now);
         act();
       }
       return t;
