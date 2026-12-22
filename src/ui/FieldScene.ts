@@ -160,6 +160,8 @@ export class FieldScene extends Phaser.Scene {
     const tex = this.textures.createCanvas(key, w, h)!;
     draw(tex.getContext());
     tex.refresh();
+    // Anything already showing the old picture has to be handed the new one before the next frame.
+    for (const image of [this.park, this.batter]) if (image.texture.key === key) image.setTexture(key);
   }
 
   // Figures. Each pose is drawn the first time it is needed, then kept.

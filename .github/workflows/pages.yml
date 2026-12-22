@@ -26,6 +26,10 @@ jobs:
       - run: npm run validate
       - run: npm test
       - run: npm run build
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npx playwright test
       - uses: actions/upload-pages-artifact@v3

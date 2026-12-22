@@ -157,6 +157,24 @@ test('holding the phone upright pauses and asks you to turn it', async ({ page }
   expect(gap).toBeLessThan(8);
 });
 
+test('the picture survives being repainted while it is on screen', async ({ page }) => {
+  await startMatch(page);
+  for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();
+  // Draw a frame straight after each piece arrives, which is what a slow phone does.
+  await page.evaluate(() => {
+    const { scene, game } = window.softball;
+    const add = scene.addTexture.bind(scene);
+    window.person.painted = 0;
+    scene.addTexture = (...a: unknown[]) => {
+      add(...a);
+      if (String(a[0]).startsWith('park-')) window.person.painted++;
+      game.step(performance.now(), 16);
+    };
+  });
+  await page.setViewportSize({ width: 740, height: 360 });
+  await expect.poll(() => page.evaluate(() => window.person.painted)).toBe(3);
+});
+
 test('one thumb can aim while the other holds the button', async ({ page }) => {
   await open(page);
   await button(page, 'Batting practice').tap();
