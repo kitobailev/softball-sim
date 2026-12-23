@@ -167,19 +167,31 @@ describe('reports', () => {
   });
   it('can use every line we have written', () => {
     const recent: Recent = {};
-    for (let n = 0; n < 5; n++) for (const { match, fixture } of [...played, ...played.slice(0, 20).map(patient), ...played.slice(0, 20).map(early), ...EVENTS.map(eventful)]) for (const { id } of FORMATS) writeReport(match, id, { fixture, recent });
-    const league = (n: number, result: 'won' | 'lost') => Array.from({ length: n }, () => ({ competition: 'league' as const, result }));
-    for (let n = 0; n < 2; n++) for (const { match, fixture } of made()) {
-      const round = fixture.competition === 'league' ? Number(fixture.stage.slice(5)) - 1 : 0;
-      for (const { id } of FORMATS) for (const form of [league(round, 'won'), league(round, 'lost'), [...league(round, 'won').slice(1), ...league(Math.min(round, 1), 'lost')]]) writeReport(match, id, { fixture, recent, form });
-      writeReport(match, 'magazine', { recent });
-    }
-    const draws = made().filter(drawn);
-    for (const base of played.slice(0, 11)) for (const { match } of draws) for (const id of ['dispatch', 'epic-email', 'magazine', 'review']) writeReport({ ...match, venue: base.match.venue, ground: base.match.ground }, id, { fixture: base.fixture, recent });
     // The plain ones are only for when there is nothing else left to say.
-    const unused = lineNames(US).filter(({ id }) => !(id in recent) && !id.includes('.spare#')).map((x) => `${x.id} ${x.line}`);
-    expect(unused).toEqual([]);
-  });
+    const wanted = lineNames(US).filter(({ id }) => !id.includes('.spare#'));
+    const unused = () => wanted.filter(({ id }) => !(id in recent)).map((x) => `${x.id} ${x.line}`);
+    const usual = [...played, ...played.slice(0, 20).map(patient), ...played.slice(0, 20).map(early), ...EVENTS.map(eventful)];
+    const league = (n: number, result: 'won' | 'lost') => Array.from({ length: n }, () => ({ competition: 'league' as const, result }));
+    const draws = made().filter(drawn);
+    const rounds = [
+      () => {
+        for (const { match, fixture } of usual) for (const { id } of FORMATS) writeReport(match, id, { fixture, recent });
+      },
+      () => {
+        for (const { match, fixture } of made()) {
+          const round = fixture.competition === 'league' ? Number(fixture.stage.slice(5)) - 1 : 0;
+          for (const { id } of FORMATS) for (const form of [league(round, 'won'), league(round, 'lost'), [...league(round, 'won').slice(1), ...league(Math.min(round, 1), 'lost')]]) writeReport(match, id, { fixture, recent, form });
+          writeReport(match, 'magazine', { recent });
+        }
+      },
+      () => {
+        for (const base of played.slice(0, 11)) for (const { match } of draws) for (const id of ['dispatch', 'epic-email', 'magazine', 'review']) writeReport({ ...match, venue: base.match.venue, ground: base.match.ground }, id, { fixture: base.fixture, recent });
+      },
+    ];
+    // Rare lines need several goes. Stop as soon as there is nothing left to find.
+    for (let n = 0; n < 5 && unused().length; n++) for (const write of rounds) if (unused().length) write();
+    expect(unused()).toEqual([]);
+  }, 120_000);
   it('know the ground at every park, and only quote people happy to appear', () => {
     for (const { match } of played) expect(text.reportGround).toHaveProperty(match.ground);
     expect(squad.players.find((p) => p.id === 'dan')?.agreedToAppear).toBe(true);
