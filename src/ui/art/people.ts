@@ -1,5 +1,6 @@
 import looks from '../../../data/looks.json';
 import { realPeople } from '../../sim/edition';
+import { visitorOf } from '../../sim/team';
 import { add, Body, DAYLIGHT, dot, lerp, long, scale, square, sub, unit, type Light, type Paint, type Vec } from './body';
 import { clamp, hash, mix, ramp, rgb, type Brush, type Pattern, type Rgb } from './paint';
 import { BATTER_POSES, BONE, FILM, POSES, RUN_FRAMES, skeleton, turned, type BatterPose, type Frame, type PersonPose, type Pose } from './pose';
@@ -69,7 +70,7 @@ function fromDescription(d: Described): Look {
 
 /** Real players look the way they have described themselves, or neutral until they do. Made-up ones are varied. */
 export function lookOf(id: string): Look {
-  const own = chosen.get(id) ?? described.get(id);
+  const own = chosen.get(id) ?? described.get(visitorOf(id) ?? id);
   if (own) return fromDescription(own);
   // Someone made up looks the same whether they are on our side or the other
   const n = [...id.replace(/^(.+)-(\d+)$/, '$1:$2')].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0), 7);

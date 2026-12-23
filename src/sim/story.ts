@@ -1,5 +1,5 @@
 import text from '../../data/reports.json';
-import { listed, ordinal, ourSide, spelled, type Facts } from './facts';
+import { listed, ordinal, ourSide, spelled, type Facts, outName } from './facts';
 import type { LogEntry, MatchState } from './match';
 
 /**
@@ -174,7 +174,7 @@ function scoring(e: LogEntry, at: number, ours: boolean, name: (id: string) => s
   const n = e.runs.length;
   // Their runners are strangers to whoever is reading, so they are only counted.
   const who = others.length ? (ours && others.length < 3 ? listed(others.map(name)) : spelled(others.length)) : undefined;
-  const facts: Facts = { b: name(e.batter), runs: n, ...(who && { in: who }), ...(e.feet && { feet: e.feet }), ...((e.feet ?? 0) >= text.tuning.farHit && { far: true as const }) };
+  const facts: Facts = { b: e.outs.length ? outName(e.batter, name) : name(e.batter), runs: n, ...(who && { in: who }), ...(e.feet && { feet: e.feet }), ...((e.feet ?? 0) >= text.tuning.farHit && { far: true as const }) };
   const kind = e.result === 'homeRun' ? (n === 4 ? 'slam' : n > 1 ? 'beamer' : 'solo')
     : HITS.includes(e.result) ? (n === 3 ? 'clear' : 'hit')
     : e.result === 'walk' ? 'walk'
@@ -185,9 +185,9 @@ function scoring(e: LogEntry, at: number, ours: boolean, name: (id: string) => s
 }
 /** Something one of our fielders did. */
 function stopping(e: LogEntry, at: number, name: (id: string) => string): Play | null {
-  if (e.result === 'strikeout') return { kind: 'strikeout', facts: { f: name(e.pitcher), b: name(e.batter) }, at, weight: 4 };
+  if (e.result === 'strikeout') return { kind: 'strikeout', facts: { f: name(e.pitcher), b: outName(e.batter, name) }, at, weight: 4 };
   if (!e.fielder || !e.outs.length) return null;
-  const facts: Facts = { f: name(e.fielder), b: name(e.batter), ...(e.feet && { feet: e.feet }) };
+  const facts: Facts = { f: name(e.fielder), b: outName(e.batter, name), ...(e.feet && { feet: e.feet }) };
   if (e.outs.length > 1) return { kind: 'double', facts, at, weight: 14 };
   if (e.result !== 'caught') return null;
   const deep = (e.feet ?? 0) >= text.tuning.deepCatch;

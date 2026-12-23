@@ -1,4 +1,4 @@
-import { mvpOf, ourSide, type Facts } from './facts';
+import { mvpOf, ourSide, outName, type Facts } from './facts';
 import type { MatchState } from './match';
 import type { Arc } from './story';
 
@@ -27,9 +27,9 @@ export function choosePictures(s: MatchState, arc: Arc): Shot[] {
       const facts: Facts = { who: name(e.batter), ...feet, [e.result === 'homeRun' ? 'beamer' : 'ordinary']: true, hit: e.result, ...(e.runs.length > 1 && { brought: e.runs.length }) };
       return [{ type: 'hit', at, frame: 'close', facts, who: e.batter, weight: e.runs.length * 3 + (e.result === 'homeRun' ? 4 : 0) + (settled ? 8 : 0) }];
     }
-    if (e.result === 'strikeout') return [{ type: 'strikeout', at, frame: 'close', facts: { who: name(e.pitcher), other: name(e.batter) }, who: e.pitcher, weight: 2 }];
+    if (e.result === 'strikeout') return [{ type: 'strikeout', at, frame: 'close', facts: { who: name(e.pitcher), other: outName(e.batter, name) }, who: e.pitcher, weight: 2 }];
     if (!e.fielder || !e.outs.length) return [];
-    const facts: Facts = { who: name(e.fielder), other: name(e.batter), ...feet };
+    const facts: Facts = { who: name(e.fielder), other: outName(e.batter, name), ...feet };
     const end = at === s.log.length - 1 ? 3 : 0;
     if (e.outs.length > 1) return [{ type: 'double', at, frame: 'wide', facts, who: e.fielder, weight: 9 + end }];
     return e.result === 'caught' ? [{ type: 'catch', at, frame: 'low', facts, who: e.fielder, weight: 4 + (e.feet ?? 0) / 35 + end }] : [];

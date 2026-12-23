@@ -49,6 +49,38 @@ function realSquad({ squad }: Edition): TeamSheet {
   };
 }
 
+/** Real people met as opponents have ids of their own, so nothing that belongs to them on their own side comes with them. */
+const VISITOR = 'vs-';
+/** Who a real opponent is, or null for anybody else. */
+export const visitorOf = (id: string) => (id.startsWith(VISITOR) ? id.slice(VISITOR.length) : null);
+/** A real team met as opponents: the usual ten, each as good at one thing next to another as they really are. */
+function visitors(edition: Edition, total: number, boost: { batting: number; fielding: number }): TeamSheet {
+  const { id, name, players, batting, fielding } = realSquad(edition);
+  const as = (who: string) => `${VISITOR}${who}`;
+  return {
+    id,
+    name,
+    players: Object.fromEntries(batting.map((who) => [as(who), { id: as(who), name: players[who].name, skills: boosted(scaled(players[who].skills, total), boost) }])),
+    batting: batting.map(as),
+    fielding: Object.fromEntries(POSITIONS.map((pos) => [pos, as(fielding[pos])])) as Record<Position, string>,
+    bench: [],
+    planned: [],
+  };
+}
+/** The same shape of player with a different number of points. */
+function scaled(skills: Skills, total: number): Skills {
+  const keys = Object.keys(skills) as (keyof Skills)[];
+  const share = total / keys.reduce((sum, k) => sum + skills[k], 0);
+  const out = lowest();
+  const short = (k: keyof Skills) => (out[k] < skillData.startingMax ? skills[k] * share - out[k] : -Infinity);
+  for (let left = total - keys.reduce((sum, k) => sum + out[k], 0); left > 0; left--) {
+    const k = keys.reduce((a, b) => (short(b) > short(a) ? b : a));
+    if (short(k) === -Infinity) break;
+    out[k]++;
+  }
+  return out;
+}
+
 const seedOf = (id: string) => [...id].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0), 7);
 /** Shares points between the skills until they come to the total. */
 function shareOut(skills: Skills, total: number, rng: Rng) {
@@ -89,15 +121,17 @@ function madeUpSquad(id: string): TeamSheet {
 export const boosted = (skills: Skills, boost: { batting: number; fielding: number }) =>
   Object.fromEntries((Object.keys(skills) as (keyof Skills)[]).map((k) => [k, Math.min(skillData.max, Math.max(1, skills[k] + boost[FIELDING_SKILLS.includes(k) ? 'fielding' : 'batting']))])) as unknown as Skills;
 
-/** A made-up team as good as the real one's record. The same team always gets the same players. boost raises or lowers every skill, and extra is points to share between them. Their strength moves from season to season, and who they are does not. */
+/** A team as good as its record. Everybody in it is made up unless it has an edition. The same team always gets the same players. boost raises or lowers every skill, and extra is points to share between them. Their strength moves from season to season, and who they are does not. */
 export function opposition(id: string, boost = { batting: 0, fielding: 0 }, extra = 0, strength?: number): TeamSheet {
   const team = [...teams.teams, history.rival].find((t) => t.id === id)!;
-  const rng = createRng(seedOf(id));
   // Whoever has this team as their own meets the same people.
   const who = teams.teams.some((t) => t.id === id) ? Object.values(madeUpSquad(id).players) : [];
   const pool = [...names.first];
   const other = createRng(seedOf(id) ^ 0x3a3e);
   const total = Math.round(matchTuning.opponentSkillTotal.base + matchTuning.opponentSkillTotal.perStrength * (strength ?? team.strength)) + extra;
+  const edition = editionOf(id);
+  if (edition) return visitors(edition, total, boost);
+  const rng = createRng(seedOf(id));
   const list = POSITIONS.map((pos, i): Player => {
     const name = who[i]?.name ?? pool.splice(Math.floor(other.next() * pool.length), 1)[0];
     const skills = lowest();

@@ -7,7 +7,12 @@ import { POSITIONS } from '../src/sim/config';
 import { ourSide } from '../src/sim/facts';
 import { FORMATS, lineNames, writeReport, type Recent } from '../src/sim/report';
 import { createMatch, isOver, newSeason, nextWeek, ourFinish, ourFixture, record, scoreFor, simulateFixture, table, toPlay } from '../src/sim/season';
-import { opposition, ourSquad, renamed, type TeamSheet } from '../src/sim/team';
+
+import { matchFacts } from '../src/sim/facts';
+import { Match } from '../src/sim/match';
+import { choosePictures } from '../src/sim/shots';
+import { arcOf } from '../src/sim/story';
+import { opposition, ourSquad, renamed, visitorOf, type TeamSheet } from '../src/sim/team';
 import { checkName } from '../src/sim/career';
 import { lookOf } from '../src/ui/art/people';
 import { traitOf } from '../src/sim/traits';
@@ -72,11 +77,42 @@ describe('a team with no edition', () => {
     m.simulate();
     for (const { id } of FORMATS) expect(JSON.stringify(writeReport(m.state, id, { recent: {} }).blocks), id).not.toMatch(/undefined|\{\w+\}/);
   });
-  it('meets a made-up Basemakers, never the real people', () => {
-    for (const p of Object.values(opposition(DEFAULT_TEAM).players)) {
+  it('meets the real Basemakers, as they are and as they look, without their traits', () => {
+    const met = opposition(DEFAULT_TEAM);
+    expect(met.batting).toHaveLength(10);
+    for (const p of Object.values(met.players)) {
+      const real = squad.players.find((r) => r.id === visitorOf(p.id))!;
+      expect([real.name, real.agreedToAppear]).toEqual([p.name, true]);
+      expect(lookOf(p.id)).toEqual(lookOf(real.id));
       expect(traitOf(p.id)).toBeUndefined();
-      expect(realPeople.map((r) => r.name)).not.toContain(p.name);
+      expect(Object.values(p.skills).reduce((a, b) => a + b, 0)).toBe(38);
+      expect(Math.min(...Object.values(p.skills))).toBeGreaterThan(0);
     }
+    expect(new Set(Object.values(met.fielding))).toEqual(new Set(met.batting));
+    expect(Object.values(met.players).filter((p) => p.skills.pitching > 4).length).toBeGreaterThan(0);
+  });
+  it('never puts a real Basemaker down in a report, and does say when they play well', () => {
+    let praised = 0;
+    for (let seed = 1; seed <= 25; seed++) {
+      const m = Match.create(ourSquad('the-crabs'), opposition(DEFAULT_TEAM), seed, { user: 0 });
+      m.simulate();
+      const facts = matchFacts(m.state);
+      for (const f of [facts.match, ...facts.innings.map((i) => i.facts)]) {
+        if (f.caught) expect(f.caught).toBe('their batter');
+        expect(f.theirBeamerBy).toBeUndefined();
+      }
+      for (const x of facts.moments) if (x.other) expect(x.other).toBe('their batter');
+      const arc = arcOf(m.state);
+      for (const p of arc.halves.flatMap((h) => h.stops)) expect(p.facts.b).toBe('their batter');
+      for (const p of choosePictures(m.state, arc)) if (p.facts.other) expect(p.facts.other).toBe('their batter');
+      for (const { id } of FORMATS) {
+        const said = JSON.stringify(writeReport(m.state, id, { recent: {} }).blocks);
+        if (REAL.test(said)) praised++;
+        // The only words a real name may come with are about something they did well, or a walk.
+        for (const [sentence] of said.matchAll(/[^.!?"]+/g)) if (REAL.test(sentence)) expect(sentence, id).not.toMatch(/\b(caught|struck|strikes|dropped|drops|sorry|worst|fine|fined|out at)\b/i);
+      }
+    }
+    expect(praised).toBeGreaterThan(25);
   });
   it.each(['dt-underdogs', 'the-crabs', 'mighty-cruks'])('%s can play whole seasons, with everything told from their side', (us) => {
     const seen = new Set<string>();

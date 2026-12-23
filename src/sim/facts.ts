@@ -2,6 +2,7 @@ import text from '../../data/text.json';
 import { matchTuning, PARKS } from './config';
 import { eventBy } from './events';
 import type { LogEntry, MatchState } from './match';
+import { visitorOf } from './team';
 import { matchStage, venueFor, type Fixture } from './season';
 
 /**
@@ -32,6 +33,8 @@ export interface MatchFacts {
   moments: Moment[];
 }
 
+/** How to name someone of theirs who has just been out. A real person is never the one a report laughs at, so they are not named. */
+export const outName = (id: string, name: (id: string) => string) => (visitorOf(id) ? 'their batter' : name(id));
 export const ordinal = (n: number) => ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][n] ?? `${n}th`;
 export const listed = (all: string[]) => (all.length < 2 ? (all[0] ?? '') : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`);
 const HITS = ['single', 'double', 'triple', 'homeRun'];
@@ -133,7 +136,7 @@ export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
     const catches = field.filter(caught);
     if (catches.length) {
       const best = [...catches].sort(furthest)[0];
-      Object.assign(f, { catches: catches.length, ...(catches.length === 1 && { oneCatch: true as const }), catcher: name(best.fielder!), caught: name(best.batter), catchNth: ordinal(best.inning) });
+      Object.assign(f, { catches: catches.length, ...(catches.length === 1 && { oneCatch: true as const }), catcher: name(best.fielder!), caught: outName(best.batter, name), catchNth: ordinal(best.inning) });
       if (best.feet) f.catchFeet = best.feet;
       const [[id, n]] = tally(catches.map((e) => e.fielder!));
       if (n > 1) Object.assign(f, { safeHands: name(id), safeCatches: n });
@@ -154,7 +157,7 @@ export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
       Object.assign(f, { strikeouts: n, pitcher: name(id), ...(n > 1 && { manyStrikeouts: true }) });
     }
     const theirBeamers = field.filter((e) => e.result === 'homeRun');
-    if (theirBeamers.length) Object.assign(f, { theirBeamers: theirBeamers.length, theirBeamerBy: name(theirBeamers[0].batter) });
+    if (theirBeamers.length) Object.assign(f, { theirBeamers: theirBeamers.length, ...(!visitorOf(theirBeamers[0].batter) && { theirBeamerBy: name(theirBeamers[0].batter) }) });
     return f;
   };
 
@@ -271,10 +274,10 @@ function moments(s: MatchState, us: 0 | 1, name: (id: string) => string): Moment
       return;
     }
     if (!e.fielder && e.result !== 'strikeout') return;
-    if (e.outs.length > 1) all.push({ ...base, type: 'double', who: name(e.fielder!), other: name(e.batter), weight: 11 });
-    else if (caught(e)) all.push({ ...base, type: 'catch', who: name(e.fielder!), other: name(e.batter), weight: 3 + (e.feet ?? 0) / 40 });
-    else if (e.result === 'error') all.push({ ...base, type: 'drop', who: name(e.fielder!), other: name(e.batter), weight: 5 });
-    else if (e.result === 'strikeout') all.push({ ...base, type: 'strikeout', who: name(e.pitcher), other: name(e.batter), weight: 2 });
+    if (e.outs.length > 1) all.push({ ...base, type: 'double', who: name(e.fielder!), other: outName(e.batter, name), weight: 11 });
+    else if (caught(e)) all.push({ ...base, type: 'catch', who: name(e.fielder!), other: outName(e.batter, name), weight: 3 + (e.feet ?? 0) / 40 });
+    else if (e.result === 'error') all.push({ ...base, type: 'drop', who: name(e.fielder!), other: outName(e.batter, name), weight: 5 });
+    else if (e.result === 'strikeout') all.push({ ...base, type: 'strikeout', who: name(e.pitcher), other: outName(e.batter, name), weight: 2 });
   });
   const seen = new Set<string>();
   return all.sort((x, y) => y.weight - x.weight || x.at - y.at).filter((m) => !seen.has(m.who) && seen.add(m.who)).map(({ weight, ...m }) => m);
