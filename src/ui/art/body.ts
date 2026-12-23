@@ -215,18 +215,22 @@ export class Body {
       const a = (half ? q + 1 : q) * 3, c = (half ? q + across + 1 : q + 1) * 3, e = (q + across) * 3;
       const [i, j] = [q % across, Math.floor(q / across)];
       const tint = mesh.paint((i + (half ? wa + wb : wb)) / nu, (j + (half ? wb + wc : wc)) / nv) ?? SHADE;
-      let normal = unit([nor[a] * wa + nor[c] * wb + nor[e] * wc, nor[a + 1] * wa + nor[c + 1] * wb + nor[e + 1] * wc, nor[a + 2] * wa + nor[c + 2] * wb + nor[e + 2] * wc]);
-      if (dot(normal, view) < 0) normal = scale(normal, -1);
+      // Written out in plain numbers, as this is where nearly all the time goes.
+      let nx = nor[a] * wa + nor[c] * wb + nor[e] * wc, ny = nor[a + 1] * wa + nor[c + 1] * wb + nor[e + 1] * wc, nz = nor[a + 2] * wa + nor[c + 2] * wb + nor[e + 2] * wc;
+      const size = (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1) * (nx * view[0] + ny * view[1] + nz * view[2] < 0 ? -1 : 1);
+      nx /= size;
+      ny /= size;
+      nz /= size;
       colour[o * 3] = tint[0];
       colour[o * 3 + 1] = tint[1];
       colour[o * 3 + 2] = tint[2];
-      const at: Vec = [pos[a] * wa + pos[c] * wb + pos[e] * wc, pos[a + 1] * wa + pos[c + 1] * wb + pos[e + 1] * wc, pos[a + 2] * wa + pos[c + 2] * wb + pos[e + 2] * wc];
-      lit[o] = glow(normal, view, light.sun, shadow(at, normal), mesh.gloss, light.rim ?? 1);
+      const hidden = shadow(pos[a] * wa + pos[c] * wb + pos[e] * wc + nx * 0.05, pos[a + 1] * wa + pos[c + 1] * wb + pos[e + 1] * wc + ny * 0.05, pos[a + 2] * wa + pos[c + 2] * wb + pos[e + 2] * wc + nz * 0.05);
+      lit[o] = glow(nx, ny, nz, view, light.sun, hidden, mesh.gloss, light.rim ?? 1);
     }
 
     const need = more * more * 0.45;
     for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
-      let [n, R, G, B, L, near] = [0, 0, 0, 0, 0, Infinity];
+      let n = 0, R = 0, G = 0, B = 0, L = 0;
       for (let j = 0; j < more; j++) for (let i = 0; i < more; i++) {
         const o = (py * more + j) * W + px * more + i;
         if (!which[o]) continue;
@@ -235,20 +239,17 @@ export class Body {
         G += colour[o * 3 + 1];
         B += colour[o * 3 + 2];
         L += lit[o];
-        near = Math.min(near, deep[o]);
       }
       if (n < need) continue;
       let light = L / n;
       // A line where one part passes in front of another
       const o = py * more * W + px * more;
-      if (this.fine > 9) for (const by of [-more, more, -more * W, more * W]) {
-        const d = deep[o + by];
-        if (which[o] && d < deep[o] - 0.16) {
-          light -= 0.2;
-          break;
-        }
+      if (this.fine > 9 && which[o]) {
+        const d = deep[o] - 0.16;
+        if (deep[o - more] < d || deep[o + more] < d || deep[o - more * W] < d || deep[o + more * W] < d) light -= 0.2;
       }
-      const [gx, gy] = [ox + left + px, oy + top + py];
+      const gx = ox + left + px;
+      const gy = oy + top + py;
       const step = clamp(Math.round(light * TONES + B4[((gy & 3) << 2) | (gx & 3)] * 0.55), 0, TONES) / TONES;
       b.dot(gx, gy, tone([R / n, G / n, B / n], step));
     }
@@ -288,39 +289,42 @@ export class Body {
     const CELL = 0.055;
     let [l, r, b, t] = [Infinity, -Infinity, Infinity, -Infinity];
     for (const { pos } of this.meshes) for (let i = 0; i < pos.length; i += 3) {
-      const p: Vec = [pos[i], pos[i + 1], pos[i + 2]];
-      const [x, y] = [dot(p, across), dot(p, up)];
-      [l, r, b, t] = [Math.min(l, x), Math.max(r, x), Math.min(b, y), Math.max(t, y)];
+      const x = pos[i] * across[0] + pos[i + 1] * across[1] + pos[i + 2] * across[2];
+      const y = pos[i] * up[0] + pos[i + 1] * up[1] + pos[i + 2] * up[2];
+      if (x < l) l = x;
+      if (x > r) r = x;
+      if (y < b) b = y;
+      if (y > t) t = y;
     }
     const N = Math.ceil((r - l) / CELL) + 9;
     const M = Math.ceil((t - b) / CELL) + 9;
     const near = new Float32Array(N * M).fill(-Infinity);
-    const cell = (p: Vec) => [Math.round((dot(p, across) - l) / CELL) + 4, Math.round((dot(p, up) - b) / CELL) + 4];
+    const column = (x: number, y: number, z: number) => Math.round((x * across[0] + y * across[1] + z * across[2] - l) / CELL) + 4;
+    const row = (x: number, y: number, z: number) => Math.round((x * up[0] + y * up[1] + z * up[2] - b) / CELL) + 4;
+    const depth = (x: number, y: number, z: number) => x * sun[0] + y * sun[1] + z * sun[2];
     for (const { pos } of this.meshes) for (let i = 0; i < pos.length; i += 3) {
-      const p: Vec = [pos[i], pos[i + 1], pos[i + 2]];
-      const [a, c] = cell(p);
-      const d = dot(p, sun);
+      const a = column(pos[i], pos[i + 1], pos[i + 2]);
+      const c = row(pos[i], pos[i + 1], pos[i + 2]);
+      const d = depth(pos[i], pos[i + 1], pos[i + 2]);
       for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
         const o = (c + j) * N + a + k;
         if (a + k >= 0 && a + k < N && c + j >= 0 && c + j < M && d > near[o]) near[o] = d;
       }
     }
-    return (p: Vec, n: Vec) => {
-      const q = add(p, n, 0.05);
-      const [a, c] = cell(q);
-      let hidden = 0;
-      for (const [j, k] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) if ((near[(c + j) * N + a + k] ?? -Infinity) > dot(q, sun) + 0.14) hidden++;
-      return hidden / 5;
+    return (x: number, y: number, z: number) => {
+      const o = row(x, y, z) * N + column(x, y, z);
+      const d = depth(x, y, z) + 0.14;
+      return (+(near[o] > d) + +(near[o + N] > d) + +(near[o - N] > d) + +(near[o + 1] > d) + +(near[o - 1] > d)) / 5;
     };
   }
 }
 /** How bright, from 0 in shade to 1 in full sun. */
-function glow(n: Vec, view: Vec, sun: Vec, hidden: number, gloss: number, edge: number) {
-  const direct = Math.max(0, dot(n, sun)) * (1 - hidden * 0.8);
-  const sky = 0.17 + 0.13 * n[2];
+function glow(x: number, y: number, z: number, view: Vec, sun: Vec, hidden: number, gloss: number, edge: number) {
+  const direct = Math.max(0, x * sun[0] + y * sun[1] + z * sun[2]) * (1 - hidden * 0.8);
+  const sky = 0.17 + 0.13 * z;
   // A thin edge of light on the sunny side
-  const rim = (1 - Math.max(0, dot(n, view))) ** 3 * Math.max(0, n[0] * Math.sign(sun[0]) + 0.2) * 0.35 * edge;
-  const shine = gloss ? Math.max(0, dot(unit(add(sun, view)), n)) ** 24 * gloss * (1 - hidden) : 0;
+  const rim = (1 - Math.max(0, x * view[0] + y * view[1] + z * view[2])) ** 3 * Math.max(0, x * Math.sign(sun[0]) + 0.2) * 0.35 * edge;
+  const shine = gloss ? Math.max(0, dot(unit(add(sun, view)), [x, y, z])) ** 24 * gloss * (1 - hidden) : 0;
   return sky + direct * 0.62 + rim + shine;
 }
 /** The same colour in that much light. Shade leans purple and sun leans gold, as in the parks. */

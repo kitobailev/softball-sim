@@ -15,7 +15,7 @@ import { legendBook, ourTeam, us } from '../state/team';
 import { createOldFacesMatch, earn, legendsOf, metBy, nextArrival, OLD_FACES, oldFaces } from '../sim/legends';
 import { seasonMedals, type MedalList } from '../sim/medals';
 import type { MatchState } from '../sim/match';
-import type { Ceremony } from '../ui/art/teamPhoto';
+import { cupPictures, type Ceremony } from '../ui/art/teamPhoto';
 import { cupScreen, medalsScreen } from '../ui/medalScreens';
 import { legendScreen, oldFacesScreen } from '../ui/legendScreens';
 import { matchTuning } from '../sim/config';
@@ -359,6 +359,9 @@ export class SeasonFlow {
     const album = this.album();
     const entry: AlbumEntry = { fixture, match: match.snapshot() };
     album.push(entry);
+    // Painted while they read the summary, so the cup is there when they get to it
+    const ceremony = this.ceremony(fixture, entry.match);
+    if (ceremony?.won) cupPictures(entry.match, ceremony);
     this.desk.file(entry, album.length, album.map((x) => x.fixture.stage));
     write(this.at('season.album'), album);
     if (this.career) {

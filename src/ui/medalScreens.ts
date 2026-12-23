@@ -17,16 +17,21 @@ const words = text.medals;
 export function cupScreen(match: MatchState, ceremony: Ceremony, o: { onDone(): void; onSkip(): void }) {
   const side = ourSide(match);
   const who = mvpOf(match, side) ?? match.teams[side].batting[0];
-  const [before, after] = cupPictures(match, ceremony);
+  const { before, after, ready } = cupPictures(match, ceremony);
   const say = h('p', {}, put(words.ready, { name: match.teams[side].players[who].name }));
   const button = big(words.lift, () => {
+    // Nobody lifts it in front of an empty park. If the pictures never come, it still goes up.
+    button.disabled = true;
+    void Promise.race([ready, new Promise((r) => setTimeout(r, 12_000))]).then(lift);
+  });
+  const lift = () => {
     el.classList.add('up');
     sound.play('beamer');
     sound.play('cheer');
     say.textContent = words.cheers;
     if (!isCalm()) after.after(confetti([kitOf(match.teams[side].id).sleeves, '#FFD75E', '#F6F2E8', kitOf(match.teams[side].id).shoulders]));
     button.replaceWith(big(words.photo, o.onDone));
-  });
+  };
   const el = placed('singalong', 'home split cup scenic', before, after, h('div', {}), h('div', { class: 'card' }, h('h1', {}, ceremony.banner), say, button, small(text.after.home, o.onSkip)));
   return el;
 }

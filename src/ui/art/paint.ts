@@ -152,7 +152,8 @@ export class Brush {
   /** A dark edge around everything drawn so far, tinted by what it surrounds. */
   outline() {
     const { w, h, data } = this;
-    const solid = Uint8Array.from({ length: w * h }, (_, i) => (data[i * 4 + 3] ? 1 : 0));
+    const solid = new Uint8Array(w * h);
+    for (let i = 0; i < solid.length; i++) solid[i] = data[i * 4 + 3] ? 1 : 0;
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
         const i = y * w + x;

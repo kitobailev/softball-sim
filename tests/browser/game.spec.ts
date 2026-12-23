@@ -688,6 +688,8 @@ test('the cup is lifted, then everyone gets behind the banner', async ({ page })
   });
   await button(page, 'Lift it!').tap();
   await expect(page.locator('.cup.up')).toBeVisible();
+  // It waits for the pictures, so it never goes up in an empty park.
+  expect(await page.locator('.lift[data-ready]').count()).toBe(2);
   await button(page, 'Banner photo').tap();
   await expect(page.locator('.photo[data-ready]')).toHaveAttribute('aria-label', /behind a banner that says Cup winners/);
 });

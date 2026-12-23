@@ -33,7 +33,7 @@ function whoPlayed(s: MatchState) {
 }
 /** The same match always has the same picture. */
 const seedOf = (s: MatchState) => s.log.length * 7 + s.line.flat().reduce((a, b) => a * 3 + b, 1);
-function group(s: MatchState, ceremony?: Ceremony, scene?: GroupOrder['scene']): GroupOrder {
+function group(s: MatchState, ceremony?: Ceremony): GroupOrder {
   const team = s.teams[ourSide(s)];
   const mvp = mvpOf(s, ourSide(s));
   const others = whoPlayed(s).filter((id) => id !== mvp).slice(0, MOST);
@@ -49,7 +49,6 @@ function group(s: MatchState, ceremony?: Ceremony, scene?: GroupOrder['scene']):
     medal: ceremony ? (ceremony.won ? METAL.gold : METAL.silver) : null,
     cup: !!ceremony?.won,
     banner: !!ceremony,
-    scene,
   };
 }
 /** Has a picture drawn in the background. */
@@ -117,20 +116,38 @@ export function teamPhoto(s: MatchState, caption: Caption, onReady: () => void =
   return canvas;
 }
 
-/** Whoever was MVP with the cup, and the team round them, filling the screen: just before it goes up, and after. */
-export function cupPictures(s: MatchState, ceremony: Ceremony): [HTMLCanvasElement, HTMLCanvasElement] {
+export interface CupPictures {
+  /** Just before it goes up, and after. */
+  before: HTMLCanvasElement;
+  after: HTMLCanvasElement;
+  /** When both have been painted. */
+  ready: Promise<unknown>;
+}
+let painted: { key: string; pictures: CupPictures } | null = null;
+/**
+ * Whoever was MVP with the cup, and the team round them, filling the screen. They take a moment on a slow phone, so ask for
+ * them as soon as the final is over: asking again for the same match gives back the same pictures.
+ */
+export function cupPictures(s: MatchState, ceremony: Ceremony): CupPictures {
   const scale = Math.min((stage.height - 14) / 9.2, (stage.width * 0.5) / 9.4);
   const at = { x: stage.width * 0.25, y: stage.height * 0.93, scale };
-  return (['ready', 'up'] as const).map((scene) => {
+  const people = group(s, ceremony);
+  const key = JSON.stringify([people, s.venue, s.ground, stage]);
+  if (painted?.key === key) return painted.pictures;
+  const paint = (scene: 'ready' | 'up') => {
     const canvas = document.createElement('canvas');
     canvas.className = `backdrop lift ${scene}`;
     canvas.setAttribute('aria-hidden', 'true');
-    const people = group(s, ceremony, scene);
-    develop(s, { ...stage }, at, { ...people, looks: people.looks.slice(0, 9) }, (picture) => {
+    const done = new Promise<void>((resolve) => develop(s, { ...stage }, at, { ...people, scene, looks: people.looks.slice(0, 9) }, (picture) => {
       [canvas.width, canvas.height] = [picture.width, picture.height];
       canvas.getContext('2d')!.putImageData(picture, 0, 0);
       canvas.dataset.ready = 'true';
-    });
-    return canvas;
-  }) as [HTMLCanvasElement, HTMLCanvasElement];
+      resolve();
+    }));
+    return { canvas, done };
+  };
+  const [before, after] = [paint('ready'), paint('up')];
+  const pictures = { before: before.canvas, after: after.canvas, ready: Promise.all([before.done, after.done]) };
+  painted = { key, pictures };
+  return pictures;
 }

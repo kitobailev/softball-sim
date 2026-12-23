@@ -154,6 +154,17 @@ export class Match {
   get batter(): Player {
     return this.batting.players[this.batting.batting[this.state.next[this.state.half]]];
   }
+  /** Whoever is first up in the next half. */
+  get leadsOff(): Player {
+    const other = this.state.half === 0 ? 1 : 0;
+    const { batting, players } = this.state.teams[other];
+    return players[batting[this.state.next[other]]];
+  }
+  /** Whoever bats after this one. */
+  get onDeck(): Player {
+    const { batting, players } = this.batting;
+    return players[batting[(this.state.next[this.state.half] + 1) % batting.length]];
+  }
   get pitcher(): Player {
     return this.fielding.players[this.fielding.fielding.P];
   }

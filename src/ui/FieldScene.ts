@@ -31,6 +31,8 @@ export interface AtBatView {
   role: Role;
   batting: Side;
   batter: Player;
+  /** Whoever is next, so they can be drawn before they are needed. */
+  onDeck?: Player;
   atBat: AtBat;
   /** Who is in the field and on base, so they can be drawn. */
   fielders: Fielders;
@@ -98,6 +100,8 @@ export class FieldScene extends Phaser.Scene {
   private plan: BatterAction | null = null;
   private aim: Aim = { ...MIDDLE };
   private held = false;
+  /** How long the pitcher has waited for the batter to be drawn. */
+  private heldUp = 0;
   private bunting = false;
   private tapTime: number | null = null;
   private meterStart: number | null = null;
@@ -174,7 +178,7 @@ export class FieldScene extends Phaser.Scene {
     this.scale.resize(Math.round(stage.width * stage.detail), Math.round(stage.height * stage.detail));
     this.fitStage();
     if (this.painted) void this.setPark(this.venue, this.ground);
-    if (this.view) this.paintBatter(this.view.batter.id);
+    if (this.view) this.paintBatter(this.view.batter.id, When.Now);
   }
   /** Paints a park in the background. Ready once there is enough to play on. */
   setPark(venue: string, ground?: string): Promise<void> {
@@ -266,18 +270,30 @@ export class FieldScene extends Phaser.Scene {
   }
 
   private batterSize = () => project(0, 0.2, 0).scale * stage.detail;
-  private swing(id: string, pose: BatterPose, when: When) {
+  private swing(id: string, pose: BatterPose, when: When, side = this.side) {
     const { look, key: like } = this.look(id);
     const size = this.batterSize();
     const sun = parkArt(this.venue).sun.x;
-    const [side] = [this.side];
     const key = `bat:${this.wears(side)}:${like}:${sun}:${size.toFixed(2)}:${pose}`;
     return this.people.want(key, when, () => ({ key, size, box: BATTER_BOX, pose: BATTER_POSES[pose], kit: this.kitFor(side), look, light: lightFrom(sun), tip: TIP.bat })) ? key : null;
   }
   /** Asks for the stance first, then the rest of the swing, well before the pitch arrives. */
-  private paintBatter(id: string) {
-    (Object.keys(BATTER_POSES) as BatterPose[]).forEach((pose, i) => this.swing(id, pose, i ? When.Soon : When.Now));
-    this.rehearseRun(baseSpot(0), baseSpot(1), this.side, id, When.Later);
+  private paintBatter(id: string, when: When, side = this.side) {
+    (Object.keys(BATTER_POSES) as BatterPose[]).forEach((pose, i) => this.swing(id, pose, i ? Math.max(when, pose.startsWith('bunt') ? When.Later : When.Soon) : when, side));
+    this.rehearseRun(baseSpot(0), baseSpot(1), side, id, When.Later);
+  }
+  /** Whether every part of a swing has been drawn, so nothing is missing when it counts. */
+  private canSwing(id: string) {
+    return (Object.keys(BATTER_POSES) as BatterPose[]).every((pose) => pose.startsWith('bunt') || this.swing(id, pose, When.Soon));
+  }
+  /** Has everyone drawn as they will look from above, for the moment the ball is hit. */
+  private rehearseField() {
+    const view = this.view!;
+    for (const pos of POSITIONS) {
+      const [x, y] = (view.positions ?? matchTuning.alignments[0].positions)[pos];
+      this.person(INFIELD.includes(pos) && pos !== 'P' ? 'crouch' : 'stand', this.toPlate(x, y), this.stepAt(project(x, y, 0, FIELDING).scale), this.fieldingSide, this.names[pos], When.Later, true);
+    }
+    if (view.onDeck) this.paintBatter(view.onDeck.id, When.Later);
   }
   /** Long evening shadows, falling away from the sun. */
   private shadow(x: number, y: number, tall: number) {
@@ -294,7 +310,8 @@ export class FieldScene extends Phaser.Scene {
   playAtBat(view: AtBatView) {
     this.meet(view);
     this.squared = 0;
-    this.paintBatter(view.batter.id);
+    this.paintBatter(view.batter.id, When.Now);
+    this.rehearseField();
     this.nextPitch();
   }
   /** Starts from the moment of contact, for a ball the computer has already hit. */
@@ -323,12 +340,17 @@ export class FieldScene extends Phaser.Scene {
     this.timers.push({ left: seconds, run });
   }
   /** Shows an empty field from above. */
-  rest(batting: Side, fielders: Fielders) {
+  rest(batting: Side, fielders: Fielders, batter?: Player) {
     for (const pos of POSITIONS) this.names[pos] = fielders[pos].id;
     this.phase = 'idle';
     this.play = null;
     this.side = batting;
     this.setView(FIELDING);
+    if (batter) this.expect(batting, batter);
+  }
+  /** Has a batter drawn before they walk out. */
+  expect(batting: Side, batter: Player) {
+    this.paintBatter(batter.id, When.Soon, batting);
   }
   /** Whether the pitcher still has the ball. */
   get waiting() {
@@ -419,6 +441,7 @@ export class FieldScene extends Phaser.Scene {
   private nextPitch() {
     this.phase = 'ready';
     this.clock = 0;
+    this.heldUp = 0;
     this.pitch = this.plan = this.outcome = this.play = this.glimpse = this.struck = null;
     if (this.view!.role === 'bat' && this.view!.atBat.foresees) this.glimpse = this.view!.atBat.nextPitch();
     this.tapTime = this.meterStart = null;
@@ -431,6 +454,11 @@ export class FieldScene extends Phaser.Scene {
   private waitForPitch() {
     const v = this.view!;
     if (v.role === 'bat' || v.auto) {
+      // On a slow phone the pitcher waits for the batter to be drawn, but not for ever.
+      if (!v.auto && this.clock >= flow.readyTime - WIND_UP && this.heldUp < flow.holdForBatter && !this.canSwing(v.batter.id)) {
+        this.heldUp += this.clock - (flow.readyTime - WIND_UP);
+        this.clock = flow.readyTime - WIND_UP;
+      }
       if (this.clock >= flow.readyTime) this.throwBall();
     }
   }
@@ -518,6 +546,8 @@ export class FieldScene extends Phaser.Scene {
     // Nobody needs the poses from before the hit any more.
     this.people.forget(When.Later);
     this.rehearse(play);
+    const { onDeck } = this.view!;
+    if (onDeck) this.paintBatter(onDeck.id, When.Later);
     const { role, auto } = this.view!;
     this.pace = new Pace(role === 'pitch' && !auto ? flow.pace.fielding : flow.pace.running);
     this.output.clearCall();
@@ -721,7 +751,12 @@ export class FieldScene extends Phaser.Scene {
   }
   private poseBatter() {
     const { id } = this.view!.batter;
-    const key = this.swing(id, this.batterPose(), When.Now) ?? this.swing(id, 'ready0', When.Now);
+    const pose = this.batterPose();
+    let key = this.swing(id, pose, When.Now);
+    // Until it is drawn, the nearest moment of the same movement will do.
+    const [film, n] = [pose.slice(0, -1) as keyof typeof FILM, Number(pose.at(-1))];
+    for (let off = 1; !key && off < FILM[film]; off++) for (const i of [n - off, n + off]) if (!key && i >= 0 && i < FILM[film]) key = this.swing(id, `${film}${i}` as BatterPose, When.Soon);
+    key ??= this.swing(id, 'ready0', When.Now);
     this.shadow(-3.1, 0.2, 5.8);
     if (!key) return void this.batter.setVisible(false);
     const size = this.batterSize();

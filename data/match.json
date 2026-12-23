@@ -138,6 +138,7 @@
       "zoomSeconds": 0.65
     },
     "readyTime": 0.85,
+    "holdForBatter": 2,
     "afterPitch": 0.65,
     "afterPlay": 0.85,
     "tickerTime": 0.42,

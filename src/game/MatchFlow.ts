@@ -94,7 +94,7 @@ export class MatchFlow {
     if (match.state.phase === 'over') return this.next();
     this.store();
     app.hud.showMatch(match);
-    app.scene.rest(match.userIsBatting ? 'us' : 'them', match.fielders);
+    app.scene.rest(match.userIsBatting ? 'us' : 'them', match.fielders, match.batter);
     app.hud.showNow('');
     app.say(text.career.on, put(text.career.score, { n: `${match.state.inning}` }));
     app.scene.after(flow.comingOn, () => this.next());
@@ -128,7 +128,7 @@ export class MatchFlow {
       match.choose(usualChoice(event).id);
       return this.next();
     }
-    app.scene.rest(match.userIsBatting ? 'us' : 'them', match.fielders);
+    app.scene.rest(match.userIsBatting ? 'us' : 'them', match.fielders, match.batter);
     app.clearTicker();
     app.say('');
     app.hud.showNow('');
@@ -182,6 +182,7 @@ export class MatchFlow {
       auto: this.auto,
       batting: match.userIsBatting ? 'us' : 'them',
       batter: match.batter,
+      onDeck: match.onDeck,
       atBat: match.startAtBat(),
       fielders: match.fielders,
       positions: match.positions,
@@ -233,7 +234,7 @@ export class MatchFlow {
   // The opposition batting
 
   private announce([big, small]: string[], then: () => void) {
-    this.app.scene.rest('them', this.match.fielders);
+    this.app.scene.rest('them', this.match.fielders, this.match.batter);
     this.app.say(big, small);
     this.app.scene.after(flow.keyMomentIntro, then);
   }
@@ -288,6 +289,7 @@ export class MatchFlow {
     app.say('');
     app.hud.showNow('');
     app.scene.rest(match.userIsBatting ? 'us' : 'them', match.fielders);
+    app.scene.expect(match.userIsBatting ? 'them' : 'us', match.leadsOff);
     const carryOn = () => {
       app.close();
       match.startNextHalf();
