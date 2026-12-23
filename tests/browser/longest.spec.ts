@@ -137,7 +137,11 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       for (const t of teams as any[]) {
         const squad = Object.values(team.ourSquad(t.id).players as Record<string, any>);
         const longest = [...squad].sort((a, b) => b.name.length - a.name.length)[0];
-        look('looks', parts.looksScreen.looksScreen(t.id, [longest], { onDone: nothing }));
+        for (const people of [[longest, longest], [longest]]) {
+          const el = look('looks', parts.looksScreen.looksScreen(t.id, people, { calm: true, onDone: nothing }));
+          (el.querySelector('.tabs button:last-child') as HTMLElement).click();
+          look('looks, kit', el);
+        }
       }
       const wide = 'Wwwwwwwwww';
       const longSquad = team.ourSquad(US);
@@ -150,7 +154,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         for (const album of [true, false]) look('career hub', seasonScreens.hubScreen(pre, { ...links, onQuit: null, fixture: S.ourFixture(pre), extra: null, you: { label: wide, run: nothing }, album, saved: null }));
       }
       for (let n = 0; n < career.LOOKS; n++) {
-        const el = careerScreens.starterScreen(longSquad, n, { onDone: nothing, onBack: nothing });
+        const el = careerScreens.starterScreen(longSquad, n, { onDone: nothing, onBack: nothing, onLook: nothing });
         el.querySelector('input').value = 'Keith';
         el.querySelector('.go').click();
         look('starter', el);

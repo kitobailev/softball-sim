@@ -1,3 +1,4 @@
+import type { Career } from '../sim/career';
 import { PARKS } from '../sim/config';
 import { ourSquad } from '../sim/team';
 import { read, write } from '../state/save';
@@ -120,7 +121,9 @@ export class App {
   }
 
   settings(back: () => void) {
-    const show = (): void => this.open(settingsScreen({ now: { ...settings(), calm: isCalm() }, onChange: (what) => (change(what), show()), onLooks: () => this.open(looksScreen(us(), Object.values(ourSquad(us()).players), { onDone: show })), onBack: back }));
+    const career = read<Career>('career');
+    const everyone = () => [...Object.values(ourSquad(us()).players), ...(career?.team === us() ? [career.player] : [])];
+    const show = (): void => this.open(settingsScreen({ now: { ...settings(), calm: isCalm() }, onChange: (what) => (change(what), show()), onLooks: () => this.open(looksScreen(us(), everyone(), { calm: isCalm(), onDone: show })), onBack: back }));
     show();
   }
 

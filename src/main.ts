@@ -12,16 +12,18 @@ import { ReportDesk, type Story } from './game/ReportDesk';
 import { SeasonFlow } from './game/SeasonFlow';
 import { matchTuning, tuning } from './sim/config';
 import { Match } from './sim/match';
-import type { Career } from './sim/career';
+import { isNewStarter, type Career } from './sim/career';
 import { opposition, ourSquad } from './sim/team';
 import { secretCode, welcome } from './sim/legends';
-import { loadLooks } from './state/looks';
+import { chosenLooks, loadLooks, setLook } from './state/looks';
+import { isCalm } from './state/settings';
 import { legendBook, ourTeam, us } from './state/team';
 import { CAREER_KEYS, matchSave, read, remove, write, type MatchSave } from './state/save';
 import './style.css';
 import { FieldScene } from './ui/FieldScene';
 import { homeScreen, practiceScreen } from './ui/screens';
 import { starterScreen } from './ui/careerScreens';
+import { looksScreen } from './ui/looksScreen';
 import { legendScreen } from './ui/legendScreens';
 import { playEffect, playStep, sound } from './ui/Sound';
 import { turnScreen } from './ui/turn';
@@ -95,16 +97,19 @@ function career() {
 }
 function newStarter() {
   const back = () => (read<Career>('career')?.team === us() ? career() : home());
-  app.open(
-    starterScreen(ourSquad(us()), crypto.getRandomValues(new Uint8Array(1))[0], {
+  // Whoever comes along next has a look of their own, whatever someone who never started was given.
+  const kept = read<Career>('career')?.player.id;
+  for (const id of Object.keys(chosenLooks())) if (id !== kept && isNewStarter(id)) setLook(id, null);
+  const start = starterScreen(ourSquad(us()), crypto.getRandomValues(new Uint8Array(1))[0], {
       onBack: back,
       onDone: (c) => {
         for (const key of CAREER_KEYS) remove(key);
         write('career', c);
         season(c);
       },
-    }),
-  );
+      onLook: (id, name, done) => app.open(looksScreen(us(), [{ id, name }], { calm: isCalm(), onDone: () => (done(), app.open(start)) })),
+    });
+  app.open(start);
 }
 /** Who a one-off match is against. */
 const rivals = () => matchTuning.opponents.find((id) => id !== us())!;

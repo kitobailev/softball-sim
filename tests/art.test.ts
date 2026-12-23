@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import squad from '../data/basemakers.json';
+import looks from '../data/looks.json';
+import teams from '../data/teams.json';
+import { kitOf } from '../src/sim/edition';
 import { ballPath } from '../src/sim/ballPath';
 import { groundAt, PARKS } from '../src/sim/config';
 import { read } from '../src/state/save';
 import { Brush } from '../src/ui/art/paint';
 import { paintPark } from '../src/ui/art/parks';
-import { add, long, sub } from '../src/ui/art/body';
-import { faced, facing } from '../src/ui/art/figure';
+import { add, DAYLIGHT, long, sub } from '../src/ui/art/body';
+import { faced, facing, paintFigure } from '../src/ui/art/figure';
 import { arrange, MOST, settle, STANDING } from '../src/ui/art/group';
 import { BONE, skeleton, turned } from '../src/ui/art/pose';
-import { asDescribed, wear, BATTER_BOX, BATTER_POSES, drawPerson, FILM, lookOf, PERSON_BOX, POSES } from '../src/ui/art/people';
+import { asDescribed, capColours, lookKey, wear, BATTER_BOX, BATTER_POSES, drawPerson, FILM, lookOf, PERSON_BOX, POSES } from '../src/ui/art/people';
 import { BATTING, CLOSE, FIELDING, follow, project, stage } from '../src/ui/view';
 
 const drawn = (b: Brush, x: number, y: number) => b.data[(y * b.w + x) * 4 + 3] > 0;
@@ -89,6 +92,52 @@ describe('figures', () => {
     expect(lookOf('nobody').hair).not.toBe('purple');
     wear({});
     expect(lookOf('keith')).toEqual(before);
+  });
+  it('height and cap colour are part of a look, and make-believe ones are left out', () => {
+    const before = lookOf('keith');
+    const set = { skin: 'tan', hair: 'black', style: 'short', accessories: ['cap'], height: 1.1, cap: 'gold' };
+    wear({ keith: set, maddy: { hair: 'black', accessories: [], height: 9 } });
+    expect(lookOf('keith')).toMatchObject({ height: 1.1, capColour: 'gold' });
+    expect(asDescribed(lookOf('keith'))).toEqual(set);
+    expect(lookKey(lookOf('keith'))).not.toBe(lookKey({ ...lookOf('keith'), capColour: 'sky' }));
+    expect(lookOf('maddy').height).toBe(1);
+    // One saved before there was either
+    wear({ keith: { skin: 'tan', hair: 'black', style: 'short', accessories: ['cap'] } });
+    expect(lookOf('keith').height).toBe(1);
+    expect(lookOf('keith').capColour).toBeUndefined();
+    wear({});
+    expect(lookOf('keith')).toEqual(before);
+  });
+  it('changing one thing about someone made up leaves the rest as it was', () => {
+    const was = lookOf('basemakers:107');
+    wear({ 'basemakers:107': { ...asDescribed(was), hair: 'red' } });
+    expect(lookOf('basemakers:107')).toEqual({ ...was, hair: 'red', cap: !!was.cap, backwards: was.backwards || undefined });
+    wear({});
+  });
+  it('every team is offered caps that can be told apart, its own first', () => {
+    for (const { id } of teams.teams) {
+      const colours = Object.entries(capColours(kitOf(id)));
+      expect(colours[0]).toEqual(['team', kitOf(id).sleeves]);
+      expect(colours.length, id).toBeGreaterThanOrEqual(5);
+      expect(colours.length).toBeLessThanOrEqual(6);
+    }
+  });
+  it('the cap is drawn in its colour, and nothing else changes', () => {
+    const picture = (capColour?: string) => { const b = new Brush(120, 220); drawPerson(b, 60, 205, 28, POSES.stand, kitOf('basemakers'), { ...lookOf('keith'), cap: true, capColour }); return b.data; };
+    const [own, gold] = [picture(), picture('gold')];
+    let [yellow, below] = [0, 0];
+    for (let i = 0; i < own.length; i += 4) if (own[i] !== gold[i] || own[i + 1] !== gold[i + 1]) (i / 4 / 120 < 75 ? yellow++ : below++);
+    expect(yellow).toBeGreaterThan(80);
+    expect(below).toBe(0);
+  });
+  it('the tallest and the shortest fit in every picture', () => {
+    for (const height of [looks.heights.steps[0], looks.heights.steps.at(-1)!]) for (const [poses, box] of [[POSES, PERSON_BOX], [BATTER_POSES, BATTER_BOX]] as const) for (const [name, pose] of Object.entries(poses)) for (const way of [0, 2, 4, 6]) {
+      const { w, h, data } = paintFigure({ key: '', size: 8, box, pose: poses === POSES ? faced(pose, way) : pose, kit: kitOf('basemakers'), look: { ...lookOf('keith'), height }, light: DAYLIGHT, tip: 0.09 });
+      let edge = 0;
+      for (let x = 0; x < w; x++) edge += +(data[x * 4 + 3] > 0) + +(data[((h - 1) * w + x) * 4 + 3] > 0);
+      for (let y = 0; y < h; y++) edge += +(data[y * w * 4 + 3] > 0) + +(data[(y * w + w - 1) * 4 + 3] > 0);
+      expect(edge, `${name} at ${height}, facing ${way}`).toBe(0);
+    }
   });
   it('made-up players vary, but always look like themselves', () => {
     expect(new Set(Array.from({ length: 10 }, (_, i) => JSON.stringify(lookOf(`dt-${i}`)))).size).toBeGreaterThan(7);

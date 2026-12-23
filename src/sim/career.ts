@@ -51,6 +51,8 @@ export function checkName(typed: string, squad: TeamSheet): { name: string } | {
   return taken ? { problem: 'taken' } : { name };
 }
 export const newId = (team: string, look: number) => ownId(team, FIRST_LOOK + (((look % LOOKS) + LOOKS) % LOOKS));
+/** Whether an id belongs to someone made up for a career, rather than one of the squad. */
+export const isNewStarter = (id: string) => Number(id.split(':')[1]) >= FIRST_LOOK;
 export function newCareer(team: string, o: { name: string; style: string; look: number }): Career {
   const style = data.styles.find((s) => s.id === o.style) ?? data.styles[0];
   return { team, player: { id: newId(team, o.look), name: o.name, skills: { ...style.skills } }, progress: {}, standing: 0, played: 0, mvps: 0 };

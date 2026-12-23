@@ -941,6 +941,31 @@ test('the chosen park is behind the coin toss, and changes with the choice', asy
   expect(seen.size).toBe(3);
 });
 
+test('someone being designed can be turned all the way round', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  await button(page, 'Settings').tap();
+  await button(page, 'How we look').tap();
+  const table = page.locator('.turntable');
+  // With less movement they stand still until asked.
+  await expect(table).toHaveAttribute('data-angle', '0');
+  await page.waitForTimeout(1200);
+  await expect(table).toHaveAttribute('data-angle', '0');
+  await button(page, 'Turn right').tap();
+  await expect(table).toHaveAttribute('data-angle', /^[45]$/);
+  // They change while facing that way.
+  await page.getByRole('radio', { name: 'Ginger' }).tap();
+  await expect(table).toHaveAttribute('data-angle', /^[45]$/);
+  for (let i = 0; i < 3; i++) await button(page, 'Turn right').tap();
+  await expect(table).toHaveAttribute('data-angle', '18');
+  const box = (await table.boundingBox())!;
+  await page.mouse.move(box.x + 5, box.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 5 + (box.width * 2) / 3, box.y + 60, { steps: 6 });
+  await page.mouse.up();
+  await expect(table).toHaveAttribute('data-angle', '0');
+});
+
 test('how someone looks can be set, is remembered, and can be copied', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({ width: 640, height: 360 });
@@ -952,12 +977,20 @@ test('how someone looks can be set, is remembered, and can be copied', async ({ 
   await page.getByRole('radio', { name: 'Curly' }).tap();
   await button(page, 'Glasses').tap();
   expect(await findMisfits(page)).toEqual([]);
+  await page.getByRole('radio', { name: 'Kit and height' }).tap();
+  await page.getByRole('radio', { name: 'Tallest' }).tap();
+  await button(page, 'Cap').tap();
+  // Whichever way round it was, a cap has colours and no cap has none
+  if (!(await page.getByRole('radio', { name: 'Gold' }).isVisible())) await button(page, 'Cap').tap();
+  await page.getByRole('radio', { name: 'Gold' }).tap();
+  expect(await findMisfits(page)).toEqual([]);
+  await page.getByRole('radio', { name: 'Face and hair' }).tap();
   await button(page, 'Next player').tap();
   await expect(page.getByRole('radio', { name: 'Ginger' })).toHaveAttribute('aria-checked', 'false');
   await button(page, 'Copy looks').tap();
   await expect(page.locator('.looks .problem')).toHaveText(/Copied/);
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(Object.values(JSON.parse(`{${copied}}`))).toEqual([expect.objectContaining({ hair: 'ginger', style: 'curly', accessories: expect.arrayContaining(['glasses']) })]);
+  expect(Object.values(JSON.parse(`{${copied}}`))).toEqual([expect.objectContaining({ hair: 'ginger', style: 'curly', height: 1.1, cap: 'gold', accessories: expect.arrayContaining(['glasses', 'cap']) })]);
   await open(page);
   await button(page, 'Settings').tap();
   await button(page, 'How we look').tap();

@@ -1,3 +1,4 @@
+import { isNewStarter } from '../sim/career';
 import { wear, type Described } from '../ui/art/people';
 import { read, write } from './save';
 
@@ -16,5 +17,5 @@ export function setLook(id: string, look: Described | null) {
 /** Plain text to paste into a message. Each line can go straight into the squad's data. */
 export const looksText = (players: { id: string }[]) => {
   const all = chosenLooks();
-  return players.filter((p) => all[p.id]).map((p) => `"${p.id}": ${JSON.stringify(all[p.id])}`).join('\n');
+  return players.filter((p) => all[p.id] && !isNewStarter(p.id)).map((p) => `"${p.id}": ${JSON.stringify(all[p.id])}`).join('\n');
 };

@@ -24,6 +24,8 @@ export interface Look {
   /** How broad the shoulders are for their build. 1 is average. */
   frame?: number;
   cap?: boolean;
+  /** 'second' for the kit's other colour, or one of the general ones. The team's own if not said. */
+  capColour?: string;
   /** The brim at the back. */
   backwards?: boolean;
   beard?: boolean;
@@ -32,24 +34,37 @@ export interface Look {
 }
 const usual = looks.default as Look;
 /** As written in basemakers.json. Anything null or missing has not been described yet. */
-export type Described = { hair: string | null; accessories: string[]; skin?: string; style?: string; build?: number; height?: number };
+export type Described = { hair: string | null; accessories: string[]; skin?: string; style?: string; build?: number; height?: number; /** The colour of their cap. */ cap?: string; frame?: number; backwards?: boolean };
 const described = new Map(realPeople.map((p) => [p.id, p.look as Described]));
 let chosen = new Map<string, Described>();
 /** Looks set on this phone, which go over the ones in the data. Anything that cannot be drawn is left out. */
 export function wear(all: Record<string, Described>) {
-  const fits = (d: Described) => Array.isArray(d?.accessories) && (!d.skin || d.skin in looks.skin) && (!d.hair || d.hair in looks.hair) && (!d.style || looks.styles.includes(d.style));
+  const fits = (d: Described) => Array.isArray(d?.accessories) && (!d.skin || d.skin in looks.skin) && (!d.hair || d.hair in looks.hair) && (!d.style || looks.styles.includes(d.style)) && [d.height, d.build, d.frame].every((x) => x === undefined || (x > 0.8 && x < 1.25));
   chosen = new Map(Object.entries(all).filter(([, d]) => fits(d)));
 }
 /** A look written the way the squad's data has it. */
 export const asDescribed = (l: Look): Described => ({
   skin: l.skin, hair: l.hair, style: l.style,
   accessories: [l.cap && 'cap', l.beard && 'beard', l.glasses && 'glasses', !l.shorts && 'trousers'].filter((x) => typeof x === 'string'),
+  ...(l.height !== usual.height && { height: l.height }), ...(l.build !== usual.build && { build: l.build }), ...(l.frame && { frame: l.frame }),
+  ...(l.capColour && { cap: l.capColour }), ...(l.backwards && { backwards: true }),
 });
+/** What a cap can be, starting with the team's own. Colours too much like one already there are passed over. */
+export function capColours(kit: Kit): Record<string, string> {
+  const out: Record<string, string> = { team: kit.sleeves };
+  for (const [id, colour] of Object.entries({ second: kit.shoulders, ...looks.caps.colours })) {
+    const near = Object.values(out).some((x) => Math.hypot(...rgb(x).map((v, i) => v - rgb(colour)[i])) < 60);
+    if (!near && Object.keys(out).length < looks.caps.offered) out[id] = colour;
+  }
+  return out;
+}
+/** Someone who moves to another team keeps a cap that suits it. */
+const capCloth = (look: Look, kit: Kit) => rgb(look.capColour === 'second' ? kit.shoulders : ((looks.caps.colours as Record<string, string>)[look.capColour ?? ''] ?? kit.sleeves));
 const has = (d: Described, what: string) => d.accessories.includes(what);
 function fromDescription(d: Described): Look {
-  const { skin, style, build, height } = { ...usual, ...d } as Look;
+  const { skin, style, build, height, frame, backwards } = { ...usual, ...d } as Look;
   // Until someone describes their hair, a cap keeps it neutral.
-  return { skin, style, build, height, hair: (d.hair ?? usual.hair) as Look['hair'], cap: d.hair === null || has(d, 'cap'), beard: has(d, 'beard'), glasses: has(d, 'glasses'), shorts: !has(d, 'trousers') };
+  return { skin, style, build, height, ...(frame && { frame }), ...(backwards && { backwards }), ...(d.cap && d.cap !== 'team' && { capColour: d.cap }), hair: (d.hair ?? usual.hair) as Look['hair'], cap: d.hair === null || has(d, 'cap'), beard: has(d, 'beard'), glasses: has(d, 'glasses'), shorts: !has(d, 'trousers') };
 }
 
 /** Real players look the way they have described themselves, or neutral until they do. Made-up ones are varied. */
@@ -72,11 +87,11 @@ export function lookOf(id: string): Look {
     shorts: hash(n, 9) > 0.18,
   };
 }
-export const lookKey = (l: Look) => [l.skin, l.hair, l.style, l.build.toFixed(2), l.height.toFixed(2), (l.frame ?? 1).toFixed(2), +!!l.cap, +!!l.backwards, +!!l.beard, +!!l.glasses, +!!l.shorts].join('.');
+export const lookKey = (l: Look) => [l.skin, l.hair, l.style, l.build.toFixed(2), l.height.toFixed(2), (l.frame ?? 1).toFixed(2), l.cap ? l.capColour ?? 1 : 0, +!!l.backwards, +!!l.beard, +!!l.glasses, +!!l.shorts].join('.');
 
 /** The box a figure fits in, in feet either side of its feet. */
 export const BATTER_BOX = { left: 3.6, right: 4.6, up: 8, down: 1 };
-export const PERSON_BOX = { left: 2.9, right: 2.9, up: 7.9, down: 1.1 };
+export const PERSON_BOX = { left: 2.9, right: 2.9, up: 8.5, down: 1.1 };
 
 const TROUSERS = '#2E3348';
 const SHOE = '#F1EEE6';
@@ -211,7 +226,7 @@ function dress(body: Body, bone: ReturnType<typeof skeleton>, pose: Pose, kit: K
       if (does === 'glove') mitt(body, arm.hand, along, chest.k, fine);
       else if (does === 'wave' || (does === 'cap' && !look.cap)) wave(body, arm.hand, along, chest.k, side, skin);
       else fist(body, arm.hand, along, chest.k, side, skin);
-      if (does === 'cap' && look.cap) heldCap(body, add(arm.hand, along, 0.2), along, chest.k, kit, fine);
+      if (does === 'cap' && look.cap) heldCap(body, add(arm.hand, along, 0.2), along, chest.k, capCloth(look, kit), fine);
     } else if (pose.one === i) grasp(body, arm, bone.bat!, skin, fine);
     else if ((!pose.bat || pose.one !== undefined) && !(pose.glove && side < 0)) openHand(body, arm.hand, along, chest.k, side, skin, fine, w);
     else if (pose.glove) mitt(body, arm.hand, unit(fore), chest.k, fine);
@@ -368,11 +383,10 @@ function head(body: Body, chin: Vec, k: Frame, kit: Kit, look: Look, skin: Rgb, 
       body.tube([{ at: root, r: 0.07 }, { at: add(add(root, k.f, -0.16), k.u, -0.04), r: 0.105 }, { at: add(add(root, k.f, -0.2), k.u, -0.42), r: 0.095 }, { at: add(add(root, k.f, -0.12), k.u, -0.82), r: 0.025 }], scale(k.f, -1), (u) => (fine > 17 && Math.floor(u * 14) % 4 === 0 ? strand : hair));
     }
   }
-  if (look.cap) cap(body, spot, k, kit, fine, big, look.style === 'curly', !!look.backwards);
+  if (look.cap) cap(body, spot, k, capCloth(look, kit), fine, big, look.style === 'curly', !!look.backwards);
 }
 /** A crown of six panels with a button on top, and a brim that curves down at the sides. */
-function cap(body: Body, spot: (a: number, v: number, grow?: number, out?: number) => Vec, k: Frame, kit: Kit, fine: number, big: number, full: boolean, backwards: boolean) {
-  const cloth = rgb(kit.sleeves);
+function cap(body: Body, spot: (a: number, v: number, grow?: number, out?: number) => Vec, k: Frame, cloth: Rgb, fine: number, big: number, full: boolean, backwards: boolean) {
   const [seam, under] = [mix(cloth, [0, 0, 0], 0.26), mix(cloth, [0, 0, 0], 0.42)];
   const g = full ? 1.17 : 1.1;
   const low = (a: number) => 0.7 - 0.13 * (1 - Math.cos(a)) * 0.5;
@@ -433,7 +447,7 @@ function wave(body: Body, wrist: Vec, way: Vec, k: Frame, side: number, skin: Rg
   body.tube([{ at: add(add(wrist, way, 0.07), thumb, 0.07), r: 0.046 }, { at: add(add(wrist, way, 0.17), thumb, 0.165), r: 0.042 }, { at: add(add(wrist, way, 0.27), thumb, 0.215), r: 0.038 }], front, skin, { round: 10, along: 3 });
 }
 /** A cap held up by its brim. */
-function heldCap(body: Body, at: Vec, way: Vec, k: Frame, kit: Kit, fine: number) {
+function heldCap(body: Body, at: Vec, way: Vec, k: Frame, cloth: Rgb, fine: number) {
   const u = unit(add(way, k.f, 0.35));
   const f = scale(square(k.r, u), -1);
   const tip: Frame = { u, f, r: square(k.f, u) };
@@ -441,7 +455,7 @@ function heldCap(body: Body, at: Vec, way: Vec, k: Frame, kit: Kit, fine: number
     const [, w, d, m] = profile(SKULL, v);
     return add(add(add(at, tip.u, (v - 0.72) * BONE.head + out + 0.05), tip.r, Math.sin(a) * w * grow), tip.f, Math.cos(a) * d * grow + m - 0.42);
   };
-  cap(body, rim, tip, kit, fine, 1, false, false);
+  cap(body, rim, tip, cloth, fine, 1, false, false);
 }
 /** The glove, open towards the ball. */
 function mitt(body: Body, wrist: Vec, way: Vec, k: Frame, fine: number) {

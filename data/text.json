@@ -31,7 +31,7 @@
   },
   "fairPlay": "Fair play",
   "career": {
-    "name": "Career", "title": "New starter", "join": "Join the team", "look": "Change look", "nameLabel": "First name", "style": "What are you good at?",
+    "name": "Career", "title": "New starter", "join": "Join the team", "look": "Change look", "shuffle": "Someone else", "nameLabel": "First name", "style": "What are you good at?",
     "problems": { "none": "You need a name for the team sheet.", "taken": "We already have one of those. Try a letter after it." },
     "sheet": "Captain's team sheet", "start": "{name} starts, batting {place}.", "bench": "{name} starts on the bench and comes on for {off} after the {after} innings.",
     "on": "You're on!", "score": "Inning {n}",
@@ -186,7 +186,10 @@
   },
   "looks": {
     "title": "How we look", "done": "Done", "before": "Player before", "after": "Next player",
-    "skin": "Skin", "hair": "Hair", "style": "Style", "wears": "Wears",
+    "skin": "Skin", "hair": "Hair", "style": "Style", "wears": "Wears", "height": "Height", "capColour": "Cap", "kit": "Kit",
+    "one": "Your look", "pages": { "face": "Face and hair", "kit": "Kit and height" }, "left": "Turn left", "right": "Turn right", "drag": "Drag to turn",
+    "heights": ["Shortest", "Short", "In the middle", "Tall", "Tallest"],
+    "caps": { "team": "Team colour", "second": "Second team colour", "white": "White", "navy": "Navy", "gold": "Gold", "sky": "Sky blue", "black": "Black", "green": "Green" },
     "skins": { "light": "Light", "medium": "Medium", "tan": "Tan", "brown": "Brown", "dark": "Dark" },
     "hairs": { "black": "Black", "brown": "Brown", "ginger": "Ginger", "blond": "Blond", "grey": "Grey", "red": "Red" },
     "styles": { "short": "Short", "long": "Long", "ponytail": "Tied", "curly": "Curly", "bald": "Shaved" },

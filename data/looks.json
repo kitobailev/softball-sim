@@ -1,5 +1,5 @@
 {
-  "note": "How people are drawn. Fill in hair, accessories and, if they like, skin, style, build and height under look in basemakers.json, once a player has described themselves. Anything left out uses the default. Never guess a real person's look.",
+  "note": "How people are drawn. Fill in hair, accessories and, if they like, skin, style, build, height and cap (its colour) under look in basemakers.json, once a player has described themselves. Anything left out uses the default. Never guess a real person's look.",
   "default": {
     "skin": "medium",
     "hair": "brown",
@@ -22,6 +22,12 @@
     "blond": "#C99A4E",
     "grey": "#9A9794",
     "red": "#8C2F2A"
+  },
+  "heights": { "note": "For pictures only. No height changes the strike zone, how far anyone reaches or any skill.", "steps": [0.9, 0.95, 1, 1.05, 1.1] },
+  "caps": {
+    "note": "Besides the team's own cap colour and its shoulders. Any too close to those are passed over, and the first few are offered.",
+    "offered": 6,
+    "colours": { "white": "#EFEDE6", "navy": "#2C3A57", "gold": "#DDAE3A", "sky": "#6FA3CC", "black": "#25262E", "green": "#3F7A55" }
   },
   "styles": [
     "short",

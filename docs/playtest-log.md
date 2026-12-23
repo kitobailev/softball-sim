@@ -33,6 +33,15 @@ Each has a neutral default in the game for now.
 - **Veterans:** who should be on the list?
 - **Players' looks:** descriptions from each person, when they are ready.
 
+## 23 December 2026: height, caps and turning round
+
+- "How we look" has two pages: "Face and hair", and "Kit and height".
+- Height has five steps and is for pictures only. It does not change the strike zone, how far anyone reaches or any skill. Everyone starts in the middle.
+- A cap can be one of six colours, starting with the team's own. The rest are picked so they can be told apart from it.
+- Drag someone to turn them round, or use the two buttons. They turn once by themselves when the screen opens, unless less movement is on.
+- A career's new starter has the same screen, under "Change look". "Someone else" gives you a different person.
+- Looks saved before still load, and "Copy looks" includes the new choices.
+
 ## 23 December 2026: a seeded draw
 
 - Every season, the first included, now has a draw: 48 teams in 6 pots of 8, and every league gets one team from each pot.
@@ -77,7 +86,7 @@ Suggested by the overseeing session, not by Keith. Settings now has "How we look
 
 - "Copy looks" gives one line for each person who has been set, to paste into a message. Each line fits `look` in the squad's data.
 - "Reset" goes back to the data. Anyone not set stays neutral.
-- Height and build are left out on purpose, so nobody is asked to judge a teammate's body.
+- Build is left out on purpose, so nobody is asked to judge a teammate's body. Height was too, until Keith asked for it the same day.
 
 ## 23 December 2026: team photo and cup lift
 

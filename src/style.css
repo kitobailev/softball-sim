@@ -440,6 +440,9 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .starter .skills { gap: calc(2.5 * var(--u)) calc(6 * var(--u)); }
 .starter.screen, .you.screen { padding-block: calc(5 * var(--u)); }
 .starter .go { padding: calc(4 * var(--u)); }
+.starter:not(.looks) .who { gap: calc(2 * var(--u)); }
+.starter:not(.looks) .who .choice { width: 100%; }
+.starter:not(.looks) .portrait { height: calc(104 * var(--u)); }
 .starter .top button { padding: calc(3 * var(--u)) calc(8 * var(--u)); }
 .problem { color: #ffd75e; font-size: calc(5 * var(--u)); }
 .problem:empty { display: none; }
@@ -464,11 +467,19 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 /* How we look */
 .looks h2 { font-size: calc(5.5 * var(--u)); color: #ffd75e; text-align: center; align-self: center; }
 .looks .whose { display: grid; grid-template-columns: calc(20 * var(--u)) minmax(0, 1fr) calc(20 * var(--u)); width: 100%; align-items: center; }
-.looks .portrait { height: calc(108 * var(--u)); }
-.looks .line { display: grid; grid-template-columns: calc(32 * var(--u)) minmax(0, 1fr); align-items: center; font-size: calc(5.5 * var(--u)); }
+.looks .portrait { height: calc(114 * var(--u)); touch-action: none; cursor: grab; }
+.looks .round { display: grid; grid-template-columns: calc(14 * var(--u)) auto calc(14 * var(--u)); align-items: end; justify-content: center; }
+.looks .round .choice { padding: 0; min-height: calc(24 * var(--u)); font-size: calc(8 * var(--u)); z-index: 1; }
+.looks .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: calc(3 * var(--u)); width: 100%; }
+.looks .tabs .choice { font-size: calc(5.3 * var(--u)); padding-block: calc(5 * var(--u)); }
+.looks .design { display: grid; align-content: start; gap: calc(4 * var(--u)); width: 100%; min-height: calc(100 * var(--u)); }
+.looks .heights { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(2.5 * var(--u)); }
+.looks .heights .choice { height: calc(26 * var(--u)); padding: calc(3 * var(--u)) 0; display: grid; justify-items: center; align-items: end; }
+.looks .heights i { width: calc(5 * var(--u)); background: #fff; }
+.looks .line { display: grid; grid-template-columns: calc(37 * var(--u)) minmax(0, 1fr); align-items: center; font-size: calc(5.5 * var(--u)); }
 .looks .swatches, .looks .styles, .looks .extras { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(2.5 * var(--u)); }
-.swatches .choice { min-height: calc(22 * var(--u)); }
-.swatches .choice[aria-checked='true'] { box-shadow: 0 0 0 calc(1.5 * var(--u)) #20242f, 0 0 0 calc(3 * var(--u)) #fff; }
+.swatches .choice { min-height: calc(22 * var(--u)); box-shadow: inset 0 0 0 calc(0.5 * var(--u)) #ffffff40; }
+.swatches .choice[aria-checked='true'] { z-index: 1; position: relative; box-shadow: 0 0 0 calc(1.5 * var(--u)) #20242f, 0 0 0 calc(3 * var(--u)) #fff; }
 .looks .styles .choice, .looks .extras .choice { font-size: calc(4.4 * var(--u)); min-height: calc(22 * var(--u)); padding-inline: 0; }
 .looks .col { gap: calc(4 * var(--u)); padding: 0; }
 .looks .col .col { width: 100%; }

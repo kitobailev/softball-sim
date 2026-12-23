@@ -25,7 +25,7 @@ export function portrait(team: string, id: string, pose: PersonPose = 'stand') {
 }
 
 /** Someone new to play as. Everything has an answer already, so one tap is enough. */
-export function starterScreen(squad: TeamSheet, first: number, o: { onDone(c: Career): void; onBack(): void }) {
+export function starterScreen(squad: TeamSheet, first: number, o: { onDone(c: Career): void; onBack(): void; /** Sets how they look, then comes back. */ onLook(id: string, name: string, done: () => void): void }) {
   let look = first;
   let style = careerData.styles[0];
   const field = h('input', { type: 'text', maxlength: careerData.nameLength, 'aria-label': words.nameLabel, autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', enterkeyhint: 'done' });
@@ -44,7 +44,7 @@ export function starterScreen(squad: TeamSheet, first: number, o: { onDone(c: Ca
   return screen(
     'starter',
     h('div', { class: 'top' }, h('h1', {}, words.title), small('Back', o.onBack)),
-    h('div', { class: 'who' }, figure, small(words.look, () => (look++, draw()))),
+    h('div', { class: 'who' }, figure, small(words.shuffle, () => (look++, draw())), small(words.look, () => o.onLook(newId(squad.id, look), field.value.trim() || words.title, draw))),
     col(
       h('label', {}, h('span', {}, words.nameLabel), field),
       radios(words.style, 'levels two', careerData.styles, style, (s) => ((style = s), draw())),
