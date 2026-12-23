@@ -98,14 +98,14 @@ export function lineupScreen(o: { team: TeamSheet; during: boolean; onDone(): vo
     draw();
   };
   const person = (id: string, prefix: string) =>
-    h('button', { class: 'person', 'aria-pressed': String(id === picked), onclick: () => tap(id) }, h('small', {}, prefix), team.players[id].name);
+    h('button', { class: 'person', 'aria-pressed': String(id === picked), onclick: () => tap(id) }, prefix && h('small', {}, prefix), team.players[id].name);
 
   const draw = () => {
     const rows =
       mode === 'batting'
         ? team.batting.map((id, i) => person(id, `${i + 1}`))
         : POSITIONS.map((pos) => person(team.fielding[pos], pos));
-    body.replaceChildren(h('div', { class: 'list' }, ...rows), h('div', { class: 'list bench' }, ...team.bench.map((id) => person(id, '-'))));
+    body.replaceChildren(h('div', { class: 'list' }, ...rows), h('div', { class: 'list bench' }, ...team.bench.map((id) => person(id, ''))));
     if (!during) {
       tabs.replaceChildren(
         ...(['batting', 'fielding'] as const).map((m) =>

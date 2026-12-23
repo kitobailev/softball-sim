@@ -17,7 +17,7 @@ Each has a neutral default in the game for now.
 - **Sound:** do the tunes and effects sound right? They have been measured but nobody has listened to them.
 - **Final boss:** happy with the Mind Mavericks appearing after a Cup win, and with their note?
 - **Regent's Park:** is the pitch near the Hub, and which way does it face?
-- **Hyde Park and Regent's Park:** every team photo looked at so far is from a finals day or the pub, so there is nothing to check these two against. The red-brick skyline at Regent's Park has no source behind it. Do you have a photo of either pitch?
+- **Hyde Park and Regent's Park:** every team photo looked at so far is from a finals day or the pub, so there is nothing to check these two against. The Regent's Park skyline now follows public photos of the park's pitches (Geograph, on Wikimedia Commons): trees with a few poplars, and the tall round tower and an office block to the south. The red-brick buildings, which had no source, are gone. Which way our pitch faces is still a guess. Do you have a photo of either pitch?
 - **Office and Finsbury Park:** do they look right? Finsbury was redrawn on 23 December from team photos. The office front was redrawn the same day with two flights of steps between the cats.
 - **2023 Plate final:** what was the score?
 - **Andy, Harry and Kate:** which positions do they play?

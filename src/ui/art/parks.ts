@@ -6,7 +6,7 @@ import { bayer, Brush, clamp, hash, mix, noise, ramp, rgb, step, type Rgb } from
 import { drawArty, drawPerson, lookOf, POSES } from './people';
 
 /** One thing in a park. Which park has what is listed in data/venues.json. */
-interface Grove { at: number; height: number; width: number; poplar?: boolean }
+interface Grove { at: number; height: number; width: number; poplar?: boolean; stems?: number }
 interface Feature { type: string; at?: number; x?: number; y?: number; height?: number; color?: string; colors?: string[]; side?: string }
 export interface ParkArt {
   sky: string[];
@@ -16,7 +16,7 @@ export interface ParkArt {
   treesFar: string[];
   treesMid: string[];
   treesNear: string[];
-  /** The trees along the skyline: where across the picture, height, width, and whether it is a poplar. */
+  /** The trees along the skyline: where across the picture, height, width, and whether it is a clump of poplars. */
   trees: Grove[];
   /** Heaped clouds: where across, how high as a part of the sky, and how wide. Without any, the sky has long thin banks. */
   heaps?: { at: number; up: number; size: number }[];
@@ -191,27 +191,31 @@ function land({ b, art, cam, W, hor }: Scene, bare: number) {
 }
 
 /** A tree built from overlapping clumps of leaves, each lit from the sun's side. */
-export function tree({ b, art, W }: { b: Brush; art: Pick<ParkArt, 'sun'>; W: number }, x: number, base: number, h: number, w: number, tones: Rgb[], seed: number, poplar = false) {
+export function tree({ b, art, W }: { b: Brush; art: Pick<ParkArt, 'sun'>; W: number }, x: number, base: number, h: number, w: number, tones: Rgb[], seed: number, poplar = false, lean = 0) {
   const { d } = b;
   const sun = clamp((art.sun.x * W - x) / 60, -0.85, 0.85);
   const rise = -Math.sqrt(1 - sun * sun * 0.7);
   const bark: Rgb[] = [0.05, 0.15, 0.3, 0.5, 0.75].map((t) => mix(mix(tones[0], [44, 32, 34], 0.75), mix(tones[3], [150, 112, 78], 0.6), t));
   const mid = base - h * (poplar ? 0.53 : 0.575);
-  b.limb(bark, x, base, w * (poplar ? 0.08 : 0.042), x + w * 0.02, mid, w * 0.024);
+  // How far a leaning tree has gone over by this height
+  const over = (y: number) => lean * (base - y);
+  b.limb(bark, x, base, w * (poplar ? 0.08 : 0.042), x + w * 0.02 + over(mid), mid, w * 0.024);
   if (!poplar) for (const side of [-1, 1]) b.limb(bark, x, base - h * 0.27, w * 0.03, x + side * w * 0.24, base - h * 0.52, w * 0.012);
   const [rx, ry] = poplar ? [w * 0.5, h * 0.48] : [w * 0.5, h * 0.43];
-  const clumps = Array.from({ length: poplar ? 26 : 30 }, (_, i) => {
+  const clumps = Array.from({ length: poplar ? 46 : 30 }, (_, i) => {
     const a = hash(i, seed) * 6.283;
     const out = Math.sqrt(hash(i, seed + 1)) * 0.82;
-    const v = Math.sin(a) * out;
+    // Up a poplar the leaves are spread evenly, so the tip does not come apart
+    const v = poplar ? ((i + hash(i, seed + 5)) / 46) * 1.7 - 0.85 : Math.sin(a) * out;
     // Poplars taper to a point. Other trees are flatter underneath.
     const taper = poplar ? Math.min(1, 0.95 - v * -0.75) : v > 0.3 ? 0.82 : 1;
     const size = poplar ? w * (0.17 + hash(i, seed + 2) * 0.1) * Math.max(0.45, taper) : Math.min(rx, ry) * (0.3 + hash(i, seed + 2) * 0.24);
-    return { x: x + Math.cos(a) * out * rx * taper, y: mid + v * ry * (poplar ? 1 : v > 0 ? 0.75 : 1), r: size, v: v / 0.82, u: Math.cos(a) * out };
+    const y = mid + v * ry * (poplar ? 1 : v > 0 ? 0.75 : 1);
+    return { x: x + over(y) + Math.cos(a) * out * rx * taper, y, r: size, v: v / 0.82, u: Math.cos(a) * out };
   }).sort((m, n) => m.y - n.y);
   const leaf = 1.1 + Math.min(1.6, h / 70);
   for (const c of clumps) {
-    const tall = c.r * (poplar ? 1.7 : 0.88);
+    const tall = c.r * (poplar ? 2 : 0.88);
     const [l, r, top, bottom] = [c.x - c.r * 1.25, c.x + c.r * 1.25, c.y - tall * 1.25, c.y + tall * 1.25].map((v) => Math.round(v * d));
     const whole = c.u * sun * 0.9 + c.v * rise * 0.75;
     for (let py = Math.max(0, top); py < Math.min(b.h, bottom); py++)
@@ -268,8 +272,14 @@ function treeline(s: Scene) {
   const wide = Math.max(1, W / 390);
   art.trees.forEach((g, i) => {
     if (!g.poplar) return tree(s, g.at * W, hor + 3.5, g.height * k, g.width * k * wide, tones, i * 31 + 900);
-    // Poplars grow as several loose stems
-    for (const [j, off] of [-0.62, 0.66, 0.05].entries()) tree(s, (g.at * W) + off * g.width * k, hor + 3.5, g.height * k * (j === 2 ? 1 : 0.68 + hash(i, j) * 0.24), g.width * k * 0.86, tones, i * 31 + j * 7 + 900, true);
+    // Poplars grow in clumps of ragged stems, each leaning its own way and thrown about by the wind
+    const stems = g.stems ?? 3;
+    const each = Array.from({ length: stems }, (_, j) => {
+      const at = stems === 1 ? 0 : j / (stems - 1) - 0.5;
+      const n = i * 31 + j * 7;
+      return { x: g.at * W + (at + (hash(n, 1) - 0.5) * 0.22) * g.width * k * wide, h: g.height * k * (0.66 + hash(n, 2) * 0.34), lean: at * 0.16 + 0.05 + (hash(n, 3) - 0.5) * 0.12, n };
+    });
+    for (const t of each.sort((a, c) => c.h - a.h)) tree(s, t.x, hor + 3.5, t.h, t.h * (0.2 + hash(t.n, 4) * 0.08), tones, t.n + 900, true, t.lean);
   });
 }
 
@@ -349,27 +359,32 @@ const FEATURES: Record<string, ['back' | 'mid' | 'front' | 'frame', Paint]> = {
     q(-0.35, 59, 0.7, 5.5, gold);
     q(-1.5, 57.4, 3, 0.7, gold);
   }],
-  // Red-brick mansion blocks showing over the trees
-  mansions: ['back', (s) => {
-    const { b, W, hor, k } = s;
-    for (let x = W * 0.36, n = 0; x < W * 1.02; x += 19 * k, n++) {
-      const top = hor - (15 + hash(n, 5) * 4) * k;
-      const brick = hazy(s, n % 2 ? '#A8614C' : '#95523F', 0.34);
-      const stone = hazy(s, '#F0DEC2', 0.22);
-      b.rect(hazy(s, '#5B5468', 0.36), x, top - 3 * k, 18.6 * k, 4 * k);
-      b.rect(brick, x, top, 18.6 * k, hor - top);
-      for (const g of [2.5, 11]) {
-        b.shape(brick, [[x + g * k, top], [x + (g + 5) * k, top], [x + (g + 4.4) * k, top - 4 * k], [x + (g + 2.5) * k, top - 7 * k], [x + (g + 0.6) * k, top - 4 * k]]);
-        b.line(stone, x + g * k, top - 0.5, x + (g + 2.5) * k, top - 7 * k, 0.5);
-        b.line(stone, x + (g + 5) * k, top - 0.5, x + (g + 2.5) * k, top - 7 * k, 0.5);
-        b.rect(hash(n, g) > 0.5 ? rgb('#FFE09A') : hazy(s, '#5A5F7C', 0.2), x + (g + 1.8) * k, top - 3 * k, 1.5 * k, 2 * k);
-      }
-      for (let up = 2; up < 14; up += 4) {
-        b.rect(stone, x, top + (up + 2.8) * k, 18.6 * k, 0.5);
-        for (let i = 1.4; i < 17; i += 3.3) b.rect(hash(n * 9 + i, up) > 0.68 ? rgb('#FFE09A') : hazy(s, '#5A5F7C', 0.2), x + i * k, top + up * k, 1.5 * k, 2.2 * k);
-      }
-      if (n % 3 === 1) b.shape(hazy(s, '#6C7C80', 0.3), [[x + 6.5 * k, top - 6 * k], [x + 12 * k, top - 6 * k], [x + 9.2 * k, top - 13 * k]]);
-    }
+  // The tall round tower south of the park: a glass shaft, open galleries, then a drum and a mast
+  galleryTower: ['back', (s, f) => {
+    const { b, hor, k } = s;
+    const x = f.at! * s.W;
+    const steel = ['#4F5874', '#6C7690', '#8F98AC', '#BFC1C8', '#F0DDBE'].map((c) => hazy(s, c, 0.3));
+    const part = (half: number, from: number, to: number) => b.shape(steel, [[x - half * k, hor - to * k], [x + half * k, hor - to * k], [x + half * k, hor - from * k], [x - half * k, hor - from * k]]);
+    part(1.9, 0, 32);
+    for (let up = 12; up < 31; up += 1.4) b.rect(steel[1], x - 1.9 * k, hor - up * k, 3.8 * k, 0.45, 0.7);
+    // Galleries stand out from a thin core
+    part(1.1, 32, 38);
+    for (const up of [32, 34, 36, 38]) part(2.7, up, up + 0.7);
+    part(2.8, 39, 45);
+    for (const up of [40.4, 42, 43.6]) b.rect(rgb('#FFE3A8'), x - 2.6 * k, hor - up * k, 5.2 * k, 0.5, 0.75);
+    part(2, 45, 47.5);
+    part(1.2, 47.5, 49.5);
+    b.line(steel[2], x, hor - 49.5 * k, x, hor - 56 * k, 0.6);
+  }],
+  // A plain slab of offices beside it
+  slab: ['back', (s, f) => {
+    const { b, hor, k } = s;
+    const x = f.at! * s.W;
+    const wall = ['#59627C', '#727C96', '#8A93A8'].map((c) => hazy(s, c, 0.36));
+    b.rect(wall[1], x - 5.5 * k, hor - 36 * k, 8 * k, 36 * k);
+    b.rect(wall[0], x + 2.5 * k, hor - 36 * k, 3 * k, 36 * k);
+    b.rect(wall[2], x - 5.5 * k, hor - 36.8 * k, 11 * k, 0.9 * k);
+    for (let up = 34; up > 4; up -= 1.7) for (let i = 0; i < 6; i++) b.rect(hash(up * 10, i) > 0.82 ? rgb('#FFE09A') : wall[0], x + (-4.9 + i * 1.25) * k, hor - up * k, 0.75 * k, 0.8 * k);
   }],
   // The Hub: a low glass pavilion under a pale disc of a roof, on its own mound
   pavilion: ['mid', (s, f) => {
@@ -542,7 +557,7 @@ const FEATURES: Record<string, ['back' | 'mid' | 'front' | 'frame', Paint]> = {
   // Trees and scrub right behind the crowd in the outfield
   thicket: ['front', (s) => {
     const tones = s.art.treesMid.map(rgb);
-    for (const [y, step, tall] of [[345, 19, 30], [300, 15, 19]]) for (let x = -400; x <= 400; x += step) {
+    for (const [y, step, tall] of [[345, 19, 22], [300, 15, 15]]) for (let x = -400; x <= 400; x += step) {
       const n = x * 3 + y;
       const p = s.at(x + hash(n, 1) * step, y + hash(n, 2) * 16);
       const h = tall * (0.65 + hash(n, 3) * 0.7) * p.scale;

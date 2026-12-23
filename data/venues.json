@@ -96,7 +96,12 @@
         "safetyPlate": "#E8762C",
         "features": [
           {
-            "type": "mansions"
+            "type": "slab",
+            "at": 0.44
+          },
+          {
+            "type": "galleryTower",
+            "at": 0.545
           },
           {
             "type": "pavilion",
@@ -137,19 +142,33 @@
             "width": 40
           },
           {
-            "at": 0.42,
-            "height": 31,
-            "width": 34
+            "at": 0.37,
+            "height": 28,
+            "width": 32
           },
           {
-            "at": 0.505,
-            "height": 26,
-            "width": 28
+            "at": 0.405,
+            "height": 36,
+            "width": 12,
+            "poplar": true,
+            "stems": 3
+          },
+          {
+            "at": 0.49,
+            "height": 24,
+            "width": 26
           },
           {
             "at": 0.8,
             "height": 33,
             "width": 38
+          },
+          {
+            "at": 0.845,
+            "height": 38,
+            "width": 11,
+            "poplar": true,
+            "stems": 2
           },
           {
             "at": 0.89,
@@ -520,100 +539,99 @@
         ],
         "trees": [
           {
-            "at": 0,
-            "height": 47,
-            "width": 18,
-            "poplar": true
+            "at": 0.0,
+            "height": 34,
+            "width": 36
           },
           {
-            "at": 0.045,
-            "height": 41,
-            "width": 34
+            "at": 0.055,
+            "height": 60,
+            "width": 40,
+            "poplar": true,
+            "stems": 6
           },
           {
-            "at": 0.085,
-            "height": 54,
+            "at": 0.135,
+            "height": 27,
+            "width": 30
+          },
+          {
+            "at": 0.195,
+            "height": 52,
             "width": 17,
-            "poplar": true
+            "poplar": true,
+            "stems": 3
           },
           {
-            "at": 0.125,
-            "height": 37,
-            "width": 32
+            "at": 0.24,
+            "height": 22,
+            "width": 24
           },
           {
-            "at": 0.175,
-            "height": 49,
-            "width": 15,
-            "poplar": true
+            "at": 0.33,
+            "height": 24,
+            "width": 26
           },
           {
-            "at": 0.215,
+            "at": 0.375,
             "height": 30,
             "width": 28
           },
           {
-            "at": 0.31,
-            "height": 27,
+            "at": 0.435,
+            "height": 57,
+            "width": 24,
+            "poplar": true,
+            "stems": 4
+          },
+          {
+            "at": 0.485,
+            "height": 24,
             "width": 26
           },
           {
-            "at": 0.355,
-            "height": 40,
-            "width": 30
+            "at": 0.53,
+            "height": 20,
+            "width": 22
           },
           {
-            "at": 0.4,
-            "height": 36,
+            "at": 0.65,
+            "height": 24,
+            "width": 26
+          },
+          {
+            "at": 0.69,
+            "height": 28,
             "width": 28
           },
           {
-            "at": 0.455,
-            "height": 43,
-            "width": 16,
-            "poplar": true
+            "at": 0.755,
+            "height": 62,
+            "width": 34,
+            "poplar": true,
+            "stems": 5
           },
           {
-            "at": 0.52,
-            "height": 24,
-            "width": 24
-          },
-          {
-            "at": 0.655,
-            "height": 27,
+            "at": 0.82,
+            "height": 25,
             "width": 26
           },
           {
-            "at": 0.685,
-            "height": 31,
-            "width": 30
+            "at": 0.87,
+            "height": 22,
+            "width": 24
           },
           {
-            "at": 0.745,
-            "height": 48,
+            "at": 0.925,
+            "height": 50,
             "width": 14,
-            "poplar": true
-          },
-          {
-            "at": 0.78,
-            "height": 57,
-            "width": 15,
-            "poplar": true
-          },
-          {
-            "at": 0.86,
-            "height": 24,
-            "width": 26
-          },
-          {
-            "at": 0.94,
-            "height": 34,
-            "width": 24
+            "poplar": true,
+            "stems": 2
           },
           {
             "at": 1.0,
-            "height": 44,
-            "width": 40
+            "height": 36,
+            "width": 38
           }
         ],
         "belt": 17,

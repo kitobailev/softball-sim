@@ -35,6 +35,8 @@ export function prepare(app: App, o: { opponent: string; at?: { venue: string; g
     show();
   };
   app.playing(null);
+  // The park takes a moment to paint, so start now and it is there for the toss.
+  void app.scene.setPark(park.id, o.at?.ground);
   app.open(
     lineupScreen({
       team,

@@ -128,6 +128,9 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
     await button(page, 'Play a match').tap();
     await page.locator('.person').first().tap();
     expect(await misfits(), 'line-up').toEqual([]);
+    // Everyone on the bench is in view, and no name is cut short
+    expect(await page.locator('.bench').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+    expect(await page.locator('.person').evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent))).toEqual([]);
     await button(page, 'To the toss').tap();
     expect(await misfits(), 'toss').toEqual([]);
     await button(page, 'Heads').tap();
@@ -447,4 +450,21 @@ test('well ahead, the captain can end the innings between batters', async ({ pag
   expect(await state()).toEqual({ ...before, ended: 1 });
   await page.evaluate(() => window.person.playFor(3000, window.person.finished));
   await expect(page.locator('.summary')).toBeVisible();
+});
+
+test('the chosen park is behind the coin toss, and changes with the choice', async ({ page }) => {
+  await open(page);
+  await button(page, 'Play a match').tap();
+  // The park is being painted while the line-up is open
+  await page.waitForFunction(() => (window as any).softball.scene.textures.exists('park-field'));
+  await button(page, 'To the toss').tap();
+  await expect(page.locator('.toss')).toHaveClass(/scenic/, { timeout: 250 });
+  const look = () => page.evaluate(() => (window as any).softball.scene.textures.get('park-field').getSourceImage().toDataURL() as string);
+  const seen = new Set([await look()]);
+  for (const park of [/Regent/, /Finsbury/]) {
+    await page.getByRole('radio', { name: park }).tap();
+    await expect.poll(async () => seen.has(await look()), { timeout: 15000 }).toBe(false);
+    seen.add(await look());
+  }
+  expect(seen.size).toBe(3);
 });

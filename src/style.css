@@ -145,12 +145,12 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .roster .choice { padding: calc(6 * var(--u)) 0; }
 .lineup { flex: 1; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: calc(4 * var(--u)); }
 .list { display: grid; grid-template: repeat(5, auto) / 1fr 1fr; grid-auto-flow: column; align-content: start; gap: calc(2 * var(--u)); padding: var(--u); }
-.list.bench { grid-template: none / repeat(3, 1fr); grid-auto-flow: row; overflow-y: auto; touch-action: pan-y; }
+.list.bench { grid-template: none / repeat(4, 1fr); grid-auto-flow: row; overflow-y: auto; touch-action: pan-y; }
 .person { background: #454c64; text-align: left; padding: calc(3.5 * var(--u)) calc(3 * var(--u)); font-size: calc(6 * var(--u)); line-height: 1; white-space: nowrap; }
 .screen .person { touch-action: pan-y; }
 .person small { display: inline-block; width: calc(17 * var(--u)); font-size: inherit; color: #ffd75e; }
 .bench .person { background: #363b4e; }
-.bench .person small { width: calc(9 * var(--u)); }
+.bench .person { padding-inline: calc(2 * var(--u)); text-align: center; }
 .person[aria-pressed='true'] { background: #c52f2f; box-shadow: 0 0 0 var(--u) #fff; }
 .roster .card { flex: 1; align-content: start; font-size: calc(6 * var(--u)); }
 .roster .go { padding: calc(7 * var(--u)); }
