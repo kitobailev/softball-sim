@@ -1,93 +1,52 @@
 {
   "note": "Report wording for the Basemakers Edition only, added to the lines in reports.json. The same rules apply.",
   "words": {
-    "columnist": "Dr Dan",
     "member": "A Basemaker"
   },
   "scenes": {
-    "slam": "The {nth} innings. The bases are loaded. The pitcher looks at you. You look at the pitcher. Somewhere behind you, Arty looks in two directions at once."
+    "slam": "It is the {nth} innings and you are {from}. All three bases are full, and you are the one holding the bat. Behind you, from the top of the cool box, Arty is watching with both eyes, though not in the same direction."
   },
   "lines": {
     "dispatch.mvp": [
-      "The MVP is {mvp}: {mvpDid}. Held sideways, like a prize fish, as tradition demands.",
-      "MVP: {mvp}, with {mvpDid}. Lift carefully."
+      "{mvp} was MVP, with {mvpDid}, and was lifted up sideways for the photo like everyone before them."
     ],
     "dispatch.signoff": [
-      "Pub. You know which one. Up the Basemakers.",
-      "Same again next time, but with more replies to the invite. Up the Basemakers.",
-      "Bring a glove. Bring a friend. Bring back the ball. Up the Basemakers."
+      "Up the Basemakers.",
+      "[won] Well played, all of you. Up the Basemakers.",
+      "[lost] Well played all the same. Up the Basemakers."
     ],
     "innings.scene": [
-      "Scene: {venue}, and the ground was {ground}. A bag of bats, a cool box, and Arty on top of it with an expression that gave nothing away.",
-      "{venue}, for {occasion}. Arty took up the usual position by the bags and declined to comment."
-    ],
-    "innings.events": [
-      "{slammer} emptied the bases with one swing. Four in. Arty's eyes went in two directions, as usual, but with feeling."
-    ],
-    "innings.mvp": [
-      "{mvp}: {mvpDid}. Hold sideways."
-    ],
-    "innings.injuries": [
-      "The cool box: sat on by a knitted heart for the whole match. Honoured."
+      "We are {where}, the ground is {ground}, and {opponent} are the visitors. Arty is on the cool box and has a good view."
     ],
     "innings.close": [
-      "[won] Final score {score}. Bats down, cups up. Up the Basemakers.",
-      "[lost] Final score {score}. Not ours, that one. Up the Basemakers regardless."
+      "[won] Final score: {final} to us. Up the Basemakers.",
+      "[lost] Final score: {final} to {opponent}. Up the Basemakers all the same."
     ],
-    "review.intro": [
-      "Reviewee: the Basemakers. Reviewer: also the Basemakers. Any conflict of interest has been noted and enjoyed."
-    ],
-    "review.items": [
-      "Investigate whether Arty can be used in the outfield. Risk assessment to follow."
-    ],
-    "review.summary": [
-      "Outstanding individual contribution: {mvp}, for {mvpDid}. Reward: to be lifted sideways."
+    "email.signoff": [
+      "Up the Basemakers,\n{member}"
     ],
     "email.open": [
-      "Dear Basemakers,\nI did take notes. I took them in pencil, in a hurry, resting on a cool box, and I now believe some of them are a shopping list."
+      "[won] Dear Basemakers,\nWe beat {opponent} {final}. You will hear about it from other people, but they will leave out the good bits, so here is the whole thing.",
+      "[lost] Dear Basemakers,\nWe lost to {opponent}, {final}, and I would sooner you heard it from me. Here is how it happened."
     ],
-    "email.reason": [
-      "Which brings me to my actual point: Arty has not missed a match, has never once dropped a ball, and has never been thanked. I would like that corrected."
-    ],
-    "magazine.a1": [
-      "Honestly? Heavy. They hold you sideways, you know.",
-      "Pinstripes, darling. It is always pinstripes."
-    ],
-    "magazine.story": [
-      "[won] It was drama at {venue} as the Basemakers saw off {opponent} {score}, and insiders say the {bestNth} innings, a jaw-dropping {bestRuns} runs, is where it all kicked off.",
-      "[lost] Tears before last orders at {venue}, where {opponent} took it {score}. Friends of the Basemakers say they are 'doing really well, considering'.",
-      "[lost] It is OVER for now between the Basemakers and winning, after {score} against {opponent}. We are told they are still very much in touch.",
-      "[drew] Will they, won't they? They did not. {score} between the Basemakers and {opponent}, and neither side is ready to talk about it."
-    ],
-    "magazine.stars": [
-      "Pisces: you will be held aloft like one."
+    "email.aside": [
+      "One last thing. Arty has now sat through {runs} runs in one evening without blinking, and if that is not commitment to the team I do not know what is."
     ],
     "magazine.next": [
-      "NEXT ISSUE: Arty, unravelled!"
+      "[friendly] NEXT ISSUE: Arty, unravelled! And the league begins"
     ],
     "adventure.title": [
-      "You are the Basemaker",
-      "Choose your own Basemaker"
-    ],
-    "adventure.intro": [
-      "It is the day of {occasion}. {venue} lies before you, {ground}. {opponent} are here. So is Arty. You look down at the name on your kit bag. It says..."
+      "You are the Basemaker"
     ],
     "comic.last": [
-      "[won] {score}. Up the Basemakers!"
+      "[won] {final}. Up the Basemakers!"
     ],
     "song.title": [
-      "Pinstripes and Dust"
-    ],
-    "song.open": [
-      "There's a corner of {venue} where the pinstripes all go,\nAnd {opponent} came down there to put on a show."
-    ],
-    "song.open2": [
-      "There was Arty on the cool box with the eyes all askew,\nAnd we said to each other, well, we know what to do."
+      "Pinstripes and dust"
     ],
     "song.chorus": [
-      "[won] So it's home, bring them home, bring them all the way round,\nWith the dust on our pinstripes and our feet on the ground.\n{ourScore} on the board, and the evening's still young,\nAnd {theirScore} for the others, and the song's just begun.",
-      "[lost] So it's home, bring them home, bring them all the way round,\nWith the dust on our pinstripes and our feet on the ground.\n{ourScore} on the board, and we gave it our best,\nBut it's {theirScore} to the others, and the pub does the rest.",
-      "[drew] So it's home, bring them home, bring them all the way round,\nWith the dust on our pinstripes and our feet on the ground.\n{ourScore} on the board, and the same on the line,\nSo we'll split it between us, and I think that's just fine."
+      "[won] So it's home, bring them home, bring them all the way round,\nWith the dust on our pinstripes and our feet on the ground.\nIt was {final} to us when the last ball was thrown,\nAnd we'll sing it again on the way to our own.",
+      "[lost] So it's home, bring them home, bring them all the way round,\nWith the dust on our pinstripes and our feet on the ground.\nIt was {final} to them when the last ball was thrown,\nBut it's better to lose it than not to have known."
     ]
   }
 }

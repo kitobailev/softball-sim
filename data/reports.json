@@ -1,524 +1,1423 @@
 {
-  "note": "Lines for match reports. {name} is a fact from src/sim/facts.ts, and a line is only used if every fact in it happened. {catches#catch#catches} counts something. Words in [square brackets] must also be true, and ! means must not be. Never add a claim the match log cannot back up, such as weather, injuries or who said what in real life.",
-  "lines": {
-    "dispatch.event": [
-      "[event-tube-strike] No Tube, and we still got a match on. Thank you to everyone who took three buses to go four miles.",
-      "[event-big-match] There was some football on tonight. I am told. We had other plans.",
-      "[event-extreme-heat] It was hot. Not nice hot. The bases were warm to the touch.",
-      "[event-rain-video] Could whoever sent the rain video please add some words next time. Any words.",
-      "[event-oppo-short] {opponent} turned up short of players and in very good spirits, which is the right way round.",
-      "[event-oppo-kit-late] {opponent}'s kit took the scenic route. I know how it feels.",
-      "[event-captain-gig] The captain of {opponent} had a gig tonight. The rest of us have only ever had net practice.",
-      "[event-duck-or-goose] Play stopped in the {eventNth} for a large bird. There was a vote. For the record, it was a goose.",
-      "[event-crow-fox] In the {eventNth} a crow chased a fox across the outfield. I have checked the rules and there is nothing.",
-      "[event-volleyball] Our apologies to the volleyball players who joined us, briefly, in the {eventNth}.",
-      "[event-football-drift] In the {eventNth} a football match wandered over the outfield. We were very grown up about it.",
-      "[event-generous-umpire] There was a chat with the umpire in the {eventNth} about what a strike looks like. It was a good chat.",
-      "[event-wet-turf] The grass was wet. By the {eventNth}, so were several of us.",
-      "[event-calling-by-committee] Next time we have a runner on: one person shouts. One. We had six in the {eventNth}."
-    ],
-    "innings.event": [
-      "[event-tube-strike] The Tube, which was on strike.",
-      "[event-big-match] A football match elsewhere, which somebody kept checking.",
-      "[event-extreme-heat] The heat, which bowled a full spell.",
-      "[event-rain-video] A video of rain, sent without explanation.",
-      "[event-oppo-short] The seven players {opponent} arrived with, and their optimism.",
-      "[event-oppo-kit-late] {opponent}'s kit bag, last seen on a train.",
-      "[event-captain-gig] A guitar case, belonging to the captain of {opponent}.",
-      "[event-duck-or-goose] A goose, at second base, in the {eventNth}.",
-      "[event-crow-fox] A crow and a fox, in the {eventNth}. They would not give their names.",
-      "[event-volleyball] A volleyball match, in the {eventNth}, which did not ask for our ball.",
-      "[event-football-drift] Twenty-odd footballers, in the {eventNth}.",
-      "[event-generous-umpire] The umpire's eyesight, in the {eventNth}.",
-      "[event-wet-turf] The wet grass, which had already won twice by the {eventNth}.",
-      "[event-calling-by-committee] Everyone who told the runner what to do in the {eventNth}. All six."
-    ],
-    "email.event": [
-      "[event-tube-strike] I should add that there was no Tube, and that I now know the route of the 24 bus better than I know my own phone number.",
-      "[event-big-match] There was also a big match on the telly tonight. I mention it only because several people mentioned it to me, constantly.",
-      "[event-extreme-heat] It was also extremely hot. I say this as someone who was mostly sitting on the cool box.",
-      "[event-rain-video] I would also like to discuss the video of rain. No words. No context. Thirty seconds of weather. I have watched it several times and I am no closer.",
-      "[event-oppo-short] {opponent} arrived short of players, which I think took courage. I once cancelled a dinner because I had the wrong plates.",
-      "[event-oppo-kit-late] {opponent}'s kit was late. It had been put on a train. The train, I understand, was on time.",
-      "[event-captain-gig] It emerged that the captain of {opponent} is in a band. I said I used to play the recorder. Nobody followed this up.",
-      "[event-duck-or-goose] I have not yet mentioned the bird. In the {eventNth} a goose stood on second base and we voted on what it was. It was a goose. I remain shaken by how close it was.",
-      "[event-crow-fox] I have not yet mentioned the crow. It was chasing a fox. This was in the {eventNth}. I do not know what the fox had done.",
-      "[event-volleyball] There was also an incident in the {eventNth} concerning a volleyball match and our ball. I believe everyone has now apologised to everyone.",
-      "[event-football-drift] In the {eventNth} we were joined by a football match. Nobody had invited it. It was like my last birthday, but with more running.",
-      "[event-generous-umpire] There was a debate in the {eventNth} about whether a pitch was a strike. I had an excellent view and no idea.",
-      "[event-wet-turf] The ground was wet. In the {eventNth} I saw a grown adult sit down with great dignity and no warning.",
-      "[event-calling-by-committee] In the {eventNth} six people gave our runner directions at once. I have had satnavs like that."
-    ],
-    "dispatch.title": ["Captain's dispatch", "A few words from the captain", "Dispatch: {opponent}", "Notes from the touchline", "Match report, as requested by nobody"],
-    "dispatch.admin": [
-      "Before anything else: please reply to the calendar invite. Yes, no or maybe. Silence is not a position.",
-      "A reminder that the kit bag does not carry itself. It has been asked and it was quite firm about it.",
-      "Admin first. If you have a glove at home that is not yours, this is your moment. No questions. Some questions.",
-      "I have been asked to keep this short. I have also been asked to reply to emails. We cannot have everything.",
-      "Several of you asked where the pitch was. It was where the invite said it was. It has always been there.",
-      "Quick one on timings. When I say a time, that is the time. It is not an opening offer.",
-      "I wrote this up as minutes, with actions. Nobody reads the actions, so here is the match instead.",
-      "Item one: thank you to whoever carried the bats. Item two: thank you to whoever carries them next week. It might be you."
-    ],
-    "dispatch.result": [
-      "[won landslide] We beat {opponent}, {score}. I stopped using the word 'cushion' at some point and started using the word 'mattress'.",
-      "[won landslide] {score} against {opponent}. That is less a scoreline than a phone number.",
-      "[won close] We beat {opponent} {score}. I aged. We all aged. It counts the same as the easy ones.",
-      "[won close] {score}. A win over {opponent} by {margin#run#runs}, which is {margin#run#runs} more than strictly necessary.",
-      "[won !close !landslide] A {score} win over {opponent} at {venue}. Professional, by which I mean nobody was paid.",
-      "[won !close !landslide] We beat {opponent} {score}, and I have drawn a small tick in the notebook.",
-      "[won !close !landslide] {opponent} came to {venue} and lost {score}. They were very decent about it.",
-      "[lost close] We lost to {opponent}, {score}. That is {margin#run#runs}. I could find {margin#run#runs} down the back of the sofa.",
-      "[lost close] {score}. The wrong side of it, by {margin#run#runs}. I have replayed it in my head and we win most of those.",
-      "[lost !close] {opponent} beat us {score}. I have looked at it from several angles and it is the same from all of them.",
-      "[lost !close] We lost {score} to {opponent}. A learning experience. We are now extremely experienced.",
-      "[lost !close] {score} to {opponent}. We were good in patches. The patches were some way apart.",
-      "[drew] {score}. A draw with {opponent}. Both sides walked off unsure what face to pull.",
-      "[drew] We drew with {opponent}, {score}. All that running and everybody ended up where they started. That is softball."
-    ],
-    "dispatch.big": [
-      "The {bestNth} innings was the one to frame: {bestRuns} runs. I ran out of room in the scorebook and used the margin.",
-      "We put {bestRuns} on them in the {bestNth}. For a while it seemed rude to sit down.",
-      "Most of the damage came in the {bestNth}, when {bestRuns} of us came home, some more than once.",
-      "{bestRuns} runs in the {bestNth} innings. If we could do that every time, I would have to find a hobby.",
-      "The {bestNth} is the innings you will hear about in the pub: {bestRuns} runs, and the scorer asking us to slow down."
-    ],
-    "dispatch.bat": [
-      "[deep] {beamers} went deep. {beamerFeet} feet was the furthest, off the bat of {farBeamerBy}. We would like the ball back.",
-      "[manyBeamers] There were {beamerCount#beamer#beamers}: {beamers}. I have stopped pretending to look surprised.",
-      "[oneBeamer] {beamerBy} hit the only beamer, {beamerFeet} feet of it. One is plenty if you do it properly.",
-      "{slammer} hit a beamer in the {slamNth} with the bases loaded. Four runs for one swing. That is value.",
-      "{timelyBy} hit a {timelyHit} in the {timelyNth} that brought in {timelyRuns#run#runs}. Less glamorous than a beamer. Counts more than a pose.",
-      "{longHitter} got hold of one that went {longFeet} feet. I paced it out afterwards in my head.",
-      "{walker} walked {walkerCount#time#times}. Standing still, but with intent.",
-      "{scorer} came home {scored#time#times}, and must know the way by now.",
-      "We had {hits#hit#hits} between us. I counted, then I counted again, because I enjoyed it."
-    ],
-    "dispatch.called": ["We closed our {calledNth} innings early, by choice, so that everyone got more of a game.", "We stopped batting early in the {calledNth}. Fielding is also nice."],
-    "dispatch.catch": [
-      "Then there was the catch. {caught} hit it {catchFeet} feet, and {catcher} was underneath it in the {catchNth} as if by appointment.",
-      "{catcher} caught {caught} in the {catchNth}. I had already started my consoling face and had to put it away.",
-      "{catcher} pulled in one from {caught}, {catchFeet} feet out. We will now be hearing about it until spring.",
-      "In the {catchNth}, {catcher} caught {caught}. Two hands, eyes open, textbook. Someone find me the textbook.",
-      "I would like it noted that {catcher} caught {caught}. I would also like it noted that I called it. I did not call it.",
-      "[!catches] No catches to report this week. Not one. The gloves remain in excellent condition."
-    ],
-    "dispatch.field": [
-      "{doubles#double play#double plays}, too. The {doubleNth} innings had one started by {doubleBy}. I may have hugged a bollard.",
-      "We kept them to nothing in {shutouts#innings#innings}. The {shutNth} was a pleasure to stand near.",
-      "{pitcher} struck out {strikeouts#batter#batters}. Quietly. That is the worst way for it to happen to you.",
-      "{dropper} had one in the glove in the {dropNth}, and then, for reasons of its own, it left. We have all been there.",
-      "They fumbled {gifts#ball#balls} for us. It would have been impolite not to run.",
-      "They had {theirBestRuns#run#runs} in the {theirBestNth}. We do not need to dwell on it. I have dwelt on it enough for everyone.",
-      "[theirBeamers] {theirBeamerBy} hit a beamer for them. Good hit. I clapped. It was a small clap."
-    ],
-    "dispatch.mvp": [
-      "MVP: {mvp}, with {mvpDid}. No further questions.",
-      "The MVP is {mvp}: {mvpDid}. There was applause, and some of it was not sarcastic.",
-      "{mvp} gets MVP for {mvpDid}. Speech was brief. Speech was requested twice.",
-      "{mvpDid}. That was {mvp}, and that is your MVP."
-    ],
-    "dispatch.signoff": [
-      "Pub. You know which one.",
-      "Same again next time, but with more replies to the invite.",
-      "That is all. If I have left you out, you were excellent and I was looking the other way.",
-      "[won] First round is on whoever is reading this aloud.",
-      "[lost] Heads up. The pub does not ask for the score at the door.",
-      "Bring a glove. Bring a friend. Bring back the ball."
-    ],
-
-    "innings.title": ["{team} v {opponent}: innings by innings", "{opponent}: the full account", "Blow by blow: {opponent}", "What happened, in order"],
-    "innings.scene": [
-      "Scene: {venue}, and the ground was {ground}. A bag of bats, a cool box, and a group of people pretending to stretch.",
-      "Welcome to {venue}. Ground: {ground}. Opposition: {opponent}. Expectations: managed.",
-      "To {venue}, then, where the ground was {ground} and {opponent} were already throwing the ball about like people who had practised.",
-      "The setting was {venue}. Underfoot it was {ground}. The occasion was {occasion}. The sandwiches were private.",
-      "{venue}, for {occasion}. The bags were put down where the bags always go.",
-      "Gather round. This one was {occasion}, against {opponent}, on ground that was {ground}."
-    ],
-    "innings.name": [
-      "[blank] Nothing to declare", "[blank] A quiet one", "[blank] The interval", "[blank] We were being polite",
-      "[big] Now we are talking", "[big] Everybody gets a go", "[big] Round and round", "[big] Please form an orderly queue", "[big] Scorer needs a new pencil",
-      "[rough !big] Heavy traffic", "[rough !big] Can we have the ball back", "[rough !big] A long time in the field",
-      "[shut !big !blank] Shop's closed", "[shut !big !blank] Nice and tidy",
-      "[!big !blank !rough] Ticking along", "[!big !blank !rough] Bits and pieces", "[!big !blank !rough] Dinks and dunks", "[!big !blank !rough] Business as usual", "[!big !blank !rough] Small change",
-      "[notNeeded] Feet up"
-    ],
-    "innings.score": [
-      "[!notNeeded] Us {us}, them {them}. That made it {soFar}.",
-      "[!notNeeded] {us} for us, {them} for them. {soFar} overall.",
-      "[!notNeeded] The innings went {us} to {them}, the match stood at {soFar}.",
-      "[notNeeded] They had {them}. We did not need to bat. {soFar}, and out with the cool box."
-    ],
-    "innings.events": [
-      "{slammer} emptied the bases with one swing. Four in. The bench is still talking about it.",
-      "[!slammer oneBeamer] Beamer from {beamerBy}. {beamerFeet} feet. Lovely.",
-      "[!slammer oneBeamer] {beamerBy} sent one {beamerFeet} feet and took the scenic route home.",
-      "[!slammer oneBeamer deep] {beamerBy} cleared everything. {beamerFeet} feet, if you are asking, and {beamerBy} will tell you if you are not.",
-      "[!slammer manyBeamers] Beamers from {beamers}. A bit much, frankly. More please.",
-      "[!slammer manyBeamers deep] {beamers} all put it over the lot of them.",
-      "[!slammer manyBeamers] {beamerCount#beamer#beamers} in one innings: {beamers}."
-    ],
-    "innings.more": [
-      "Double play, {doubleBy} at the start of it. Two for the price of one.",
-      "{doubleBy} turned one ball into two outs. Economical.",
-      "{timelyBy} chipped in with a {timelyHit} that scored {timelyRuns#run#runs}.",
-      "A {timelyHit} from {timelyBy}, and {timelyRuns#run#runs} came trotting in.",
-      "{timelyBy} found a gap with a {timelyHit}. {timelyRuns#run#runs} home, no fuss.",
-      "{timelyRuns#run#runs} on a {timelyHit} by {timelyBy}, who looked as pleased as you would.",
-      "They put one down and {gifted} was on base before anyone could apologise.",
-      "[blank] Three outs, no runs, and a brief look at our shoes."
-    ],
-    "innings.called": ["[called] We stopped there by choice and swapped over.", "[called] That was enough batting, so we picked up our gloves early."],
-    "innings.field": [
-      "{catcher} took a good catch to get rid of {caught}.",
-      "{caught} hit it up, {catcher} waited, {caught} sat down.",
-      "Safe hands from {catcher}, and that was the end of {caught}.",
-      "{catcher} got under one from {caught} and stayed there. Good decision.",
-      "Up it went from {caught}. Down it came to {catcher}.",
-      "{pitcher} struck out {strikeouts#batter#batters}.",
-      "{strikeouts#strikeout#strikeouts} for {pitcher}, who barely looked up.",
-      "The ball visited {dropper}'s glove but did not stay.",
-      "{dropper} had it, then did not have it. It happens to the ball as well.",
-      "{theirBeamerBy} hit one a long way for them. We watched it go. It had to be said.",
-      "[shut] They got nothing. We were very pleasant about it."
-    ],
-    "innings.beamers": ["[oneBeamer] {beamerBy}, {beamerFeet} feet.", "[oneBeamer] Just the one: {beamerBy}, and a good one.", "[manyBeamers] {beamers}. Furthest: {farBeamerBy}, {beamerFeet} feet.", "[manyBeamers] {beamers}. {farBeamerBy} takes the distance prize with {beamerFeet} feet.", "[!beamerCount] None. We went for the wider experience."],
-    "innings.mvp": ["{mvp}. {mvpDid}.", "{mvp}, for {mvpDid}."],
-    "innings.theirs": ["{theirMvp}, who had {theirMvpDid} and was a nuisance throughout.", "{theirMvp}: {theirMvpDid}. Annoyingly good.", "{theirMvp}, for {theirMvpDid}. Free next season?"],
-    "innings.gloves": ["{safeHands}, {safeCatches#catch#catches}.", "{catcher}, for catching {caught} in the {catchNth}.", "[!catches] Not awarded. The panel waited."],
-    "innings.injuries": [
-      "The ball: {longFeet} feet off the bat of {longHitter}. Shaken, expected to make a full recovery.",
-      "The ball: hit for {beamerCount#beamer#beamers}. Has asked for some space.",
-      "Second base: stood on repeatedly. Bearing up.",
-      "The scorebook: {runs} runs, one short pencil.",
-      "The cool box: sat on for the whole match. Not consulted."
-    ],
-    "innings.fines": [
-      "{dropper}: one ball, briefly held, in the {dropNth}. Fine: buy it a drink.",
-      "{farBeamerBy}: {beamerFeet} feet without a permit. Fine: fetch it.",
-      "{walker}: walked {walkerCount#time#times}. Fine: loitering.",
-      "{scorer}: crossed home {scored#time#times}. Fine: wear and tear to the plate.",
-      "{pitcher}: struck out {strikeouts#batter#batters}. Fine: no visible remorse.",
-      "The whole team: {runs} runs in the match, nobody brought a second pencil.",
-      "The committee: for enjoying this too much."
-    ],
-    "innings.close": ["[won] Final score {score}. Bats down, cups up.", "[won] {score}. Done. Lovely. Pub.", "[lost] Final score {score}. Not ours, that one.", "[lost] {score}. The committee will not be taking questions.", "[drew] {score}. Honours even. Drinks also even."],
-
-    "review.title": ["Performance and development review", "Post-match review: {opponent}", "Quarterly review (it was one evening)", "{team}: reflect and review"],
-    "review.intro": [
-      "Reviewee: {team}. Reviewer: also {team}. Any conflict of interest has been noted and enjoyed.",
-      "Please complete all sections. Sections left blank will be assumed to say 'fielding'.",
-      "This form covers one match against {opponent}, final score {score}. Evidence is attached in the form of a scorebook.",
-      "Purpose: to reflect openly on {occasion}, and to use the word 'learnings' no more than once. That was it."
-    ],
-    "review.well.1": [
-      "[won] Outcome achieved: {score}. Stakeholders ({opponent}) were informed on the day.",
-      "[won] Delivered a {score} win, ahead of target by {margin#run#runs}.",
-      "[lost] Scored {ourScore} runs, all of which were counted, which is more than some departments can say.",
-      "[lost] Strong commitment to finishing. Did not leave early despite the score being {score}.",
-      "[drew] Reached full alignment with {opponent} at {score}."
-    ],
-    "review.well.2": [
-      "The {bestNth} innings exceeded forecast, returning {bestRuns} runs.",
-      "{bestRuns} runs delivered in the {bestNth}. Recommend rolling this out to the other innings.",
-      "[!bestRuns] Runs were spread evenly, in line with our approach to risk."
-    ],
-    "review.well.3": [
-      "[deep] {beamers} thought big. {farBeamerBy} thought {beamerFeet} feet.",
-      "Blue-sky hitting from {beamers}.",
-      "{timelyBy} added value with a {timelyHit}, bringing {timelyRuns#colleague#colleagues} home.",
-      "{longHitter} stretched to {longFeet} feet. A stretch target, met."
-    ],
-    "review.well.4": [
-      "{doubles#double play#double plays} completed. Two outcomes, one piece of work.",
-      "{catches#catch#catches} taken cleanly, including {catcher} off {caught}.",
-      "{catches#catch#catches}. {catcher} showed ownership, mostly of the ball.",
-      "{pitcher} closed out {strikeouts#case#cases} on strikes."
-    ],
-    "review.called": ["The {calledNth} innings was closed early by choice, releasing resources to the fielding workstream.", "Batting concluded ahead of schedule in the {calledNth}, at our own request."],
-    "review.better.1": [
-      "{drops#ball was#balls were} released back into the community. The first was in the {dropNth}, by {dropper}, who has reflected.",
-      "The {theirBestNth} innings, in which {opponent} were allowed {theirBestRuns} runs. Root cause: they hit it.",
-      "[!drops !theirBestRuns] Very little to report. The panel looked quite hard."
-    ],
-    "review.better.2": [
-      "The {quietNth} innings produced no runs. A pause for reflection, or possibly just a pause.",
-      "[lost] Final score. See above.",
-      "[close won] Margin of {margin#run#runs}. Nerves were consulted and would like more notice.",
-      "[theirBeamers] {theirBeamerBy} went all the way round. We admired it for slightly too long.",
-      "Handover of the bat after contact. Please drop it. Do not take it with you."
-    ],
-    "review.items": [
-      "Learn the difference between 'mine', 'yours' and 'someone's'.",
-      "Reply to calendar invites within the calendar year.",
-      "Continue professional development in the field of the field.",
-      "Reduce time spent watching our own hits.",
-      "Improve sideline puns. Current level: emerging.",
-      "Clarify who brings the bats. Then clarify who takes them home.",
-      "Practise looking calm at third.",
-      "Investigate whether the cool box can be used in the outfield. Risk assessment to follow."
-    ],
-    "review.goal.win": ["[won] Achieved", "[lost] Carried forward", "[drew] Half achieved"],
-    "review.goal.beamer": ["[beamerCount] Achieved: {beamerCount}", "[!beamerCount] Not started"],
-    "review.goal.double": ["[doubles] Achieved: {doubles}", "[!doubles] In progress"],
-    "review.goal.shut": ["[shutouts] Achieved: {shutouts}", "[!shutouts] Needs support"],
-    "review.goal.catch": ["[catches] Achieved: {catches}", "[!catches] Under review"],
-    "review.summary": [
-      "Outstanding individual contribution: {mvp}, for {mvpDid}. Reward: a firm handshake.",
-      "Special recognition for {mvp}, with {mvpDid}. This has been added to the file. There is now a file.",
-      "{mvp} is put forward for recognition: {mvpDid}. The panel was unanimous, as it was mostly {mvp}'s friends."
-    ],
-    "review.rating": [
-      "[won landslide] Exceeds expectations. Expectations have asked for a word.",
-      "[won] Exceeds expectations, on the evidence of {score}.",
-      "[lost close] Meets most expectations. {margin#run#runs} short of the rest.",
-      "[lost !close] Has potential. Has had it for some time.",
-      "[drew] Meets expectations exactly. To the run."
-    ],
-
-    "email.title": ["Re: Re: Fwd: match report", "Subject: Sorry this is late", "Subject: {opponent} (long)", "Subject: Match report FINAL v3", "Subject: You asked for this"],
-    "email.open": [
-      "Dear all,\nI must begin with an apology. My notes from {venue} are poor. One page says '{ourScore}'. The next says 'good', underlined. I have done what I can.",
-      "Team,\nWhat follows is a true account, reconstructed from a scorebook, a receipt, and a feeling. Where they disagreed I went with the scorebook.",
-      "Friends, colleagues, people who are only here because of the reply-all,\nI said I would write this up, and I am a person of my word, eventually.",
-      "Dear everyone,\nI did take notes. I took them in pencil, in a hurry, resting on a cool box, and I now believe some of them are a shopping list.",
-      "All,\nPlease find below the match report. Please also find it in your hearts to read past the first paragraph."
-    ],
-    "email.weather": [
-      "I had planned a long passage about the weather, as is traditional, but I forgot to write any down. The ground I can speak to. The ground was {ground}.",
-      "A report should open with the weather. I was watching the ball. I can tell you that {venue} was still there, and that underfoot it was {ground}.",
-      "There was weather. I am confident of that. More usefully, the ground was {ground}, and it behaved accordingly.",
-      "[ground-tundra] We must speak about the ground. It was the full Tundra. The ball did not bounce so much as leave.",
-      "[ground-green] The grass was green and soft, which will not last, so I would like it written down somewhere."
-    ],
-    "email.score": [
-      "[won] The bare facts are these. We won. It was {score}. {opponent} were there and can confirm it.",
-      "[won] You will want to know who won. We did, {score}. I mention it early so you can relax.",
-      "[lost] I will not hide the score in the seventh paragraph. It was {score} to {opponent}. There. We have said it.",
-      "[lost] The bare facts are bare indeed: {opponent} won, {score}. The rest of this email is about the good bits.",
-      "[drew] It finished {score}. Level. I have spent some time trying to be angry or pleased and have settled on hungry."
-    ],
-    "email.incident": [
-      "I turn now to the incident. In the {slamNth} innings the bases were loaded, which is to say there were people standing about on them, and {slammer} hit it somewhere nobody was standing. All four came home. I have seen quieter weddings.",
-      "I turn now to the incident. {caught} struck the ball {catchFeet} feet. {catcher} was beneath it. There followed the long silence in which every one of us privately remembered every ball we have ever dropped. {catcher} caught it. I would like that on a plaque.",
-      "I turn now to the incident. It was the {doubleNth} innings. There was one ball. There were, a moment later, two outs. {doubleBy} began it, and I do not think any of us fully understood it, but the scorebook is clear.",
-      "I turn now to the incident. {farBeamerBy} hit a ball {beamerFeet} feet. I want you to picture {beamerFeet} feet. Now picture somebody walking all that way to get it, without complaint, because that is who we are.",
-      "I turn now to the incident, which was the {bestNth} innings, all of it. {bestRuns} runs. At one point I looked down to write one in and missed the next."
-    ],
-    "email.incident2": [
-      "There was also the matter of {dropper} and the ball in the {dropNth}. They were together. Then they were not. We wish them both well.",
-      "{walker}, meanwhile, had {walkerCount#walk#walks}, and I have rarely seen anyone do so little to such effect.",
-      "Elsewhere {pitcher} struck out {strikeouts#batter#batters}, with the calm of someone returning a library book.",
-      "They scored {theirBestRuns#run#runs} in the {theirBestNth}. I was asked not to bring it up, so I have put it here in the middle where fewer people will see it.",
-      "{timelyBy} hit a {timelyHit} in the {timelyNth} that scored {timelyRuns#run#runs}, and I have circled it twice in the notes, next to the word 'milk'."
-    ],
-    "email.reason": [
-      "But I am not really writing about softball. I am writing about the missing tennis ball. Somebody has it. It is of no value. I think about it often.",
-      "The real reason for this email is the group photo. We have been taking it in height order, by accident, and I would like us either to stop or to commit.",
-      "But I did not sit down to write about softball. I sat down to ask who owns the blue jumper that has been in the kit bag since before records began. It is nearly one of us now.",
-      "The real reason I am writing is snacks. We are bringing eleven kinds of crisp and no plan. I have made a spreadsheet. The spreadsheet has tabs.",
-      "Which brings me to my actual point: the kit bag has not missed a match, has never once complained, and has never been thanked. I would like that corrected."
-    ],
-    "email.called": ["In the {calledNth} we stopped batting of our own accord, which is more than I have ever managed with biscuits.", "We ended our {calledNth} innings early on purpose. I mention it because so little else that we do is on purpose."],
-    "email.mvp": [
-      "For the record, and I do want a record, {mvp} was MVP. {mvpDid}. It was not close, although people were polite about it.",
-      "MVP was {mvp}, who had {mvpDid} and has been insufferable in a way we can all support.",
-      "I nearly forgot: {mvp}. MVP. {mvpDid}. I did not nearly forget. I was building up to it."
-    ],
-    "email.signoff": [
-      "Yours in sport, and in some discomfort from the cool box,\n{member}",
-      "I remain, as ever, in left field,\n{member}",
-      "With warmth, and with the bats, which I seem to have taken home again,\n{member}",
-      "Thank you for reading. If you skipped to the end: {score}.\n{member}"
-    ],
-
-    "magazine.title": ["HEY, BATTER", "BASES!", "DIAMOND LIFE", "SLIDE"],
-    "magazine.strap": [
-      "EXCLUSIVE! {mvp} tells all (some)",
-      "{mvp}: 'Yes, it was {mvpHits#hit#hits}. Yes, I counted'",
-      "PLUS! {farBeamerBy} and THAT {beamerFeet}-foot moment",
-      "INSIDE! What really happened in the {bestNth} innings"
-    ],
-    "magazine.q1": ["So, {mvp}. {mvpDid}. How does it feel?", "{mvp}! {mvpDid}! Talk us through it.", "{mvpDid}, {mvp}. Who are you wearing?"],
-    "magazine.a1": ["Honestly? Sweaty. Nobody tells you about the socks.", "This old shirt? It was in the bottom of the bag.", "I would like to thank my team, who were also there.", "I am just taking it one enormous achievement at a time."],
-    "magazine.q2": ["And {opponent}? Any words?", "{score}. Discuss.", "What was going through your head out there?"],
-    "magazine.a2": ["[won] Lovely people. Lovely, beaten people.", "[lost] We are taking some time apart. Until next season.", "[drew] We decided to stay friends.", "Mostly the song from the walk over.", "I was thinking about crisps. I am usually thinking about crisps."],
-    "magazine.q3": ["What is the secret?", "Any advice for younger readers?", "What is next for you?"],
-    "magazine.a3": ["Look at the pitcher as if you have read their diary.", "Bend your knees and lie about your average.", "A sit down. Then possibly a second sit down.", "Always know where the cool box is."],
-    "magazine.note": ["Interview imagined by the magazine. The numbers are real."],
-    "magazine.story": [
-      "[won] It was drama at {venue} as {opponent} went down {score}, and insiders say the {bestNth} innings, a jaw-dropping {bestRuns} runs, is where it all kicked off.",
-      "[won] {team} {ourScore}, {opponent} {theirScore}. Sources close to the scorebook describe the mood as 'smug'.",
-      "[lost] Tears before last orders at {venue}, where {opponent} took it {score}. Friends of the losing side say they are 'doing really well, considering'.",
-      "[lost] It is OVER for now between us and winning, after {score} against {opponent}. We are told the two are still very much in touch.",
-      "[drew] Will they, won't they? They did not. {score} against {opponent}, and neither side is ready to talk about it."
-    ],
-    "magazine.spot": [
-      "SPOTTED: {catcher}, getting very close to a ball hit by {caught}. They left together.",
-      "SPOTTED: {farBeamerBy}, sending something {beamerFeet} feet away. Bad break-up?",
-      "SPOTTED: {dropper} and a softball, briefly an item in the {dropNth}.",
-      "SPOTTED: {doubleBy}, two outs, one ball. We are not judging.",
-      "SPOTTED: {walker}, strolling to first {walkerCount#time#times}. Never knowingly rushed.",
-      "SPOTTED: {theirMvp} of {opponent}, looking fabulous with {theirMvpDid}."
-    ],
-    "magazine.stars": [
-      "Aries: a bold start. Remember there are other bases.", "Taurus: someone will ask you to hold something 'for a second'. It will be longer.", "Gemini: you will call 'mine' and 'yours' at once.",
-      "Cancer: strong feelings near second. Let them pass, then run.", "Leo: a strike is only an opinion.", "Virgo: you have already alphabetised the bats.",
-      "Libra: you will see both sides of a close call. Pick one.", "Scorpio: keep your plans secret. Especially the bunt.", "Sagittarius: aim high, land safely, touch the base.",
-      "Capricorn: patience brings four balls and a nice walk.", "Aquarius: trust your instincts. Unless they are about sending the runner.", "Pisces: go with the flow. Then go with the throw."
-    ],
-    "magazine.letter": [
-      "Dear {columnist}, I keep watching my own hits instead of running. What is wrong with me?",
-      "Dear {columnist}, I only ever hit it to the shortstop. The shortstop has started waving. Help.",
-      "Dear {columnist}, I called for a ball and so did somebody else. We have not spoken since.",
-      "Dear {columnist}, how do I tell the captain I am a maybe?"
-    ],
-    "magazine.reply": [
-      "Nothing at all. It is love. But love is a journey, and yours is only as far as first.",
-      "Wave back. Then aim two feet to the left. It is important to stay friends, but also to reach first.",
-      "Talk to them. Use 'I' statements, such as 'I have got it'.",
-      "Be brave. Be kind. Be on time. There is no maybe in the calendar invite. There is, but do not press it."
-    ],
-    "magazine.next": ["NEXT ISSUE: the kit bag speaks out!", "NEXT ISSUE: 20 looks for a windy outfield!", "NEXT ISSUE: the lost ball speaks out!", "NEXT ISSUE: is your glove right for you? Take the quiz!"],
-
-    "adventure.title": ["You are the batter", "Choose your own at bat", "The road to home plate"],
-    "adventure.intro": [
-      "You step on to the grass at {venue}. It is {ground}. Across the way, {opponent} are warming up. This is {occasion}. You catch your reflection in the cool box. Who are you?",
-      "It is the day of {occasion}. {venue} lies before you, {ground}. {opponent} are here. You look down at the name on your kit bag. It says..."
-    ],
-    "adventure.end": [
-      "And so it finished: {score}. {wonLine} You close the book. You were there. In a way, you still are.",
-      "The scorebook shuts on {score}. {wonLine} Somewhere, a cool box is being lifted."
-    ],
-
-    "comic.title": ["{team} v {opponent}: the comic", "Four panels at {venue}", "Pow! {team} v {opponent}"],
-    "comic.last": ["[won] {score}. Get the drinks in!", "[won] {team} win it, {score}!", "[lost] {score}. We go again.", "[lost] Not today. {score}.", "[drew] {score}. Nobody move."],
-    "comic.lastShout": ["[won] PUB!", "[won] GET IN!", "[lost] PUB ANYWAY!", "[lost] NEXT TIME!", "[drew] ER... PUB?"],
-    "comic.fill": ["{mvp}: {mvpDid}.", "The {bestNth} innings: {bestRuns} runs.", "{hits#hit#hits} for {team}.", "Meanwhile, at {venue}..."],
-
-    "song.title": ["The Ballad of {venue}", "The Long Way Round", "{mvp}'s Song", "Chalk and Dust"],
-    "song.open": [
-      "We walked out to {venue} with the bats and the bag,\nAnd {opponent} were waiting, and they wanted to brag.",
-      "Oh, the ground it was {ground} when we got off the train,\nAnd {opponent} were waiting to do it again.",
-      "There's a corner of {venue} where the good people go,\nAnd {opponent} came down there to put on a show."
-    ],
-    "song.open2": [
-      "There were bags by the baseline and the shadows were long,\nAnd we said to each other, well, what could go wrong?",
-      "There was chalk on the baseline and a glove for us all,\nAnd we said to each other, keep your eye on the ball."
-    ],
-    "song.chorus": [
-      "[won] So it's home, bring them home, bring them all the way round,\nWith the dust on our trousers and our feet on the ground.\n{ourScore} on the board, and the evening's still young,\nAnd {theirScore} for the others, and the song's just begun.",
-      "[lost] So it's home, bring them home, bring them all the way round,\nWith the dust on our trousers and our feet on the ground.\n{ourScore} on the board, and we gave it our best,\nBut it's {theirScore} to the others, and the pub does the rest.",
-      "[drew] So it's home, bring them home, bring them all the way round,\nWith the dust on our trousers and our feet on the ground.\n{ourScore} on the board, and the same on the line,\nSo we'll split it between us, and I think that's just fine."
-    ],
-    "song.event": [
-      "Then up stepped {farBeamerBy}, and {farBeamerBy} let fly,\n{beamerFeet} feet through the evening sky.",
-      "Then up stepped {farBeamerBy} with a glint in the eye,\nAnd {beamerFeet} feet later we were waving goodbye.",
-      "In the {catchNth}, {caught} hit it, and it hung like the moon,\nAnd {catcher} stood under, and it could not come soon.",
-      "There was {catcher} out yonder when the ball started to fall,\nAnd {caught} was out walking, and the glove kept the ball.",
-      "One ball in the {doubleNth}, and two of them gone,\n{doubleBy} started it off, and the rest passed it on.",
-      "It was {bestRuns} in the {bestNth}, and we ran and we ran,\nAnd the scorer lost count, as a scorer sometimes can.",
-      "{pitcher} just threw it, so easy and slow,\nAnd struck out {strikeouts#batter#batters}, and then nodded hello.",
-      "Raise a glass to {mvp}, hold them up like a prize,\n{mvpHits#hit#hits} in the scorebook and the sun in their eyes."
+ "note": "Lines for match reports. {name} is a fact from src/sim/facts.ts or src/sim/story.ts, and a line is only used if every fact in it happened. {catches#catch#catches} counts something. Words in [square brackets] must also be true, and ! means must not be. A report tells the match in the order it happened. Never add a claim the match log cannot back up, a quote from a real person or a feeling for one. One or two jokes in a report is plenty.",
+ "tuning": {
+  "note": "Shapes: gap is a real lead, close is a near thing. An innings with no more runs than quiet is passed over quickly. A paragraph is long enough at this many letters. Weights decide between lines that are all true.",
+  "shapes": {
+   "gap": 3,
+   "close": 3,
+   "landslide": 12,
+   "over": 6,
+   "changes": 3
+  },
+  "deepCatch": 130,
+  "quiet": 2,
+  "paragraph": 230,
+  "weights": {
+   "chance": 2,
+   "recent": 8,
+   "detail": 0.8,
+   "sameStart": 5,
+   "sameWords": 4,
+   "sameEnd": 3
+  }
+ },
+ "hits": {
+  "single": "single",
+  "double": "double",
+  "triple": "triple",
+  "homeRun": "beamer"
+ },
+ "busFeet": 37,
+ "trips": [
+  {
+   "miles": 1.4,
+   "say": "about a mile and a half"
+  },
+  {
+   "miles": 1.15,
+   "say": "well over a mile"
+  },
+  {
+   "miles": 0.95,
+   "say": "about a mile"
+  },
+  {
+   "miles": 0.7,
+   "say": "about three quarters of a mile"
+  },
+  {
+   "miles": 0.45,
+   "say": "about half a mile"
+  }
+ ],
+ "present": [
+  "innings"
+ ],
+ "cups": {
+  "cup": "Cup",
+  "plate": "Plate",
+  "shield": "Shield",
+  "bluestepCup": "second-chance cup"
+ },
+ "rounds": {
+  "last16": {
+   "round": "last 16"
+  },
+  "quarterFinal": {
+   "round": "quarter-finals"
+  },
+  "semiFinal": {
+   "round": "semi-finals"
+  },
+  "final": {
+   "round": "final"
+  }
+ },
+ "lines": {
+  "play.slam.past": [
+   "{b} hit a beamer with the bases loaded",
+   "{b} hit one {feet} feet with the bases loaded and all four came home"
+  ],
+  "play.beamer.past": [
+   "{b} hit a beamer with {in} on base",
+   "{b} hit a beamer that brought {in} in too",
+   "{b} sent one {feet} feet with {in} on base"
+  ],
+  "play.solo.past": [
+   "{b} hit a beamer",
+   "{b} got all the way round on a hit of {feet} feet"
+  ],
+  "play.clear.past": [
+   "{b} emptied the bases with a {hit}",
+   "{b} hit a {hit} with the bases loaded and all three came home"
+  ],
+  "play.hit.past": [
+   "{b} hit a {hit} to bring {in} home",
+   "{b}'s {hit} scored {in}",
+   "{b} brought {in} in with a {hit}"
+  ],
+  "play.error.past": [
+   "[ours] they fumbled one from {b} and {in} got home",
+   "[ours] {b} hit one they could not hold, which let {in} score",
+   "[theirs] we fumbled one from {b} and {in} got home",
+   "[theirs] {b} hit one we could not hold, which let {in} score"
+  ],
+  "play.roundIn.past": [
+   "{b} got all the way round on a misfield, following {in} home"
+  ],
+  "play.round.past": [
+   "{b} got all the way round on a misfield"
+  ],
+  "play.ground.past": [
+   "{b}'s ground ball scored {in}",
+   "{in} got home on a ground ball from {b}"
+  ],
+  "play.walk.past": [
+   "{b} walked with the bases loaded"
+  ],
+  "play.fly.past": [
+   "{b} was caught, but {in} got home on it"
+  ],
+  "play.double.past": [
+   "{f} started a double play"
+  ],
+  "play.deep.past": [
+   "{f} caught {b} {feet} feet out",
+   "{f} held a catch {feet} feet from the plate"
+  ],
+  "play.catch.past": [
+   "{f} caught {b}"
+  ],
+  "play.strikeout.past": [
+   "{f} struck {b} out"
+  ],
+  "play.slam.now": [
+   "{b} hits a beamer with the bases loaded",
+   "{b} sends one {feet} feet with the bases loaded, and everybody scores"
+  ],
+  "play.beamer.now": [
+   "{b} hits a beamer with {in} on base",
+   "{b} hits one {feet} feet and brings {in} home too"
+  ],
+  "play.solo.now": [
+   "{b} hits a beamer",
+   "{b} goes all the way round on one hit"
+  ],
+  "play.clear.now": [
+   "{b} empties the bases with a {hit}"
+  ],
+  "play.hit.now": [
+   "{b} brings {in} home with a {hit}",
+   "{b}'s {hit} scores {in}"
+  ],
+  "play.error.now": [
+   "[ours] they fumble one from {b}, which lets {in} home",
+   "[theirs] we fumble one from {b}, which lets {in} home"
+  ],
+  "play.roundIn.now": [
+   "{b} follows {in} all the way home on a misfield"
+  ],
+  "play.round.now": [
+   "{b} gets all the way round on a misfield"
+  ],
+  "play.ground.now": [
+   "{b}'s ground ball scores {in}"
+  ],
+  "play.walk.now": [
+   "{b} walks with the bases loaded"
+  ],
+  "play.fly.now": [
+   "{b} is caught, but it gets {in} home"
+  ],
+  "play.double.now": [
+   "{f} starts a double play"
+  ],
+  "play.deep.now": [
+   "{f} catches {b} {feet} feet out",
+   "{f} runs down a big hit from {b}, {feet} feet out"
+  ],
+  "play.catch.now": [
+   "{f} catches {b}"
+  ],
+  "play.strikeout.now": [
+   "{f} strikes {b} out"
+  ],
+  "play.slam.noun": [
+   "a beamer from {b} with the bases loaded"
+  ],
+  "play.beamer.noun": [
+   "a beamer from {b} with {in} on base"
+  ],
+  "play.solo.noun": [
+   "a beamer from {b}"
+  ],
+  "play.clear.noun": [
+   "a {hit} from {b} that emptied the bases"
+  ],
+  "play.hit.noun": [
+   "a {hit} from {b} that scored {in}"
+  ],
+  "play.error.noun": [
+   "a fumble that let {in} home"
+  ],
+  "play.roundIn.noun": [
+   "a misfield that let {b} go all the way round"
+  ],
+  "play.round.noun": [
+   "a misfield that let {b} go all the way round"
+  ],
+  "play.ground.noun": [
+   "a ground ball from {b} that scored {in}"
+  ],
+  "play.walk.noun": [
+   "a walk for {b} with the bases loaded"
+  ],
+  "play.fly.noun": [
+   "a long one from {b} that was caught but got {in} home"
+  ],
+  "play.double.noun": [
+   "a double play started by {f}"
+  ],
+  "play.deep.noun": [
+   "a catch by {f} {feet} feet out"
+  ],
+  "play.catch.noun": [
+   "a catch by {f}"
+  ],
+  "play.strikeout.noun": [
+   "a strikeout from {f}"
+  ],
+  "dispatch.title": [
+   "[won] We beat {opponent} {final}",
+   "[won] {opponent}: a {final} win",
+   "[won shape-comeback] From {worst} down to {final} up",
+   "[won shape-late] Won in the last innings",
+   "[won shape-landslide] {ourScore} runs against {opponent}",
+   "[lost] {final} to {opponent}",
+   "[lost] A {final} defeat to {opponent}",
+   "[lost shape-blown] The one that got away: {opponent}",
+   "[lost shape-short] Not quite: {final} to {opponent}",
+   "[lost shape-late] Beaten in the last innings",
+   "[drew] {final}: nothing between us and {opponent}",
+   "[drew] A draw with {opponent}",
+   "[won isFinal] Winners: the {cup} final",
+   "[lost isFinal] Runners-up: the {cup} final"
+  ],
+  "dispatch.lead": [
+   "[won shape-landslide] We beat {opponent} {final} {where} last night. By the end of the {overNth} it had stopped being close, so most of this is a list of people enjoying themselves.",
+   "[won shape-landslide] A big win to report: {final} against {opponent} {where}. They kept going to the end, which is more than I would have managed at {margin} runs down.",
+   "[won shape-landslide] We won {final} {where} last night, and {opponent} were good company throughout, given how it went for them.",
+   "[won shape-comeback] We beat {opponent} {final} {where} last night, and if you had left after the {worstNth}, when we were {worst} runs behind, you will want to read this properly.",
+   "[won shape-comeback] After the {worstNth} innings we were {worst} runs down to {opponent}. We won {final}. This is how we got from one to the other {where}.",
+   "[won shape-comeback] I am still not sure how we won that. {opponent} had us {worst} runs behind at one stage {where}, and it finished {final} to us.",
+   "[won shape-late] We beat {opponent} {final} {where}, though it took us until the last innings to get in front and stay there.",
+   "[won shape-late] It went to the last innings {where}, and it went our way. We beat {opponent} {final}.",
+   "[won shape-held] We beat {opponent} {final} {where} last night, after making it a good deal harder than it needed to be. At one point we were {bestLead} ahead.",
+   "[won shape-held] A win over {opponent}, {final}, and a nervous one. We led by {bestLead} after the {bestLeadNth} and needed nearly all of them.",
+   "[won shape-seesaw] We beat {opponent} {final} {where} in a match where neither side could hold on to a lead for long. Luckily we had it at the end.",
+   "[won shape-tight] We beat {opponent} {final} {where} last night. There was never much in it, and I would have taken any sort of win by the end.",
+   "[won shape-tight] It was close all the way {where}, but we got there: {final} against {opponent}.",
+   "[won shape-steady] We beat {opponent} {final} {where} last night. It was a good all-round win, and we were never far behind at any point.",
+   "[won shape-steady] A solid win {where} last night, {final} against {opponent}, and plenty of people had a hand in it.",
+   "[won shape-steady] We won {final} against {opponent} {where}. Here is how it went, for those who could not make it.",
+   "[lost shape-heavy] We lost {final} to {opponent} {where} last night. They were a lot better than us, and I would rather say so at the top than build up to it.",
+   "[lost shape-heavy] There is no gentle way to put {final}. {opponent} beat us well {where}, and most of the damage was done by the end of the {overNth}.",
+   "[lost shape-heavy] {opponent} beat us {final} {where}. It was a long evening in the field, so thank you to everyone who kept chasing the ball.",
+   "[lost shape-blown] We lost {final} to {opponent} {where} last night, and it stings, because we were {bestLead} runs up after the {bestLeadNth}.",
+   "[lost shape-blown] We had this one and let it go. {opponent} beat us {final} {where}, having been {bestLead} runs behind after the {bestLeadNth}.",
+   "[lost shape-late] We lost {final} to {opponent} {where}, and it was only settled in the last innings.",
+   "[lost shape-late] That was a hard one to lose. We were still in it going into the last innings {where}, and {opponent} took it {final}.",
+   "[lost shape-short] {opponent} beat us {final} {where} last night. We were {worst} runs down after the {worstNth} and got most of the way back, but not all of it.",
+   "[lost shape-short] We lost {final} to {opponent}, which looked unlikely to be that close when we were {worst} behind. We gave them a fright, at least.",
+   "[lost shape-seesaw] We lost {final} to {opponent} {where}. The lead kept changing hands, and they were the ones holding it when we ran out of innings.",
+   "[lost shape-tight] We lost {final} to {opponent} {where} last night. {by} in it, over a whole match, and I have been going back over where we might have found them.",
+   "[lost shape-tight] Not our night {where}. {opponent} beat us {final}, and there was very little between the two sides.",
+   "[lost shape-steady] We lost {final} to {opponent} {where} last night. They got ahead, and we never found the big innings that would have caught them.",
+   "[lost shape-steady] {opponent} beat us {final} {where}. We had our moments, but they had more of them.",
+   "[drew shape-caught] We drew {final} with {opponent} {where}, and having been {worst} runs down after the {worstNth}, I am more than happy with that.",
+   "[drew shape-pegged] We drew {final} with {opponent} {where} last night. It felt a bit like losing, because we were {bestLead} ahead after the {bestLeadNth}.",
+   "[drew shape-level] We drew {final} with {opponent} {where} last night, and neither side ever got far enough in front to deserve more.",
+   "[drew shape-seesaw] It finished {final} {where}. Both we and {opponent} had the lead, more than once, and nobody kept it.",
+   "[drew] A draw, then: {final} with {opponent} {where}. I have thought about it overnight and it was probably fair."
+  ],
+  "dispatch.half": [
+   "[ours opening blank] We batted first and got nothing for it.",
+   "[ours opening blank] Batting first did us no good at all, and we were out without scoring.",
+   "[ours opening one] We batted first and only managed one run, {mainN}.",
+   "[ours opening few] We batted first and made {r}. The best of it was {mainN}.",
+   "[ours opening few] Batting first, we got {rw} on the board, helped by {mainN}.",
+   "[ours opening big] We batted first and got off to a flying start. {p1}, then {p2}, and we had {r} before they had picked up a bat.",
+   "[ours opening big] Batting first, we made {r}, and {main} in the middle of it.",
+   "[ours firstInnings same stuck] We got nothing back when it was our turn, so it was {stand} after one.",
+   "[ours firstInnings same ahead passed] We went straight past them with {rw} of our own, {mainN} being the pick of it, and that made it {stand}.",
+   "[ours firstInnings same closer] We got {rw} back, thanks to {mainN}, which left us {lead}.",
+   "[ours firstInnings same levels] We matched them straight away. {main}, and it was {stand} after one.",
+   "[ours firstInnings same afterNothing ahead few] Then we made {r} of our own, with {mainN}, to be {lead} after one.",
+   "[ours firstInnings same afterNothing ahead one] Then {main}, and we had the lead after one innings.",
+   "[ours firstInnings same afterNothing ahead big] When we batted, everything came at once. {p1}, {p2}, and by the time they got us out it was {stand}.",
+   "[ours firstInnings same still] We did no better, so it was nil-nil after an innings each.",
+   "[ours new ahead !firstInnings some] We went in front in the {nth}. {main}, and that made it {stand}.",
+   "[ours new ahead !firstInnings some] The {nth} was where we got our noses in front: {r}, {mainN} among them, and we were {lead}.",
+   "[ours new ahead big !firstInnings] Then came the {nth}, and {r}. {p1}, {p2}, and suddenly we were {stand}.",
+   "[ours new ahead one !firstInnings] {main} in the {nth}, and that one run was enough to put us {stand}.",
+   "[ours same ahead some !firstInnings] We took the lead with {r} in reply. {main}, which made it {stand}.",
+   "[ours same ahead !firstInnings] That did not last long, because {main} and we were {stand}.",
+   "[ours same ahead big !firstInnings] Then we had our best spell of the night. {p1}, {p2}, and {r} later we were {stand}.",
+   "[ours levels new] We pulled level in the {nth} when {main}.",
+   "[ours levels same] {main}, and that brought us {stand}.",
+   "[ours closer new few] We got {rw} back in the {nth}, mostly through {mainN}, but we were still {stand}.",
+   "[ours closer new one] In the {nth} {main}, and that was all we got, so it stayed {stand}.",
+   "[ours closer same few] {main} as we got {rw} back, to leave it {stand}.",
+   "[ours closer same one] All we had to show for our turn was {mainN}, so we were still {lead}.",
+   "[ours closer same few far] We scored {rw}, {mainN} included, but with a gap that size it did not feel like many.",
+   "[ours closer big touch] That woke us up. {p1}, {p2}, and with {rw} on the board we were back in it at {stand}.",
+   "[ours closer big !touch] {p1} and {p2} as we made {r}, though we had left ourselves so far back that we were still {lead}.",
+   "[ours closer same few] Back came {rw} of them, with {mainN}, and that left us {lead}.",
+   "[ours closer new few] The {nth} brought us {r} and a bit of hope. {main}, and we were {lead}.",
+   "[ours closer near] {main}, and at {stand} there was very little in it.",
+   "[ours closer new big ourBest touch] The {nth} was our best innings. {p1}, then {p2}, and {r} got us back to {stand}.",
+   "[ours stuck new !firstInnings] We did not score in the {nth}, and it stayed {stand}.",
+   "[ours stuck same !firstInnings] We could not score in reply, and being {lead} was starting to look like a lot.",
+   "[ours stuck same !firstInnings left] We left {left} on base in reply and got nothing, so we were still {lead}.",
+   "[ours stuck new !firstInnings left] We got people on base in the {nth}, but not one of them came home.",
+   "[ours waste new] We did not add anything in the {nth}.",
+   "[ours waste same] We did not add to it when we batted, but we were still {lead}.",
+   "[ours still !firstInnings new] Neither of us could move it on in the {nth}, at least not when we were batting.",
+   "[ours still !firstInnings same] We could not break the tie either.",
+   "[ours pull new few] We added {rw} in the {nth}, {mainN} the best of it, to go {lead}.",
+   "[ours pull new one] {main} in the {nth}, and that nudged us along to {stand}.",
+   "[ours pull new big ourBest] The {nth} was the big one. {p1}, {p2}, and we put on {r} to go {stand}.",
+   "[ours pull new big] In the {nth} we got away from them. {main} as we made {r}, and at {stand} we could relax a little.",
+   "[ours pull same few] We got {rw} of our own when {main}, and it was {stand}.",
+   "[ours pull same few reply] That could have made things awkward, but {main}, and we were {stand} again.",
+   "[ours pull same big nightBest] Our reply was the best batting of the night. {p1}, {p2}, and {r} took us to {stand}.",
+   "[ours pull same big] We kept going when we batted. {p1}, {p2}, and that was {r} more, and we were {lead}.",
+   "[ours pull same few] {r} more came our way, thanks to {mainN}, and we were {lead}.",
+   "[ours pull new few] We were not finished. In the {nth} {main}, and there was a bit more daylight at {stand}.",
+   "[ours pull same one] {main} to make it {stand}.",
+   "[ours pull clear few] {main}, and at {stand} we could afford to enjoy it.",
+   "[ours pull hits batters] We sent {batters} people up to bat and made {r}, with {mainN} doing the most damage. That was {stand}.",
+   "[ours called] We stopped batting early at that point, so that everyone got more of a game.",
+   "[theirs opening blank] They batted first and we got them out for nothing.",
+   "[theirs opening blank] We fielded first and gave them nothing, with {stopN} along the way.",
+   "[theirs opening one] They batted first and we kept them to one.",
+   "[theirs opening few] They batted first and made {r}, {mainN} doing most of the work.",
+   "[theirs opening few] We fielded first, and they got {rw} before we settled down.",
+   "[theirs opening big] They batted first and went off like a train. {main}, and we had {r} to chase before we had touched a bat.",
+   "[theirs opening big] It started badly. They batted first and made {r}, {mainN} among them.",
+   "[theirs firstInnings same blank] They got nothing back, and we were {stand} after one.",
+   "[theirs firstInnings same blank] In the field we were even better: {stop}, and they did not score.",
+   "[theirs firstInnings same ahead passed] They answered with {rw}, {mainN} included, so after one innings we were {lead}.",
+   "[theirs firstInnings same closer] They got {rw} back, but we still finished the first innings {stand}.",
+   "[theirs firstInnings same levels] They got all of it straight back. {main}, and it was {stand} after one.",
+   "[theirs firstInnings same afterNothing ahead] Then they showed us how to do it. {main}, and we were {stand} after one.",
+   "[theirs new ahead !firstInnings] They went ahead in the {nth}, when {main}, and we were {stand}.",
+   "[theirs new ahead !firstInnings big] Then the {nth} got away from us. They made {r}, {mainN} the worst of it, and we were {stand}.",
+   "[theirs same ahead !firstInnings] They came straight back at us with {rw}. {main}, and we were {stand}.",
+   "[theirs same ahead !firstInnings big] We enjoyed that for about five minutes. They made {r}, {mainN} included, and we were {stand}.",
+   "[theirs levels new] They drew level in the {nth}, when {main}.",
+   "[theirs levels same] They drew level again, though, when {main}.",
+   "[theirs closer new] They got {rw} back in the {nth}, but we were still {lead}.",
+   "[theirs closer same] They got {rw} back, but we were still {lead}.",
+   "[theirs closer same few near] They would not go away, though. {main}, and suddenly it was only {stand}.",
+   "[theirs closer big] They had a big one of their own, with {r} and {mainN} in among them, and our lead was down to {by}.",
+   "[theirs closer same one] They only got one back.",
+   "[theirs closer same few] {main} as they made {rw} in reply, but there was still daylight between us at {stand}.",
+   "[theirs closer same few !near] It was not all one way. They took {rw} off us in reply, {mainN} among them.",
+   "[theirs closer same few !near] {rw} came back the other way, which we could live with.",
+   "[theirs closer new few !near] {main} in the {nth}, and they made {r}, but we were still {lead}.",
+   "[theirs closer same one] {main} for their only run, and we were still {lead}.",
+   "[theirs stuck new !firstInnings] We kept them out in the {nth}, helped by {stopN}.",
+   "[theirs stuck new !firstInnings] They got nothing in the {nth}, and we were still {lead}.",
+   "[theirs stuck same !firstInnings] They got nothing back, and {stop} to keep it that way.",
+   "[theirs stuck same !firstInnings] We followed it up in the field and shut them out.",
+   "[theirs stuck same !firstInnings] {stop} and they went back out to field with nothing to show for it.",
+   "[theirs waste !firstInnings] We did at least keep them to nothing after that. {stop}, which helped.",
+   "[theirs waste new !firstInnings] We held them in the {nth}. {stop}, and they did not score.",
+   "[theirs waste !firstInnings] They did not add to it, to be fair to our fielding, but we were still {lead}.",
+   "[theirs still !firstInnings] We kept them out as well, with {stopN}.",
+   "[theirs still !firstInnings] They did no better, and it stayed {stand}.",
+   "[theirs pull new few] They added {rw} more in the {nth}, and that left us {lead}.",
+   "[theirs pull new one] They added one in the {nth}.",
+   "[theirs pull new big theirBest] The {nth} was where it got away from us. {main}, they made {r}, and we were {stand}.",
+   "[theirs pull same few] They got {rw} more, though, and we were {lead}.",
+   "[theirs pull same few reply] They got most of it back almost at once. {main}, and we were {stand}.",
+   "[theirs pull same one] They got one more, to put us {lead}.",
+   "[theirs pull same big] Then {main}, in the middle of {r}, and there was a very long way back from {score}.",
+   "[theirs pull manyDrops] We gave them some help, too. Not everything stuck, they got {r}, and we were {lead}."
+  ],
+  "dispatch.quiet": [
+   "The {nth} was a quiet one, with {both} between the two sides, and we came out of it {lead}.",
+   "Not much happened in the {nth}, and we were still {lead}.",
+   "The {nth} came and went without changing much. We were {stand}.",
+   "[none] Nobody scored in the {nth}."
+  ],
+  "dispatch.detail": [
+   "{batters} of us batted in that innings, and there were {hits} hits in it.",
+   "There were {hits} hits in that innings, one after another.",
+   "{batters} people got a bat before they could get the third out."
+  ],
+  "dispatch.turn": [
+   "[won] They did not get back in front after that.",
+   "[won] From there we stayed ahead.",
+   "[lost] We did not lead again.",
+   "[lost] That was the last time we were in front, or even level."
+  ],
+  "dispatch.end": [
+   "[won end-theyBatted endCatch] {endBy} took the catch that finished it.",
+   "[won end-theyBatted endCatch close] They needed {by} to stay in it, and {endBy} caught the last one.",
+   "[won end-theyBatted endStrikeout] {endBy} ended it with a strikeout.",
+   "[won end-theyBatted !endCatch !endStrikeout endBy] {endBy} fielded the ball for the last out.",
+   "[won end-weDidNotNeedTo] That meant we did not have to bat again.",
+   "[won end-weDidNotNeedTo] With that we had won it, and the last turn to bat was not needed.",
+   "[finisher] {finisher} hit the ball that brought the winning run home, and the match stopped there.",
+   "[finisher] It was {finisher} at the plate when the winning run came in.",
+   "[lost end-weBatted close endLeft] When the last out came we still had {endLeft} on base, so that is how near it was.",
+   "[lost end-weBatted close !endLeft] We needed {by} more to draw level and could not find them.",
+   "[lost end-weBatted !close] We ran out of outs well short.",
+   "[lost end-theyWonIt] They got the winning run in the last play of the match, and there was nothing left for us to do about it.",
+   "[lost end-theyDidNotNeedTo] They did not need to bat again.",
+   "[drew end-weBatted endLeft] We had {endLeft} on base at the end and a chance to win it, but the last out came first.",
+   "[drew end-weBatted !endLeft] We had the last go with the bat and could not find the one run that would have won it.",
+   "[drew end-theyBatted endBy] {endBy} got the last out to keep it level."
+  ],
+  "dispatch.mvp": [
+   "[won] MVP was {mvp}, with {mvpDid}, and I do not think anyone will argue.",
+   "[won] {mvp} was MVP, for {mvpDid}.",
+   "[won] The MVP vote went to {mvp}, who finished with {mvpDid}.",
+   "[lost] MVP was {mvp}, who did as much as anyone could to keep us in it: {mvpDid}.",
+   "[lost] There was still a deserving MVP. {mvp} had {mvpDid}.",
+   "[lost] Our best player by some way was {mvp}, with {mvpDid}, so that is your MVP.",
+   "[drew] MVP was {mvp}, with {mvpDid}.",
+   "[drew] {mvp} had {mvpDid} and was a clear MVP."
+  ],
+  "dispatch.next": [
+   "{next} was not far behind, with {nextDid}.",
+   "Well played {next} too, for {nextDid}.",
+   "{next} also deserves a mention for {nextDid}.",
+   "{hands} took {handCatches} catches as well, which will not show up on the scoreboard but should."
+  ],
+  "dispatch.meaning": [
+   "[friendly won] It was only a friendly, so it counts for nothing, but it is a good way to start the summer.",
+   "[friendly lost] It was a friendly, thankfully, and nobody will be asking about it once the league starts.",
+   "[friendly drew] It was a friendly, so a draw suits everyone.",
+   "[friendly] The league is next, and that one does count.",
+   "[leagueMid won leagueWins manyWins] In the league that is {wins} wins from {leaguePlayed}.",
+   "[leagueMid won leagueWins allWins] That is {leaguePlayed} league matches and {wins} wins, so we are still perfect.",
+   "[leagueMid won firstWin !leagueFirst] It is our first win in the league, and it was needed.",
+   "[leagueMid won leagueFirst] Three points to start the league with, then.",
+   "[leagueMid lost leagueFirst] It is only the first league match, so there are four left to put it right.",
+   "[leagueMid lost noWins !leagueFirst] We are still looking for our first league win, and we need to find it soon.",
+   "[leagueMid lost leagueWins] We have {leagueWins#win#wins} from {leaguePlayed} in the league, so there is plenty still to play for.",
+   "[leagueMid drew] We take one point from it, and it could matter by the end of the league.",
+   "[leagueLast won] That was the last of the league matches, and a good way to finish. The knockouts are next.",
+   "[leagueLast lost] That was the last of the league matches. The knockouts are next, where everybody starts again.",
+   "[leagueLast drew] That was the last of the league matches, so we go into the knockouts off the back of a draw.",
+   "[through] It puts us through to {nextRound} of the {cup}.",
+   "[through] So we are in {nextRound} of the {cup}, and still going.",
+   "[toFinal] That means we are in the {cup} final, at {finalVenue}. Tell everyone you know.",
+   "[toFinal] We are in the {cup} final. I will say it again tomorrow in case it has not sunk in.",
+   "[secondChance] It puts us out of the Cup, but not out of the season. Everyone who lost in this round goes into the {second}, so there is another match to come.",
+   "[out] That is the end of our run in the {cup}, and with it our season. Thank you all for the summer.",
+   "[out] So we go out in {round} of the {cup}. It was a good run, and I would do it all again.",
+   "[champions] It makes us {cup} winners. Whatever happens next summer, we have got that one.",
+   "[champions] We have won the {cup}, and there is a photo with all of us in it to prove it.",
+   "[runnersUp] So we finish as runners-up in the {cup}. It hurts today, but we got to a final, and most teams did not."
+  ],
+  "dispatch.signoff": [
+   "[won] Thank you to everyone who played, and see you at the next one.",
+   "[won] Well played, all of you.",
+   "[won !isFinal] Same again next time, please.",
+   "[lost] Thank you to everyone who turned out. Heads up.",
+   "[lost !isFinal] We will be better for it next time.",
+   "[lost] Well played all the same, and thank you for sticking at it.",
+   "[drew] Thank you, everyone. See you at the next one."
+  ],
+  "dispatch.event": [
+   "[event-duck-or-goose] Play also stopped in the {eventNth} while a large bird stood on second base. It was put to a vote.",
+   "[event-crow-fox] In the {eventNth} everyone stopped to watch a crow chase a fox across the outfield.",
+   "[event-volleyball] We also owe an apology to the volleyball match that one of our balls landed in during the {eventNth}.",
+   "[event-football-drift] For part of the {eventNth} we were sharing the outfield with somebody else's football match.",
+   "[event-generous-umpire] There was some discussion in the {eventNth} about a pitch that most of us had down as a strike.",
+   "[event-wet-turf] The grass was still wet, and by the {eventNth} a couple of people had sat down without meaning to.",
+   "[event-calling-by-committee] One thing to work on: in the {eventNth} six of us were shouting instructions at the same runner. One voice is enough."
+  ],
+  "innings.title": [
+   "{team} v {opponent}, innings by innings",
+   "{opponent}, blow by blow",
+   "{final}: how it happened",
+   "The scorebook, with words: {opponent}"
+  ],
+  "innings.scene": [
+   "We are {where}, the ground is {ground}, and {opponent} are the visitors. Everything below comes straight from the scorebook.",
+   "The setting is {venue}, the ground is {ground}, and we are up against {opponent}.",
+   "{opponent} are waiting for us {where}. Underfoot it is {ground}.",
+   "Another evening, another set of bases to put out. This time we are {where}, and it is {opponent} in the way."
+  ],
+  "innings.name": [
+   "[weTurned] the one that won it",
+   "[theyTurned] the one that cost us",
+   "[weTurned ourBig] everything at once",
+   "[ourBig !weTurned] a good long bat",
+   "[ourBig theirBig] runs for everybody",
+   "[theirBig !theyTurned !ourBig] a long time in the field",
+   "[ourBlank theirBlank] nothing doing",
+   "[ourBlank !theirBlank] nothing for us",
+   "[theirBlank !ourBlank] nothing for them",
+   "[even !ourBlank] even",
+   "[half !weTurned !theyTurned] only half needed",
+   "[!weTurned !theyTurned !ourBig !theirBig !ourBlank !theirBlank !half !even] a bit of both",
+   "[!weTurned !theyTurned !ourBig !theirBig !ourBlank !theirBlank !half !even] back and forth"
+  ],
+  "innings.half": [
+   "[ours opening blank] We bat first and go down without a run.",
+   "[ours opening one] We bat first and get one, through {mainN}.",
+   "[ours opening few] We are in to bat first. {main}, and we close on {rw}.",
+   "[ours opening few] First bat is ours, and it brings {r}. {main} for the biggest share of them.",
+   "[ours opening big] First bat is ours and it is a big one. {p1}, {p2}, and {r} go up.",
+   "[ours opening big] We bat first and rattle up {rw}, with {mainN} along the way.",
+   "[ours ahead same] Our turn, and {main} on the way to {r}. That puts us {stand}.",
+   "[ours ahead same big] We answer with interest: {p1}, then {p2}, and {r} in all. We are {stand}.",
+   "[ours ahead new] {main}, and we have the lead. It is worth {r}, and we are {lead}.",
+   "[ours ahead new big] {p1}. Then {p2}. By the third out we have {r} and we are {lead}.",
+   "[ours ahead new one] {main} for the only run of our turn, but it is enough to go {stand}.",
+   "[ours levels] {main}, and we are {lead}.",
+   "[ours levels some] {r} for us, the last of them through {mainN}, and we are {lead}.",
+   "[ours closer few] We get {rw} of them back when {main}. We are still {lead}.",
+   "[ours closer few same] {r} in reply, with {mainN} the best of it, and the gap is {by}.",
+   "[ours closer one] {main}, and that is our lot. We are {stand}.",
+   "[ours closer big] Now we get going. {p1}, {p2}, and {r} later the gap is only {by}.",
+   "[ours stuck new] We cannot find a run, and we stay {stand}.",
+   "[ours stuck same] Nothing comes of our turn. We are {stand}.",
+   "[ours stuck left] We get {left} on base and leave them there. Still {stand}.",
+   "[ours waste] Our turn comes and goes without a run, though we are still {stand}.",
+   "[ours waste left] We strand {left} on base and add nothing, but we are {lead}.",
+   "[ours still] Nothing for us, and it is {stand}.",
+   "[ours pull few] {main}, we get {rw}, and the lead grows to {by}.",
+   "[ours pull few] {rw} more for us, helped by {mainN}, and it is {stand}.",
+   "[ours pull big] {p1} and {p2}, on the way to {r}. The lead is {by}.",
+   "[ours pull one] {main} to make it {stand}.",
+   "[ours pull big batters] We bat for a long time. {p1}, {p2}, and {r} take us to {stand}.",
+   "[ours pull big batters] {batters} of us get a turn in this one, and {r} come of it. {main}, and we are {lead}.",
+   "[ours pull big] {main}, one of many good things in an innings worth {r}.",
+   "[theirs opening blank] They bat first and get nothing at all.",
+   "[theirs opening blank] They bat first. {stop}, and we have them out without a run.",
+   "[theirs opening one] They bat first and get one.",
+   "[theirs opening few] They bat first and take {rw} off us, mostly through {mainN}.",
+   "[theirs opening big] They bat first and we chase it all over the park. {main}, and there are {rw} on the board.",
+   "[theirs ahead same] They come back hard. {main}, they make {r}, and we are {lead}.",
+   "[theirs ahead new] {main}, they get {rw}, and we are {stand}.",
+   "[theirs levels] {main}, which makes it {stand}.",
+   "[theirs closer few] They get {rw} back when {main}, and our lead is down to {by}.",
+   "[theirs closer few same] {rw} for them in return, so it is {stand}.",
+   "[theirs closer one] They get one back. We are {stand}.",
+   "[theirs closer big] They have a big one too, {r} of it, with {mainN} in the middle. Our lead is {by}.",
+   "[theirs closer few] {main}, they make {rw}, and the gap comes down to {by}.",
+   "[theirs closer few] A little trouble. {main}, and it is {rw} before we stop them.",
+   "[theirs stuck] {stop}, they get nothing, and we are still {stand}.",
+   "[theirs stuck] They go down without scoring, thanks in part to {stopN}.",
+   "[theirs stuck same] Three outs, no runs against us, and {stopN} is the pick of the fielding.",
+   "[theirs waste] {stop}, and they add nothing. We are {stand}.",
+   "[theirs waste] We get them out for no runs, but we are {stand} all the same.",
+   "[theirs still] {stop}, and it stays {stand}.",
+   "[theirs still] They cannot score either.",
+   "[theirs pull few] {rw} more to them, and it is {stand}.",
+   "[theirs pull few] {main}, they take {rw} from it, and we are {stand}.",
+   "[theirs pull one] They squeeze out one more. We are {stand}.",
+   "[theirs pull big] {main}, the runs keep coming, and it is {rw} by the time we get the third out. We are {stand}.",
+   "[theirs pull big manyDrops] We put a few down, they make {r}, and we are {stand}."
+  ],
+  "innings.called": [
+   "[called] We stop there by choice and pick up our gloves."
+  ],
+  "innings.quiet": [
+   "Very little in this one for anybody. Between us we find {both}, and it is {stand}.",
+   "[none] No runs at either end of it. We are {stand}.",
+   "It is over quickly, with {both} in it, and we are {stand}."
+  ],
+  "innings.turn": [
+   "[won] We are in front to stay.",
+   "[lost] That is the last we see of the lead."
+  ],
+  "innings.end": [
+   "[won end-theyBatted endBy endCatch] The last out is a catch by {endBy}.",
+   "[won end-theyBatted endBy !endCatch] {endBy} gets the last out.",
+   "[won end-weDidNotNeedTo] We do not need to bat again.",
+   "[finisher] {finisher} brings in the winning run and everybody stops.",
+   "[lost end-weBatted endLeft] We finish with {endLeft} still on base.",
+   "[lost end-weBatted !endLeft] The last out is ours.",
+   "[lost end-theyWonIt] That is the winning run, and there is no more to play.",
+   "[lost end-theyDidNotNeedTo] They have no need to bat again.",
+   "[drew] Nobody can break the tie, and it ends {final}."
+  ],
+  "innings.mvp": [
+   "{mvp}: {mvpDid}",
+   "{mvp}, for {mvpDid}"
+  ],
+  "innings.theirs": [
+   "{theirMvp}: {theirMvpDid}",
+   "{theirMvp}, for {theirMvpDid}"
+  ],
+  "innings.gloves": [
+   "{safeHands}, for {safeCatches#catch#catches}",
+   "{catcher}, for the catch that got {caught} out in the {catchNth}",
+   "[!catches] Not awarded, as nobody took a catch"
+  ],
+  "innings.longest": [
+   "{longHitter}, {longFeet} feet",
+   "{farBeamerBy}, {beamerFeet} feet"
+  ],
+  "innings.fines": [
+   "{farBeamerBy}, for hitting a ball {beamerFeet} feet and leaving somebody else to fetch it.",
+   "{walker}, for walking {walkerCount#time#times} and calling it exercise.",
+   "{scorer}, for wearing out home plate. {scored#run#runs} in one night.",
+   "{pitcher}, for {strikeouts#strikeout#strikeouts} and not a hint of an apology.",
+   "Whoever said to leave it, on {drops#ball#balls} we could have had.",
+   "{doubleBy}, for getting two people out with one ball in the {doubleNth}, which seems greedy.",
+   "All of us, for the {quietNth}, in which we did not score."
+  ],
+  "innings.close": [
+   "[won] Final score: {final} to us.",
+   "[lost] Final score: {final} to {opponent}.",
+   "[drew] Final score: {final}."
+  ],
+  "innings.event": [
+   "[event-duck-or-goose] We also lose a few minutes to a large bird on second base.",
+   "[event-crow-fox] Play waits while a crow chases a fox across the outfield.",
+   "[event-volleyball] One ball lands in the middle of a volleyball match, and we go over to say sorry.",
+   "[event-football-drift] A football match wanders over our outfield, and for a while there are two games on the same grass.",
+   "[event-generous-umpire] There is a short discussion with the umpire about what counts as a strike.",
+   "[event-wet-turf] The grass is still wet, and a couple of people find that out the hard way.",
+   "[event-calling-by-committee] One of our runners gets six different sets of instructions at once."
+  ],
+  "innings.before": [
+   "[event-tube-strike] The Tube is on strike, so some of us come by bus, and slowly.",
+   "[event-big-match] Half of London is looking for a screen to watch the big match on. We are not.",
+   "[event-extreme-heat] It is far too hot, and the shade goes quickly.",
+   "[event-rain-video] Somebody has sent the team chat a video of heavy rain, without a word of explanation.",
+   "[event-oppo-short] They have seven players, which takes some nerve.",
+   "[event-oppo-kit-late] Their kit bag is on a train heading the other way.",
+   "[event-captain-gig] Their captain has a gig later on, with an actual band."
+  ],
+  "review.title": [
+   "Performance review: {opponent}",
+   "End of match review, {final}",
+   "{team}: match review and objectives"
+  ],
+  "review.summary": [
+   "[won] The team won {final} against {opponent}. After one innings we were {openStand}.",
+   "[lost] The team lost {final} to {opponent}. After one innings we were {openStand}.",
+   "[drew] The team drew {final} with {opponent}. After one innings we were {openStand}."
+  ],
+  "review.how": [
+   "[turned turnOurs won decided !shape-late] The match turned in our favour in the {turnNth}, when {decided}, and we went from {turnFrom} to {turnTo}.",
+   "[turned turnOurs won decided shape-late] It was settled in the {turnNth}, the last innings available, when {decided}.",
+   "[won !turned decided] The {turnNth} innings did most of the work, with {turnRuns}, and we finished it {turnTo}.",
+   "[turned turnTheirs lost decided] The match turned against us in the {turnNth}, when {decided}, and we went from {turnFrom} to {turnTo}.",
+   "[lost !turned decided] The {turnNth} innings did the damage. {opponent} made {turnRuns} and we ended it {turnTo}.",
+   "[drew turned decided] The scores were levelled for the last time in the {turnNth}, when {decided}.",
+   "[drew !turned] Neither side could stay in front."
+  ],
+  "review.outcome": [
+   "[won shape-comeback] This is recorded as a recovery, from {worst} runs behind.",
+   "[won close] The margin was {by}, which is within tolerance but only just.",
+   "[won !close !shape-comeback] The margin was {by}.",
+   "[lost shape-blown] It should be noted that we had been {bestLead} runs ahead.",
+   "[lost close] The margin was {by}. A single good innings would have covered it.",
+   "[lost !close !shape-blown] The margin was {by}, and it was a fair reflection of the night.",
+   "[drew] Both sides keep a share of the credit."
+  ],
+  "review.well.1": [
+   "Batting in the {bestNth}: {bestRuns} runs in one innings.",
+   "[!bestRuns hits] {hits#hit#hits} across the match, although never many in the same innings.",
+   "{next}: {nextDid}."
+  ],
+  "review.well.2": [
+   "Power: {farBeamerBy}, with a beamer of {beamerFeet} feet.",
+   "Timing: a {timelyHit} from {timelyBy} in the {timelyNth} that scored {timelyRuns}.",
+   "Reach: {longHitter}, who hit one {longFeet} feet."
+  ],
+  "review.well.3": [
+   "Catching: {catches#catch#catches} taken, the longest by {catcher} in the {catchNth}.",
+   "Fielding: {doubles#double play#double plays}, started by {doubleBy} in the {doubleNth}.",
+   "Pitching: {strikeouts#strikeout#strikeouts} for {pitcher}."
+  ],
+  "review.called": [
+   "Fair play: we closed our {calledNth} innings early so that both sides got a game."
+  ],
+  "review.better.1": [
+   "The {theirBestNth}, in which {opponent} made {theirBestRuns} runs.",
+   "[!theirBestRuns] Very little in the field. They never made more than three in an innings."
+  ],
+  "review.better.2": [
+   "The {quietNth}, in which we did not score.",
+   "{drops#dropped ball#dropped balls} in the field.",
+   "[!quietNth !drops] No dropped balls and no blank innings, so this box is staying empty."
+  ],
+  "review.items": [
+   "[drops] Two hands on every catch, including the easy ones.",
+   "[quietNth] Start each innings with somebody on base. The {quietNth} never got going.",
+   "[theirBeamers] Stand deeper for the big hitters, starting with {theirBeamerBy}.",
+   "[walks] Keep leaving the bad pitches. It was worth {walks#walk#walks}.",
+   "[!walks] Leave more of the bad pitches. We did not get a single walk.",
+   "[theirBestNth] Get the first out sooner. Their {theirBestNth} went on and on.",
+   "[bestNth] Find out what we did differently in the {bestNth} and do it from the start.",
+   "[!beamerCount] Hit one over everybody. Nobody managed it this time.",
+   "[event-calling-by-committee] Agree on one person to shout instructions to runners."
+  ],
+  "review.goal.win": [
+   "[won] Met",
+   "[lost] Not met",
+   "[drew] Partly met"
+  ],
+  "review.goal.beamer": [
+   "[beamerCount] Met: {beamers}",
+   "[!beamerCount] Not met"
+  ],
+  "review.goal.double": [
+   "[doubles] Met, by {doubleBy}",
+   "[!doubles] Not met"
+  ],
+  "review.goal.shut": [
+   "[shutouts] Met, in the {shutNth}",
+   "[!shutouts] Not met"
+  ],
+  "review.goal.catch": [
+   "[catches] Met: {catches}",
+   "[!catches] Not met"
+  ],
+  "review.recognition": [
+   "{mvp} is recommended for MVP, on the strength of {mvpDid}.",
+   "The panel has no hesitation in naming {mvp} MVP, for {mvpDid}."
+  ],
+  "review.rating": [
+   "[won landslide] Exceeds expectations.",
+   "[won !landslide !close] Meets expectations in full.",
+   "[won close] Meets expectations, with {by} to spare.",
+   "[lost close] Meets most expectations. {by} short of the rest.",
+   "[lost !close] Below expectations on the night.",
+   "[drew] Meets expectations exactly."
+  ],
+  "review.next": [
+   "[friendly] No points were at stake. The next review will count.",
+   "[leagueMid] Next review: after the next league match.",
+   "[leagueLast] This closes the league section. Knockout matches will be reviewed one at a time, as there may only be one.",
+   "[through] The team has been put forward to {nextRound} of the {cup}.",
+   "[toFinal] The team has been put forward to the {cup} final, at {finalVenue}.",
+   "[secondChance] The team leaves the Cup and is transferred to the {second}.",
+   "[out] The team's run in the {cup} ends here.",
+   "[champions] The {cup} has been awarded to the team, and somebody needs to find a shelf for it.",
+   "[runnersUp] The team finishes as {cup} runners-up."
+  ],
+  "email.title": [
+   "Subject: {opponent} (long)",
+   "Subject: Last night {where}",
+   "[won] Subject: How we beat {opponent}",
+   "[lost] Subject: What happened against {opponent}",
+   "[drew] Subject: {final}, and how it got there"
+  ],
+  "email.open": [
+   "[won] Dear all,\nThe short version is that we beat {opponent} {final}. If that is all you need, stop here and have a nice day. The long version is better, though, and I have started so I am going to finish.",
+   "[won] Dear all,\nWe won. It was {final} against {opponent} {where}, and since a scoreline tells you nothing about how it felt, I am going to use the rest of this email to explain.",
+   "[lost] Dear all,\nWe lost to {opponent}, {final}. I could leave it there, but some good things happened {where} on the way to that score, and it would be a shame if nobody wrote them down.",
+   "[lost] Dear all,\nBefore anyone opens this with their hopes up, we lost {final} to {opponent}. If you are still reading, thank you. This is how it went.",
+   "[drew] Dear all,\nIt finished {final} against {opponent}, so nobody won, and I have had to think quite hard about where to begin."
+  ],
+  "email.start": [
+   "The ground at {venue} was {ground}, for anybody keeping a record of these things, and after one innings we were {openStand}, which told us very little about what was coming.",
+   "We got going on ground that was {ground}, and by the time both sides had batted once we were {openStand}.",
+   "I will not go through the first innings ball by ball. It ended with us {openStand}, and that is all you need to carry with you into the next part."
+  ],
+  "email.before": [
+   "[event-tube-strike] I should say that there was no Tube, so a few of us had seen a good deal of London by bus before we saw any softball.",
+   "[event-big-match] There was a big football match on the telly at the same time, and I am told it was good. I am sure ours was longer.",
+   "[event-extreme-heat] It was very hot. If you were at a desk with a fan you were in the right place, but you missed a match.",
+   "[event-rain-video] You may have seen the video of heavy rain that appeared in the team chat with no words attached. I can confirm that the match went ahead.",
+   "[event-oppo-short] {opponent} arrived with seven players, and I want to give them credit for coming at all, because I have stayed at home for less.",
+   "[event-oppo-kit-late] Poor {opponent} had put their kit bag on a train and then not got on it themselves. I have done the same with an umbrella.",
+   "[event-captain-gig] It turned out that the captain of {opponent} had a gig that night, as in a real one, with a stage."
+  ],
+  "email.event": [
+   "[event-duck-or-goose] I nearly left out the bird. In the {eventNth} a very large one landed on second base and would not move, and we stopped the match to vote on what it was.",
+   "[event-crow-fox] I nearly left out the crow. In the {eventNth} it chased a fox right across the outfield while two softball teams stood and watched.",
+   "[event-volleyball] I also need to own up, on behalf of us all, to the ball that landed in somebody's volleyball match in the {eventNth}.",
+   "[event-football-drift] You would not think two matches could fit on one outfield, but in the {eventNth} we shared ours with some footballers who had drifted over without noticing.",
+   "[event-generous-umpire] There was a pitch in the {eventNth} that looked like a strike from where I was, and from where everybody else was, but not from where the umpire was.",
+   "[event-wet-turf] The grass never dried, and in the {eventNth} I watched two people sit down on it who had not planned to.",
+   "[event-calling-by-committee] In the {eventNth} six of us shouted six different things at one runner, and I would like to apologise to whoever it was."
+  ],
+  "email.moment": [
+   "[turned turnOurs dHit dIn dHits !settledLate] So, the {turnNth}. We were {turnFrom}. There were {dOuts}, we had {dIn} on base, and {dBy} was batting. What came next was a {dHit} of {dFeet} feet, and when everyone had stopped running we were {dStand}.",
+   "[turned turnOurs dHits dIn settledLate] Which takes us to the {turnNth} and last innings. We were {turnFrom}. There were {dOuts}, {dIn} on base, and {dBy} at the plate, and I would like you to picture all of that before I tell you that it was a {dHit}, that everybody on base came home, and that it put us {dStand}.",
+   "[!turned turnOurs dHits dIn] The part to tell you about is the {turnNth}. We were {turnFrom} when it started. Then, with {dOuts} and {dIn} on base, {dBy} hit a {dHit} of {dFeet} feet, and it kept going from there. We made {turnRuns} in that innings alone.",
+   "[turnOurs decided !dIn] The innings that mattered was the {turnNth}. We went into it {turnFrom}, and then, with {dOuts}, {decided}, and we came out of it {turnTo}.",
+   "[turnOurs decided !dHits] It was the {turnNth} that did it, and I cannot claim it was pretty. We were {turnFrom} when {decided}, and once that had happened a few more things went our way. By the end of it we were {turnTo}.",
+   "[turnTheirs decided lost] I have been putting off the {turnNth}. We were {turnFrom} at the start of it. Then {decided}, and they went on to make {turnRuns}, and by the time we came in from the field we were {turnTo}.",
+   "[turnTheirs decided lost turned] The trouble came in the {turnNth}. We were {turnFrom} up to then, and I thought we had the measure of them. But {decided}, they made {turnRuns} in all, and we were {turnTo} by the end of it.",
+   "[turnTheirs decided drew] It was the {turnNth} that spoiled it, or made it, depending on who you support. We were {turnFrom} until {decided}, and that put us {turnTo}."
+  ],
+  "email.finish": [
+   "[won shape-landslide] After that it was only a question of how many, and the answer was {ourScore}.",
+   "[won lastStand !settledLate !shape-landslide] We went into the last innings {lastStand}, and I would love to say I was calm about it. It finished {final}.",
+   "[won settledLate] And that was enough. {final}, with nothing left to play.",
+   "[lost shape-heavy] It never really came back to us after that, and {final} was the end of it.",
+   "[lost lastStand !shape-heavy !settledLate] We were {lastStand} going into the last innings, so there was still a way back, but we did not find it. {final}.",
+   "[lost settledLate] There was no time left to do anything about it, and it finished {final}.",
+   "[drew lastStand] With one innings to go we were {lastStand}, and when that was done it was {final}, and nobody was quite sure whether to shake hands or ask for another."
+  ],
+  "email.mvp": [
+   "MVP was {mvp}, with {mvpDid}. If I had tried to write all of it into the story above you would still be reading.",
+   "I have not said nearly enough about {mvp}, who had {mvpDid} and was MVP.",
+   "{mvp} was MVP, for {mvpDid}, and I would have been cross with anyone who voted otherwise."
+  ],
+  "email.next": [
+   "{next} had a very good night too, with {nextDid}.",
+   "And {next}, for {nextDid}, was the other person we could not have done without."
+  ],
+  "email.aside": [
+   "One last thing, which I worked out on the way home. {longHitter} hit a ball {longFeet} feet, and a London bus is about 37 feet long. So that is {buses} of them, nose to tail, and somebody had to go and get it.",
+   "One last thing. It is {lap} feet round the bases, so between us we ran {trip} just to score our {ourScore} runs. I am going to stop feeling guilty about not going for a run at the weekend.",
+   "One last thing. We took {catches#catch#catches}, and I still hold my breath every time one goes up, especially if it is an easy one."
+  ],
+  "email.meaning": [
+   "[friendly] None of it counts, because it was a friendly, but the league starts next and all of that will.",
+   "[leagueMid won] It is three more points in the league, and we will need them.",
+   "[leagueMid lost] No points this time, then, but there is more league to come.",
+   "[leagueMid drew] It is a point each, and in a league this short a point is worth having.",
+   "[leagueLast] So the league part of the summer is finished, and from here on every match could be the last one.",
+   "[through] The good news, in case it got lost in there, is that we are through to {nextRound} of the {cup}.",
+   "[toFinal] In case it got lost in there: we are in the {cup} final. It is at {finalVenue}. Please move whatever you have to move.",
+   "[secondChance] We are out of the Cup, but the season carries on. Everybody who lost at this stage goes into the {second}, and we are one of them.",
+   "[out] And that is our summer done, because it was a knockout and we have been knocked out. I have loved it, if that has not been obvious.",
+   "[champions] So we have won the {cup}. I have typed that sentence and looked at it for some time.",
+   "[runnersUp] We finish as runners-up in the {cup}, which I know is not what anyone wanted, but think how many teams would swap."
+  ],
+  "email.signoff": [
+   "Yours, with a very full scorebook,\n{member}",
+   "Thank you for reading to the end.\n{member}",
+   "Until the next one,\n{member}",
+   "[lost] Chins up, everyone.\n{member}",
+   "[won] With love and sore legs,\n{member}"
+  ],
+  "magazine.title": [
+   "HEY, BATTER",
+   "BASES!",
+   "DIAMOND LIFE",
+   "SLIDE"
+  ],
+  "magazine.strap": [
+   "[mvp] COVER STAR: the night {mvp} had",
+   "COVER STAR: {mvp}, by the numbers",
+   "THE {turnNth} INNINGS: what really happened",
+   "[farBeamerBy] {farBeamerBy} AND THE {beamerFeet}-FOOT BEAMER: the full story"
+  ],
+  "magazine.story": [
+   "[won shape-comeback] We gasped! {opponent} were {worst} runs clear after the {worstNth} innings and must have thought it was in the bag. It was not in the bag.",
+   "[won shape-landslide] It was over almost before our reporter had found a pen. {team} were {openStand} after a single innings, and it only got worse for {opponent}.",
+   "[won !shape-comeback !shape-landslide] It was an evening of drama {where}. After one innings {team} were {openStand}, and nobody watching would have put money on how it would end.",
+   "[lost shape-blown] It was all going so well! {team} were {bestLead} runs up after the {bestLeadNth} innings, and then {opponent} remembered they had come to play.",
+   "[lost shape-heavy] Look away now if you are of a nervous disposition. {opponent} were on it from the start {where}, and {team} never got close.",
+   "[lost !shape-blown !shape-heavy] There were long faces {where} after {opponent} came out on top. {team} were {openStand} after an innings each, with everything still to play for.",
+   "[drew] Will they, won't they? They did not. {team} and {opponent} spent a whole evening together {where} and could not be separated."
+  ],
+  "magazine.turn": [
+   "[won turned turnOurs decided] Then came the {turnNth}. {decided}, {team} were in front, and this time they stayed there.",
+   "[won !turned decided] The {turnNth} innings is the one everybody will be talking about. {decided}, {turnRuns} went on the board, and that was more or less that.",
+   "[lost turned decided] The {turnNth} innings was where it soured. {decided}, and just like that {opponent} had the lead and were not giving it back.",
+   "[lost !turned decided] The {turnNth} innings was the cruellest. {decided}, {turnRuns} went against us, and there was no way back from there.",
+   "[drew turned decided] They were level for the last time in the {turnNth}, when {decided}.",
+   "[drew !turned] First one was in front, then the other, then neither."
+  ],
+  "magazine.finish": [
+   "[won] It ended {final}, and there was only one side dancing.",
+   "[won] Final score {final}, and that smile on the team photo is real.",
+   "[lost] It ended {final}, and we understand the two will see each other again.",
+   "[lost] Final score {final}. {team} are said to be taking it one day at a time.",
+   "[drew] It ended {final}, and both parties have asked for privacy."
+  ],
+  "magazine.star": [
+   "Everyone wants to know about {mvp}, and we have the facts: {mvpDid}, all in one night. {theirMvp} of {opponent} pushed hard for the title with {theirMvpDid}, but there can only be one cover.",
+   "Who had the night of their life? The scorebook says {mvp}, with {mvpDid}. We checked it twice, because our lawyers like us to.",
+   "It had to be {mvp}. You do not get {mvpDid} in one evening without ending up on the front of a magazine."
+  ],
+  "magazine.hot.1": [
+   "{farBeamerBy}, for a beamer that travelled {beamerFeet} feet without asking for directions",
+   "{timelyBy}, for a {timelyHit} in the {timelyNth} with people on base",
+   "{longHitter}, whose best hit went {longFeet} feet"
+  ],
+  "magazine.hot.2": [
+   "{doubleBy}, two outs with one ball in the {doubleNth}",
+   "{catcher}, last seen under a ball from {caught} in the {catchNth}",
+   "{pitcher}, with {strikeouts#strikeout#strikeouts}"
+  ],
+  "magazine.hot.3": [
+   "[bestNth] The {bestNth} innings, worth {bestRuns} runs",
+   "{next}, for {nextDid}",
+   "{walker}, who walked {walkerCount#time#times} and never broke into a run"
+  ],
+  "magazine.not.1": [
+   "The {quietNth} innings, when nobody came home",
+   "The {theirBestNth} innings, and we would rather not discuss it",
+   "[!quietNth !theirBestNth] Going home early. Nobody did"
+  ],
+  "magazine.not.2": [
+   "Letting go of the ball: {drops#time#times} and counting",
+   "{theirBeamerBy} of {opponent}, for hitting it over our heads",
+   "[!drops !theirBeamers] Butterfingers. We did not see any"
+  ],
+  "magazine.next": [
+   "[friendly] NEXT ISSUE: it gets serious. The league starts",
+   "[leagueMid] NEXT ISSUE: another league night, another set of secrets",
+   "[leagueLast] NEXT ISSUE: the knockouts. Who will be left?",
+   "[through] NEXT ISSUE: {nextRound}. What will they wear?",
+   "[toFinal] NEXT ISSUE: OUR FINAL SPECIAL, live from {finalVenue}",
+   "[secondChance] NEXT ISSUE: second chances. Can they love again?",
+   "[out] NEXT ISSUE: where are they now? The summer in pictures",
+   "[champions] NEXT ISSUE: at home with the {cup}",
+   "[runnersUp] NEXT ISSUE: so near! Our silver medal special",
+   "[oneOff] NEXT ISSUE: will there be a rematch?"
+  ],
+  "adventure.title": [
+   "You are the batter",
+   "You were there",
+   "Choose your own innings"
+  ],
+  "adventure.intro": [
+   "You are {where}, and the ground is {ground}. {opponent} are warming up across the way. In a few minutes somebody is going to need you. The only question is who you are.",
+   "It is evening at {venue}. The bases are out, {opponent} are here, and there is a kit bag at your feet with a name on it. You turn it over to see whose it is."
+  ],
+  "adventure.end": [
+   "[won] It finished {final}, and you won. You can close the book now.",
+   "[won] The rest you know, because it is in the scorebook. You won {final}.",
+   "[lost] It finished {final} to them. That part you cannot change, whichever page you turn to.",
+   "[lost] You lost, {final}. But that was yours, and it happened.",
+   "[drew] It finished {final}, and there is no page where either side won."
+  ],
+  "comic.title": [
+   "{team} v {opponent}: the comic",
+   "Four pictures from {venue}",
+   "{final} in four pictures"
+  ],
+  "comic.fill": [
+   "{venue}. {opponent} are ready for us.",
+   "After one innings we are {openStand}.",
+   "In the {turnNth}, {turnRuns} change everything."
+  ],
+  "comic.last": [
+   "[won] {final} to us. Everybody in for the photo!",
+   "[won] We win it, {final}.",
+   "[lost] {final} to them. Photo first, then home.",
+   "[lost] We lose it, {final}. Chins up for the camera.",
+   "[drew] {final}. Nobody wins, but everybody is in the photo."
+  ],
+  "song.title": [
+   "The ballad of {venue}",
+   "The long way round",
+   "The {turnNth} innings"
+  ],
+  "song.open": [
+   "Oh, we walked to {venue} with the bats and the bag,\nAnd {opponent} were waiting, and in no mood to lag.",
+   "There's a corner of {venue} where the good people go,\nAnd {opponent} came down there to put on a show.",
+   "Come and sit yourselves down and I'll sing you a song\nOf {opponent} at {venue}, and it won't take me long."
+  ],
+  "song.start": [
+   "We were {openStand} with one innings done,\nAnd a long way to go, and a match to be won.",
+   "We were {openStand} when we'd each had a bat,\nBut nobody yet was relying on that."
+  ],
+  "song.turn": [
+   "[turnOurs dBeamer] Then {dBy} in the {turnNth} took a swing at the thing,\nAnd it went {dFeet} feet, like a bird on the wing.\nThey went back and went back till they'd nowhere to go,\nAnd {turnRuns} came home with the dust in a glow.",
+   "[turnOurs dHits !dBeamer] It was {dBy} in the {turnNth} with a swing clean and true,\nAnd the ball found the gap, and the runners came through.\nThere were feet on the bases and hands in the air,\nAnd {turnRuns} on the board that had not been there.",
+   "[turnOurs !dHits] In the {turnNth} we got lucky, I'll say it out loud,\nWhen the ball went to ground and got lost in the crowd.\nBut you run when you can, and you don't stop to stare,\nAnd {turnRuns} came home that had not been there.",
+   "[turnTheirs] In the {turnNth} they had us, they hit and they ran,\nAnd we chased it and chased it, as only we can.\nThere were {turnRuns} to them when we got the last out,\nAnd that was the innings the song is about."
+  ],
+  "song.catch": [
+   "And remember the catch, for it's worth a verse too:\n{caught} hit it up and it hung in the blue,\nAnd {catcher} stood under and never let go,\nIn the {catchNth}, at {venue}, for all those below.",
+   "[!catches] There were none in the air that we managed to hold,\nBut we ran after all of them, so I am told.",
+   "[doubles] There was {doubleBy} in the {doubleNth}, who picked up the ball,\nAnd got two of them out with it, runners and all."
+  ],
+  "song.chorus": [
+   "[won] So it's home, bring them home, bring them all the way round,\nWith the dust on our trousers and our feet on the ground.\nIt was {final} to us when the last ball was thrown,\nAnd we'll sing it again on the way to our own.",
+   "[lost] So it's home, bring them home, bring them all the way round,\nWith the dust on our trousers and our feet on the ground.\nIt was {final} to them when the last ball was thrown,\nBut it's better to lose it than not to have known.",
+   "[drew] So it's home, bring them home, bring them all the way round,\nWith the dust on our trousers and our feet on the ground.\nIt was {final} on the board when the last ball was thrown,\nSo we'll share it between us and each take one home."
+  ],
+  "song.last": [
+   "Now here's to {mvp}, who was best of us all,\nWho was there when it mattered and there on the ball.",
+   "So a cheer for {mvp}, let us hear it once more,\nFor the one who did most when we added the score."
+  ],
+  "caption.hit": [
+   "[beamer] {who}, on the way to a beamer in the {nth}.",
+   "[beamer] {who} hits it {feet} feet in the {nth}.",
+   "[ordinary] {who}, {nth} innings.",
+   "[ordinary] {who} brings in {brought#run#runs} in the {nth}."
+  ],
+  "caption.catch": [
+   "{who} takes the catch in the {nth}, off {other}.",
+   "{who}, under one from {other} in the {nth}."
+  ],
+  "caption.double": [
+   "{who} starts the double play in the {nth}."
+  ],
+  "caption.strikeout": [
+   "{who} pitching in the {nth}."
+  ],
+  "caption.team": [
+   "Everyone, after the match at {venue}.",
+   "The team photo, with {mvp} as MVP."
+  ],
+  "caption.cup": [
+   "{mvp} with the {cup}, and all of us behind.",
+   "The {cup}, up in the air at {venue}."
+  ],
+  "dispatch.before": [
+   "[event-tube-strike] Thank you as well to everyone who got there without the Tube, which was on strike.",
+   "[event-big-match] There was a big match on the telly at the same time, so thank you to everyone who picked ours.",
+   "[event-extreme-heat] It was far too hot, and I was grateful to everyone who still ran for things.",
+   "[event-rain-video] It stayed fit to play, whatever that video of the rain in the team chat was trying to tell us.",
+   "[event-oppo-short] {opponent} turned up with seven players, and it was good of them to turn up at all.",
+   "[event-oppo-kit-late] {opponent} had their whole kit bag go off on a train without them, and still turned out to play.",
+   "[event-captain-gig] We found out beforehand that the captain of {opponent} is in a band, with a gig the same night."
+  ]
+ },
+ "goals": [
+  [
+   "Win the match",
+   "review.goal.win"
+  ],
+  [
+   "Hit a beamer",
+   "review.goal.beamer"
+  ],
+  [
+   "Turn a double play",
+   "review.goal.double"
+  ],
+  [
+   "Keep them scoreless for an innings",
+   "review.goal.shut"
+  ],
+  [
+   "Catch something",
+   "review.goal.catch"
+  ]
+ ],
+ "formats": {
+  "dispatch": [
+   {
+    "run": [
+     "dispatch.lead",
+     "dispatch.before"
     ]
-  },
-  "wonLine": { "won": "You won.", "lost": "You lost, and it was still a good evening.", "drew": "Nobody won. Nobody minded." },
-  "goals": [["Win the match", "review.goal.win"], ["Hit a beamer", "review.goal.beamer"], ["Turn a double play", "review.goal.double"], ["Keep them scoreless for an innings", "review.goal.shut"], ["Catch something", "review.goal.catch"]],
-  "formats": {
-    "dispatch": [
-      { "say": "dispatch.admin" }, { "say": "dispatch.result" }, { "say": "dispatch.big" }, { "say": "dispatch.bat", "take": 2 },
-      { "say": "dispatch.called" }, { "say": "dispatch.event", "take": 2 }, { "say": "dispatch.catch" }, { "say": "dispatch.field", "take": 2 }, { "say": "dispatch.mvp" }, { "say": "dispatch.signoff" }
-    ],
-    "innings": [
-      { "heading": "Before the match", "say": "innings.scene" }, { "innings": ["innings.events", "innings.more", "innings.field", "innings.called"] },
-      { "heading": "Beamers", "say": "innings.beamers" },
-      { "heading": "Awards", "rows": [["Our MVP", "innings.mvp"], ["Their MVP", "innings.theirs"], ["Golden glove", "innings.gloves"]] },
-      { "heading": "Also present", "list": "innings.event", "take": 2 },
-      { "heading": "Injury report", "list": "innings.injuries", "take": 2 }, { "heading": "Fines committee", "list": "innings.fines", "take": 3 }, { "say": "innings.close" }
-    ],
-    "review": [
-      { "say": "review.intro" },
-      { "heading": "What went well?", "list": ["review.well.1", "review.well.2", "review.well.3", "review.well.4", "review.called"] },
-      { "heading": "What could have gone better?", "list": ["review.better.1", "review.better.2"] },
-      { "heading": "Development items", "list": "review.items", "take": 3 },
-      { "heading": "Objectives", "rows": "goals" },
-      { "heading": "Recognition", "say": "review.summary" }, { "heading": "Overall rating", "say": "review.rating" }
-    ],
-    "epic-email": [
-      { "say": "email.open" }, { "say": "email.weather" }, { "say": "email.score" }, { "say": "email.incident" }, { "say": "email.incident2", "take": 2 },
-      { "say": "email.called" }, { "say": "email.event" }, { "say": "email.mvp" }, { "say": "email.reason" }, { "say": "email.signoff" }
-    ],
-    "magazine": [
-      { "say": "magazine.strap", "as": "strap" },
-      { "heading": "Cover star: {mvp}", "interview": [["magazine.q1", "magazine.a1"], ["magazine.q2", "magazine.a2"], ["magazine.q3", "magazine.a3"]] }, { "say": "magazine.note", "as": "small" },
-      { "heading": "{team} v {opponent}", "say": "magazine.story" }, { "say": "magazine.spot", "take": 3 },
-      { "heading": "{columnist}'s advice", "letter": ["magazine.letter", "magazine.reply"] },
-      { "heading": "Your stars", "list": "magazine.stars", "take": 4 }, { "say": "magazine.next", "as": "strap" }
-    ],
-    "adventure": [{ "adventure": true }],
-    "comic": [{ "panels": 4 }],
-    "song": [
-      { "verse": ["song.open", "song.open2"] }, { "heading": "Chorus", "say": "song.chorus", "as": "verse" },
-      { "say": "song.event", "take": 2, "as": "verse" }, { "heading": "Chorus", "again": "song.chorus" }, { "say": "song.event", "as": "verse" }
+   },
+   {
+    "tell": "dispatch"
+   },
+   {
+    "run": [
+     "dispatch.mvp",
+     "dispatch.next"
     ]
+   },
+   {
+    "run": [
+     "dispatch.meaning",
+     "dispatch.signoff"
+    ]
+   }
+  ],
+  "innings": [
+   {
+    "run": [
+     "innings.scene",
+     "innings.before"
+    ]
+   },
+   {
+    "tell": "innings",
+    "headed": true
+   },
+   {
+    "heading": "Awards",
+    "rows": [
+     [
+      "Our MVP",
+      "innings.mvp"
+     ],
+     [
+      "Their MVP",
+      "innings.theirs"
+     ],
+     [
+      "Golden glove",
+      "innings.gloves"
+     ],
+     [
+      "Longest hit",
+      "innings.longest"
+     ]
+    ]
+   },
+   {
+    "heading": "Fines",
+    "list": "innings.fines",
+    "take": 2
+   },
+   {
+    "say": "innings.close",
+    "as": "strap"
+   }
+  ],
+  "review": [
+   {
+    "heading": "Summary",
+    "run": [
+     "review.summary",
+     "review.how",
+     "review.outcome"
+    ]
+   },
+   {
+    "heading": "What went well",
+    "list": [
+     "review.well.1",
+     "review.well.2",
+     "review.well.3",
+     "review.called"
+    ]
+   },
+   {
+    "heading": "What could have gone better",
+    "list": [
+     "review.better.1",
+     "review.better.2"
+    ]
+   },
+   {
+    "heading": "Objectives",
+    "rows": "goals"
+   },
+   {
+    "heading": "To work on",
+    "list": "review.items",
+    "take": 2
+   },
+   {
+    "heading": "Recognition and rating",
+    "run": [
+     "review.recognition",
+     "review.rating"
+    ]
+   },
+   {
+    "heading": "Next steps",
+    "say": "review.next"
+   }
+  ],
+  "epic-email": [
+   {
+    "say": "email.open"
+   },
+   {
+    "run": [
+     "email.before",
+     "email.start"
+    ]
+   },
+   {
+    "say": "email.moment"
+   },
+   {
+    "run": [
+     "email.event",
+     "email.finish"
+    ]
+   },
+   {
+    "run": [
+     "email.mvp",
+     "email.next"
+    ]
+   },
+   {
+    "say": "email.aside"
+   },
+   {
+    "run": [
+     "email.meaning"
+    ]
+   },
+   {
+    "say": "email.signoff"
+   }
+  ],
+  "magazine": [
+   {
+    "say": "magazine.strap",
+    "as": "strap"
+   },
+   {
+    "heading": "The match everyone is talking about",
+    "say": "magazine.story"
+   },
+   {
+    "run": [
+     "magazine.turn",
+     "magazine.finish"
+    ]
+   },
+   {
+    "heading": "Cover star: {mvp}",
+    "say": "magazine.star"
+   },
+   {
+    "heading": "Hot",
+    "list": [
+     "magazine.hot.1",
+     "magazine.hot.2",
+     "magazine.hot.3"
+    ]
+   },
+   {
+    "heading": "Not",
+    "list": [
+     "magazine.not.1",
+     "magazine.not.2"
+    ]
+   },
+   {
+    "say": "magazine.next",
+    "as": "strap"
+   }
+  ],
+  "adventure": [
+   {
+    "adventure": true
+   }
+  ],
+  "comic": [
+   {
+    "panels": 4
+   }
+  ],
+  "song": [
+   {
+    "verse": [
+     "song.open",
+     "song.start"
+    ]
+   },
+   {
+    "say": "song.turn",
+    "as": "verse"
+   },
+   {
+    "heading": "Chorus",
+    "say": "song.chorus",
+    "as": "verse"
+   },
+   {
+    "say": "song.catch",
+    "as": "verse"
+   },
+   {
+    "say": "song.last",
+    "as": "verse"
+   },
+   {
+    "heading": "Chorus",
+    "again": "song.chorus"
+   }
+  ]
+ },
+ "moments": {
+  "slam": {
+   "scene": "It is the {nth} innings and you are {from}. All three bases are full, and you are the one holding the bat.",
+   "choices": [
+    [
+     "Swing",
+     "You hit it {feet} feet. All four of you come home, and by the end of the innings you are {stand}.",
+     "true"
+    ],
+    [
+     "Ask for a moment",
+     "You are given a moment. It passes. The bases are still full and the pitcher is still waiting.",
+     "back"
+    ],
+    [
+     "Bunt it",
+     "It rolls to the pitcher, who throws it home, and that is one out. In this version the bases stay full and somebody else gets to be the hero.",
+     "bad"
+    ]
+   ],
+   "shout": "ALL OF THEM!",
+   "caption": "With the bases loaded in the {nth}, {who} hits it {feet} feet. All four come home."
   },
-  "moments": {
-    "slam": {
-      "scene": "The {nth} innings. The bases are loaded. The pitcher looks at you. You look at the pitcher. Somewhere behind you, the bench has gone very quiet.",
-      "choices": [
-        ["Swing", "You swing. {feet} feet later the ball has gone, all four of you are home, and the bench is a pile of people.", "true"],
-        ["Ask whether anyone has seen your water bottle", "Nobody has. The pitcher waits politely. You are still at the plate, and the bases are still loaded.", "back"],
-        ["Bunt it straight up and look noble", "It goes up. It comes down in a glove. In this version, you are remembered chiefly for the look.", "bad"]
-      ],
-      "shout": "ALL OF THEM!", "caption": "{nth} innings. {who}, bases loaded, {feet} feet."
-    },
-    "beamer": {
-      "scene": "The {nth} innings. You are at the plate, and here comes one you like the look of.",
-      "choices": [
-        ["Swing as if it owes you money", "It goes {feet} feet. You remember to run, eventually. Beamer.", "true"],
-        ["Leave it, and see how it feels", "It feels like a ball going past. Another one is on its way.", "back"],
-        ["Close your eyes and think of the pub", "You wake up at the pub. The match went on without you. In this version, you never find out how it ended.", "bad"]
-      ],
-      "shout": "BEAMER!", "caption": "{nth} innings. {who}, {feet} feet."
-    },
-    "double": {
-      "scene": "The {nth} innings. {other} hits it, there is a runner on, and the ball is coming to you with some urgency.",
-      "choices": [
-        ["Get it, throw it, trust someone", "You get it. You throw it. Somebody is there. Two outs from one ball, and everyone is shouting your name.", "true"],
-        ["Shout 'yours'", "You are the only person within 40 feet. The ball is still coming.", "back"],
-        ["Keep the ball as a souvenir", "It looks nice on the shelf. In this version, both runners are still going round.", "bad"]
-      ],
-      "shout": "TWO!", "caption": "{nth} innings. {who} starts a double play."
-    },
-    "catch": {
-      "scene": "The {nth} innings. {other} gets under one, and up it goes. Up, and up, and then, you notice, towards you.",
-      "choices": [
-        ["Hands up, eyes open", "It drops into the glove and stays there. {other} is out. You act as though this always happens.", "true"],
-        ["Check that nobody else wants it", "Nobody else wants it. They are all looking at you. It is still up there.", "back"],
-        ["Wave to it", "It does not wave back. In this version, you are still looking for it."  , "bad"]
-      ],
-      "shout": "GOT IT!", "caption": "{nth} innings. {who} catches {other}."
-    },
-    "drop": {
-      "scene": "The {nth} innings. {other} hits it your way. It is in your glove. For one moment, everything is perfect.",
-      "choices": [
-        ["Hold on", "You held on as long as you could. The ball had other plans, and {other} was safe. Everyone said 'unlucky' and meant it.", "true"],
-        ["Look up to see who is watching", "Everybody. Everybody is watching. The ball is still, just about, in the glove.", "back"],
-        ["Eat it", "In this version, there is a form to fill in.", "bad"]
-      ],
-      "shout": "WHOOPS!", "caption": "{nth} innings. {who} has it. {who} does not have it."
-    },
-    "strikeout": {
-      "scene": "The {nth} innings. You have the ball, {other} has the bat, and one of you is about to sit down.",
-      "choices": [
-        ["Up, over, and on to the plate", "It drops in like a letter through a door. Strike three. {other} goes for a sit down.", "true"],
-        ["Try a complicated new grip", "You drop it on your foot. Nobody saw. Start again.", "back"],
-        ["Throw it to a dog", "The dog is thrilled. In this version, the dog has it now.", "bad"]
-      ],
-      "shout": "SIT DOWN!", "caption": "{nth} innings. {who} strikes out {other}."
-    }
+  "beamer": {
+   "scene": "It is the {nth} innings, you are {from}, and you are up to bat. The first pitch looks like a good one.",
+   "choices": [
+    [
+     "Swing at it",
+     "It goes {feet} feet. You run, and keep running, and nobody gets the ball back in time. Your side finish the innings {stand}.",
+     "true"
+    ],
+    [
+     "Let it go by",
+     "It drops in for a strike, which is no disaster. The next one looks just as good.",
+     "back"
+    ],
+    [
+     "Swing at it with your eyes shut",
+     "You miss, twice more after that as well. In this version you hear about the beamer from someone else.",
+     "bad"
+    ]
+   ],
+   "shout": "BEAMER!",
+   "caption": "{who} gets hold of one in the {nth}. It goes {feet} feet and scores {r}."
   },
-  "unlocks": { "start": "open", "match2": "after two matches", "match3": "after three", "match4": "after four", "last16": "after the last 16", "quarterFinal": "after a quarter-final", "semiFinal": "after a semi-final", "final": "after a final" },
-  "adventureWords": { "question": "What do you do?", "bad": "This did not happen. Go back and try again.", "back": "What do you do now?", "another": "Be someone else", "end": "What really happened", "be": "Be {who}" }
+  "double": {
+   "scene": "It is the {nth} innings. There is a runner on, and {other} has just hit the ball straight at you.",
+   "choices": [
+    [
+     "Get it and throw it straight away",
+     "You are quick enough, and so is everybody else. Two outs from one ball, and the innings ends with you {stand}.",
+     "true"
+    ],
+    [
+     "Look round to see who is where",
+     "You look. You now know exactly where everyone is, and the ball is still in your hand.",
+     "back"
+    ],
+    [
+     "Run after {other} with it",
+     "It is a long chase and you lose it. In this version both runners are safe.",
+     "bad"
+    ]
+   ],
+   "shout": "TWO!",
+   "caption": "{who} picks it up in the {nth} and starts a double play."
+  },
+  "catch": {
+   "scene": "It is the {nth} innings. {other} hits it high, and you realise it is coming down where you are.",
+   "choices": [
+    [
+     "Call for it and get under it",
+     "You shout, everybody else stops, and the ball drops into your glove. {other} is out. You are {stand} when the innings ends.",
+     "true"
+    ],
+    [
+     "See if somebody else is closer",
+     "Nobody is. They have all stopped to watch you.",
+     "back"
+    ],
+    [
+     "Shut your eyes and hold the glove out",
+     "It lands about a yard to your left. In this version {other} ends up on second.",
+     "bad"
+    ]
+   ],
+   "shout": "GOT IT!",
+   "caption": "{other} hits it up in the {nth}, and {who} is underneath."
+  },
+  "drop": {
+   "scene": "It is the {nth} innings, and {other} has hit it your way. You get to it. It is in your glove.",
+   "choices": [
+    [
+     "Squeeze it",
+     "You do squeeze it, but it pops out all the same, and {other} is safe. It happens to everybody who gets close enough to try.",
+     "true"
+    ],
+    [
+     "Look up before you have got it",
+     "You look up. For now, somehow, it is still in the glove.",
+     "back"
+    ],
+    [
+     "Kick it",
+     "This does not help. In this version {other} gets all the way to third.",
+     "bad"
+    ]
+   ],
+   "shout": "OH NO!",
+   "caption": "{who} gets there in the {nth}, but it will not stick."
+  },
+  "strikeout": {
+   "scene": "It is the {nth} innings and you are pitching. {other} has two strikes and is watching your hand.",
+   "choices": [
+    [
+     "Pitch it high and let it drop",
+     "It comes down over the plate. {other} is out, and your side end the innings {stand}.",
+     "true"
+    ],
+    [
+     "Wait, to make {other} nervous",
+     "{other} does not look nervous. You are starting to be.",
+     "back"
+    ],
+    [
+     "Pitch it as fast as you can",
+     "It goes over everybody, the catcher included. In this version there is a long walk to go and get it.",
+     "bad"
+    ]
+   ],
+   "shout": "STRIKE THREE!",
+   "caption": "{who} gets a third strike past {other} in the {nth}."
+  }
+ },
+ "unlocks": {
+  "start": "open",
+  "match2": "after two matches",
+  "match3": "after three",
+  "match4": "after four",
+  "last16": "after the last 16",
+  "quarterFinal": "after a quarter-final",
+  "semiFinal": "after a semi-final",
+  "final": "after a final"
+ },
+ "adventureWords": {
+  "question": "What do you do?",
+  "bad": "This did not happen. Go back and try again.",
+  "back": "What do you do now?",
+  "another": "Be someone else",
+  "end": "What really happened",
+  "be": "Be {who}"
+ }
 }

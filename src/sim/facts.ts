@@ -50,7 +50,9 @@ const caught = (e: LogEntry) => e.result === 'caught' && !!e.fielder;
 export const ourSide = (s: MatchState): 0 | 1 => s.user ?? 0;
 
 /** Whoever did most for one side, or no one if nothing happened. */
-export function mvpOf(s: MatchState, side: 0 | 1): string | undefined {
+export const mvpOf = (s: MatchState, side: 0 | 1): string | undefined => mostUseful(s, side)[0];
+/** Everyone who did something for one side, most useful first. */
+export function mostUseful(s: MatchState, side: 0 | 1): string[] {
   const score = new Map<string, number>();
   const add = (id: string, n: number) => score.set(id, (score.get(id) ?? 0) + n);
   for (const e of s.log) {
@@ -62,7 +64,7 @@ export function mvpOf(s: MatchState, side: 0 | 1): string | undefined {
       if (e.result === 'strikeout') add(e.pitcher, 1.5);
     }
   }
-  return [...score].sort((x, y) => y[1] - x[1])[0]?.[0];
+  return [...score].sort((x, y) => y[1] - x[1]).map(([id]) => id);
 }
 
 export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
@@ -213,6 +215,9 @@ export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
     if (d.hits) f.mvpHits = d.hits;
     if (d.batted) f.mvpRuns = d.batted;
   }
+  const second = mostUseful(s, us)[1];
+  const secondDid = second && did(second).words;
+  if (second && secondDid) Object.assign(f, { next: name(second), nextDid: secondDid });
   const rival = worth(them);
   const rivalDid = rival && did(rival);
   if (rival && rivalDid && rivalDid.words) {
