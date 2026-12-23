@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import kits from '../data/kits.json';
+import teams from '../data/teams.json';
+import { DEFAULT_TEAM, kitOf, theirKit } from '../src/sim/edition';
+import { apart, clear, madeOf, PALETTE, SHIRTS, type Colour } from '../src/sim/kits';
+import { optionsFor } from '../src/sim/prep';
+import { byLeague, byLetter, strengthOf } from '../src/sim/teams';
+
+const ids = teams.teams.map((t) => t.id);
+describe('kits', () => {
+  it('there is one for every team without an edition, made from the palette', () => {
+    expect(Object.keys(kits.teams).sort()).toEqual(ids.filter((id) => id !== DEFAULT_TEAM).sort());
+    for (const [id, k] of Object.entries(kits.teams)) {
+      expect(SHIRTS, id).toContain(k.shirt);
+      expect(PALETTE[k.sleeves as Colour], id).toBeTruthy();
+      expect(k.sleeves, id).not.toBe(k.shirt);
+    }
+    expect(new Set(ids.map((id) => JSON.stringify(kitOf(id)))).size).toBe(48);
+  });
+  it('nobody shares a shirt with a team from their own league', () => {
+    for (let l = 1; l <= 8; l++) {
+      const shirts = teams.teams.filter((t) => t.league === l).map((t) => kitOf(t.id).body);
+      expect(new Set(shirts).size, `League ${l}`).toBe(6);
+    }
+  });
+  it('any two sides can be told apart, by anyone, whatever we have come as', () => {
+    const costumes = optionsFor('costume').flatMap((c) => (c.kit ? [c.kit] : []));
+    const ours = [...ids.map(kitOf), ...costumes, ...SHIRTS.map((shirt) => madeOf({ shirt, sleeves: 'white' }))];
+    for (const us of ours) for (const them of [...ids, 'old-faces', null]) expect(clear(us, theirKit(them, us)), `${us.body} v ${them}`).toBe(true);
+  });
+  it('the other side keep their own shirts unless they are too much like ours', () => {
+    expect(theirKit('dt-underdogs', kitOf(DEFAULT_TEAM))).toEqual(kitOf('dt-underdogs'));
+    const same = kitOf('dt-underdogs');
+    expect(theirKit('dt-underdogs', same).body).not.toBe(same.body);
+    expect(theirKit('dt-underdogs', same).sleeves).toBe(same.sleeves);
+  });
+  it('red and green are close for some, and black and white never are', () => {
+    expect(apart('#B04A30', '#6E7A2F')).toBeLessThan(25);
+    expect(apart('#000000', '#FFFFFF')).toBeGreaterThan(90);
+  });
+});
+describe('finding a team', () => {
+  it('every team is in one group, and each group fits on the screen', () => {
+    for (const groups of [byLetter(), byLeague()]) {
+      expect(groups.flatMap((g) => g.teams.map((t) => t.id)).sort()).toEqual(ids.filter((id) => id !== DEFAULT_TEAM).sort());
+      for (const g of groups) expect(g.teams.length, g.name).toBeLessThanOrEqual(8);
+    }
+    expect(byLetter().find((g) => g.teams.some((t) => t.id === 'the-crabs'))!.name).toContain('C');
+  });
+  it('says how strong a side is without giving a number', () => {
+    for (const t of teams.teams) expect(strengthOf(t)).toMatch(/^[A-Z][a-z ]+$/);
+    expect(strengthOf(teams.teams.find((t) => t.strength === 2)!)).toBe('Underdogs');
+  });
+});

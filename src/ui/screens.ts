@@ -6,6 +6,7 @@ import { invite, type Legend } from '../sim/legends';
 import { positionOf, substitute, swapBatting, swapFielding, type Substitution, type TeamSheet } from '../sim/team';
 import { vibesAtEnd, vibesData } from '../sim/vibes';
 import { editionName } from '../sim/edition';
+import { teamBy } from '../sim/teams';
 import { us } from '../state/team';
 import { backdrop, officeSpots, teamFace } from './art/places';
 import { h } from './dom';
@@ -53,7 +54,7 @@ export function homeScreen(o: { resume: string | null; onResume(): void; onMatch
     'home split front',
     backdrop('home'),
     ...(o.secret ? hiddenBases(o.secret) : []),
-    h('div', { class: 'title' }, h('h1', {}, text.title), editionName(us()) && h('p', {}, editionName(us()))),
+    h('div', { class: 'title' }, h('h1', {}, text.title), h('p', {}, editionName(us()) ?? teamBy(us())!.name)),
     col(
       o.resume && h('div', { class: 'card' }, h('p', {}, o.resume), big('Carry on', o.onResume)),
       o.resume ? small('New match', o.onMatch) : big('Play a match', o.onMatch),
@@ -342,7 +343,7 @@ export function pauseScreen(o: { onResume(): void; onHow(): void; onSettings(): 
 }
 
 type Switch = 'effects' | 'music' | 'calm';
-export function settingsScreen(o: { now: Record<Switch, boolean>; onChange(what: Partial<Record<Switch, boolean>>): void; onLooks(): void; onBack(): void }) {
+export function settingsScreen(o: { now: Record<Switch, boolean>; onChange(what: Partial<Record<Switch, boolean>>): void; onLooks(): void; /** Left out in the middle of a match. */ onTeam?(): void; onBack(): void }) {
   const row = (id: Switch) => {
     const [name, about] = text.settings[id];
     return h(
@@ -352,7 +353,7 @@ export function settingsScreen(o: { now: Record<Switch, boolean>; onChange(what:
       h('b', {}, o.now[id] ? 'On' : 'Off'),
     );
   };
-  return screen('board settings', h('div', { class: 'top' }, h('h1', {}, 'Settings'), big('Done', o.onBack)), row('effects'), row('music'), row('calm'), h('div', { class: 'end' }, h('p', { class: 'blurb' }, text.settings.note), small(text.settings.looks, o.onLooks)));
+  return screen('board settings', h('div', { class: 'top' }, h('h1', {}, 'Settings'), big('Done', o.onBack)), row('effects'), row('music'), row('calm'), h('div', { class: 'end' }, h('div', {}, h('p', { class: 'blurb' }, text.settings.note), o.onTeam && h('button', { class: 'quiet', onclick: o.onTeam }, text.team.title)), small(text.settings.looks, o.onLooks)));
 }
 /** The session so far, best first. */
 export type Tally = Record<Rating | 'miss', number>;

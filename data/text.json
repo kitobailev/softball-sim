@@ -177,6 +177,29 @@
   },
   "reportGround": { "green": "green and soft", "patchy": "going brown", "tundra": "the full Tundra", "grass": "proper grass", "clay": "proper clay" },
   "reportRounds": { "last16": "last 16", "quarterFinal": "quarter-final", "semiFinal": "semi-final", "final": "final" },
+  "team": {
+    "title": "Change team",
+    "sort": "Find a team",
+    "byLetter": "A to Z",
+    "byLeague": "By league",
+    "full": "The full edition",
+    "play": "Play as them",
+    "carryOn": "Carry on as them",
+    "stay": "Stay as we are",
+    "kept": "{team}: everything so far is kept.",
+    "link": "Play as {team}?",
+    "linkNew": "You can change team later in Settings.",
+    "yes": "Yes",
+    "no": "Stay with {team}",
+    "strengths": [
+      { "from": 1, "name": "Underdogs" },
+      { "from": 4, "name": "Hard to call" },
+      { "from": 6, "name": "A good side" },
+      { "from": 7, "name": "A strong side" },
+      { "from": 9, "name": "One of the best" }
+    ],
+    "notSaved": "There is no room left on this phone, so this will not be saved."
+  },
   "settings": {
     "effects": ["Sounds", "The bat, the glove, the crowd"],
     "music": ["Music", "At the office and in the pub"],

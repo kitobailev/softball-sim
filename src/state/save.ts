@@ -1,3 +1,4 @@
+import teams from '../../data/teams.json';
 import { asDrawnBefore, type OldSeason } from './oldDraw';
 import type { MatchState } from '../sim/match';
 import { DEFAULT_TEAM } from '../sim/edition';
@@ -7,7 +8,7 @@ import { vibesData } from '../sim/vibes';
  * Saves stay on this device. Every save carries a version number. When the format changes, raise VERSION
  * and add a step to MIGRATIONS that turns the previous version into the new one. Never edit an old step.
  */
-export const VERSION = 10;
+export const VERSION = 11;
 const MIGRATIONS: Record<number, (data: never) => unknown> = {
   // Matches gained a park. Everything before that was played at Hyde Park.
   1: (data: unknown) => (data && typeof data === 'object' && 'half' in data ? { ...data, venue: 'hyde-park' } : data),
@@ -40,6 +41,8 @@ const MIGRATIONS: Record<number, (data: never) => unknown> = {
   8: (data: unknown) => (data && typeof data === 'object' && 'leagues' in data ? { ...data, ...asDrawnBefore(data as OldSeason) } : data),
   // Matches gained a fairer way to choose the MVP. One still being played has not had an MVP yet, so it gets the new way. The album is a list, so it is left alone.
   9: (data: unknown) => (data && typeof data === 'object' && 'half' in data ? { ...data, judging: 'byPosition' } : data),
+  // Every team gained a place of its own for what it saves. All there was belonged to the Basemakers, who keep theirs where it was, so nothing moves.
+  10: (data: unknown) => data,
 };
 
 const PREFIX = 'softball.';
@@ -47,11 +50,35 @@ interface Saved {
   version: number;
   data: unknown;
 }
+type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
-export function read<T>(key: string, storage: Pick<Storage, 'getItem' | 'setItem'> = localStorage): T | null {
-  let raw: string | null = null;
+/** What belongs to the person holding the phone, whichever team they have. Anything not listed here belongs to the team. */
+const SHARED = /^(team|settings|difficulty|venue|field|practice\.pitcher|seen\..+)$/;
+let team: string | null = null;
+/** Which team the person has. The one place that says so. */
+export const us = () => (team ??= kept());
+function kept() {
   try {
-    raw = storage.getItem(PREFIX + key);
+    const id = read<string>('team');
+    return teams.teams.some((t) => t.id === id) ? id! : DEFAULT_TEAM;
+  } catch {
+    return DEFAULT_TEAM;
+  }
+}
+/** Everything saved from here on belongs to this team. What the last team saved is left as it was. */
+export function chooseTeam(id: string) {
+  team = id;
+  write('team', id);
+}
+/** Where something is kept. The first team there was has no name in front, so saves from before there was a choice are still found. */
+const place = (key: string) => PREFIX + (SHARED.test(key) || us() === DEFAULT_TEAM ? key : `team.${us()}.${key}`);
+
+export function read<T>(key: string, storage: Store = localStorage): T | null {
+  let raw: string | null = null;
+  let at = PREFIX + key;
+  try {
+    at = place(key);
+    raw = storage.getItem(at);
     if (!raw) return null;
     let { version, data } = JSON.parse(raw) as Saved;
     if (!(version >= 1 && version <= VERSION)) throw new Error(`Unknown save version ${version}`);
@@ -60,7 +87,7 @@ export function read<T>(key: string, storage: Pick<Storage, 'getItem' | 'setItem
   } catch {
     // Keep a copy of anything unreadable instead of silently losing it.
     try {
-      if (raw) storage.setItem(`${PREFIX}${key}.unreadable`, raw);
+      if (raw) storage.setItem(`${at}.unreadable`, raw);
     } catch {
       /* Storage is unavailable. */
     }
@@ -69,16 +96,35 @@ export function read<T>(key: string, storage: Pick<Storage, 'getItem' | 'setItem
 }
 export function write(key: string, data: unknown) {
   try {
-    localStorage.setItem(PREFIX + key, JSON.stringify({ version: VERSION, data } satisfies Saved));
+    localStorage.setItem(place(key), JSON.stringify({ version: VERSION, data } satisfies Saved));
   } catch {
-    /* Private browsing or full storage. The game still plays, it just cannot be resumed. */
+    // Private browsing or full storage. The game still plays, it just cannot be resumed, so say so.
+    globalThis.dispatchEvent?.(new Event('notsaved'));
   }
 }
 export function remove(key: string) {
   try {
-    localStorage.removeItem(PREFIX + key);
+    localStorage.removeItem(place(key));
   } catch {
     /* As above. */
+  }
+}
+
+/** Whether a team has a season, a career or a match on the go on this phone. */
+export function hasPlayed(id: string) {
+  try {
+    const front = PREFIX + (id === DEFAULT_TEAM ? '' : `team.${id}.`);
+    return ['season', 'season.albums', 'career', 'match'].some((key) => localStorage.getItem(front + key));
+  } catch {
+    return false;
+  }
+}
+/** Whether anything has ever been saved here. */
+export function isNew() {
+  try {
+    return !Object.keys(localStorage).some((k) => k.startsWith(PREFIX));
+  } catch {
+    return true;
   }
 }
 

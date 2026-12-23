@@ -118,13 +118,15 @@ Career mode, crowd pressure and the rest of Finsbury Park finals night, the Old 
 
 ## Stage 7: play as any team
 
-Keith's aim "ultimately", so not to be built yet, and not to be made harder.
+Keith said yes on 23 December 2026: "Go ahead with play as any team". Then: "I want the game to remain basemaker centric so pls don't make the other team selection too prominent for now".
 
-- A team picker.
-- Simple kit colours for all 48 teams.
-- Renaming your own players.
-- A general title background.
+So the game opens as the Basemakers Edition for everyone, and says nothing about other teams on the way in. The only way to another team is a quiet line low down in Settings. There is no team picker at the start and no button for sharing. A link such as `?team=the-crabs` works, for Keith to use, and always asks first. Where polish has to be shared out, the Basemakers Edition comes first.
 
-**Needs from the team:** whether real team names, and the real Basemakers, can be shown once the game is shared more widely.
+- **A. Changing team.** Done. A picker with the Basemakers first, by letter or by league. Every team keeps its own season, career, line-up, looks, album and medals (`src/state/save.ts`), and the Basemakers' saves have not moved. Made-up kit colours for all 48 (`data/kits.json`), with a change of shirt whenever two sides are too alike.
+- **B. A team that feels like theirs.** To do. Made-up squads that can be renamed, kits that can be changed, a general home screen, and reports with nothing of the Basemakers in them.
+- **C. Playing against the Basemakers.** To do. Their real first names, looks and kit, told warmly.
+- **D. Balance.** To do. Each team starts from its own record.
+
+**Needs from the team:** nothing more. Keith has said yes both to teammates' first names being seen outside the team, and to the league's name and the real team names being used.
 
 **Done when:** someone from another team can play a season as their own.

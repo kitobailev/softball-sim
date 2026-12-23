@@ -21,7 +21,8 @@ import * as pub from './sim/pub';
 import * as team from './sim/team';
 import * as looksScreen from './ui/looksScreen';
 import * as screens from './ui/screens';
+import * as teamScreens from './ui/teamScreens';
 import * as seasonScreens from './ui/seasonScreens';
 
 /** For tests only: enough to build any screen on purpose, instead of waiting for a season that happens to reach it. */
-export const parts = { tuning, matchTuning, facts, teams: teamData.teams, history, text, squad, Match, season, team, edition, events, prep, career, careerScreens, pub, medals, medalScreens, legends, legendScreens, afterScreens, readyScreens, looksScreen, fields: matchTuning.alignments, screens, seasonScreens };
+export const parts = { tuning, matchTuning, facts, teams: teamData.teams, history, text, squad, Match, season, team, edition, events, prep, career, careerScreens, pub, medals, medalScreens, legends, legendScreens, afterScreens, readyScreens, looksScreen, fields: matchTuning.alignments, screens, seasonScreens, teamScreens };

@@ -1,5 +1,5 @@
 import { groundAt, matchTuning, PARKS, type Position } from '../../sim/config';
-import { kitOf } from '../../sim/edition';
+import { kitOf, theirKit } from '../../sim/edition';
 import { ourSide } from '../../sim/facts';
 import type { LogEntry, MatchState } from '../../sim/match';
 import { costumeKit } from '../../sim/prep';
@@ -27,7 +27,9 @@ const BEHIND: Camera = { horizon: 52, focal: 205, back: 25, height: 11, zoom: 1,
 export function stageShot(s: MatchState, shot: Shot): Scene {
   const e = s.log[shot.at];
   const us = ourSide(s);
-  const kit = (side: number): Kit => (side === us ? (costumeKit(s.costume) ?? kitOf(s.teams[us].id)) : matchTuning.opponentKit);
+  const ours = costumeKit(s.costume) ?? kitOf(s.teams[us].id);
+  const kits = [ours, theirKit(s.teams[1 - us].id, ours)];
+  const kit = (side: number): Kit => kits[side === us ? 0 : 1];
   const [bats, fields] = [e.half, 1 - e.half];
   const someone = (side: number, id: string, x: number, y: number, pose: Pose, z = 0): Actor => ({ x, y, z, pose, kit: kit(side), look: lookOf(id) });
   const placed = (p: Position) => s.teams[fields].fielding[p];

@@ -5,13 +5,14 @@ import version6 from './saves/version6.json';
 import version7 from './saves/version7.json';
 import version8 from './saves/version8.json';
 import version9 from './saves/version9.json';
+import version10 from './saves/version10.json';
 import { matchFacts, mostUseful, ourSide } from '../src/sim/facts';
 import { Match, type MatchState } from '../src/sim/match';
 import { isOver, newSeason, nextWeek, pastOf, ourFixture, record, scoreFor, simulateFixture, toPlay, type SeasonState } from '../src/sim/season';
 import { read, VERSION } from '../src/state/save';
 
 /** Seasons really saved by each earlier version of the game. Add one whenever the format changes, and never edit an old one. */
-const SAVES: Record<string, Record<string, unknown>> = { version4, version5, version6, version7, version8, version9 };
+const SAVES: Record<string, Record<string, unknown>> = { version4, version5, version6, version7, version8, version9, version10 };
 describe.each(Object.entries(SAVES))('a season saved by %s', (_, saved) => {
   const load = <T,>(key: string) => {
     const lost: string[] = [];

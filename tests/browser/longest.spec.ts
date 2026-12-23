@@ -78,6 +78,21 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         look(`guest ${i}`, el);
       }
       look('chicken', afterScreens.chickenScreen({ names: ['', ...long, ...long].slice(0, 6), onDone: nothing, onBack: nothing }));
+      for (const now of [US, 'rowntrees-fruit-pistols']) for (const kept of [true, false]) {
+        const el = parts.teamScreens.teamScreen({ now, hasPlayed: () => kept, onPick: nothing, onBack: nothing });
+        look('change team', el);
+        for (const way of [0, 1]) {
+          (el.querySelectorAll('.team-ways button')[way] as HTMLElement).click();
+          for (let g = 0; g < el.querySelectorAll('.team-groups button').length; g++) {
+            (el.querySelectorAll('.team-groups button')[g] as HTMLElement).click();
+            for (let i = 0; i < el.querySelectorAll('.teams-list button').length; i++) {
+              (el.querySelectorAll('.teams-list button')[i] as HTMLElement).click();
+              look('change team', el);
+            }
+          }
+        }
+      }
+      for (const t of teams) for (const fresh of [true, false]) look('team link', parts.teamScreens.linkScreen({ team: t.id, now: fresh ? US : 'rowntrees-fruit-pistols', fresh, onYes: nothing, onNo: nothing }));
       const saved = `${name} 38, Basemakers 36`;
       const hub = (s: any, fixture: any) => {
         for (const carry of fixture ? [null, saved] : [null]) look(`hub ${S.weekOf(s).label}`, seasonScreens.hubScreen(s, { ...links, fixture, extra: null, album: true, saved: carry }));

@@ -4,12 +4,6 @@
   "note": "Running, fielding, computer players and match flow. Feet and seconds. Pairs in \"skill\" blocks are the values at skill 1 and skill 10.",
   "opponents": ["dt-underdogs", "girlguiding"],
   "practiceVenue": "regents-park",
-  "opponentKit": {
-    "body": "#4F8FBF",
-    "pinstripe": "#4F8FBF",
-    "sleeves": "#2C3A57",
-    "shoulders": "#2C3A57"
-  },
   "opponentSkillTotal": {
     "base": 28,
     "perStrength": 1,

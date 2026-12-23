@@ -17,8 +17,8 @@ import { opposition, ourSquad } from './sim/team';
 import { secretCode, welcome } from './sim/legends';
 import { chosenLooks, loadLooks, setLook } from './state/looks';
 import { isCalm } from './state/settings';
-import { legendBook, ourTeam, us } from './state/team';
-import { CAREER_KEYS, matchSave, read, remove, write, type MatchSave } from './state/save';
+import { legendBook, moveTo, ourTeam, teamInLink, us } from './state/team';
+import { CAREER_KEYS, isNew, matchSave, read, remove, write, type MatchSave } from './state/save';
 import './style.css';
 import { FieldScene } from './ui/FieldScene';
 import { homeScreen, practiceScreen } from './ui/screens';
@@ -26,6 +26,8 @@ import { starterScreen } from './ui/careerScreens';
 import { looksScreen } from './ui/looksScreen';
 import { legendScreen } from './ui/legendScreens';
 import { playEffect, playStep, sound } from './ui/Sound';
+import { linkScreen } from './ui/teamScreens';
+import { teamBy } from './sim/teams';
 import { turnScreen } from './ui/turn';
 import { MIN, stage } from './ui/view';
 
@@ -72,6 +74,12 @@ const quick = (match: Match) => {
   play(match, matchSave, { home, next: { label: 'Play again', run: newMatch }, report: (m, back) => desk.show((story ??= { match: m.snapshot() }), back) });
 };
 
+/** Straight to the front door, unless a link asks about another team first. */
+function begin() {
+  const team = teamInLink();
+  if (!teamBy(team) || team === us()) return home();
+  app.open(linkScreen({ team: team!, now: us(), fresh: isNew(), onYes: () => moveTo(team!), onNo: home }));
+}
 function home() {
   app.playing(null);
   const state = matchSave.load();
@@ -88,7 +96,7 @@ function home() {
     return true;
   };
   const resume = saved && saved.state.teams.map((t, i) => `${t.name} ${saved.score[i]}`).join(', ');
-  app.open(homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home), onSeason: () => season(null), onCareer: career, onPractice: practice, secret: code ? { bases: code.bases, onBase } : undefined }));
+  app.open(homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home, true), onSeason: () => season(null), onCareer: career, onPractice: practice, secret: code ? { bases: code.bases, onBase } : undefined }));
 }
 const season = (who: Career | null) => new SeasonFlow(app, desk, who, { home, play, restart: newStarter }).show();
 function career() {
@@ -156,7 +164,7 @@ const game = new Phaser.Game({
   input: { mouse: false, touch: false, keyboard: false },
   scale: { mode: Phaser.Scale.NONE },
   scene,
-  callbacks: { postBoot: () => home() },
+  callbacks: { postBoot: () => begin() },
 });
 // A copy on the phone, so it opens without a signal.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) addEventListener('load', () => void navigator.serviceWorker.register('./offline.js').catch(() => {}));

@@ -7,7 +7,7 @@ import { pitchPosition, type Pitch } from '../sim/pitch';
 import { baseSpot, type Fielders, type LivePlay } from '../sim/play';
 import { traitTuning } from '../sim/traits';
 import { costumeKit } from '../sim/prep';
-import { kitOf, mascotOf } from '../sim/edition';
+import { kitOf, mascotOf, theirKit } from '../sim/edition';
 import { us } from '../state/team';
 import { isCalm } from '../state/settings';
 import { faced, facing, lightFrom, WAYS } from './art/figure';
@@ -129,8 +129,13 @@ export class FieldScene extends Phaser.Scene {
   private side: Side = 'us';
   /** What the person's team came as, or null for the usual kit. */
   costume: string | null = null;
-  private kitFor = (side: Side): Kit => (side === 'us' ? (costumeKit(this.costume) ?? kitOf(us())) : matchTuning.opponentKit);
-  private wears = (side: Side) => (side === 'us' ? `us-${this.costume}` : side);
+  /** Who we are up against, or null in practice. */
+  them: string | null = null;
+  private kitFor(side: Side): Kit {
+    const ours = costumeKit(this.costume) ?? kitOf(us());
+    return side === 'us' ? ours : theirKit(this.them, ours);
+  }
+  private wears = (side: Side) => (side === 'us' ? `us-${this.costume}` : `${this.them}-${this.costume}`);
   private names = Object.fromEntries(POSITIONS.map((p) => [p, `fielder-${p}`])) as Record<Position, string>;
   /** How fast the live play is running, and everyone in it as drawn. */
   private pace = new Pace(1);

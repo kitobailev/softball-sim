@@ -1,9 +1,9 @@
 import type { Career } from '../sim/career';
 import { PARKS } from '../sim/config';
 import { ourSquad } from '../sim/team';
-import { read, write } from '../state/save';
+import { hasPlayed, read, write } from '../state/save';
 import { change, isCalm, settings } from '../state/settings';
-import { us } from '../state/team';
+import { moveTo, us } from '../state/team';
 import { Controls } from '../ui/Controls';
 import { h } from '../ui/dom';
 import type { FieldScene } from '../ui/FieldScene';
@@ -11,6 +11,7 @@ import { sound, type TuneName } from '../ui/Sound';
 import { Hud } from '../ui/Hud';
 import { looksScreen } from '../ui/looksScreen';
 import { howScreen, pauseScreen, settingsScreen, walkScreen } from '../ui/screens';
+import { teamScreen } from '../ui/teamScreens';
 import { stage } from '../ui/view';
 import { text } from '../ui/words';
 
@@ -37,6 +38,7 @@ export class App {
     scene.output = { controls: (mode) => this.controls.show(mode), clearCall: () => this.say(''), rated: (what) => this.rate(what), cut: () => this.rating.classList.add('aside'), trait: (id) => this.hud.showTrait(id) };
     ui.addEventListener('click', (e) => (e.target as HTMLElement).closest?.('.screen button') && sound.play('tap'));
     ui.append(this.hud.el, this.call, this.rating, this.ticker, this.controls.el, this.screens);
+    addEventListener('notsaved', () => this.warn(text.team.notSaved), { once: true });
     addEventListener('visibilitychange', () => document.hidden && this.pause());
   }
 
@@ -67,6 +69,12 @@ export class App {
   say(big: string, small = '') {
     this.call.replaceChildren(big, ...(small ? [h('small', {}, small)] : []));
   }
+  /** Something to know that has nothing to do with the screen it is on. */
+  private warn(what: string) {
+    const note = h('p', { class: 'warn', role: 'status' }, what);
+    note.addEventListener('animationend', () => note.remove());
+    this.screens.after(note);
+  }
   /** How well a swing was struck, beside the ball and clear of the button. It goes away by itself. */
   private rate(what: Parameters<FieldScene['output']['rated']>[0]) {
     this.rating.replaceChildren();
@@ -95,6 +103,7 @@ export class App {
     if (!quit) {
       this.scene.stop();
       this.scene.costume = null;
+      this.scene.them = null;
       this.hud.hide();
       this.clearTicker();
       this.say('');
@@ -120,10 +129,11 @@ export class App {
     show();
   }
 
-  settings(back: () => void) {
+  /** atHome is when nothing is being played, so there is a choice of team. */
+  settings(back: () => void, atHome = false) {
     const career = read<Career>('career');
     const everyone = () => [...Object.values(ourSquad(us()).players), ...(career?.team === us() ? [career.player] : [])];
-    const show = (): void => this.open(settingsScreen({ now: { ...settings(), calm: isCalm() }, onChange: (what) => (change(what), show()), onLooks: () => this.open(looksScreen(us(), everyone(), { calm: isCalm(), onDone: show })), onBack: back }));
+    const show = (): void => this.open(settingsScreen({ now: { ...settings(), calm: isCalm() }, onChange: (what) => (change(what), show()), onLooks: () => this.open(looksScreen(us(), everyone(), { calm: isCalm(), onDone: show })), onTeam: atHome ? () => this.open(teamScreen({ now: us(), hasPlayed, onPick: moveTo, onBack: show })) : undefined, onBack: back }));
     show();
   }
 

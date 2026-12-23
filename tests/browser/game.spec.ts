@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { findMisfits as misfits } from './misfits';
 
@@ -291,11 +292,97 @@ test('holding the phone upright pauses and asks you to turn it', async ({ page }
   expect(gap).toBeLessThan(8);
 });
 
-// There is no way to pick a team on screen yet. This sets it the way a picker would.
-test('any team can be ours, from the title to the match report', async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.addInitScript(() => localStorage.setItem('softball.team', JSON.stringify({ version: 5, data: 'dt-underdogs' })));
+/** Changes team the way a person would, from the home screen. */
+async function changeTeam(page: Page, name: string | RegExp, say = 'Play as them') {
+  await button(page, 'Settings').tap();
+  await button(page, 'Change team').tap();
+  const team = page.locator('.change-team').getByRole('button', { name });
+  for (const group of await page.locator('.team-groups button').allInnerTexts()) {
+    if (await team.isVisible()) break;
+    await page.getByRole('radio', { name: group, exact: true }).tap();
+  }
+  await team.tap();
+  const opened = page.waitForEvent('load');
+  await button(page, say).tap();
+  await opened;
+  await expect(page.getByRole('heading', { name: 'LCSL 27/28' })).toBeVisible();
+}
+
+test('someone new lands in the Basemakers Edition, with no mention of any other team', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.title')).toHaveText('LCSL 27/28Basemakers Edition');
+  expect(await page.locator('.home button').allInnerTexts()).toEqual(expect.arrayContaining(['Play a match', 'Season', 'Settings']));
+  expect(await page.locator('.home').innerText()).not.toMatch(/team|play as/i);
+  await expect(page.locator('.home .backdrop')).toHaveAttribute('aria-label', /office/);
+  await button(page, 'Play a match').tap();
+  await expect(page.locator('.roster')).toContainText('Keith');
+  // There is no changing team in the middle of a match.
+  await button(page, 'To the toss').tap();
+  await button(page, 'Heads').tap();
+  await page.locator('.toss .go').first().tap();
+  await atThePark(page);
+  for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();
+  await button(page, 'Pause').tap();
+  await button(page, 'Settings').tap();
+  await expect(button(page, 'Change team')).toHaveCount(0);
+});
+
+test('a Basemakers season is just as it was after a spell with another team', async ({ page }) => {
+  const saved = JSON.parse(readFileSync('tests/saves/version10.json', 'utf8'));
   await page.goto('/?debug');
+  await page.evaluate((all) => { for (const [k, v] of Object.entries(all)) localStorage.setItem(`softball.${k}`, JSON.stringify(v)); }, saved);
+  await page.goto('/?debug');
+  const hub = async () => {
+    await button(page, 'Season').tap();
+    await expect(button(page, 'Carry on')).toBeVisible();
+    const words = await page.locator('.hub').innerText();
+    await page.getByRole('button', { name: /^Home/ }).tap();
+    return words;
+  };
+  const before = await hub();
+  await changeTeam(page, 'The Crabs');
+  await expect(page.getByText('Basemakers Edition')).toHaveCount(0);
+  await button(page, 'Season').tap();
+  await button(page, 'See the draw').tap();
+  await button(page, 'Skip').tap();
+  await button(page, 'Start the season').tap();
+  const theirs = await store(page, 'team.the-crabs.season');
+  expect([theirs.us, theirs.week]).toEqual(['the-crabs', 1]);
+  await page.goto('/?debug');
+  await changeTeam(page, /^Basemakers/, 'Carry on as them');
+  await expect(page.getByText('Basemakers Edition')).toBeVisible();
+  for (const key of ['season', 'season.album', 'season.match', 'career', 'lineup', 'legends', 'looks']) expect(await store(page, key), key).toEqual(saved[key].data);
+  expect(await hub()).toBe(before);
+  await changeTeam(page, 'The Crabs', 'Carry on as them');
+  expect(await store(page, 'team.the-crabs.season')).toEqual(theirs);
+});
+
+test('a link for a team asks first, and only once', async ({ page }) => {
+  await page.goto('/?debug&team=the-crabs');
+  await expect(page.getByRole('heading', { name: 'Play as The Crabs?' })).toBeVisible();
+  await button(page, 'Basemakers Edition').tap();
+  await expect(page.locator('.title')).toContainText('Basemakers Edition');
+  expect(page.url()).not.toContain('team');
+  await page.goto('/?debug&team=the-crabs');
+  const opened = page.waitForEvent('load');
+  await button(page, 'Yes').tap();
+  await opened;
+  await expect(page.locator('.title')).toContainText('The Crabs');
+  // Someone who has a team is asked too, and a link for the one they have asks nothing.
+  await page.goto('/?debug&team=basemakers');
+  await button(page, 'Stay with The Crabs').tap();
+  await expect(page.locator('.title')).toContainText('The Crabs');
+  for (const team of ['the-crabs', 'nobody', '']) {
+    await page.goto(`/?debug&team=${team}`);
+    await expect(button(page, 'Play a match')).toBeVisible();
+    await expect(page.locator('.title')).toContainText('The Crabs');
+  }
+});
+
+test('another team can be chosen in Settings, and played from the title to the match report', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/?debug');
+  await changeTeam(page, 'DT Underdogs');
   await expect(page.getByRole('heading', { name: 'LCSL 27/28' })).toBeVisible();
   await expect(page.getByText('Basemakers Edition')).toHaveCount(0);
   // The secret code is the Basemakers' own.
@@ -319,7 +406,7 @@ test('any team can be ours, from the title to the match report', async ({ page }
   expect((await state(page)).teams.map((t: { id: string }) => t.id)).toContain('dt-underdogs');
   await page.evaluate(() => window.person.playFor(2400, window.person.finished));
   await look();
-  const match = (await store(page, 'season.album'))[0].match;
+  const match = (await store(page, 'team.dt-underdogs.season.album'))[0].match;
   expect(match.teams[match.user].id).toBe('dt-underdogs');
   await button(page, 'Match report').tap();
   await look();
@@ -332,7 +419,7 @@ test('any team can be ours, from the title to the match report', async ({ page }
   await button(page, 'Pass it on').tap();
   await button(page, 'Head home').tap();
   await look();
-  const season = await store(page, 'season');
+  const season = await store(page, 'team.dt-underdogs.season');
   expect(season.us).toBe('dt-underdogs');
   expect(season.results[0].teams).toContain('dt-underdogs');
   // The Basemakers are still a team in the league, so their name alone is fine.

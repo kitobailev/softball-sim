@@ -1,15 +1,9 @@
-import { DEFAULT_TEAM } from '../sim/edition';
 import { newBook, type LegendBook } from '../sim/legends';
 import { ourSquad, type TeamSheet } from '../sim/team';
-import { read, write } from './save';
+import { chooseTeam, read, us } from './save';
 
-let team: string | null = null;
-/** Which team the person has. The one place that says so: the line-up and the season take it from here. */
-export const us = () => (team ??= read<string>('team') ?? DEFAULT_TEAM);
-export function chooseTeam(id: string) {
-  team = id;
-  write('team', id);
-}
+export { us } from './save';
+
 /** The line-up as it was left, unless it belongs to a team they no longer have. */
 export function ourTeam(): TeamSheet {
   const saved = read<TeamSheet>('lineup');
@@ -19,4 +13,18 @@ export function ourTeam(): TeamSheet {
 export function legendBook(): LegendBook {
   const saved = read<LegendBook>('legends');
   return saved?.team === us() ? saved : newBook(us());
+}
+/** Changes team, then opens the game afresh, so that nothing drawn or worked out for the last team is still about. */
+export function moveTo(id: string) {
+  chooseTeam(id);
+  location.reload();
+}
+/** The team in the address, such as ?team=the-crabs, taken out of it so that it is only asked about once. */
+export function teamInLink(): string | null {
+  const url = new URL(location.href);
+  const id = url.searchParams.get('team');
+  if (id === null) return null;
+  url.searchParams.delete('team');
+  history.replaceState(null, '', url);
+  return id;
 }

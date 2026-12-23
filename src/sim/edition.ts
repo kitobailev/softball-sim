@@ -1,6 +1,7 @@
 import squad from '../../data/basemakers.json';
 import basemakersReports from '../../data/basemakers-reports.json';
 import general from '../../data/general.json';
+import { changeFor, coloursOf, madeOf, type Shirt } from './kits';
 
 /**
  * An edition is everything that belongs to one real team: its squad, kit, mascot, places, legends, history and
@@ -20,7 +21,9 @@ export const editionOf = (team: string) => EDITIONS.get(team) ?? null;
 export const realPeople = [...EDITIONS.values()].flatMap((e) => [...e.squad.players, ...e.squad.legends]).filter((p) => p.agreedToAppear === true);
 
 /** What a team wears, who sits on the cool box, and where it goes before and after a match. */
-export const kitOf = (team: string) => editionOf(team)?.squad.kit.home ?? general.kit;
+export const kitOf = (team: string): Shirt => editionOf(team)?.squad.kit.home ?? madeOf(coloursOf(team));
+/** What the other side wears against a kit of ours. They change if it is too close. */
+export const theirKit = (them: string | null, ours: Shirt) => changeFor(kitOf(them ?? ''), ours);
 export const mascotOf = (team: string) => editionOf(team)?.squad.mascot.id ?? null;
 export const placesOf = (team: string) => editionOf(team)?.squad.places ?? general.places;
 /** What a team calls its MVP, and how they are lifted for the photo. */

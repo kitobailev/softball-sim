@@ -39,6 +39,7 @@ export class MatchFlow {
     this.app.scene.stop();
     this.wasFull = isFull(this.match.state.vibes);
     this.app.scene.costume = this.match.state.costume;
+    this.app.scene.them = this.match.state.teams[1 - this.match.state.user!].id;
     this.app.hud.onEndInnings = () => this.askToEnd();
     this.app.hud.onRewind = () => this.rewind();
     this.app.hud.onFielding = () => {
