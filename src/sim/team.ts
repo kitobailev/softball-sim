@@ -66,12 +66,14 @@ const lowest = () => Object.fromEntries(skillData.skills.map((s) => [s.id, skill
 function madeUpSquad(id: string): TeamSheet {
   const { size, skillTotal } = general.squad;
   const rng = createRng(seedOf(id) ^ 0x5a11);
+  // Drawn apart from their skills, so nobody's name changes if the balance does
+  const who = createRng(seedOf(id) ^ 0x3a3e);
   const pool = [...names.first];
   const list = Array.from({ length: size }, (_, i): Player => {
     const skills = lowest();
     if (i === 0) skills.pitching = 6;
     shareOut(skills, skillTotal, rng);
-    return { id: ownId(id, i + 1), name: pool.splice(Math.floor(rng.next() * pool.length), 1)[0], skills };
+    return { id: ownId(id, i + 1), name: pool.splice(Math.floor(who.next() * pool.length), 1)[0], skills };
   });
   const starters = list.slice(0, POSITIONS.length).map((p) => p.id);
   return {
