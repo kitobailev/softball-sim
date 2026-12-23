@@ -5,7 +5,7 @@ import { Brush, clamp, hash, mix, noise, ramp, rgb, step } from './paint';
 import { sky, tree } from './parks';
 import { drawArty, drawPerson, lookOf, POSES } from './people';
 
-interface PlaceArt { sky: string[]; sun: { x: number; up: number }; leaves: string[]; pavement: string; glow: string; stone: string; shade: string; cat: string; stripes: string[]; bays: string; blue: string; front: string; brick: string; gold: string; flowers: string[]; shirts: string[] }
+interface PlaceArt { sky: string[]; sun: { x: number; up: number }; leaves: string[]; pavement: string; steps: string; glow: string; stone: string; shade: string; cat: string; stripes: string[]; bays: string; blue: string; front: string; brick: string; gold: string; flowers: string[]; shirts: string[] }
 const place = (id: string) => venues.venues.find((v) => v.id === id)!;
 const artOf = (id: string) => place(id).art as unknown as PlaceArt;
 const INK = rgb('#1D1C26');
@@ -54,92 +54,218 @@ function cat(b: Brush, x: number, y: number, h: number, colour: string, sheen: s
   b.rect(fur[0], x - 0.012 * h, y - 0.765 * h, 0.024 * h, 0.012 * h);
 }
 
-/** Egyptian art deco: white columns with painted papyrus feet and blue heads, between dark metal windows. */
+/**
+ * Greater London House from the pavement, drawn from public photos: white columns with blue heads and painted
+ * leaves, and two flights of steps running up between the cats to a deep white doorway.
+ */
 function office(b: Brush) {
   const a = artOf('office');
   const { width: W, height: H } = stage;
-  const floor = H - 36;
-  const top = 45;
-  const door = Math.round(W * 0.26);
-  sky({ b, art: a, W, hor: top + 12 });
+  const ground = H - 25;
+  // The front stands this far above the pavement
+  const [lower, landing, upper] = [15, 3, 16];
+  const floor = ground - lower - landing - upper;
+  const top = 38;
+  const door = Math.round(W * 0.27);
+  sky({ b, art: a, W, hor: top + 14 });
   const stone = ramp(a.stone);
+  const black = ramp('#2B2A33');
+  const steps = ramp(a.steps);
+  const wall = ramp('#3A4354');
   const [shade, glow, bay, frame, blue] = [rgb(a.shade), rgb(a.glow), rgb(a.bays), rgb('#3E5A55'), rgb(a.blue)];
   const [red, blueStripe, green, gold] = a.stripes.map(rgb);
-  // The cornice curves out over the front, striped red and blue
-  b.rect(stone[4], 0, top, W, 1.4);
-  for (let x = 0, n = 0; x < W; x += 2, n++) b.shape([red, stone[4], blueStripe, stone[4]][n % 4], [[x, top + 1.4], [x + 2, top + 1.4], [x + 2, top + 6], [x, top + 6]]);
-  b.rect(shade, 0, top + 5.6, W, 1);
-  b.rect(stone[3], 0, top + 6.6, W, floor - top - 6.6);
-  for (let x = 0; x < W; x += 1.6) b.rect(x % 3.2 < 1.6 ? red : blueStripe, x, top + 8, 0.8, 0.9);
-  const pitch = 23;
-  const first = (door % pitch) - pitch * 1.5;
-  // Windows
-  for (let x = first; x < W + pitch; x += pitch) {
-    b.rect(bay, x + 4, top + 20, pitch - 8, floor - top - 26);
-    for (let y = top + 21.5, n = 0; y < floor - 14; y += 14.2, n++) {
-      const [l, w] = [x + 5.6, pitch - 11.2];
-      const on = hash(Math.round(x), n) > 0.42;
-      for (let v = 0; v < 10; v += 0.5) b.rect(on ? mix(glow, rgb('#E39A56'), v / 14) : mix(rgb('#8FA8B8'), rgb('#4B6470'), v / 10), l, y + v, w, 0.5);
-      for (let i = 0; i <= 4; i++) b.rect(frame, l + (w * i) / 4 - 0.25, y, 0.5, 10);
-      for (const v of [0, 3.2, 6.5, 9.7]) b.rect(frame, l, y + v, w, 0.5);
+  const dark = rgb('#181A2C');
+  /** Small metal panes, some rooms lit. */
+  const glass = (x: number, y: number, w: number, h: number, on: boolean, across = 6) => {
+    for (let v = 0; v < h; v += 0.5) b.rect(on ? mix(glow, rgb('#E39A56'), v / h / 1.4) : mix(rgb('#8FA8B8'), rgb('#4B6470'), v / h), x, y + v, w, Math.min(0.5, h - v));
+    // A strip light in the lit rooms, a blind in some of the others
+    if (on) b.line(WHITE, x + w * 0.3, y + h * 0.4, x + w * 0.62, y + h * 0.26, 0.5, 0.8);
+    else if (hash(Math.round(x), Math.round(y)) > 0.5) b.rect(rgb('#A9BDB4'), x, y, w, h * 0.35, 0.7);
+    for (let i = 0; i <= across; i++) b.rect(frame, x + (w * i) / across - 0.25, y, i % 2 && i !== across ? 0.35 : 0.6, h);
+    for (const v of [0, 1 / 3, 2 / 3, 1]) b.rect(frame, x, y + h * v - 0.25, w, 0.5);
+  };
+  /** White rope with a red and blue band at every turn. */
+  const rope = (x0: number, y0: number, x1: number, y1: number, r: number) => {
+    const long = Math.hypot(x1 - x0, y1 - y0);
+    b.limb(stone, x0, y0, r, x1, y1, r);
+    for (let t = 1.4; t < long - 0.8; t += 3.4) {
+      const [x, y] = [x0 + ((x1 - x0) * t) / long, y0 + ((y1 - y0) * t) / long];
+      const flat = x0 !== x1;
+      b.rect(red, x - (flat ? 0.6 : r), y - (flat ? r : 0.6), flat ? 0.6 : r * 2, flat ? r * 2 : 0.6);
+      b.rect(blueStripe, x - (flat ? 0 : r), y - (flat ? r : 0), flat ? 0.7 : r * 2, flat ? r * 2 : 0.7);
     }
-    // The black cat roundels
-    const m = x + pitch;
-    b.limb(ramp('#E7D6B2'), m, top + 14, 3.9, m, top + 14, 3.9);
-    b.limb(ramp(a.cat), m, top + 14.6, 2.3, m, top + 14.6, 2.3);
-    for (const s of [-1, 1]) {
-      b.shape(rgb(a.cat), [[m + s * 2.3, top + 14], [m + s * 1.9, top + 11], [m + s * 0.3, top + 12.6]]);
-      b.rect(gold, m + s * 0.95 - 0.3, top + 14, 0.6, 0.6);
+  };
+
+  b.rect(stone[3], 0, top + 8, W, floor - top - 8);
+  // The cornice curves out over the front, in red, white and blue
+  for (let x = 0, n = 0; x < W; x += 2, n++) {
+    const c = [red, stone[4], blueStripe, stone[4]][n % 4];
+    b.rect(c, x, top + 1.6, 2, 2.6);
+    b.rect(mix(c, dark, 0.22), x, top + 4.2, 2, 2);
+    b.rect(mix(c, dark, 0.42), x, top + 6.2, 2, 1.8);
+  }
+  b.rect(stone[4], -1, top, W + 2, 1.7);
+  b.rect(shade, 0, top + 8, W, 0.9);
+  rope(-2, top + 10.4, W + 2, top + 10.4, 0.9);
+
+  const pitch = 30;
+  const first = ((door + pitch / 2) % pitch) - pitch;
+  const y0 = top + 28;
+  const storeys = Math.max(3, Math.round((floor - y0) / 14.5));
+  const tall = (floor - y0) / storeys;
+  for (let x = first; x < W + pitch; x += pitch) {
+    // A low row of windows set back under the cornice
+    b.rect(shade, x + 6.4, top + 13.4, pitch - 12.8, 6.4);
+    b.rect(rgb('#7E7466'), x + 6.4, top + 13.4, pitch - 12.8, 1);
+    glass(x + 7.2, top + 14.4, pitch - 14.4, 5, hash(Math.round(x), 9) > 0.5);
+    // Four tall storeys between the columns, with metal panels in between
+    b.rect(bay, x + 5, y0, pitch - 10, floor - y0);
+    b.rect(dark, x + 5, y0, pitch - 10, 1.4, 0.5);
+    for (let n = 0; n < storeys; n++) {
+      const y = y0 + n * tall + 1.2;
+      glass(x + 6.4, y, pitch - 12.8, tall - 5, hash(Math.round(x), n) > 0.42);
+      b.rect(mix(bay, WHITE, 0.14), x + 5.6, y + tall - 4.2, pitch - 11.2, 0.5);
+      b.rect(mix(bay, dark, 0.35), x + pitch / 2 - 0.2, y + tall - 4.2, 0.4, 3);
     }
   }
-  // Columns
-  for (let x = first; x < W + pitch; x += pitch) {
-    const m = x;
-    if (Math.abs(m - door) < 20) continue;
-    const y0 = top + 20;
+  for (let m = first; m < W + pitch; m += pitch) {
+    // A black cat's face above every column
+    const cy = top + 22.6;
+    b.limb(ramp('#E7D6B2'), m, cy, 3.7, m, cy, 3.7);
+    b.limb(ramp(a.cat), m, cy + 0.6, 2.2, m, cy + 0.6, 2.2);
+    for (const s of [-1, 1]) {
+      b.shape(rgb(a.cat), [[m + s * 2.2, cy], [m + s * 1.8, cy - 2.9], [m + s * 0.3, cy - 1.3]]);
+      b.rect(gold, m + s * 0.95 - 0.3, cy, 0.6, 0.6);
+    }
     const y1 = floor - 5;
-    b.shape(rgb('#181A2C'), [[m + 5, y0], [m + 7.5, y0], [m + 7.5, y1], [m + 5, y1]], undefined, 0.28);
-    b.shape(stone, [[m - 4.6, y0 + 16], [m + 4.6, y0 + 16], [m + 5.2, y1], [m - 5.2, y1]], (u, _v, t) => (Math.abs((u * 2.5) % 1) < 0.16 ? stone[Math.max(0, t - 1)] : null));
-    // Blue bell of petals
+    b.shape(dark, [[m + 5, y0], [m + 7.8, y0 + 2], [m + 7.8, y1], [m + 5, y1]], undefined, 0.3);
+    b.shape(stone, [[m - 4.6, y0 + 15], [m + 4.6, y0 + 15], [m + 5.2, y1], [m - 5.2, y1]], (u, _v, t) => (Math.abs((u * 2.5) % 1) < 0.16 ? stone[Math.max(0, t - 1)] : null));
+    // Blue head, fluted, with a ring of small leaves
     const bell = ramp(a.blue);
-    b.shape(bell, [[m - 5.4, y0], [m + 5.4, y0], [m + 6, y0 + 9], [m + 4.6, y0 + 12], [m - 4.6, y0 + 12], [m - 6, y0 + 9]], (u, _v, t) => (Math.abs((u * 2) % 1) < 0.14 ? bell[Math.max(0, t - 1)] : null));
-    for (let i = -2; i <= 2; i++) b.shape(i % 2 ? green : red, [[m + i * 2.2 - 1.1, y0 + 12], [m + i * 2.2, y0 + 8], [m + i * 2.2 + 1.1, y0 + 12]]);
-    [red, green, stone[4], red].forEach((c, i) => b.rect(c, m - 4.8, y0 + 12 + i * 1.1, 9.6, 1.1));
-    for (let i = -2; i <= 2; i++) b.rect(i % 2 ? red : blue, m + i * 1.9 - 0.6, y0 + 16.4, 1.2, 6);
+    b.rect(stone[2], m - 5, y0 - 1.6, 10, 1.8);
+    b.shape(bell, [[m - 4.6, y0], [m + 4.6, y0], [m + 6, y0 + 9], [m + 4.8, y0 + 12], [m - 4.8, y0 + 12], [m - 6, y0 + 9]], (u, _v, t) => (Math.abs((u * 2) % 1) < 0.14 ? bell[Math.max(0, t - 1)] : null));
+    for (let i = -2; i <= 2; i++) b.shape(i % 2 ? green : red, [[m + i * 2.2 - 1.1, y0 + 11.4], [m + i * 2.2, y0 + 7.6], [m + i * 2.2 + 1.1, y0 + 11.4]]);
+    [red, green, blueStripe, red, green].forEach((c, i) => b.rect(c, m - 4.8, y0 + 11.4 + i * 0.9, 9.6, 0.9));
+    for (let i = -2; i <= 2; i++) b.rect(i % 2 ? red : blue, m + i * 1.9 - 0.6, y0 + 16, 1.2, 6);
     // Painted leaves at the foot
-    for (const [i, tall] of [[-2, 13], [2, 13], [-1, 17], [1, 17], [0, 20]]) {
+    for (const [i, h] of [[-2, 11], [2, 11], [-1, 14], [1, 14], [0, 17]]) {
       const l = m + i * 2.2;
-      for (const [c, w, h] of [[green, 2, 1], [red, 1.25, 0.8], [blue, 0.6, 0.6]] as const) b.shape(c, [[l - w, y1 - 3], [l - w * 0.85, y1 - 3 - tall * h * 0.5], [l, y1 - 3 - tall * h], [l + w * 0.85, y1 - 3 - tall * h * 0.5], [l + w, y1 - 3]]);
+      for (const [c, w, k] of [[green, 2, 1], [red, 1.25, 0.8], [blue, 0.6, 0.6]] as const) b.shape(c, [[l - w, y1 - 3], [l - w * 0.85, y1 - 3 - h * k * 0.5], [l, y1 - 3 - h * k], [l + w * 0.85, y1 - 3 - h * k * 0.5], [l + w, y1 - 3]]);
     }
     b.rect(stone[4], m - 5.6, y1 - 3, 11.2, 3);
-    b.rect(red, m - 5.6, y1 - 2.2, 11.2, 0.9);
-    b.rect(stone[2], m - 6.6, y1, 13.2, 6);
-    b.rect(stone[4], m - 6.6, y1, 13.2, 0.8);
+    b.rect(red, m - 5.6, y1 - 3, 11.2, 0.7);
+    b.rect(red, m - 5.6, y1 - 0.7, 11.2, 0.7);
+    b.rect(stone[2], m - 6.2, y1, 12.4, 5);
+    b.rect(stone[4], m - 6.2, y1, 12.4, 0.8);
   }
-  // The way in, framed in white with a twisted rope moulding
-  b.rect(stone[2], door - 18, top + 22, 36, floor - top - 22);
-  b.rect(stone[4], door - 20, top + 20, 40, 4.5);
-  for (let x = -19; x < 19; x += 2) b.rect(x % 4 ? blueStripe : red, door + x, top + 25.2, 1.1, 1.2);
-  for (const side of [-1, 1]) for (let y = top + 28; y < floor; y += 2) b.rect(y % 4 < 2 ? shade : stone[4], door + side * 14.5 - 0.8, y, 1.6, 1.2);
-  b.rect(INK, door - 12.5, top + 29, 25, floor - top - 29);
-  for (let y = top + 30; y < floor; y += 0.5) b.rect(mix(glow, rgb('#D98A4C'), (y - top - 30) / (floor - top - 20)), door - 11.5, y, 23, 0.5);
-  for (const x of [-11.5, -4.2, 3.4, 10.7]) b.rect(frame, door + x, top + 30, 0.8, floor - top - 30);
-  b.rect(frame, door - 11.5, top + 43, 23, 0.9);
-  pavement(b, a.pavement, floor, a.glow);
-  for (let i = 0; i < 3; i++) b.shape(stone[3 - i], [[door - 16 - i * 2.5, floor + i * 2.2], [door + 16 + i * 2.5, floor + i * 2.2], [door + 17 + i * 2.5, floor + 2.2 + i * 2.2], [door - 17 - i * 2.5, floor + 2.2 + i * 2.2]]);
+
+  // The doorway stands forward of the columns, so their heads show above it
+  const lintel = Math.max(y0 + 17, floor - 58);
+  b.rect(dark, door + 24, lintel + 5, 3, floor - lintel - 5, 0.3);
+  b.rect(stone[3], door - 24, lintel + 4, 48, floor - lintel - 4);
+  b.shape([stone[1], stone[2], stone[3], stone[4], stone[4]], [[door - 26, lintel + 1.8], [door + 26, lintel + 1.8], [door + 23.6, lintel + 5.6], [door - 23.6, lintel + 5.6]]);
+  b.rect(stone[4], door - 26.4, lintel, 52.8, 2);
+  b.rect(shade, door - 23.6, lintel + 5.6, 47.2, 0.7);
+  for (const s of [-1, 1]) rope(door + s * 21.6, lintel + 8, door + s * 21.6, floor, 1.2);
+  rope(door - 21.6, lintel + 8, door + 21.6, lintel + 8, 1.2);
+  // Set well back, so the right-hand side and the ceiling show
+  const head = lintel + 12;
+  b.rect(stone[4], door - 16, head, 32, floor - head);
+  b.rect(shade, door - 16, head, 3, floor - head);
+  b.shape(rgb('#8D806E'), [[door - 16, head], [door + 16, head], [door + 13, head + 3], [door - 13, head + 3]]);
+  for (const x of [-9, -3, 3, 9]) b.rect(glow, door + x - 0.5, head + 1.2, 1, 0.7);
+  const doors = floor - 23;
+  b.rect(bay, door - 13, head + 3, 26, floor - head - 3);
+  glass(door - 12, head + 3.6, 24, Math.max(4, doors - head - 6.6), true);
+  // A curved revolving door in dark metal, with the lobby lit behind it
+  b.rect(INK, door - 13, doors, 26, 23);
+  for (const s of [-1, 1]) for (let v = 0; v < 19; v += 0.5) b.rect(mix(glow, rgb('#8A5A3A'), 0.25 + v / 30), door + (s < 0 ? -12.2 : 9.8), doors + 3 + v, 2.4, 0.5);
+  b.shape(black, [[door - 9, doors + 1], [door - 5, doors - 1], [door + 5, doors - 1], [door + 9, doors + 1], [door + 9, floor], [door - 9, floor]]);
+  for (let x = -8; x < 8; x += 0.5) {
+    const round = Math.sqrt(1 - (x / 9) ** 2);
+    const shine = Math.abs(x + 4.5) < 0.7 || Math.abs(x - 5.6) < 0.4;
+    for (let v = 0; v < 18.6; v += 0.5) b.rect(shine ? mix(glow, WHITE, 0.55) : mix(rgb('#4A3430'), glow, clamp(round * 0.95 - v / 46, 0, 1)), door + x, doors + 3.4 + v, 0.5, 0.5);
+  }
+  for (const x of [-8.6, -0.5, 7.8]) b.rect(INK, door + x, doors + 2, x === -0.5 ? 1 : 0.8, floor - doors - 2);
+  for (const s of [-1, 1]) b.rect(rgb('#C9C6C0'), door + s * 1.6 - 0.25, floor - 12, 0.5, 5);
+
+  // White footing, then a dark wall down to the street with railings along it
+  b.rect(stone[4], 0, floor, W, 1);
+  b.rect(stone[2], 0, floor + 1, W, 4.4);
+  b.rect(wall[2], 0, floor + 5.4, W, ground - floor - 5.4);
+  b.rect(wall[3], 0, floor + 5.4, W, 0.8);
+  for (let x = -((door + 7) % 13), n = 0; x < W; x += 13, n++) if (Math.abs(x - door) > 40) for (let i = 0; i < 26; i++) {
+    const [lx, ly] = [hash(i, n) - 0.5, hash(i, n + 40)];
+    const cone = n % 2 ? 1 - ly * 0.75 : Math.sqrt(1 - ly * ly);
+    b.limb(ramp(a.leaves[1 + (i % 2)]), x + lx * 8 * cone, floor + 5 - ly * (n % 2 ? 11 : 5), 0.9, x + lx * 8 * cone, floor + 5 - ly * (n % 2 ? 11 : 5), 0.9);
+  }
+  const rail = ground - 15;
+  const metal = rgb('#747C8C');
+  for (let x = (door % 4) - 4; x < W; x += 4) if (Math.abs(x - door) > 50) {
+    b.rect(metal, x, rail, 0.5, 14);
+    b.rect(metal, x + 1.3, rail + 4, 0.4, 7);
+    b.rect(metal, x + 1.3, rail + 4, 1.4, 0.4);
+    b.rect(metal, x + 2.4, rail + 4, 0.4, 7);
+  }
+  for (const y of [0, 2.4, 12.6]) for (const [l, r] of [[0, door - 51], [door + 51, W]]) b.rect(y ? metal : rgb('#A2A8B4'), l, rail + y, r - l, 0.7);
+  for (let x = (door % 32) - 32; x < W; x += 32) if (Math.abs(x - door) > 52) {
+    b.rect(rgb('#565D6C'), x - 0.8, rail - 2.4, 1.6, 17.4);
+    b.rect(rgb('#A2A8B4'), x - 1.3, rail - 3, 2.6, 1);
+  }
+
+  pavement(b, a.pavement, ground, a.glow);
+  /** Each step is a lit tread over a shaded riser, a little wider than the one above. */
+  const flight = (y: number, high: number, count: number, from: number, to: number) => {
+    const each = high / count;
+    for (let i = 0; i < count; i++) {
+      const w = from + ((to - from) * i) / (count - 1);
+      const at = y + i * each;
+      for (let x = -w; x < w; x += 1) {
+        // Light from the doors falls down the middle
+        const lit = clamp(1 - Math.abs(x) / (w * 0.95), 0, 1) * clamp(1 - (at - floor) / 40, 0, 1) * 0.42;
+        const wear = (noise((x + door) / 3, i * 7) - 0.5) * 0.18;
+        b.rect(mix(mix(steps[4], WHITE, 0.12 + wear), glow, lit), door + x, at, 1, each * 0.45);
+        b.rect(mix(mix(steps[1], steps[0], 0.35 + wear), glow, lit * 0.45), door + x, at + each * 0.45, 1, each * 0.56);
+      }
+    }
+  };
+  flight(floor, upper, 7, 17, 19);
+  b.rect(steps[3], door - 36, floor + upper, 72, landing);
+  b.rect(mix(steps[4], glow, 0.4), door - 20, floor + upper, 40, landing, 0.7);
+  flight(floor + upper + landing, lower, 6, 33, 36);
+  b.shape(dark, [[door - 37, ground], [door + 37, ground], [door + 34, ground + 2], [door - 42, ground + 2]], undefined, 0.35);
+
+  const block = (x: number, half: number, y: number, foot: number, inner: number) => {
+    b.shape(black, [[x - half, y], [x + half, y], [x + half + 0.7, foot], [x - half - 0.7, foot]]);
+    // The side facing the steps catches the light from the doors
+    b.rect(mix(black[3], glow, 0.22), x + inner * half - (inner > 0 ? 1.4 : 0), y + 1, 1.4, foot - y - 1);
+    b.rect(rgb('#6A6676'), x - half - 0.5, y - 0.6, half * 2 + 1, 1);
+    for (let v = y + 7; v < foot - 2; v += 7) b.rect(black[0], x - half, v, half * 2, 0.4);
+  };
   for (const s of [-1, 1]) {
-    const x = door + s * 33;
-    b.shape(rgb('#181A2C'), [[x - 13, floor + 14], [x + 13, floor + 14], [x - 4, floor + 20], [x - 34, floor + 20]], undefined, 0.35);
-    b.shape(ramp('#2B2A33'), [[x - 12, floor - 2], [x + 12, floor - 2], [x + 12.6, floor + 14], [x - 12.6, floor + 14]]);
-    b.rect(rgb('#5A5764'), x - 12.4, floor - 2.4, 24.8, 0.9);
-    b.rect(rgb('#5A5764'), x + 5, floor + 3, 5, 0.6);
-    cat(b, x, floor - 2, 66, a.cat, '#9FB4D8');
+    const x = door + s * 27;
+    block(x, 7.6, floor - 9, floor + upper + 0.6, -s);
+    b.rect(black[3], x - 5.4, floor - 10.6, 10.8, 1.4);
+    cat(b, x, floor - 10.6, 46, a.cat, '#9FB4D8');
+    // Handrail
+    b.line(rgb('#C9CCD2'), door + s * 17, floor - 4.5, door + s * 19, floor + upper - 6, 0.8);
+    for (const [px, py] of [[17, -4.5], [19, upper - 6]]) b.rect(rgb('#8B8F99'), door + s * px - 0.3, floor + py, 0.6, 6);
+    // Lower down, a block on each side with clipped shrubs on top
+    const lx = door + s * 43;
+    for (let i = 0; i < 70; i++) {
+      const [ux, uy] = [hash(i, 3 + s) * 2 - 1, hash(i, 8 + s)];
+      const y = ground - lower - 5 - uy * 7 * Math.sqrt(1 - ux * ux * 0.9);
+      b.limb(ramp(a.leaves[uy > 0.6 ? 2 : 1]), lx + ux * 6.4, y, 1, lx + ux * 6.4, y, 1);
+    }
+    block(lx, 7.4, ground - lower - 5, ground + 1, -s);
+    // Steel posts on the landing
+    b.shape(ramp('#A9ADB5'), [[door + s * 28 - 1, floor + upper - 5], [door + s * 28 + 1, floor + upper - 5], [door + s * 28 + 1, floor + upper + 2], [door + s * 28 - 1, floor + upper + 2]]);
   }
-  // Someone is ready for softball
-  drawPerson(b, door + 5, floor + 15, 5, POSES.stand, squad.kit.home, lookOf('anyone'));
-  drawArty(b, door - 8, floor + 15, 6);
+  // Someone is ready for softball, to one side so the steps stay clear
+  drawPerson(b, door + 69, ground + 11, 4.7, POSES.stand, squad.kit.home, lookOf('anyone'));
+  drawArty(b, door + 58, ground + 12, 5.6);
   // A plane tree at the kerb
-  tree({ b, art: a, W }, W + 6, floor + 10, 128, 104, a.leaves.map(rgb), 77);
+  tree({ b, art: a, W }, W + 6, ground + 4, 128, 104, a.leaves.map(rgb), 77);
 }
 
 /** A two-storey London pub in yellow brick, with a dark green front and far too many flowers. */

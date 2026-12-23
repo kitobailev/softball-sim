@@ -103,7 +103,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .walk { justify-content: center; align-items: center; }
 /* The menu keeps to one side, so the office can be seen. */
 .front.split { grid-template-columns: minmax(0, 1fr) calc(112 * var(--u)); align-items: end; }
-.front h1 { align-self: start; }
+.front h1 { align-self: start; font-size: calc(13 * var(--u)); line-height: 1.2; }
 .front .col { gap: calc(3.5 * var(--u)); }
 .front .pair { gap: calc(3.5 * var(--u)); }
 .front .card { background: #2b3041f2; padding: calc(4 * var(--u)); font-size: calc(6 * var(--u)); }
@@ -170,6 +170,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .hub h1, .hub .when { text-shadow: calc(1.5 * var(--u)) calc(1.5 * var(--u)) 0 #20242f; }
 .hub > div:first-of-type { align-self: start; }
 .hub h1 { font-size: calc(12 * var(--u)); }
+.hub h1.long { font-size: calc(7.8 * var(--u)); }
 .hub .when { margin-top: calc(4 * var(--u)); }
 .hub .card { background: #2b3041f2; }
 .hub.screen { padding-block: calc(5 * var(--u)); }

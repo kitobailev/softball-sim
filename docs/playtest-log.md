@@ -18,7 +18,7 @@ Each has a neutral default in the game for now.
 - **Final boss:** happy with the Mind Mavericks appearing after a Cup win, and with their note?
 - **Regent's Park:** is the pitch near the Hub, and which way does it face?
 - **Hyde Park and Regent's Park:** every team photo looked at so far is from a finals day or the pub, so there is nothing to check these two against. The red-brick skyline at Regent's Park has no source behind it. Do you have a photo of either pitch?
-- **Office and Finsbury Park:** do they look right? Finsbury was redrawn on 23 December from team photos.
+- **Office and Finsbury Park:** do they look right? Finsbury was redrawn on 23 December from team photos. The office front was redrawn the same day with two flights of steps between the cats. The newest close photo used was from 2017, with a curved revolving door. Is that still the way in?
 - **2023 Plate final:** what was the score?
 - **Andy, Harry and Kate:** which positions do they play?
 - **Veterans:** who should be on the list?
@@ -41,6 +41,10 @@ Match length, measured with the scripted player on League difficulty over 12 lea
 | 12 ahead | 6.4 min | 4.6 to 7.7 | 9 of 12 |
 
 Ending innings at 12 turned one of the twelve wins into a draw, so it is a real choice. Cup finals have five innings and stronger opponents: the ten measured took 7 to 13 minutes, typically between 11 and 12, and big leads were rare.
+
+## 23 December 2026: request from Keith, passed on by another Claude session
+
+- **Greater London House:** "needs more detail - there are steps that run between the cats to the entrance of the building". Done. The steps, plinths, handrails, doorway, rope moulding, columns and small top windows follow the photos. The number of steps is 13 in two flights, slightly fewer than in real life so they read on a phone. The railings are simplified, and the old company lettering is left out.
 
 ## 22 December 2026: art stage, Keith
 

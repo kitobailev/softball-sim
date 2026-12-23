@@ -678,7 +678,7 @@
       ],
       "features": [
         "art deco front",
-        "giant black cats at the entrance"
+        "steps running up between the giant black cats to the entrance"
       ],
       "featuresConfirmed": false,
       "art": {
@@ -700,6 +700,7 @@
           "#E0AE3C"
         ],
         "pavement": "#8D8A8C",
+        "steps": "#8C8A8A",
         "glow": "#FFD98A",
         "sun": {
           "x": 0.8,

@@ -45,7 +45,7 @@ export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; al
     'office',
     'home split hub',
     !f && backdrop('office'),
-    h('div', { class: 'card' }, h('h1', {}, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${day(week.date)}`), o.album && small('Album', o.onAlbum)),
+    h('div', { class: 'card' }, h('h1', { class: week.label.length > 20 ? 'long' : undefined }, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${day(week.date)}`), o.album && small('Album', o.onAlbum)),
     col(h('div', { class: 'card' }, ...about), buttons, h('div', { class: 'pair three' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), small('Home', o.onHome))),
   );
 }
