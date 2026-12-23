@@ -184,6 +184,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .top button { flex: none; padding: calc(6 * var(--u)) calc(8 * var(--u)); font-size: calc(6 * var(--u)); }
 .eight, .four { display: grid; grid-template-columns: repeat(8, 1fr); gap: calc(3 * var(--u)); }
 .four { grid-template-columns: repeat(4, 1fr); }
+.board .four .choice { padding-inline: 0; font-size: calc(5.3 * var(--u)); white-space: nowrap; }
 .board .choice { padding: calc(5 * var(--u)) calc(4 * var(--u)); font-size: calc(5.5 * var(--u)); }
 .board .body { display: grid; gap: calc(5 * var(--u)); }
 .league { font-size: calc(5.5 * var(--u)); }
@@ -215,8 +216,9 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .toss .split { align-items: stretch; }
 .said { flex: 1; min-width: 0; }
 .said p { color: #fff; font-size: calc(6 * var(--u)); }
-.results .ties:only-child { font-size: calc(6 * var(--u)); }
-.results .ties:only-child li { padding: calc(4 * var(--u)); }
+.results .ties:only-child { font-size: calc(5 * var(--u)); }
+.results .ties:only-child li { padding: calc(3 * var(--u)) calc(4 * var(--u)); }
+.results .ties li:only-child { grid-column: 1 / -1; font-size: calc(6 * var(--u)); }
 .ending > :not(.backdrop) { position: relative; }
 .ending > .card, .ending .col .card { background: #2b3041f2; }
 .ending .choice { box-shadow: 0 0 0 calc(0.5 * var(--u)) #20242f; }
@@ -282,8 +284,8 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .hub .pair.three .choice { padding-block: calc(5 * var(--u)); }
 .hub .col .card { gap: calc(3 * var(--u)); padding-block: calc(4 * var(--u)); }
 .hub .col .card p { line-height: 1.4; }
-.ending .card { gap: calc(3 * var(--u)); line-height: 1.4; }
+.ending .card { gap: calc(3 * var(--u)); line-height: 1.35; padding: calc(4 * var(--u)); }
 .ending .card .facts { gap: calc(2.5 * var(--u)) calc(4 * var(--u)); }
 .ending .card .facts li { font-size: calc(5 * var(--u)); }
-.ending h1 { font-size: calc(10 * var(--u)); }
+.ending h1 { font-size: calc(9 * var(--u)); }
 .ties small { display: block; font-size: calc(5 * var(--u)); color: #aeb4c8; margin-bottom: calc(2 * var(--u)); }

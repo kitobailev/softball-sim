@@ -1,0 +1,115 @@
+import { expect, test } from '@playwright/test';
+import { findMisfits } from './misfits';
+
+declare const window: Window & { softball: any; misfits: () => string[] };
+
+// Seasons are random, so waiting for one to reach the longest words finds a problem only now and then.
+// This builds every different season screen, with the longest team name in every place a team can be.
+for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
+  test(`the longest words fit at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/?debug');
+    await page.evaluate(() => document.fonts.ready);
+    await page.addScriptTag({ content: `window.misfits = ${findMisfits.toString()}` });
+    const { bad, seen } = await page.evaluate(() => {
+      const { app, parts } = window.softball;
+      const { teams, history, text, Match, season: S, team, screens, seasonScreens } = parts;
+      const longest = [...teams].map((t: any) => t.name as string).sort((a, b) => b.length - a.length);
+      const nothing = () => {};
+      const links = { onAlbum: nothing, onTables: nothing, onKnockouts: nothing, onHome: nothing, onPlay: nothing, onSimulate: nothing, onNext: nothing };
+      const seen = new Set<string>();
+      const bad: string[] = [];
+      const look = (what: string, el: HTMLElement) => {
+        const key = `${what}: ${el.textContent}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        el.classList.add('scenic');
+        app.open(el);
+        for (const m of window.misfits()) bad.push(`${what}: ${m.replace(/\s+/g, ' ').slice(0, 200)}`);
+      };
+
+      // The draw names a whole league, so there it is the five longest together.
+      const drawn = S.newSeason(1);
+      drawn.leagues = [[S.US, ...[...teams].sort((a: any, b: any) => b.name.length - a.name.length).slice(0, 5).map((t: any) => t.id)], ...drawn.leagues.slice(1)];
+      look('draw', seasonScreens.hubScreen(drawn, { ...links, fixture: null, album: true, saved: null }));
+
+      for (const t of teams) if (t.id !== S.US) t.name = longest[0];
+      const name = longest[0];
+      const saved = `${name} 38, Basemakers 36`;
+      const hub = (s: any, fixture: any) => {
+        for (const carry of fixture ? [null, saved] : [null]) look(`hub ${S.weekOf(s).label}`, seasonScreens.hubScreen(s, { ...links, fixture, album: true, saved: carry }));
+      };
+      // Whole seasons: how many league matches we win, then the round we go out in.
+      const rounds = ['last16', 'quarterFinal', 'semiFinal', 'final', 'never'];
+      for (let wins = 0; wins <= 5; wins++) for (const out of rounds) {
+        const s = S.newSeason(wins * 7 + rounds.indexOf(out), 1);
+        let won = 0;
+        while (!S.isOver(s)) {
+          const ours = S.ourFixture(s);
+          const stage = S.weekOf(s).stage;
+          // The seed decides the weather, so try enough of them for every state of the ground.
+          const real = s.seed;
+          if (stage !== 'draw') for (let k = 0; k < (ours ? 25 : 1); k++) hub(Object.assign(s, { seed: k ? k * 101 : real }), ours);
+          s.seed = real;
+          for (const f of S.toPlay(s)) {
+            const us = f.teams.indexOf(S.US);
+            const win = f.competition === 'league' ? won < wins : stage !== out;
+            if (f.competition === 'league' && us >= 0) won++;
+            S.record(s, f, (us < 0 ? f.teams[0] < f.teams[1] : win === (us === 0)) ? [38, 36] : [36, 38]);
+          }
+          if (S.fixtures(s).length) look(`results ${stage}`, seasonScreens.resultsScreen(s, links));
+          look(`tables ${stage}`, seasonScreens.tablesScreen(s, nothing));
+          look(`knockouts ${stage}`, seasonScreens.knockoutsScreen(s, nothing));
+          S.nextWeek(s);
+        }
+        const now = { number: 12, ...S.ourFinish(s) };
+        const before = [9, 10, 11].map((number) => ({ number, competition: 'bluestepCup', stage: 'quarterFinal', won: false }));
+        for (const rival of [null, { note: text.rival.message, label: text.rival.again, run: nothing }]) look('season end', seasonScreens.seasonEndScreen(s, [...before, now], { ...links, rival, onAgain: nothing }));
+      }
+      // The weather moves, so go through many seasons for every ground, note and competition.
+      for (let seed = 1; seed <= 60; seed++) {
+        const s = S.newSeason(seed);
+        for (s.week = 0; !S.isOver(s); s.week++) {
+          const { stage } = S.weekOf(s);
+          const competitions = /^round/.test(stage) ? ['league'] : rounds.includes(stage) ? (stage === 'last16' ? ['cup', 'plate', 'shield'] : ['cup', 'plate', 'shield', 'bluestepCup']) : [];
+          for (const competition of competitions) hub(s, { stage, competition, slot: 0, game: 0, teams: [S.US, teams.find((t: any) => t.id !== S.US).id] });
+        }
+      }
+      // Around a match
+      for (const el of [null, 'park']) {
+        const screen = screens.tossScreen({ opponent: name, difficulty: { id: 'league' }, onDifficulty: nothing, park: el ? undefined : { id: '', name: 'Finsbury Park' }, onPark: el ? nothing : undefined, onDone: nothing, ...(el && { park: { id: 'finsbury-park' } }) });
+        look('toss', screen);
+        for (let i = 0; i < 30; i++) {
+          const copy = screens.tossScreen({ opponent: name, difficulty: { id: 'league' }, onDifficulty: nothing, park: { id: '', name: '' }, onDone: nothing });
+          copy.querySelector('.go').click();
+          look('toss result', copy);
+        }
+      }
+      for (const opponent of [name, history.rival.name]) for (const user of [0, 1]) {
+        const sheets = [team.basemakers(), team.opposition(teams.find((t: any) => t.id !== S.US).id)];
+        sheets[1].name = opponent;
+        const m = Match.create(sheets[user], sheets[1 - user], 3, { user, stage: 'cupFinal' });
+        m.state.line[0] = [36];
+        while (m.state.phase === 'atBat') m.simulateAtBat();
+        app.close();
+        app.hud.showMatch(m);
+        app.hud.showEndInnings('asked');
+        for (const x of window.misfits()) bad.push(`scoreboard: ${x}`);
+        app.hud.hide();
+        look('break', screens.breakScreen({ match: m, changes: [], onLineup: nothing, onDone: nothing }));
+        look('end innings', screens.endInningsScreen({ match: m, onYes: nothing, onNo: nothing }));
+        m.simulate();
+        look('pub', screens.pubScreen({ match: m, onDone: nothing }));
+        look('summary', screens.summaryScreen({ match: m, next: { label: 'Play again', run: nothing }, onReport: nothing, onHome: nothing }));
+      }
+      return { bad: [...new Set(bad)], seen: [...seen] };
+    });
+    console.log(`${width}x${height}: ${seen.length} screens, ${bad.length} problems`);
+    expect(bad).toEqual([]);
+    // Make sure the cases that went wrong before are really in here.
+    const has = (...words: string[]) => expect(seen.some((s) => words.every((w) => s.includes(w))), words.join(' + ')).toBe(true);
+    has('hub Quarter-finals', 'Second chance at', 'The Tundra has arrived', 'Win to reach the semi-finals');
+    has('results final', 'You had no match this week', 'Second chance');
+    has('hub Round', 'You are 1st in League', 'is going brown');
+  });
+}

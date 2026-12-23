@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { findMisfits as misfits } from './misfits';
 
 declare const window: Window & { person: any; softball: any };
 
@@ -109,16 +110,7 @@ test('batting practice runs in real time with real touches', async ({ page }) =>
 });
 
 /** Anything outside the screen, or with words that do not fit its box. */
-const findMisfits = (page: Page) => page.evaluate(() => {
-  const bad: string[] = [];
-  for (const el of document.querySelectorAll<HTMLElement>('#ui *')) {
-    const r = el.getBoundingClientRect();
-    if (!r.width || el.closest('.spoken') || el.closest('.squad, .bench, .around, .paper, .album')) continue;
-    if (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1) bad.push(`outside: ${el.className} ${el.innerText}`);
-    if (el.matches('button, .screen, .card, .col') && (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2)) bad.push(`too full by ${el.scrollHeight - el.clientHeight}, ${el.scrollWidth - el.clientWidth}: ${el.className} ${el.innerText}`);
-  }
-  return bad;
-});
+const findMisfits = (page: Page) => page.evaluate(misfits);
 
 // A small phone, a phone with browser bars showing, and a long thin one.
 for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {

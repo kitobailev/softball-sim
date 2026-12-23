@@ -7,6 +7,7 @@ import { App } from './game/App';
 import { MatchFlow } from './game/MatchFlow';
 import { practise } from './game/Practice';
 import { prepare } from './game/prepare';
+import { parts } from './debug';
 import { ReportDesk, type Story } from './game/ReportDesk';
 import { SeasonFlow } from './game/SeasonFlow';
 import { matchTuning, tuning } from './sim/config';
@@ -116,5 +117,5 @@ const game = new Phaser.Game({
 if (import.meta.env.PROD && 'serviceWorker' in navigator) addEventListener('load', () => void navigator.serviceWorker.register('./offline.js').catch(() => {}));
 
 if (new URLSearchParams(location.search).has('debug')) {
-  Object.assign(window, { softball: { game, scene, stage, debug, match: () => current?.match, audio: { playEffect, playStep } } });
+  Object.assign(window, { softball: { app, parts, game, scene, stage, debug, match: () => current?.match, audio: { playEffect, playStep } } });
 }

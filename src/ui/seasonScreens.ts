@@ -26,10 +26,12 @@ export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; al
     const ground = groundFor(s, f.stage) as keyof typeof words.ground;
     const park = PARKS.find((p) => p.id === venueFor(f.stage))!.name;
     const league = f.competition === 'league' || f.competition === 'friendly';
-    about.push(h('p', {}, h('b', {}, `v ${against(f)}`)), h('p', {}, league ? `${park}. ${words.ground[ground]}.` : `${words.competitions[f.competition]} at ${park}. ${words.ground[ground]}.`));
-    if (!o.saved) about.push(h('p', {}, stakes(s, f)));
     const before = calendar.weeks.slice(0, s.week).filter((w) => w.stage !== 'draw' && w.stage !== 'rest' && w.stage !== 'preseason').at(-1);
-    const arrives = before && groundFor(s, before.stage) !== ground && words.groundArrives[ground as keyof typeof words.groundArrives];
+    // News of the ground says what it is like, so there is no need to say it twice. A match already begun needs neither that nor what it is for.
+    const arrives = !o.saved && before && groundFor(s, before.stage) !== ground && words.groundArrives[ground as keyof typeof words.groundArrives];
+    const where = league ? park : `${words.competitions[f.competition]} at ${park}`;
+    about.push(h('p', {}, h('b', {}, `v ${against(f)}`)), h('p', {}, arrives ? `${where}.` : `${where}. ${words.ground[ground]}.`));
+    if (!o.saved) about.push(h('p', {}, stakes(s, f)));
     if (arrives) about.push(h('p', { class: 'news' }, arrives));
     if (o.saved) about.push(h('p', {}, `In progress: ${o.saved}`));
     buttons = o.saved ? big('Carry on', o.onPlay) : h('div', { class: 'pair' }, small('Simulate', o.onSimulate), big('Play', o.onPlay));
@@ -148,7 +150,7 @@ export function seasonEndScreen(s: SeasonState, honours: Honour[], o: Hub & { ri
     backdrop('pub'),
     h('div', { class: 'card' }, h('h1', {}, last?.won ? `${words.competitions[last.competition]} winners!` : `Season ${s.number} is over`), h('p', {}, `League ${league}: ${place}. Won ${row.won}, drew ${row.drawn}, lost ${row.lost}.`), finish && !finish.won && h('p', {}, honourText({ number: s.number, ...finish })),
       h('ul', { class: 'facts' }, ...COMPETITIONS.map((c) => h('li', {}, h('span', {}, words.competitions[c]), h('b', {}, teamName(winnerOf(s, c)!)))))),
-    col(o.rival && h('p', { class: 'card note' }, o.rival.note), !o.rival && honours.length > 1 && h('ul', { class: 'facts card' }, ...honours.slice(-4, -1).reverse().map((x) => h('li', {}, h('span', {}, `Season ${x.number}`), h('b', {}, honourText(x))))),
+    col(o.rival && h('p', { class: 'card note' }, o.rival.note), !o.rival && honours.length > 1 && h('ul', { class: 'facts card' }, ...honours.slice(-3, -1).reverse().map((x) => h('li', {}, h('span', {}, `Season ${x.number}`), h('b', {}, honourText(x))))),
       h('div', { class: 'pair' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), small('Album', o.onAlbum), small('Home', o.onHome)), o.rival ? h('div', { class: 'pair' }, small('New season', o.onAgain), big(o.rival.label, o.rival.run)) : big('New season', o.onAgain)),
   );
 }
