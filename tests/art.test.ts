@@ -8,9 +8,9 @@ import { groundAt, PARKS } from '../src/sim/config';
 import { read } from '../src/state/save';
 import { Brush } from '../src/ui/art/paint';
 import { paintPark } from '../src/ui/art/parks';
-import { add, DAYLIGHT, long, sub } from '../src/ui/art/body';
+import { add, Body, DAYLIGHT, long, sub } from '../src/ui/art/body';
 import { faced, facing, paintFigure } from '../src/ui/art/figure';
-import { arrange, MOST, settle, STANDING } from '../src/ui/art/group';
+import { arrange, groupInto, MOST, settle, STANDING } from '../src/ui/art/group';
 import { BONE, skeleton, turned } from '../src/ui/art/pose';
 import { asDescribed, capColours, lookKey, wear, BATTER_BOX, BATTER_POSES, drawPerson, FILM, lookOf, PERSON_BOX, POSES } from '../src/ui/art/people';
 import { BATTING, CLOSE, FIELDING, follow, project, stage } from '../src/ui/view';
@@ -78,9 +78,62 @@ describe('figures', () => {
     for (let i = 0; i < b.data.length; i += 4) if (b.data[i + 3] && b.data[i + 1] > 90 && b.data[i + 1] > b.data[i] * 1.5 && b.data[i + 1] > b.data[i + 2] * 1.5) green++;
     expect(green).toBeGreaterThan(400);
   });
-  it('real players who have not described themselves all look the same', () => {
-    const blank = squad.players.filter((p) => p.look.hair === null && !p.look.accessories.length);
-    expect(new Set(blank.map((p) => JSON.stringify(lookOf(p.id)))).size).toBeLessThanOrEqual(1);
+  it('the squad are drawn just as the data has them, and the legends stay neutral until described', () => {
+    for (const { id, look: { notes: _, ...look } } of squad.players) {
+      expect(look.hair, id).not.toBeNull();
+      const now = asDescribed(lookOf(id));
+      expect({ ...now, accessories: [...now.accessories].sort() }, id).toEqual({ ...look, accessories: [...look.accessories].sort() });
+    }
+    expect(new Set(squad.legends.map((p) => JSON.stringify(lookOf(p.id)))).size).toBe(1);
+  });
+  it('nothing shows through a cap, whatever the hair and whichever way they face', () => {
+    const [w, h, s] = [70, 70, 28];
+    const crown = Math.round(35 + s * (5.75 - skeleton(POSES.stand).head.at[2] - 0.7 * BONE.head));
+    const picture = (look: object, way: number) => {
+      const b = new Brush(w, h);
+      drawPerson(b, 35, 35 + s * 5.75, s, faced(POSES.stand, way), kitOf('basemakers'), { ...lookOf('keith'), beard: false, height: 1, cap: true, capColour: 'gold', ...look });
+      return b.data;
+    };
+    const differ = (a: Uint8ClampedArray, b: Uint8ClampedArray, x: number, y: number) => { const i = (y * w + x) * 4; return a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]; };
+    for (const style of looks.styles) for (let way = 0; way < 8; way++) {
+      const usual = picture({ style, skin: 'light', hair: 'black' }, way);
+      const other = picture({ style, skin: 'dark', hair: 'blond' }, way);
+      const cap = picture({ style, skin: 'light', hair: 'black', capColour: 'black' }, way);
+      let holes = 0;
+      // The crown of the cap. Under the brim there is a face to see.
+      for (let y = 0; y < crown; y++) for (let x = 0; x < w; x++) {
+        if (!differ(usual, other, x, y)) continue;
+        const near = (dx: number, dy: number) => [1, 2, 3, 4, 5, 6].some((n) => x + dx * n >= 0 && x + dx * n < w && y + dy * n >= 0 && y + dy * n < h && differ(usual, cap, x + dx * n, y + dy * n) && !differ(usual, other, x + dx * n, y + dy * n));
+        if (near(1, 0) && near(-1, 0) && near(0, 1) && near(0, -1)) holes++;
+      }
+      expect(holes, `${style}, facing ${way}`).toBe(0);
+    }
+  });
+  it('long hair falls behind the shoulders and over the back of the shirt', () => {
+    const below = (way: number, cap: boolean) => {
+      const [a, b] = ['black', 'blond'].map((hair) => { const b = new Brush(90, 180); drawPerson(b, 45, 170, 24, { ...faced(POSES.stand, way), glove: false }, kitOf('basemakers'), { ...lookOf('emily'), cap, hair: hair as 'black' }); return b.data; });
+      let n = 0;
+      // From a little under the collar
+      for (let i = 90 * Math.round(170 - 24 * 4.6) * 4; i < a.length; i += 4) if (a[i] !== b[i]) n++;
+      return n;
+    };
+    for (const cap of [false, true]) {
+      expect(below(0, cap)).toBe(0);
+      expect(below(4, cap)).toBeGreaterThan(40);
+    }
+  });
+  it('a cup is held up as high as whoever has it can reach', () => {
+    const low = (height: number) => {
+      const body = new Body(20);
+      const cups: number[] = [];
+      const place = body.surface.bind(body);
+      // The cup is the shiniest thing there.
+      body.surface = (nu, nv, f, paint, gloss, gaps) => { if (gloss === 0.9 && nu === 28) cups.push(body.place.at[2]); place(nu, nv, f, paint, gloss, gaps); };
+      groupInto(body, { looks: [{ ...lookOf('emily'), height }], lift: null, kit: kitOf('basemakers'), seed: 0, mascot: null, medal: null, cup: true, banner: false, scene: 'up' });
+      return cups[0];
+    };
+    expect(low(1.1) / low(1)).toBeCloseTo(1.1);
+    expect(low(0.9) / low(1)).toBeCloseTo(0.9);
   });
   it('a look set on the phone goes over the data, survives being copied, and can be taken off again', () => {
     const before = lookOf('keith');

@@ -299,7 +299,8 @@ function cupScene(body: Body, o: GroupOrder) {
     ? mk({ ...POSES.cheer, nod: -0.32, lean: -0.1, hands: two([0.5, 0.35, 6.3], [-0.5, 0.35, 6.3]), feet: two([0.62, 0.1, FLOOR], [-0.62, -0.1, FLOOR]) })
     : mk({ hands: two([0.62, 1.05, 3.35], [-0.62, 1.05, 3.35]), elbows: two([1, -0.6, -0.4], [-1, -0.6, -0.4]), nod: 0.2 });
   personInto(body, pose, o.kit, who, { at: [0, -0.7, 0], medal: o.medal ?? undefined });
-  cupInto(body, lifting ? [0, -1.05, 6.35] : [0, -2.0, 2.55], o.medal ?? METAL.gold);
+  // Held in their hands, however tall they are
+  cupInto(body, scale(lifting ? [0, -1.05, 6.35] : [0, -2.0, 2.55], who.height), o.medal ?? METAL.gold);
 }
 
 export const BANNER = { half: 5.7, low: 0.32, high: 1.95, y: -1.62 };
@@ -319,7 +320,7 @@ export function groupInto(body: Body, o: GroupOrder) {
     end.pose = { ...POSES.cheer, hands: two([0.5, 0.35, 6.45], [-0.5, 0.35, 6.45]) };
     end.turn = 0;
     end.x += 0.5;
-    cupInto(body, [end.x, end.y - 0.35, 6.35], o.medal ?? METAL.gold);
+    cupInto(body, [end.x, end.y - 0.35, 6.35 * others[back.indexOf(end)]!.height], o.medal ?? METAL.gold);
   }
   [...settle(places.slice(0, back.length), others as Look[]), ...places.slice(back.length)].forEach((p, i) => add(p, others[i]!));
   if (lifted) add(plan.lifted, lifted);

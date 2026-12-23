@@ -65,7 +65,7 @@ Each has a neutral default in the game for now.
 - **Medals:** are these the right six, and what would you call them?
 - **Legends:** are the reasons they come back right, and about as hard as they should be? Winning without a fielding error may take a while.
 - **Veterans:** who should be on the list?
-- **Players' looks:** descriptions from each person, when they are ready.
+- **Legends' looks:** how should Andy, Harry, Helen, Jules, Kate and Rachel look? They are neutral for now. The squad's are set.
 
 ## 23 December 2026: height, caps and turning round
 
@@ -119,7 +119,7 @@ From the overseeing session's look at the pictures, not from Keith.
 Suggested by the overseeing session, not by Keith. Settings now has "How we look": skin, hair, style, cap, beard, glasses and trousers for each of the squad. It is saved on that phone only and shows everywhere straight away, including old photos in the album.
 
 - "Copy looks" gives one line for each person who has been set, to paste into a message. Each line fits `look` in the squad's data.
-- "Reset" goes back to the data. Anyone not set stays neutral.
+- "Reset" goes back to the data. For the squad, that is the look Keith set.
 - Build is left out on purpose, so nobody is asked to judge a teammate's body. Height was too, until Keith asked for it the same day.
 
 ## 23 December 2026: team photo and cup lift
@@ -130,7 +130,7 @@ Keith said the group photo looked "v generic" and asked for "something more eleg
 - **The light:** a low sun on the side the park's sun is on, with long shadows on the ground.
 - **The print:** a cream border with the score, park, date and MVP underneath. The buttons are beside it. The shared picture is the same print on a plain mount.
 - **Finals:** a banner along the front, medals, and someone holding the cup up. The cup lift now shows the whole team round the MVP, before and after.
-- Real players look alike in it until their looks are described.
+- The squad have the looks Keith set. The legends look alike until theirs are described.
 
 ## 23 December 2026: redrawn players
 
@@ -140,7 +140,7 @@ Keith said the batter was "too chunky and weirdly rendered", and the same for al
 - **The swing:** 29 pictures instead of 7. Weight goes back as the ball comes down, then hips, chest, hands and bat come through in turn.
 - **Running:** people face eight ways instead of two, so runners turn at the bases and fielders look at the ball or at their throw.
 - **Speed:** people are drawn in the background, two at a time. On this PC, played at normal speed, it held 60 frames a second and about 2 pictures in 100 were a moment late. The person's last picture stands in until then. Not yet tried on a real phone.
-- **Made-up players** also vary in shoulders, and a few wear the cap backwards. Real players stay neutral until described.
+- **Made-up players** also vary in shoulders, and a few wear the cap backwards. The squad have the looks Keith set, and the legends stay neutral until described.
 
 ## 23 December 2026: feedback from Keith
 

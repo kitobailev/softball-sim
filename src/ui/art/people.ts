@@ -1,6 +1,6 @@
 import looks from '../../../data/looks.json';
 import { realPeople } from '../../sim/edition';
-import { add, Body, DAYLIGHT, lerp, long, scale, square, sub, unit, type Light, type Paint, type Vec } from './body';
+import { add, Body, DAYLIGHT, dot, lerp, long, scale, square, sub, unit, type Light, type Paint, type Vec } from './body';
 import { clamp, hash, mix, ramp, rgb, type Brush, type Pattern, type Rgb } from './paint';
 import { BATTER_POSES, BONE, FILM, POSES, RUN_FRAMES, skeleton, turned, type BatterPose, type Frame, type PersonPose, type Pose } from './pose';
 
@@ -201,7 +201,7 @@ function dress(body: Body, bone: ReturnType<typeof skeleton>, pose: Pose, kit: K
   body.tube([{ at: throat, r: 0.2 }, { at: lerp(throat, bone.head.at, 0.6), r: 0.172 + far * 0.05 }, { at: add(add(bone.head.at, bone.head.k.u, 0.24), bone.head.k.f, -0.05), r: 0.178 + far * 0.05 }], chest.k.f, skin, { ends: [false, false], round: 14 });
   // Whoever is waving their cap is not wearing it.
   const waving = pose.does?.includes('cap') && look.cap;
-  head(body, bone.head.at, bone.head.k, kit, waving ? { ...look, cap: false } : look, skin, size, pose.mood);
+  head(body, bone, kit, waving ? { ...look, cap: false } : look, skin, size, pose.mood);
 
   // Arms, sleeves and hands
   bone.arms.forEach((arm, i) => {
@@ -304,7 +304,27 @@ function shirt(body: Body, bone: ReturnType<typeof skeleton>, kit: Kit, { fine, 
   }, paint);
 }
 
-function head(body: Body, chin: Vec, k: Frame, kit: Kit, look: Look, skin: Rgb, { fine, far }: Size, mood: Pose['mood']) {
+/** How far up the head a cap sits, from the front round to the back. */
+const capLine = (a: number) => 0.7 - 0.13 * (1 - Math.cos(a)) * 0.5;
+const smooth = (t: number) => clamp(t, 0, 1) ** 2 * (3 - 2 * clamp(t, 0, 1));
+/** Hair that would go into the shoulders or back lies on top of the shirt instead. */
+function overShirt({ chest }: ReturnType<typeof skeleton>, wide: number) {
+  return (p: Vec): Vec => {
+    const from = sub(p, chest.at);
+    const [across, ahead, up] = [dot(from, chest.k.r), dot(from, chest.k.f), dot(from, chest.k.u)];
+    const t = 1 + up / BONE.spine;
+    if (t > 1.03 || t < 0.3) return p;
+    const [, half, deep] = profile(TRUNK, t);
+    const inside = ((Math.abs(across) / (half * wide)) ** 2.4 + (Math.abs(ahead) / (deep * wide)) ** 2.4) ** (1 / 2.4);
+    if (inside >= 1.12) return p;
+    // Straight back, unless it is already in front of the shoulder
+    const back = -deep * wide * 1.14 * Math.max(0, 1 - (Math.abs(across) / (half * wide * 1.14)) ** 2.4) ** (1 / 2.4);
+    return add(p, chest.k.f, Math.min(0, back - ahead));
+  };
+}
+
+function head(body: Body, bone: ReturnType<typeof skeleton>, kit: Kit, look: Look, skin: Rgb, { fine, far, wide }: Size, mood: Pose['mood']) {
+  const { at: chin, k } = bone.head;
   const big = 1 + far * 0.36;
   const spot = (a: number, v: number, grow = 1, out = 0): Vec => {
     const [, w, d, f] = profile(SKULL, v);
@@ -317,10 +337,11 @@ function head(body: Body, chin: Vec, k: Frame, kit: Kit, look: Look, skin: Rgb, 
   const face: Paint = (u, v) => {
     // Across the face in feet, and up it
     const a = ((u + 0.5) % 1) * Math.PI * 2 - Math.PI;
-    if (Math.abs(a) > 1.35) return skin;
+    // A beard runs up in front of the ears to meet the hair.
+    if (Math.abs(a) > 1.35) return look.beard && Math.abs(a) < 1.56 && v < 0.46 && v > 0.06 ? hair : skin;
     const across = Math.sin(a) * 0.247;
     const [dx, dy] = [Math.abs(across) - 0.105, (v - eyeY) * BONE.head];
-    if (look.beard && v < 0.4 && !(Math.abs(across) < (mood ? 0.095 : 0.07) && Math.abs(v - 0.205) < (mood ? 0.045 : 0.018)) && v < 0.2 + Math.abs(across) * 1.15 + (Math.abs(across) < 0.1 && v > 0.235 && v < 0.285 ? 1 : 0)) return hair;
+    if (look.beard && v < 0.4 + 0.06 * smooth((Math.abs(a) - 1.05) / 0.3) && !(Math.abs(across) < (mood ? 0.095 : 0.07) && Math.abs(v - 0.205) < (mood ? 0.045 : 0.018)) && v < 0.2 + Math.abs(across) * 1.15 + (Math.abs(across) < 0.1 && v > 0.235 && v < 0.285 ? 1 : 0)) return hair;
     if (fine < 7) return skin;
     if (fine < 22) return Math.abs(dx) < 0.034 && Math.abs(dy) < 0.045 ? ink : skin;
     if (look.glasses) {
@@ -346,7 +367,12 @@ function head(body: Body, chin: Vec, k: Frame, kit: Kit, look: Look, skin: Rgb, 
     } else if (Math.abs(across) < 0.078 && Math.abs(v - 0.205 - across * across * 6) < 0.0115) return lip;
     return skin;
   };
-  body.surface(28, 22, (u, v) => spot(u * Math.PI * 2, v), face);
+  body.surface(28, 22, (u, v) => {
+    const a = u * Math.PI * 2;
+    // Tucked in under a cap, so that nothing shows through it
+    const under = look.cap ? Math.max(0, v - capLine(a)) : 0;
+    return spot(a, v - under * 0.3, 1 - smooth(under / 0.12) * 0.1);
+  }, face);
   // Nose and ears
   if (fine > 14) {
     const tip = add(spot(0, 0.345), k.f, 0.045);
@@ -362,25 +388,40 @@ function head(body: Body, chin: Vec, k: Frame, kit: Kit, look: Look, skin: Rgb, 
 
   // Hair is a second, slightly larger skull with the face left out of it.
   if (look.style !== 'bald') {
-    const thick = look.style === 'curly' ? 1.24 : look.style === 'short' ? 1.075 : 1.11;
-    const strand = mix(hair, [0, 0, 0], 0.22);
+    const curly = look.style === 'curly';
+    const flowing = look.style === 'long';
+    const thick = curly ? 1.24 : look.style === 'short' ? 1.075 : 1.11;
+    const [strand, curl] = [mix(hair, [0, 0, 0], 0.22), mix(hair, [0, 0, 0], 0.13)];
     body.surface(30, 20, (u, v) => {
       const a = u * Math.PI * 2;
-      const bump = look.style === 'curly' ? 0.045 * Math.sin(a * 7 + v * 9) * Math.sin(v * 21 + a * 2) : 0.008 * Math.sin(a * 13 + v * 6);
-      return spot(a, 0.02 + v * 0.98, thick + bump, v * (look.style === 'curly' ? 0.07 : 0.028));
+      const bump = curly ? 0.06 * Math.sin(a * 7 + v * 9) * Math.sin(v * 21 + a * 2) : 0.008 * Math.sin(a * 13 + v * 6);
+      // It goes in under the edge of a cap.
+      const tuck = look.cap ? smooth((v - capLine(a) + 0.1) / 0.1) : 0;
+      const full = thick + bump;
+      return spot(a, 0.02 + v * 0.98, full + (Math.min(full, curly ? 1.1 : 1.05) - full) * tuck, v * (curly ? 0.07 : 0.028) * (1 - tuck));
     }, (u, v) => {
       const a = Math.abs(((u + 0.5) % 1) * Math.PI * 2 - Math.PI);
-      const line = a < 0.95 ? 0.77 - a * 0.03 : a < 1.35 ? 0.74 - (a - 0.95) * 0.75 : a < 1.75 ? 0.44 - (look.style === 'long' ? 0.3 : 0) : look.style === 'short' || look.style === 'ponytail' ? 0.24 : 0.08;
-      if (v < line || (look.cap && v > 0.74 - 0.13 * (1 - Math.cos(a)) * 0.5)) return null;
+      const low = look.style === 'short' || look.style === 'ponytail' ? 0.24 : curly ? 0.13 + 0.035 * Math.sin(a * 11) : 0.08;
+      const line = a < 0.95 ? 0.77 - a * 0.03 : a < 1.35 ? 0.74 - (a - 0.95) * 0.75 : a < 1.75 ? (curly ? 0.44 - (a - 1.35) * 0.7 : flowing ? 0.14 : 0.44) : low;
+      if (v < line || (look.cap && v > capLine(a) + 0.04)) return null;
+      if (curly) return fine > 14 && Math.sin(a * 13 + v * 14) * Math.sin(v * 30 - a * 5) > 0.55 ? curl : hair;
       return fine > 17 && Math.floor(u * 46 + Math.sin(v * 7) * 1.4) % 4 === 0 ? strand : hair;
     }, 0, true);
-    const nape = spot(Math.PI, look.style === 'long' ? 0.42 : 0.6, 1.05);
-    if (look.style === 'long') {
-      const down = lerp(nape, add(add(nape, k.u, -0.62), k.f, -0.1), 1);
-      body.tube([{ at: add(nape, k.f, 0.13), r: 0.2, flat: 1.4 }, { at: add(add(nape, k.u, -0.28), k.f, 0.02), r: 0.165, flat: 1.65 }, { at: down, r: 0.085, flat: 2 }], scale(k.f, -1), (u) => (fine > 17 && Math.floor(u * 26) % 4 === 0 ? strand : hair), { round: 18 });
+    const rest = overShirt(bone, wide);
+    if (flowing) {
+      // A curtain from one temple round to the other, longest down the back
+      const FROM = 1.2;
+      body.surface(30, 14, (u, v) => {
+        const a = FROM + u * (Math.PI - FROM) * 2;
+        const back = smooth((Math.min(u, 1 - u) - 0.04) / 0.3);
+        const drop = v * (0.72 + back * 0.52 + 0.025 * Math.sin(u * 40)) * big;
+        const wave = 0.02 * Math.sin(a * 9 + v * 3) * v;
+        return rest(add(spot(a, 0.53, 1.09 + 0.06 * smooth(v * 5) - 0.1 * v * v + wave), k.u, -drop));
+      }, (u) => (fine > 17 && Math.floor(((FROM + u * (Math.PI - FROM) * 2) / (Math.PI * 2)) * 46 - 0.76) % 4 === 0 ? strand : hair));
     } else if (look.style === 'ponytail') {
-      const root = add(nape, k.f, 0.02);
-      body.tube([{ at: root, r: 0.07 }, { at: add(add(root, k.f, -0.16), k.u, -0.04), r: 0.105 }, { at: add(add(root, k.f, -0.2), k.u, -0.42), r: 0.095 }, { at: add(add(root, k.f, -0.12), k.u, -0.82), r: 0.025 }], scale(k.f, -1), (u) => (fine > 17 && Math.floor(u * 14) % 4 === 0 ? strand : hair));
+      const root = add(spot(Math.PI, 0.6, 1.05), k.f, 0.02);
+      const tail = (f: number, up: number) => rest(add(add(root, k.f, f), k.u, up));
+      body.tube([{ at: root, r: 0.07 }, { at: tail(-0.16, -0.04), r: 0.105 }, { at: tail(-0.2, -0.42), r: 0.095 }, { at: tail(-0.12, -0.82), r: 0.025 }], scale(k.f, -1), (u) => (fine > 17 && Math.floor(u * 14) % 4 === 0 ? strand : hair));
     }
   }
   if (look.cap) cap(body, spot, k, capCloth(look, kit), fine, big, look.style === 'curly', !!look.backwards);
@@ -389,8 +430,7 @@ function head(body: Body, chin: Vec, k: Frame, kit: Kit, look: Look, skin: Rgb, 
 function cap(body: Body, spot: (a: number, v: number, grow?: number, out?: number) => Vec, k: Frame, cloth: Rgb, fine: number, big: number, full: boolean, backwards: boolean) {
   const [seam, under] = [mix(cloth, [0, 0, 0], 0.26), mix(cloth, [0, 0, 0], 0.42)];
   const g = full ? 1.17 : 1.1;
-  const low = (a: number) => 0.7 - 0.13 * (1 - Math.cos(a)) * 0.5;
-  const rim = (a: number, grow = g) => spot(a, low(a), grow);
+  const rim = (a: number, grow = g) => spot(a, capLine(a), grow);
   const middle = add(add(lerp(rim(0), rim(Math.PI), 0.5), k.u, 0), k.r, 0);
   body.surface(32, 12, (u, v) => {
     const a = u * Math.PI * 2;
