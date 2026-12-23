@@ -19,7 +19,7 @@ const against = (s: SeasonState, f: Fixture) => teamName(f.teams.find((t) => t !
 export type Extra = { note: string; label: string; run(): void };
 type Hub = { onAlbum(): void; onTables(): void; onKnockouts(): void; onHome(): void };
 /** The week ahead: at the park when there is a match, or at the office. */
-export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; extra: Extra | null; /** The person being played, in a career. */ you?: { label: string; run(): void } | null; album: boolean; saved: string | null; onPlay(): void; onSimulate(): void; onNext(): void }) {
+export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; extra: Extra | null; /** The person being played, in a career. */ you?: { label: string; run(): void } | null; album: boolean; /** Ends the season early. A career has this next to starting again. */ onQuit: (() => void) | null; saved: string | null; onPlay(): void; onSimulate(): void; onNext(): void }) {
   const week = weekOf(s)!;
   const { fixture: f } = o;
   const about: HTMLElement[] = [];
@@ -49,8 +49,23 @@ export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; ex
     'office',
     'home split hub',
     !f && backdrop('home'),
-    h('div', { class: 'card' }, h('h1', { class: week.label.length > 20 ? 'long' : undefined }, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${day(week.date)}`), o.you ? h('div', { class: o.album ? 'pair' : 'pair one' }, o.album && small('Album', o.onAlbum), small(o.you.label, o.you.run)) : o.album && small('Album', o.onAlbum)),
-    col(h('div', { class: 'card' }, ...about), buttons, o.extra && small(o.extra.label, o.extra.run), h('div', { class: 'pair three' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), small('Home', o.onHome))),
+    h('div', { class: 'card' }, h('h1', { class: week.label.length > 20 ? 'long' : undefined }, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${day(week.date)}`), row(o.album && small('Album', o.onAlbum), o.you && small(o.you.label, o.you.run), o.onQuit && small(words.quit.end, o.onQuit))),
+    col(h('div', { class: 'card' }, ...about), buttons, o.extra && small(o.extra.label, o.extra.run), h('div', { class: 'pair three' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), homeButton(o.onHome))),
+  );
+}
+/** The way back to the title. Everything is kept as it goes, and this says so. */
+const homeButton = (onHome: () => void) => h('button', { class: 'choice', onclick: onHome }, 'Home', h('small', {}, words.saved));
+const row = (...buttons: (HTMLElement | null | undefined | false)[]) => h('div', { class: buttons.filter(Boolean).length > 1 ? 'pair' : 'pair one' }, ...buttons);
+
+/** Are they sure? Says what goes and what stays. */
+export function endSeasonScreen(o: { started: boolean; half: boolean; who: string | null; onYes(): void; onNo(): void }) {
+  const list = (title: string, lines: string[]) => h('div', { class: 'card' }, h('h2', {}, title), h('ul', {}, ...lines.map((x) => h('li', {}, x))));
+  const q = words.quit;
+  return screen(
+    'quit',
+    h('h1', {}, q.title),
+    h('div', { class: 'pair' }, list(q.goes, [...(o.half ? [q.match] : []), ...(o.started ? [q.results] : [q.draw]), q.medals]), list(q.stays, [...(o.who ? [put(q.person, { name: o.who })] : []), q.album, q.honours])),
+    h('div', { class: 'pair' }, small(q.end, o.onYes), big(q.keep, o.onNo)),
   );
 }
 
@@ -123,7 +138,7 @@ export function aroundScreen() {
 }
 
 /** What happened this week in the competition we are in, or in the Cup. */
-export function resultsScreen(s: SeasonState, o: { onTables(): void; onKnockouts(): void; onNext(): void }) {
+export function resultsScreen(s: SeasonState, o: { onTables(): void; onKnockouts(): void; onHome(): void; onNext(): void }) {
   const all = fixtures(s);
   const mine = all.find((f) => f.teams.includes(s.us));
   const show = mine?.competition ?? 'cup';
@@ -132,7 +147,7 @@ export function resultsScreen(s: SeasonState, o: { onTables(): void; onKnockouts
   const league = show === 'league';
   return screen(
     'board results',
-    h('div', { class: 'top' }, h('div', { class: 'said' }, h('h1', {}, `${weekOf(s)!.label}${league || finals || show === 'friendly' ? '' : `, ${words.competitions[show]}`}`), h('p', {}, verdict(s))), league ? small('Tables', o.onTables) : show !== 'friendly' && small('Knockouts', o.onKnockouts), big('Next', o.onNext)),
+    h('div', { class: 'top' }, h('div', { class: 'said' }, h('h1', {}, `${weekOf(s)!.label}${league || finals || show === 'friendly' ? '' : `, ${words.competitions[show]}`}`), h('p', {}, verdict(s))), league ? small('Tables', o.onTables) : show !== 'friendly' && small('Knockouts', o.onKnockouts), homeButton(o.onHome), big('Next', o.onNext)),
     h('div', { class: 'body' }, scores(s, list, finals), league && leagueTable(s, mine!.slot)),
   );
 }
@@ -153,6 +168,6 @@ export function seasonEndScreen(s: SeasonState, honours: Honour[], o: Hub & { ri
     h('div', { class: 'card' }, h('h1', {}, last?.won ? `${words.competitions[last.competition]} winners!` : `Season ${s.number} is over`), h('p', {}, `League ${league}: ${place}. Won ${row.won}, drew ${row.drawn}, lost ${row.lost}.`), finish && !finish.won && h('p', {}, honourText({ number: s.number, ...finish })),
       h('ul', { class: 'facts' }, ...COMPETITIONS.map((c) => h('li', {}, h('span', {}, words.competitions[c]), h('b', {}, teamName(winnerOf(s, c)!)))))),
     col(o.rival && h('p', { class: 'card note' }, o.rival.note), !o.rival && honours.length > 1 && h('ul', { class: 'facts card' }, ...honours.slice(-3, -1).reverse().map((x) => h('li', {}, h('span', {}, `Season ${x.number}`), h('b', {}, honourText(x))))),
-      h('div', { class: 'pair' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), small('Album', o.onAlbum), small('Home', o.onHome)), o.rival ? h('div', { class: 'pair' }, small('New season', o.onAgain), big(o.rival.label, o.rival.run)) : big('New season', o.onAgain)),
+      h('div', { class: 'pair' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), small('Album', o.onAlbum), homeButton(o.onHome)), o.rival ? h('div', { class: 'pair' }, small('New season', o.onAgain), big(o.rival.label, o.rival.run)) : big('New season', o.onAgain)),
   );
 }

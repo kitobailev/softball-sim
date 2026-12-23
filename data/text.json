@@ -124,6 +124,13 @@
   "bases": ["Home", "1st", "2nd", "3rd", "Home"],
   "risk": { "safe": "Safe", "close": "Close", "risky": "Risky" },
   "season": {
+    "saved": "Saved",
+    "album": { "title": "Album", "now": "Season {n}", "unfinished": "{n}, cut short" },
+    "quit": {
+      "end": "End season", "keep": "Keep playing", "title": "End this season?", "goes": "What goes", "stays": "What stays",
+      "match": "The match in progress", "results": "This season's results and tables", "draw": "This season's draw", "medals": "Its medals: it won't count as a season played",
+      "person": "{name}, skills and all", "album": "The album and match reports", "honours": "Past honours, medals and old faces"
+    },
     "competitions": { "friendly": "Friendly", "league": "League", "cup": "Cup", "plate": "Plate", "shield": "Shield", "bluestepCup": "Second chance" },
     "competitionsNote": "Second chance is a placeholder name, so that no sponsor is named.",
     "rounds": { "last16": "Last 16", "quarterFinal": "Quarters", "semiFinal": "Semis", "final": "Final" },

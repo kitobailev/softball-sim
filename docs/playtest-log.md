@@ -44,6 +44,8 @@ Passed on word for word by another Claude session, after Keith had looked at the
 - **Choosing a base:** the four bases are always in the same place, for the left thumb, from the moment the ball is hit. You can choose early and change your mind until the ball is let go. The chosen base is marked on the button and on the field. CATCH stays on the right.
 - Match length, measured by a script and not play-tested, is about the same as before: typically 6.6 minutes for a middling player on League.
 
+- **Quitting a season:** done, not yet play-tested. "End season" is on the season screen, and next to "Start again" in a career. It asks first and lists what goes and what stays. A season ended early gives no medals or honours, and the next one takes its number. Albums of the last three seasons are now kept, where starting a new season used to throw the old album away. The way home from the season screen, the week's results and the end of a season says "Saved".
+
 ## 23 December 2026: balance when played by hand
 
 Measured by a script (`npm run played`), not play-tested. It plays whole matches in a real browser through the same buttons a thumb uses. The three players differ in how far out their timing and aim are. Before is 12 matches a row, so it is rough. After is 40 a row.

@@ -1,9 +1,9 @@
 import { Match } from '../sim/match';
 import { choicesFor } from '../sim/events';
 import { askOnceMore, chooseBefore, claimWin, eveningOf, finishChicken, finishQuiz, passOn, quizTonight, tipsTonight, createMatch, createRivalMatch, eventBefore, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, readyFor, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
-import { careerMatchSave, read, seasonMatchSave, write, type MatchSave } from '../state/save';
+import { careerMatchSave, read, remove, seasonMatchSave, write, type MatchSave } from '../state/save';
 import { eventScreen, summaryScreen } from '../ui/screens';
-import { aroundScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Extra, type Honour } from '../ui/seasonScreens';
+import { aroundScreen, endSeasonScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Extra, type Honour } from '../ui/seasonScreens';
 import history from '../../data/history.json';
 import { text } from '../ui/words';
 import calendar from '../../data/calendar.json';
@@ -33,6 +33,17 @@ import { chosenField, chosenLevel, prepare } from './prepare';
 
 /** A match we have finished this season, kept whole with its reports. */
 type AlbumEntry = Story & { fixture: Fixture };
+/** The album of a season gone by. */
+interface PastAlbum {
+  number: number;
+  /** Ended before it was over. */
+  unfinished: boolean;
+  matches: AlbumEntry[];
+}
+/** How many of those are kept. Each is about 100 KB, and a phone gives the game 5 MB. */
+const KEPT = 3;
+/** One album, open, and how to save any new report in it. */
+type Open = { name: string; matches: AlbumEntry[]; save(): void };
 const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
 /** Takes the person's team through a season, a week at a time. Saved after everything that changes it. */
@@ -47,7 +58,7 @@ export class SeasonFlow {
     private readonly career: Career | null,
     private readonly o: { home(): void; /** Starts a career again with someone new. */ restart(): void; play(match: Match, save: MatchSave, leave: ConstructorParameters<typeof MatchFlow>[3]): void },
   ) {
-    this.season = read<SeasonState>(this.at('season')) ?? this.begin(1);
+    this.season = read<SeasonState>(this.at('season')) ?? this.begin(read<{ number: number }>(this.at('season.ended'))?.number ?? 1);
   }
 
   private at = (key: string) => (this.career ? `career.${key}` : key);
@@ -67,6 +78,7 @@ export class SeasonFlow {
   private begin(number: number) {
     const s = newSeason(seed(), number, us());
     write(this.at('season'), s);
+    remove(this.at('season.ended'));
     write(this.at('season.album'), []);
     write(this.at('season.rival'), null);
     write(this.at('season.oldFaces'), null);
@@ -76,6 +88,33 @@ export class SeasonFlow {
   private save() {
     write(this.at('season'), this.season);
   }
+
+  /** Puts this season's album away with the others. */
+  private shelve(unfinished: boolean) {
+    const matches = this.album();
+    if (matches.length) write(this.at('season.albums'), [{ number: this.season.number, unfinished, matches } satisfies PastAlbum, ...this.past()].slice(0, KEPT));
+    write(this.at('season.album'), []);
+  }
+  private past = () => read<PastAlbum[]>(this.at('season.albums')) ?? [];
+  /** Gives up on a season, once they are sure. It never happened, as far as medals and honours go. */
+  private quit = (back: () => void) => {
+    this.app.open(
+      endSeasonScreen({
+        started: this.season.week > 0 || this.album().length > 0,
+        half: !!this.slot.load(),
+        who: this.career?.player.name ?? null,
+        onNo: back,
+        onYes: () => {
+          this.shelve(true);
+          this.slot.clear();
+          // The next one takes its number.
+          write(this.at('season.ended'), { number: this.season.number });
+          remove(this.at('season'));
+          this.o.home();
+        },
+      }),
+    );
+  };
 
   /** Goes to wherever the season has got to. */
   show = (): void => {
@@ -94,7 +133,8 @@ export class SeasonFlow {
         fixture: ours,
         extra: saved ? null : this.oldFaces(),
         you: this.career && { label: this.career.player.name, run: this.you },
-        album: this.album().length > 0,
+        album: this.albums().length > 0,
+        onQuit: this.career ? null : () => this.quit(this.show),
         saved: match && match.state.teams.map((t, i) => `${t.name} ${match.score[i]}`).join(', '),
         onPlay: () => (match ? this.play(ours!, match) : this.prepare(ours!)),
         onSimulate: () => {
@@ -120,7 +160,7 @@ export class SeasonFlow {
   /** How the new starter is doing. */
   private you = (): void => {
     const career = this.career!;
-    this.app.open(youScreen(career, null, { label: 'Back', onDone: this.show, onRestart: () => this.app.open(restartScreen(career, { onNo: this.you, onYes: this.o.restart })) }));
+    this.app.open(youScreen(career, null, { label: 'Back', onDone: this.show, onQuit: isOver(this.season) ? null : () => this.quit(this.you), onRestart: () => this.app.open(restartScreen(career, { onNo: this.you, onYes: this.o.restart })) }));
   };
   private links = {
     onAlbum: () => this.showAlbum(),
@@ -261,7 +301,7 @@ export class SeasonFlow {
     const { career, news } = this;
     if (career && news) {
       this.news = null;
-      return this.app.open(youScreen(career, news, { label: 'Carry on', onDone: () => this.arrivals(then), onRestart: null }));
+      return this.app.open(youScreen(career, news, { label: 'Carry on', onDone: () => this.arrivals(then), onRestart: null, onQuit: null }));
     }
     const book = legendBook();
     const legend = nextArrival(book);
@@ -331,30 +371,45 @@ export class SeasonFlow {
     this.save();
   }
   private album = () => read<AlbumEntry[]>(this.at('season.album')) ?? [];
-  private report(fixture: Fixture, back: () => void) {
-    const album = this.album();
-    const entry = album.find((x) => x.fixture.stage === fixture.stage);
-    if (entry) this.desk.show(entry, back, () => write(this.at('season.album'), album));
+  /** This season's album, then the ones before it. */
+  private albums(): Open[] {
+    const now = this.album();
+    const past = this.past();
+    return [
+      ...(now.length ? [{ name: put(text.season.album.now, { n: `${this.season.number}` }), matches: now, save: () => write(this.at('season.album'), now) }] : []),
+      ...past.map((a) => ({ name: put(a.unfinished ? text.season.album.unfinished : text.season.album.now, { n: `${a.number}` }), matches: a.matches, save: () => write(this.at('season.albums'), past) })),
+    ];
   }
-  /** One page of the album: the photo, with the report behind it. */
-  private page = (fixture: Fixture): void => {
-    const { match } = this.album().find((x) => x.fixture.stage === fixture.stage)!;
-    this.app.open(photoScreen(match, [{ label: 'Back', run: this.showAlbum }, { label: 'Match report', run: () => this.report(fixture, () => this.page(fixture)) }], this.ceremony(fixture, match)));
-  };
-  private showAlbum = (): void =>
+  private report(fixture: Fixture, back: () => void, album = this.albums()[0]) {
+    const entry = album.matches.find((x) => x.fixture.stage === fixture.stage);
+    if (entry) this.desk.show(entry, back, album.save);
+  }
+  /** One page of an album: the photo, with the report behind it. */
+  private page(fixture: Fixture, at: number): void {
+    const album = this.albums()[at];
+    const { match } = album.matches.find((x) => x.fixture.stage === fixture.stage)!;
+    this.app.open(photoScreen(match, [{ label: 'Back', run: () => this.showAlbum(at) }, { label: 'Match report', run: () => this.report(fixture, () => this.page(fixture, at), album) }], this.ceremony(fixture, match)));
+  }
+  private showAlbum(at = 0): void {
+    const albums = this.albums();
+    const back = () => this.showAlbum(at);
     this.app.open(
       albumScreen({
-        matches: this.album().map(({ fixture, match, reports, shown }) => ({
+        albums: albums.map((a, i) => ({ id: `${i}`, name: a.name })),
+        at,
+        onAlbum: (i) => this.showAlbum(i),
+        matches: (albums[at]?.matches ?? []).map(({ fixture, match, reports, shown }) => ({
           name: `${calendar.weeks.find((w) => w.stage === fixture.stage)!.label}: ${teamName(fixture.teams.find((t) => t !== this.season.us)!)}`,
           score: scoreFor({ ...fixture, teams: [this.season.us, ''] }, new Match(match)).join(' - '),
           title: (shown && reports?.[shown]?.title) || 'Not written up yet',
-          run: () => this.page(fixture),
+          run: () => this.page(fixture, at),
         })),
-        onMedals: this.medals().length ? () => this.showMedals('Back', this.showAlbum) : null,
-        onOldFaces: legendsOf(us()).length ? () => this.app.open(oldFacesScreen(us(), legendBook(), this.showAlbum)) : null,
+        onMedals: this.medals().length ? () => this.showMedals('Back', back) : null,
+        onOldFaces: legendsOf(us()).length ? () => this.app.open(oldFacesScreen(us(), legendBook(), back)) : null,
         onBack: this.show,
       }),
     );
+  }
 
   /** Every other match this week, a few at a time so the screen keeps moving. */
   private async playOthers() {
@@ -426,6 +481,7 @@ export class SeasonFlow {
         ...this.links,
         rival: this.rival(),
         onAgain: () => {
+          this.shelve(false);
           this.season = this.begin(this.season.number + 1);
           this.show();
         },

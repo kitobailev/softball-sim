@@ -60,7 +60,7 @@ export function starterScreen(squad: TeamSheet, first: number, o: { onDone(c: Ca
 }
 
 /** How they are getting on, with any news on top. */
-export function youScreen(c: Career, news: CareerNews | null, o: { label: string; onDone(): void; onRestart: (() => void) | null }) {
+export function youScreen(c: Career, news: CareerNews | null, o: { label: string; onDone(): void; onRestart: (() => void) | null; onQuit: (() => void) | null }) {
   const next = nextRung(c);
   const rung = rungOf(c);
   const lift = mvpLiftOf(c.team);
@@ -68,7 +68,7 @@ export function youScreen(c: Career, news: CareerNews | null, o: { label: string
   const share = next ? (c.standing - rung.needs) / (next.needs - rung.needs) : 1;
   return screen(
     'you',
-    h('div', { class: 'top' }, h('h1', {}, c.player.name), o.onRestart && small(words.again, o.onRestart), big(o.label, o.onDone)),
+    h('div', { class: 'top' }, h('h1', {}, c.player.name), big(o.label, o.onDone)),
     h('div', { class: 'who' }, h('div', { class: 'figure' }, portrait(c.team, c.player.id, news?.mvp ? 'cheer' : 'stand'))),
     col(
       lines.length > 0 && h('div', { class: 'card news' }, h('p', {}, lines.slice(0, 3).join(' '))),
@@ -83,6 +83,7 @@ export function youScreen(c: Career, news: CareerNews | null, o: { label: string
         const level = band(c.player.skills[id]);
         return h('li', {}, h('span', {}, name), h('span', { class: 'blocks', role: 'img', 'aria-label': titles[level - 1] }, ...[1, 2, 3].map((n) => h('i', { class: n <= level ? 'on' : '' }))), h('div', { class: 'meter' }, h('i', { style: `width: ${Math.round(shareOf(c, id) * 100)}%` })));
       })),
+      o.onRestart && h('div', { class: o.onQuit ? 'pair' : 'pair one' }, o.onQuit && small(text.season.quit.end, o.onQuit), small(words.again, o.onRestart)),
     ),
   );
 }

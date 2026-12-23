@@ -428,6 +428,11 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .problem { color: #ffd75e; font-size: calc(5 * var(--u)); }
 .problem:empty { display: none; }
 .you .card { font-size: calc(5.2 * var(--u)); gap: calc(2.5 * var(--u)); padding: calc(3 * var(--u)); }
+.quit { align-content: center; gap: calc(6 * var(--u)); }
+.quit h2 { font-size: calc(6.5 * var(--u)); color: #ffd75e; }
+.quit ul { display: grid; gap: calc(3 * var(--u)); padding: 0; margin: 0; list-style: none; font-size: calc(5.8 * var(--u)); line-height: 1.5; }
+.quit .card { align-content: start; }
+.choice > small { display: block; font-size: calc(4.4 * var(--u)); color: #c5cadb; line-height: 1.2; margin-top: calc(1 * var(--u)); }
 .you .news { color: #ffd75e; }
 .you .meter { width: auto; border: 0; height: calc(4 * var(--u)); background: #20242f; }
 .you .meter > i { background: #ffd75e; }
@@ -439,3 +444,4 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .order li::before { content: counter(at) ' '; color: #ffd75e; }
 .order .me { background: #c52f2f; }
 .order .off { outline: calc(1 * var(--u)) solid #ffd75e; }
+.you .pair .choice { padding-block: calc(4 * var(--u)); font-size: calc(5.5 * var(--u)); }

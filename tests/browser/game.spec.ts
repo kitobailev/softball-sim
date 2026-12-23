@@ -405,6 +405,45 @@ test('a season match can be played, left and carried on, and counts in the table
   expect(await store(page, 'season.match')).toBeUndefined();
 });
 
+test('a season can be ended early: the album stays, nothing counts, and another can be started', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  await open(page);
+  await button(page, 'Season').tap();
+  await button(page, 'Start the season').tap();
+  await button(page, 'Simulate').tap();
+  await button(page, 'Carry on').tap();
+  if (await page.locator('.legend').count()) await button(page, 'Carry on').tap();
+  // There is a way home from the results too, and it picks up from there.
+  await page.getByRole('button', { name: 'Home' }).tap();
+  await button(page, 'Season').tap();
+  await button(page, 'Next').tap();
+  await expect(page.getByRole('button', { name: 'Home' })).toContainText('Saved');
+  const was = await store(page, 'season');
+  const legends = await store(page, 'legends');
+
+  await button(page, 'End season').tap();
+  await expect(page.locator('.quit')).toContainText('The album and match reports');
+  expect(await findMisfits(page)).toEqual([]);
+  await button(page, 'Keep playing').tap();
+  expect(await store(page, 'season')).toEqual(was);
+  await button(page, 'End season').tap();
+  await button(page, 'End season').tap();
+  await expect(button(page, 'Play a match')).toBeVisible();
+  for (const key of ['season', 'season.match', 'season.medals', 'season.honours']) expect(await store(page, key), key).toBeUndefined();
+  expect(await store(page, 'legends')).toEqual(legends);
+
+  await open(page);
+  await button(page, 'Season').tap();
+  await expect(button(page, 'Start the season')).toBeVisible();
+  // It was never finished, so this is still the first.
+  expect((await store(page, 'season')).number).toBe(1);
+  await button(page, 'Album').tap();
+  await expect(page.locator('.album .choice')).toHaveCount(1);
+  await page.locator('.album .choice').tap();
+  await button(page, 'Match report').tap();
+  await expect(page.locator('.paper')).toBeVisible();
+});
+
 test('after a match: the photo, a tip, the quiz and chicken all count towards the next one', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 360 });
   await open(page);
@@ -588,6 +627,15 @@ test('a career starts on the bench, is saved, grows, and can be started again', 
   await open(page);
   await button(page, 'Career').tap();
   await button(page, 'Next').tap();
+  await button(page, 'Robin').tap();
+  await expect(page.locator('.you')).toContainText('Matches: 1');
+  expect(await findMisfits(page)).toEqual([]);
+  // Ending the season keeps the person.
+  await button(page, 'End season').tap();
+  await expect(page.locator('.quit')).toContainText('Robin, skills and all');
+  await button(page, 'End season').tap();
+  await button(page, 'Career').tap();
+  await expect(button(page, 'Start the season')).toBeVisible();
   await button(page, 'Robin').tap();
   await expect(page.locator('.you')).toContainText('Matches: 1');
   await button(page, 'Start again').tap();

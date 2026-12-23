@@ -4,7 +4,7 @@ import { comicPanel } from './art/comic';
 import { us } from '../state/team';
 import { h } from './dom';
 import { faceOf, shareReport, styleOf } from './reportImage';
-import { big, screen, small } from './screens';
+import { big, radios, screen, small } from './screens';
 import { text } from './words';
 
 const words = reports.adventureWords;
@@ -85,10 +85,11 @@ export function stylesScreen(o: { open: string[]; onPick(format: string): void; 
   );
 }
 
-export function albumScreen(o: { matches: { name: string; score: string; title: string; run(): void }[]; onMedals: (() => void) | null; onOldFaces: (() => void) | null; onBack(): void }) {
+export function albumScreen(o: { /** One for each season kept. */ albums: { id: string; name: string }[]; at: number; onAlbum(i: number): void; matches: { name: string; score: string; title: string; run(): void }[]; onMedals: (() => void) | null; onOldFaces: (() => void) | null; onBack(): void }) {
   return screen(
     'board albums',
-    h('div', { class: 'top' }, h('h1', {}, 'Season album'), o.onMedals && small(text.medals.list, o.onMedals), o.onOldFaces && small(text.legends.list, o.onOldFaces), small('Back', o.onBack)),
+    h('div', { class: 'top' }, h('h1', {}, text.season.album.title), o.onMedals && small(text.medals.list, o.onMedals), o.onOldFaces && small(text.legends.list, o.onOldFaces), small('Back', o.onBack)),
+    o.albums.length > 1 && radios(text.season.album.title, 'four', o.albums, o.albums[o.at], (a) => o.onAlbum(Number(a.id))),
     o.matches.length ? h('div', { class: 'album' }, ...o.matches.map((m) => h('button', { class: 'choice', type: 'button', onclick: m.run }, h('span', {}, m.name), h('b', {}, m.score), h('span', { class: 'when' }, m.title)))) : h('p', {}, 'Nothing here yet. Play a match and the report goes in the album.'),
   );
 }

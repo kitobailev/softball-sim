@@ -87,5 +87,5 @@ export type MatchSave = ReturnType<typeof matchSlot>;
 export const matchSave = matchSlot('match');
 export const seasonMatchSave = matchSlot('season.match');
 /** Everything a career has saved, to be cleared when it starts again. */
-export const CAREER_KEYS = ['', '.season', '.season.match', '.season.album', '.season.honours', '.season.medals', '.season.rival', '.season.oldFaces'].map((x) => `career${x}`);
+export const CAREER_KEYS = ['', '.season', '.season.match', '.season.album', '.season.albums', '.season.ended', '.season.honours', '.season.medals', '.season.rival', '.season.oldFaces'].map((x) => `career${x}`);
 export const careerMatchSave = matchSlot('career.season.match');
