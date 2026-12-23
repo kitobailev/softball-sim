@@ -30,6 +30,15 @@
     }
   },
   "fairPlay": "Fair play",
+  "career": {
+    "name": "Career", "title": "New starter", "join": "Join the team", "look": "Change look", "nameLabel": "First name", "style": "What are you good at?",
+    "problems": { "none": "You need a name for the team sheet.", "taken": "We already have one of those. Try a letter after it." },
+    "sheet": "Captain's team sheet", "start": "{name} starts, batting {place}.", "bench": "{name} starts on the bench and comes on for {off} after the {after} innings.",
+    "on": "You're on!", "score": "Inning {n}",
+    "up": "{skill} has gone up.", "rung": "New spot: {rung}.", "mvp": "{lift}! You are {said} for the photo.",
+    "standing": "Next: {rung}", "top": "Nowhere higher to go.", "record": "Matches: {played}. {lift}: {mvps}.",
+    "again": "Start again", "sure": "Start again with someone new? {name} and this career will be gone for good.", "keep": "Keep {name}", "yes": "Start again"
+  },
   "medals": {
     "title": "Season {n} medals", "season": "Season {n}", "list": "Medals", "winners": "{cup} winners", "finalists": "{cup} finalists",
     "ready": "MVP {name} gets to lift it.", "lift": "Lift it!", "cheers": "Up it goes!", "photo": "Banner photo"

@@ -24,7 +24,7 @@ export const col = (...children: Parameters<typeof h>[2][]) => h('div', { class:
 export const big = (label: string, onclick: () => void) => h('button', { class: 'go', onclick }, label);
 export const small = (label: string, onclick: () => void) => h('button', { class: 'choice', onclick }, label);
 
-export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onSeason(): void; onPractice(): void; onSettings(): void; onBase(base: string): void }) {
+export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onSeason(): void; onCareer(): void; onPractice(): void; onSettings(): void; onBase(base: string): void }) {
   // A diamond chalked on the ground. Nothing says what it is for.
   const chalk = h('div', { class: 'chalk', 'aria-hidden': 'true' }, ...['2B', '3B', '1B', 'home'].map((id) => {
     const base = h('div', { 'data-base': id }, h('i'));
@@ -39,7 +39,7 @@ export function homeScreen(o: { resume: string | null; onResume(): void; onMatch
     col(
       o.resume && h('div', { class: 'card' }, h('p', {}, o.resume), big('Carry on', o.onResume)),
       o.resume ? small('New match', o.onMatch) : big('Play a match', o.onMatch),
-      h('div', { class: 'pair' }, small('Season', o.onSeason), small('Batting practice', o.onPractice)),
+      h('div', { class: 'pair three' }, small('Season', o.onSeason), small(text.career.name, o.onCareer), small('Practice', o.onPractice)),
       h('div', { class: canFillScreen() ? 'pair' : 'pair one' }, small('Settings', o.onSettings), canFillScreen() && small('Full screen', fillScreen)),
     ),
   );
@@ -230,14 +230,14 @@ export function eventScreen(o: { event: GameEvent; choices: Choice[]; words: Rec
   return screen('paused ask event scenic', h('div', { class: 'card' }, h('h1', {}, event.name), line), buttons);
 }
 
-export function breakScreen(o: { match: Match; changes: Substitution[]; onField(id: string): void; onLineup(): void; onDone(): void }) {
+export function breakScreen(o: { match: Match; changes: Substitution[]; onField(id: string): void; /** Null when the captain picks the team and the field. */ onLineup: (() => void) | null; onDone(): void }) {
   const { match, changes } = o;
   const s = match.state;
   const next = s.half === 0 ? s.teams[1] : s.teams[0];
   const team = s.teams[s.user!];
   const fields = matchTuning.alignments;
   // Only worth asking when we are about to go out there
-  const field = next === team ? null : h('button', { class: 'choice', onclick: () => {
+  const field = next === team || !o.onLineup ? null : h('button', { class: 'choice', onclick: () => {
     const to = fields[(fields.findIndex((f) => f.id === s.field) + 1) % fields.length];
     o.onField(to.id);
     name();
@@ -249,7 +249,7 @@ export function breakScreen(o: { match: Match; changes: Substitution[]; onField(
     col(h('h1', {}, `${s.half === 0 ? 'Middle' : 'End'} of ${ordinal(s.inning)}`), lineScore(match)),
     col(...changes.map((c) => h('p', { class: 'card' }, `As planned, ${team.players[c.on].name} comes on for ${team.players[c.off].name}.`)),
     h('p', {}, `${next.name} to bat.`),
-    h('div', { class: field ? 'pair' : 'pair one' }, field, small('Line-up', o.onLineup)), big('Play on', o.onDone)),
+    o.onLineup && h('div', { class: field ? 'pair' : 'pair one' }, field, small('Line-up', o.onLineup)), big('Play on', o.onDone)),
   );
 }
 

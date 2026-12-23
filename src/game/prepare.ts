@@ -12,9 +12,9 @@ export const chosenField = () => matchTuning.alignments.find((a) => a.id === rea
 export const chosenLevel = () => difficulty(read('difficulty'));
 
 /** Line-up, then the toss. Without a fixed place, the person chooses the park as well. */
-export function prepare(app: App, o: { opponent: string; at?: { venue: string; ground: string }; /** Whether a legend may join in. */ kind: string; /** Who cannot make it. */ away?: string[]; onReady(choice: { team: TeamSheet; level: Difficulty; venue: string; batFirst: boolean }): void }) {
+export function prepare(app: App, o: { opponent: string; at?: { venue: string; ground: string }; /** Whether a legend may join in. */ kind: string; /** Who cannot make it. */ away?: string[]; /** A team someone else has picked, and how to show it. */ sheet?: { team: TeamSheet; show(onDone: () => void): HTMLElement }; onReady(choice: { team: TeamSheet; level: Difficulty; venue: string; batFirst: boolean }): void }) {
   const usual = ourTeam();
-  const team = whoIsHere(usual, o.away ?? []);
+  const team = o.sheet?.team ?? whoIsHere(usual, o.away ?? []);
   const before = JSON.stringify(team);
   let level = chosenLevel();
   const find = (id: string | null) => PARKS.find((p) => p.id === id);
@@ -43,6 +43,7 @@ export function prepare(app: App, o: { opponent: string; at?: { venue: string; g
   app.playing(null);
   // The park takes a moment to paint, so start now and it is there for the toss.
   void app.scene.setPark(park.id, o.at?.ground);
+  if (o.sheet) return app.open(o.sheet.show(toss));
   app.open(
     lineupScreen({
       team,

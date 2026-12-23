@@ -144,7 +144,7 @@ for (const what of ['Batting', 'Catching']) test(`getting ready: choices are kep
 
 test('batting practice runs in real time with real touches', async ({ page }) => {
   await open(page);
-  await button(page, 'Batting practice').tap();
+  await button(page, 'Practice').tap();
   await expect(page.locator('.skills.titled li')).toHaveCount(4);
   await button(page, 'Bat').tap();
   await button(page, 'Play ball').tap();
@@ -161,7 +161,7 @@ for (const calm of [false, true]) test(`a swing is rated beside the ball${calm ?
   await page.setViewportSize({ width: 640, height: 360 });
   if (calm) await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
-  await button(page, 'Batting practice').tap();
+  await button(page, 'Practice').tap();
   await button(page, 'Bat').tap();
   await button(page, 'Play ball').tap();
   const swing = (late: number, low: number) => page.evaluate(([late, low]) => {
@@ -208,7 +208,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
     await button(page, 'Settings').tap();
     expect(await misfits(), 'settings').toEqual([]);
     await button(page, 'Done').tap();
-    await button(page, 'Batting practice').tap();
+    await button(page, 'Practice').tap();
     expect(await misfits(), 'practice').toEqual([]);
     await button(page, 'Back').tap();
     await button(page, 'Play a match').tap();
@@ -319,7 +319,7 @@ test('the picture survives being repainted while it is on screen', async ({ page
 
 test('one thumb can aim while the other holds the button', async ({ page }) => {
   await open(page);
-  await button(page, 'Batting practice').tap();
+  await button(page, 'Practice').tap();
   await button(page, 'Bat').tap();
   await button(page, 'Play ball').tap();
   const moved = await page.evaluate(() => {
@@ -507,6 +507,64 @@ test('clucking out of turn puts you out of chicken', async ({ page }) => {
   await button(page, 'Cluck!').tap();
   await expect(page.locator('.say')).toContainText('Good clucking');
   await expect(page.locator('.seat[data-seat="0"]')).toContainText('Out');
+});
+
+test('a career starts on the bench, is saved, grows, and can be started again', async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 640, height: 360 });
+  await open(page);
+  await button(page, 'Career').tap();
+  await page.locator('input').fill('Keith');
+  await button(page, 'Join the team').tap();
+  await expect(page.locator('.problem')).toContainText('already have one');
+  await page.locator('input').fill('Robin');
+  await button(page, 'Join the team').tap();
+  await button(page, 'Start the season').tap();
+  await button(page, 'Play').tap();
+  // Something may happen on the way.
+  if (!(await button(page, 'Line-up').isVisible())) {
+    await page.locator('.screen .choice, .screen .go').first().tap();
+    await page.locator('.screen .go').first().tap();
+  }
+  await button(page, 'Line-up').tap();
+  await expect(page.locator('.sheet')).toContainText('Robin starts on the bench');
+  expect(await findMisfits(page)).toEqual([]);
+  await button(page, 'To the toss').tap();
+  await button(page, 'Heads').tap();
+  await page.locator('.toss .go').first().tap();
+  await atThePark(page);
+  const { id } = (await store(page, 'career')).player;
+  // Straight to coming on, with the first two innings behind them
+  expect((await state(page)).inning).toBe(3);
+  expect((await state(page)).teams[(await state(page)).user].batting).toContain(id);
+  // Every at bat the person is asked to play is their own.
+  await page.evaluate(() => {
+    const w = window as any;
+    w.asked = [];
+    const scene = w.softball.scene;
+    const usual = scene.playAtBat.bind(scene);
+    scene.playAtBat = (view: any) => (view.role === 'bat' && w.asked.push(view.batter.id), usual(view));
+  });
+  await page.evaluate(() => window.person.playFor(3000, window.person.finished));
+  // Now and then the order ends just before they get a turn.
+  expect((await page.evaluate(() => (window as any).asked as string[])).filter((x) => x !== id)).toEqual([]);
+  await button(page, 'Head home').tap();
+  await expect(page.locator('.you')).toContainText('Matches: 1');
+  expect(await findMisfits(page)).toEqual([]);
+  expect((await store(page, 'career')).standing).toBeGreaterThan(0);
+  // A season of its own, so running the team is still at the start.
+  expect(await page.evaluate(() => localStorage.getItem('softball.season'))).toBeNull();
+  await open(page);
+  await button(page, 'Career').tap();
+  await button(page, 'Next').tap();
+  await button(page, 'Robin').tap();
+  await expect(page.locator('.you')).toContainText('Matches: 1');
+  await button(page, 'Start again').tap();
+  await button(page, 'Start again').tap();
+  await page.locator('input').fill('Sam');
+  await button(page, 'Join the team').tap();
+  await expect(button(page, 'Start the season')).toBeVisible();
+  expect((await store(page, 'career')).played).toBe(0);
 });
 
 test('the old faces can be played before the season starts, and it counts for nothing', async ({ page }) => {

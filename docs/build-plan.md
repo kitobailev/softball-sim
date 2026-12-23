@@ -99,6 +99,7 @@ Career mode, crowd pressure and the rest of Finsbury Park finals night, the Old 
 
 - Medals at the end of a season, counted from the match logs. The awards are in `data/medals.json`.
 - Win a final and the MVP lifts the cup, then the team photo has medals and a banner. Lose it and they still get silver and a banner.
+- Career mode: a new starter with a name, a look and the usual 35 points. They start on the bench, bat only for themselves, and earn a place. Skills grow from training, matches and tips at the pub, using `growth` in `data/skills.json`. The ladder is in `data/career.json`. It has a season and saves of its own.
 - The Old Faces match, in the preseason week next to the friendly, once three legends are back.
 
 **Built ahead of stage 4, waiting for a play-test:**
@@ -111,7 +112,7 @@ Career mode, crowd pressure and the rest of Finsbury Park finals night, the Old 
 
 **Not started, and why:**
 
-- Career mode: it is built on training, which is stage 4.
+- Crowd pressure beyond the late innings of a final, and more accessibility work: waiting for the play-test.
 
 ## Stage 7: play as any team
 

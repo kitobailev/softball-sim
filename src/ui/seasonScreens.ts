@@ -19,7 +19,7 @@ const against = (s: SeasonState, f: Fixture) => teamName(f.teams.find((t) => t !
 export type Extra = { note: string; label: string; run(): void };
 type Hub = { onAlbum(): void; onTables(): void; onKnockouts(): void; onHome(): void };
 /** The week ahead: at the park when there is a match, or at the office. */
-export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; extra: Extra | null; album: boolean; saved: string | null; onPlay(): void; onSimulate(): void; onNext(): void }) {
+export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; extra: Extra | null; /** The person being played, in a career. */ you?: { label: string; run(): void } | null; album: boolean; saved: string | null; onPlay(): void; onSimulate(): void; onNext(): void }) {
   const week = weekOf(s)!;
   const { fixture: f } = o;
   const about: HTMLElement[] = [];
@@ -49,7 +49,7 @@ export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; ex
     'office',
     'home split hub',
     !f && backdrop('home'),
-    h('div', { class: 'card' }, h('h1', { class: week.label.length > 20 ? 'long' : undefined }, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${day(week.date)}`), o.album && small('Album', o.onAlbum)),
+    h('div', { class: 'card' }, h('h1', { class: week.label.length > 20 ? 'long' : undefined }, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${day(week.date)}`), o.you ? h('div', { class: o.album ? 'pair' : 'pair one' }, o.album && small('Album', o.onAlbum), small(o.you.label, o.you.run)) : o.album && small('Album', o.onAlbum)),
     col(h('div', { class: 'card' }, ...about), buttons, o.extra && small(o.extra.label, o.extra.run), h('div', { class: 'pair three' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), small('Home', o.onHome))),
   );
 }

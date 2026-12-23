@@ -1,0 +1,24 @@
+{
+  "note": "Career mode. Every style shares out the same 35 points, like everyone else in the squad. How skills grow is in skills.json. All first guesses.",
+  "nameLength": 10,
+  "styles": [
+    { "id": "all", "name": "Bit of everything", "skills": { "power": 5, "contact": 5, "discipline": 5, "speed": 5, "catching": 5, "throwing": 5, "pitching": 5 } },
+    { "id": "big", "name": "Big hitter", "skills": { "power": 8, "contact": 5, "discipline": 4, "speed": 4, "catching": 5, "throwing": 5, "pitching": 4 } },
+    { "id": "quick", "name": "Quick feet", "skills": { "power": 3, "contact": 6, "discipline": 5, "speed": 8, "catching": 5, "throwing": 4, "pitching": 4 } },
+    { "id": "hands", "name": "Safe hands", "skills": { "power": 4, "contact": 5, "discipline": 4, "speed": 4, "catching": 8, "throwing": 6, "pitching": 4 } }
+  ],
+  "pointsNote": "What a match adds to someone's standing. It never goes down. most is the most that counts in one match.",
+  "points": {
+    "played": { "each": 1, "most": 1 },
+    "hit": { "each": 1, "most": 3 },
+    "catch": { "each": 1, "most": 2 },
+    "mvp": { "each": 3, "most": 3 }
+  },
+  "rungsNote": "needs is the standing to reach it. after is the innings they come on after, and 0 is a start. bats is their place in the order, if it is a promise.",
+  "rungs": [
+    { "id": "bench", "name": "On the bench", "needs": 0, "after": 2 },
+    { "id": "sub", "name": "First off the bench", "needs": 4, "after": 1 },
+    { "id": "starter", "name": "In the team", "needs": 10, "after": 0 },
+    { "id": "regular", "name": "First on the sheet", "needs": 22, "after": 0, "bats": 3 }
+  ]
+}

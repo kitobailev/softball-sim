@@ -20,7 +20,7 @@ In time, anyone should be able to play as any team. That is the last stage of th
 
 - **Quick match:** any two teams, any park.
 - **Manager:** run your team for a season. In the Basemakers Edition, that is the Basemakers. Availability, line-ups, substitutions and Vibes. Matches can be played or simulated.
-- **Career:** create a new starter, train, earn a place, and one day be lifted as Catch of the Day.
+- **Career:** create a new starter, train, earn a place, and one day be lifted as Catch of the Day. The captain picks the team, and you bat only for yourself, so a match takes one to three minutes.
 
 All three use the same match engine.
 

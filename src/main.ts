@@ -12,13 +12,15 @@ import { ReportDesk, type Story } from './game/ReportDesk';
 import { SeasonFlow } from './game/SeasonFlow';
 import { matchTuning, tuning } from './sim/config';
 import { Match } from './sim/match';
-import { opposition } from './sim/team';
+import type { Career } from './sim/career';
+import { opposition, ourSquad } from './sim/team';
 import { secretCode, welcome } from './sim/legends';
 import { legendBook, ourTeam, us } from './state/team';
-import { matchSave, read, write, type MatchSave } from './state/save';
+import { CAREER_KEYS, matchSave, read, remove, write, type MatchSave } from './state/save';
 import './style.css';
 import { FieldScene } from './ui/FieldScene';
 import { homeScreen, practiceScreen } from './ui/screens';
+import { starterScreen } from './ui/careerScreens';
 import { legendScreen } from './ui/legendScreens';
 import { playEffect, playStep, sound } from './ui/Sound';
 import { turnScreen } from './ui/turn';
@@ -81,7 +83,26 @@ function home() {
     app.open(legendScreen(legend, home));
   };
   const resume = saved && saved.state.teams.map((t, i) => `${t.name} ${saved.score[i]}`).join(', ');
-  app.open(homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home), onSeason: () => new SeasonFlow(app, desk, { home, play }).show(), onPractice: practice, onBase }));
+  app.open(homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home), onSeason: () => season(null), onCareer: career, onPractice: practice, onBase }));
+}
+const season = (who: Career | null) => new SeasonFlow(app, desk, who, { home, play, restart: newStarter }).show();
+function career() {
+  const saved = read<Career>('career');
+  if (saved?.team === us()) season(saved);
+  else newStarter();
+}
+function newStarter() {
+  const back = () => (read<Career>('career')?.team === us() ? career() : home());
+  app.open(
+    starterScreen(ourSquad(us()), crypto.getRandomValues(new Uint8Array(1))[0], {
+      onBack: back,
+      onDone: (c) => {
+        for (const key of CAREER_KEYS) remove(key);
+        write('career', c);
+        season(c);
+      },
+    }),
+  );
 }
 /** Who a one-off match is against. */
 const rivals = () => matchTuning.opponents.find((id) => id !== us())!;

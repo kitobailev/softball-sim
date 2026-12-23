@@ -120,6 +120,24 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       const pre = S.newSeason(2);
       while (S.weekOf(pre).stage !== 'preseason') pre.week++;
       for (const note of [text.oldFaces.message, `${text.oldFaces.drawn}, 24 to 24.`]) for (const label of [text.oldFaces.play, text.oldFaces.again, text.oldFaces.resume]) look('old faces', seasonScreens.hubScreen(pre, { ...links, fixture: S.ourFixture(pre), extra: { note, label, run: nothing }, album: true, saved: null }));
+      // A career, with the longest of everything
+      const { career, careerScreens } = parts;
+      const wide = 'Wwwwwwwwww';
+      const longSquad = team.ourSquad(US);
+      for (const c of career.RUNGS) {
+        const who = { ...career.newCareer(US, { name: wide, style: 'all', look: 3 }), standing: c.needs, played: 120, mvps: 34 };
+        for (let turn = 0; turn < 9; turn++) look('sheet', careerScreens.sheetScreen(who, career.careerSheet(who, longSquad, turn), nothing));
+        look('you', careerScreens.youScreen(who, null, { label: 'Back', onDone: nothing, onRestart: nothing }));
+        look('you news', careerScreens.youScreen(who, { up: ['power', 'discipline', 'catching'], rung: c, mvp: true }, { label: 'Carry on', onDone: nothing, onRestart: null }));
+        look('restart', careerScreens.restartScreen(who, { onYes: nothing, onNo: nothing }));
+        for (const album of [true, false]) look('career hub', seasonScreens.hubScreen(pre, { ...links, fixture: S.ourFixture(pre), extra: null, you: { label: wide, run: nothing }, album, saved: null }));
+      }
+      for (let n = 0; n < career.LOOKS; n++) {
+        const el = careerScreens.starterScreen(longSquad, n, { onDone: nothing, onBack: nothing });
+        el.querySelector('input').value = 'Keith';
+        el.querySelector('.go').click();
+        look('starter', el);
+      }
       // Finals night and the medals
       const longNames = [...squad.players].map((p: any) => p.name).sort((a: string, b: string) => b.length - a.length);
       const allMedals = medals.awardIds().map((id: string, i: number) => ({ id, n: 12, names: longNames.slice(0, 1 + (i % 4)) }));

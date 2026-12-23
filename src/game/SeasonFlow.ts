@@ -1,7 +1,7 @@
 import { Match } from '../sim/match';
 import { choicesFor } from '../sim/events';
 import { askOnceMore, chooseBefore, claimWin, eveningOf, finishChicken, finishQuiz, passOn, quizTonight, tipsTonight, createMatch, createRivalMatch, eventBefore, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, readyFor, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
-import { read, seasonMatchSave, write } from '../state/save';
+import { careerMatchSave, read, seasonMatchSave, write, type MatchSave } from '../state/save';
 import { eventScreen, summaryScreen } from '../ui/screens';
 import { aroundScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Extra, type Honour } from '../ui/seasonScreens';
 import history from '../../data/history.json';
@@ -19,11 +19,15 @@ import type { Ceremony } from '../ui/art/teamPhoto';
 import { cupScreen, medalsScreen } from '../ui/medalScreens';
 import { legendScreen, oldFacesScreen } from '../ui/legendScreens';
 import { matchTuning } from '../sim/config';
-import { whoIsHere } from '../sim/prep';
+import { drillBy, whoIsHere } from '../sim/prep';
 import { pub } from '../sim/pub';
 import { chickenScreen, photoScreen, pubScreen, quizScreen, skillName, tipScreen } from '../ui/afterScreens';
 import { readyScreen, trainScreen } from '../ui/readyScreen';
 import { put } from '../ui/seasonWords';
+import { afterMatch, careerSheet, drillGrowth, grow, tipGrowth, type Career, type CareerNews } from '../sim/career';
+import type { Skills } from '../sim/config';
+import { ourSquad, type TeamSheet } from '../sim/team';
+import { restartScreen, sheetScreen, youScreen } from '../ui/careerScreens';
 import { drill } from './Drill';
 import { chosenField, chosenLevel, prepare } from './prepare';
 
@@ -34,25 +38,43 @@ const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 /** Takes the person's team through a season, a week at a time. Saved after everything that changes it. */
 export class SeasonFlow {
   private season: SeasonState;
+  /** What the last match did for the new starter, until they have seen it. */
+  private news: CareerNews | null = null;
   constructor(
     private readonly app: App,
     private readonly desk: ReportDesk,
-    private readonly o: { home(): void; play(match: Match, save: typeof seasonMatchSave, leave: ConstructorParameters<typeof MatchFlow>[3]): void },
+    /** Set when this is one person's career, not the running of a team. It has a season of its own. */
+    private readonly career: Career | null,
+    private readonly o: { home(): void; /** Starts a career again with someone new. */ restart(): void; play(match: Match, save: MatchSave, leave: ConstructorParameters<typeof MatchFlow>[3]): void },
   ) {
-    this.season = read<SeasonState>('season') ?? this.begin(1);
+    this.season = read<SeasonState>(this.at('season')) ?? this.begin(1);
   }
 
+  private at = (key: string) => (this.career ? `career.${key}` : key);
+  private get slot() {
+    return this.career ? careerMatchSave : seasonMatchSave;
+  }
+  /** Everyone who can play this week. In a career the captain picks them. */
+  private team(f?: Fixture): TeamSheet {
+    const { career, season: s } = this;
+    if (!career) return ourTeam();
+    const here = f ? whoIsHere(ourSquad(s.us), readyFor(s, f).away) : ourSquad(s.us);
+    return careerSheet(career, here, s.seed + s.week);
+  }
+  private keepCareer() {
+    if (this.career) write('career', this.career);
+  }
   private begin(number: number) {
     const s = newSeason(seed(), number, us());
-    write('season', s);
-    write('season.album', []);
-    write('season.rival', null);
-    write('season.oldFaces', null);
-    seasonMatchSave.clear();
+    write(this.at('season'), s);
+    write(this.at('season.album'), []);
+    write(this.at('season.rival'), null);
+    write(this.at('season.oldFaces'), null);
+    this.slot.clear();
     return s;
   }
   private save() {
-    write('season', this.season);
+    write(this.at('season'), this.season);
   }
 
   /** Goes to wherever the season has got to. */
@@ -62,7 +84,7 @@ export class SeasonFlow {
     if (isOver(s)) return this.end();
     const ours = ourFixture(s);
     if (ours && isDone(s, ours)) return toPlay(s).length ? void this.playOthers() : this.results();
-    const kept = seasonMatchSave.load();
+    const kept = this.slot.load();
     // A match with the old faces can be waiting alongside this week's own.
     const aside = !!kept?.teams.some((t) => t.id === OLD_FACES);
     const saved = ours && !aside && kept;
@@ -71,11 +93,12 @@ export class SeasonFlow {
         ...this.links,
         fixture: ours,
         extra: saved ? null : this.oldFaces(),
+        you: this.career && { label: this.career.player.name, run: this.you },
         album: this.album().length > 0,
         saved: match && match.state.teams.map((t, i) => `${t.name} ${match.score[i]}`).join(', '),
         onPlay: () => (match ? this.play(ours!, match) : this.prepare(ours!)),
         onSimulate: () => {
-          const played = simulateFixture(s, ours!, { us: ourTeam(), difficulty: chosenLevel().id });
+          const played = simulateFixture(s, ours!, { us: this.team(ours!), difficulty: chosenLevel().id });
           this.remember(ours!, played);
           const summary = (): void => app.open(summaryScreen({ match: played, next: { label: 'Carry on', run: () => (this.ceremony(ours!, played.state) ? this.celebrate(ours!, played, [{ label: text.after.home, run: () => this.arrivals(this.show) }]) : this.arrivals(this.show)) }, onReport: () => this.report(ours!, summary) }));
           summary();
@@ -94,6 +117,11 @@ export class SeasonFlow {
     if (park && fixtures(this.season).length) this.app.openAt(venueFor(stage), groundFor(this.season, stage), screen);
     else this.app.open(screen);
   }
+  /** How the new starter is doing. */
+  private you = (): void => {
+    const career = this.career!;
+    this.app.open(youScreen(career, null, { label: 'Back', onDone: this.show, onRestart: () => this.app.open(restartScreen(career, { onNo: this.you, onYes: this.o.restart })) }));
+  };
   private links = {
     onAlbum: () => this.showAlbum(),
     onTables: () => this.openHere(tablesScreen(this.season, this.show)),
@@ -102,24 +130,24 @@ export class SeasonFlow {
   };
   private moveOn = () => {
     // Anything left half played was not part of the season.
-    seasonMatchSave.clear();
+    this.slot.clear();
     nextWeek(this.season);
     if (isOver(this.season)) {
       const finish = ourFinish(this.season);
-      if (finish) write('season.honours', [...this.honours(), { number: this.season.number, ...finish }]);
+      if (finish) write(this.at('season.honours'), [...this.honours(), { number: this.season.number, ...finish }]);
       const medals = seasonMedals(this.album().map((x) => x.match));
-      if (medals.length) write('season.medals', [...this.medals(), { number: this.season.number, medals }]);
+      if (medals.length) write(this.at('season.medals'), [...this.medals(), { number: this.season.number, medals }]);
       this.save();
       if (medals.length) return this.showMedals('Carry on', this.show);
     }
     this.save();
     this.show();
   };
-  private medals = () => read<MedalList[]>('season.medals') ?? [];
+  private medals = () => read<MedalList[]>(this.at('season.medals')) ?? [];
   private showMedals(label: string, onDone: () => void) {
     this.app.open(medalsScreen(this.medals().at(-1)!, this.honours(), { label, onDone }));
   }
-  private honours = () => read<Honour[]>('season.honours') ?? [];
+  private honours = () => read<Honour[]>(this.at('season.honours')) ?? [];
 
   /** Anything that happens before the match, then the line-up. */
   private prepare(f: Fixture) {
@@ -151,10 +179,10 @@ export class SeasonFlow {
     this.openHere(
       readyScreen({
         ready,
-        names: Object.fromEntries(Object.values(ourTeam().players).map((p) => [p.id, p.name])),
+        names: Object.fromEntries(Object.values(this.team().players).map((p) => [p.id, p.name])),
         fields: matchTuning.alignments,
         field: chosenField(),
-        tip: s.tip && put(text.after.waiting, { name: ourTeam().players[s.tip.who].name, skill: skillName(s.tip.skill).toLowerCase() }),
+        tip: s.tip && put(text.after.waiting, { name: this.team().players[s.tip.who].name, skill: skillName(s.tip.skill).toLowerCase() }),
         onAsk: () => {
           const who = askOnceMore(s, f);
           this.save();
@@ -170,8 +198,13 @@ export class SeasonFlow {
   }
   private train(f: Fixture, id: string) {
     const ready = readyFor(this.season, f);
-    drill(this.app, whoIsHere(ourTeam(), ready.away), id, { venue: venueFor(f.stage), ground: groundFor(this.season, f.stage) }, (level) => {
+    const { career } = this;
+    const team = career ? this.team(f) : whoIsHere(ourTeam(), ready.away);
+    if (career) team.batting = [career.player.id];
+    drill(this.app, team, id, { venue: venueFor(f.stage), ground: groundFor(this.season, f.stage) }, (level) => {
       ready.drill = { id, level };
+      if (career) grow(career, drillBy(id).skill as keyof Skills, drillGrowth(level));
+      this.keepCareer();
       this.save();
       this.getReady(f, true);
     }, () => {
@@ -185,15 +218,17 @@ export class SeasonFlow {
       opponent: teamName(f.teams.find((t) => t !== this.season.us)!),
       at,
       kind: f.competition,
+      sheet: this.career ? { team: this.team(f), show: (onDone) => sheetScreen(this.career!, this.team(f), onDone) } : undefined,
       away: readyFor(this.season, f).away,
       onReady: ({ team, level, batFirst }) => {
         const us = f.teams.indexOf(this.season.us) as 0 | 1;
-        this.play(f, createMatch(this.season, f, { us: team, difficulty: level.id, watched: true, field: chosenField(), batFirst: batFirst ? us : us === 0 ? 1 : 0 }));
+        this.play(f, createMatch(this.season, f, { us: team, difficulty: level.id, watched: true, solo: !!this.career, field: chosenField(), batFirst: batFirst ? us : us === 0 ? 1 : 0 }));
       },
     });
   }
   private play(f: Fixture, match: Match) {
-    this.o.play(match, seasonMatchSave, {
+    this.o.play(match, this.slot, {
+      solo: this.career?.player.id,
       home: this.o.home,
       next: { label: text.after.toPub, run: () => this.arrivals(() => this.pub(f)) },
       skip: { label: text.after.home, run: () => this.arrivals(this.show) },
@@ -222,7 +257,12 @@ export class SeasonFlow {
     else photo();
   }
   /** If anyone has a reason to come back, they walk in now. */
-  private arrivals(then: () => void) {
+  private arrivals(then: () => void): void {
+    const { career, news } = this;
+    if (career && news) {
+      this.news = null;
+      return this.app.open(youScreen(career, news, { label: 'Carry on', onDone: () => this.arrivals(then), onRestart: null }));
+    }
     const book = legendBook();
     const legend = nextArrival(book);
     write('legends', book);
@@ -231,7 +271,8 @@ export class SeasonFlow {
   }
   private pub = (f: Fixture): void => {
     const { season: s, app } = this;
-    const team = ourTeam();
+    const team = this.team();
+    const { career } = this;
     const name = (id: string) => team.players[id].name;
     const back = () => this.pub(f);
     // Nothing to get ready for once the season is over.
@@ -250,9 +291,11 @@ export class SeasonFlow {
           app.open(tipScreen({
             mentor: tips!.mentor.name,
             skills: tips!.skills,
-            pupils: tips!.pupils.map((id) => ({ id, name: name(id) })),
+            pupils: (career ? [career.player.id] : tips!.pupils).map((id) => ({ id, name: name(id) })),
             onDone: (who, skill) => {
               passOn(s, f, { who, skill, from: tips!.mentor.id });
+              if (career) grow(career, skill, tipGrowth);
+              this.keepCareer();
               done();
             },
             onBack: back,
@@ -262,7 +305,7 @@ export class SeasonFlow {
           done();
         })),
         onChicken: () => app.open(chickenScreen({
-          names: ['', ...team.batting.slice(0, pub.chicken.others).map(name)],
+          names: ['', ...team.batting.filter((id) => id !== career?.player.id).slice(0, pub.chicken.others).map(name)],
           onDone: (place) => {
             finishChicken(s, f, place);
             done();
@@ -277,17 +320,21 @@ export class SeasonFlow {
     const entry: AlbumEntry = { fixture, match: match.snapshot() };
     album.push(entry);
     this.desk.file(entry, album.length, album.map((x) => x.fixture.stage));
-    write('season.album', album);
+    write(this.at('season.album'), album);
+    if (this.career) {
+      this.news = afterMatch(this.career, entry.match);
+      this.keepCareer();
+    }
     const book = legendBook();
     earn(book, album.map((x) => x.match), this.season);
     write('legends', book);
     this.save();
   }
-  private album = () => read<AlbumEntry[]>('season.album') ?? [];
+  private album = () => read<AlbumEntry[]>(this.at('season.album')) ?? [];
   private report(fixture: Fixture, back: () => void) {
     const album = this.album();
     const entry = album.find((x) => x.fixture.stage === fixture.stage);
-    if (entry) this.desk.show(entry, back, () => write('season.album', album));
+    if (entry) this.desk.show(entry, back, () => write(this.at('season.album'), album));
   }
   /** One page of the album: the photo, with the report behind it. */
   private page = (fixture: Fixture): void => {
@@ -328,7 +375,7 @@ export class SeasonFlow {
   }
   /** Once the Cup is won, someone wants a word. */
   private rival() {
-    if (!this.honours().some((x) => x.competition === 'cup' && x.won)) return null;
+    if (this.career || !this.honours().some((x) => x.competition === 'cup' && x.won)) return null;
     return this.extra('season.rival', text.rival, (start) =>
       prepare(this.app, {
         opponent: history.rival.name,
@@ -340,7 +387,7 @@ export class SeasonFlow {
   }
   /** Before the season starts, the old faces fancy a game. */
   private oldFaces() {
-    const faces = oldFaces(ourTeam(), legendBook());
+    const faces = this.career ? null : oldFaces(ourTeam(), legendBook());
     if (!faces || weekOf(this.season)?.stage !== faces.stage) return null;
     const ground = groundFor(this.season, faces.stage);
     return this.extra('season.oldFaces', text.oldFaces, (start) =>
@@ -355,15 +402,15 @@ export class SeasonFlow {
   }
   /** A match that counts for nothing but pride. It can be left, carried on and played again. */
   private extra(key: 'season.rival' | 'season.oldFaces', words: typeof text.rival & { drawn?: string; resume?: string }, ready: (start: (match: Match) => void) => void): Extra {
-    const last = read<{ us: number; them: number }>(key);
-    const saved = seasonMatchSave.load();
+    const last = read<{ us: number; them: number }>(this.at(key));
+    const saved = this.slot.load();
     const start = (match: Match) => {
       let story: Story | null = null;
-      this.o.play(match, seasonMatchSave, {
+      this.o.play(match, this.slot, {
         home: this.o.home,
         next: { label: 'Carry on', run: this.show },
         report: (m, back) => this.desk.show((story ??= { match: m.snapshot() }), back),
-        finished: (m) => write(key, { us: m.score[m.state.user!], them: m.score[1 - m.state.user!] }),
+        finished: (m) => write(this.at(key), { us: m.score[m.state.user!], them: m.score[1 - m.state.user!] }),
       });
     };
     const ended = last && (last.us > last.them ? words.beaten : last.us === last.them && words.drawn ? words.drawn : words.lost);

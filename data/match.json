@@ -132,6 +132,7 @@
     "afterPlay": 0.85,
     "tickerTime": 0.42,
     "keyMomentIntro": 0.95,
+    "comingOn": 2.2,
     "keyMoments": {
       "perHalfInning": 2,
       "chanceHang": 1.7

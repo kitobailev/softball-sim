@@ -1,5 +1,5 @@
 import { groundAt } from '../../sim/config';
-import { kitOf, mascotOf } from '../../sim/edition';
+import { kitOf, mascotOf, mvpLiftOf } from '../../sim/edition';
 import { mvpOf, ourSide } from '../../sim/facts';
 import type { MatchState } from '../../sim/match';
 import { costumeKit } from '../../sim/prep';
@@ -51,7 +51,7 @@ function sideways(b: Brush, x: number, y: number, s: number, id: string, kit: Ki
     }
 }
 
-/** The whole team after a match, with the MVP held up sideways. The park fills in behind them a moment later. */
+/** The whole team after a match, with the MVP lifted up. The park fills in behind them a moment later. */
 export function teamPhoto(s: MatchState, onReady: () => void = () => {}, ceremony?: Ceremony): HTMLCanvasElement {
   const team = s.teams[ourSide(s)];
   const kit = costumeKit(s.costume) ?? kitOf(team.id);
@@ -72,12 +72,18 @@ export function teamPhoto(s: MatchState, onReady: () => void = () => {}, ceremon
   const across = (n: number, i: number, gap: number) => (i - (n - 1) / 2) * gap;
   // Nobody stands right behind anyone else. The mascot evens it up.
   const shift = front.length % 2 === back.length % 2 ? -1.7 : 0;
+  const lift = mvpLiftOf(team.id);
+  // Up on their shoulders, so the back row hides their legs.
+  if (mvp && lift.how !== 'sideways') {
+    const p = project(0, 11.2, 2.6, BATTING);
+    drawPerson(people, p.x, p.y, p.scale, { ...POSES.cheer, glove: false }, kit, lookOf(mvp));
+  }
   back.forEach((id, i) => {
     const x = across(back.length, i, 3.3);
     // Everyone in the middle has a hand under the MVP.
     figure(id, Math.abs(x) < 4 ? 'reach' : hash(i, s.log.length) > 0.55 ? 'cheer' : 'stand', x, 11);
   });
-  if (mvp) {
+  if (mvp && lift.how === 'sideways') {
     const p = project(0, 10.8, 7.1, BATTING);
     sideways(people, p.x, p.y, p.scale, mvp, kit);
   }
@@ -100,7 +106,7 @@ export function teamPhoto(s: MatchState, onReady: () => void = () => {}, ceremon
   const canvas = document.createElement('canvas');
   canvas.className = 'backdrop photo';
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', `${team.name}, all together${mvp ? `, with ${team.players[mvp].name} held up sideways` : ''}${ceremony ? `, behind a banner that says ${ceremony.banner}` : ''}`);
+  canvas.setAttribute('aria-label', `${team.name}, all together${mvp ? `, with ${team.players[mvp].name} ${lift.said}` : ''}${ceremony ? `, behind a banner that says ${ceremony.banner}` : ''}`);
   [canvas.width, canvas.height] = [people.w, people.h];
   const c = canvas.getContext('2d')!;
   c.fillStyle = '#6F8A4A';

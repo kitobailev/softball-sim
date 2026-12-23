@@ -26,4 +26,6 @@ export const realPeople = [...EDITIONS.values()].flatMap((e) => [...e.squad.play
 export const kitOf = (team: string) => editionOf(team)?.squad.kit.home ?? general.kit;
 export const mascotOf = (team: string) => editionOf(team)?.squad.mascot.id ?? null;
 export const placesOf = (team: string) => editionOf(team)?.squad.places ?? general.places;
+/** What a team calls its MVP, and how they are lifted for the photo. */
+export const mvpLiftOf = (team: string) => editionOf(team)?.squad.mvpLift ?? general.mvpLift;
 export const editionName = (team: string) => editionOf(team)?.squad.edition ?? null;

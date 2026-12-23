@@ -264,13 +264,13 @@ export function claimWin(s: SeasonState, f: Fixture) {
   s.vibes = vibesNextWeek(changeVibes(s.vibes, effects.vibes ?? 0));
   s.fairPlay.push(rules.afterMatch.fairPlayScore.min);
 }
-export function createMatch(s: SeasonState, f: Fixture, o: { batFirst?: 0 | 1; us?: TeamSheet; difficulty?: string; watched?: boolean; field?: string } = {}) {
+export function createMatch(s: SeasonState, f: Fixture, o: { batFirst?: 0 | 1; us?: TeamSheet; difficulty?: string; watched?: boolean; /** Only one of our players is being played, so the rest need opponents they can handle. */ solo?: boolean; field?: string } = {}) {
   const seed = seedFor(s, 'match', f.stage, f.competition, f.slot, f.game);
   const batFirst = o.batFirst ?? (createRng(seed).next() < 0.5 ? 0 : 1);
   const level = difficulty(o.difficulty ?? null);
   const user = f.teams.indexOf(s.us);
   const tougher: Record<string, number> = matchTuning.opponentSkillTotal.laterRounds;
-  const sheet = (id: string) => (id === s.us ? whoIsHere(o.us ?? ourSquad(id), ready!.away) : user < 0 ? opposition(id, undefined, matchTuning.opponentSkillTotal.withoutUs) : o.watched ? opposition(id, level.opponentBoost, tougher[f.stage]) : opposition(id, level.simulatedBoost));
+  const sheet = (id: string) => (id === s.us ? whoIsHere(o.us ?? ourSquad(id), ready!.away) : user < 0 ? opposition(id, undefined, matchTuning.opponentSkillTotal.withoutUs) : o.watched && !o.solo ? opposition(id, level.opponentBoost, tougher[f.stage]) : opposition(id, level.simulatedBoost));
   const event = eventBefore(s, f);
   if (event) chooseBefore(s, f, event, usualChoice(event).id);
   const ready = user < 0 ? undefined : readyFor(s, f);

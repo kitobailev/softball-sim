@@ -122,7 +122,8 @@ export function boost({ who, skill, by, when }: BoostPlan, us: 0 | 1, inning: nu
 /** Some starters are not here yet. Others take their places until they are. The pitcher always makes it. */
 export function arriveLate(team: TeamSheet, { players, innings }: { players: number; innings: number }, seed: number, total: number) {
   const rng = createRng(seed ^ 0x1a7e);
-  const starters = team.batting.filter((id) => team.fielding.P !== id);
+  // Never someone who is due to make way later, or whoever was coming on for them would miss out.
+  const starters = team.batting.filter((id) => team.fielding.P !== id && !team.planned.some((p) => p.off === id));
   const reserves = [...team.bench];
   for (let i = 0; i < players && reserves.length; i++) {
     const [off] = starters.splice(Math.floor(rng.next() * starters.length), 1);

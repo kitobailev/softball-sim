@@ -2,6 +2,7 @@ import { matchTuning } from '../sim/config';
 import { playOut } from '../sim/computer';
 import { usualChoice, type GameEvent } from '../sim/events';
 import type { LogEntry, Match, MatchState } from '../sim/match';
+import { substitute } from '../sim/team';
 import type { LivePlay } from '../sim/play';
 import { isFull } from '../sim/vibes';
 import { write, type MatchSave } from '../state/save';
@@ -9,6 +10,7 @@ import type { AtBatView } from '../ui/FieldScene';
 import { sound } from '../ui/Sound';
 import { breakScreen, endInningsScreen, eventScreen, lineupScreen, pubScreen, summaryScreen } from '../ui/screens';
 import { resultText, text, tickerText, type Role } from '../ui/words';
+import { put } from '../ui/seasonWords';
 import type { App } from './App';
 
 const flow = matchTuning.flow;
@@ -28,7 +30,7 @@ export class MatchFlow {
     readonly match: Match,
     private readonly save: MatchSave,
     /** finished is called as soon as the last ball is dead. next is what to do after the summary. */
-    private readonly leave: { home(): void; next: { label: string; run(): void }; finished?(match: Match): void; /** What to show before the summary, in place of the usual. */ first?(match: Match, summary: () => void): void; /** A way past whatever next leads to. */ skip?: { label: string; run(): void }; report(match: Match, back: () => void): void },
+    private readonly leave: { home(): void; next: { label: string; run(): void }; finished?(match: Match): void; /** What to show before the summary, in place of the usual. */ first?(match: Match, summary: () => void): void; /** A way past whatever next leads to. */ skip?: { label: string; run(): void }; report(match: Match, back: () => void): void; /** The one person being played, in a career. Everyone else looks after themselves. */ solo?: string },
   ) {}
 
   start() {
@@ -46,11 +48,13 @@ export class MatchFlow {
     const { match, app } = this;
     this.store();
     app.hud.showMatch(match);
-    app.hud.showEndInnings(match.canEndInnings ? 'offer' : null);
+    const { solo } = this.leave;
+    app.hud.showEndInnings(match.canEndInnings && !solo ? 'offer' : null);
     app.scene.progress = Math.min(1, (match.state.inning - 1 + match.state.half / 2) / (match.innings - 0.5));
     // Three outs came first, so there is nothing left to end.
     if (!match.canEndInnings) this.asked = false;
     if (match.state.phase === 'over') return this.finish();
+    if (solo && !match.state.teams[match.state.user!].batting.includes(solo)) return this.skipAhead(solo);
     if (match.state.phase === 'break') return this.takeBreak();
     const { event } = match;
     if (event) return this.happen(event);
@@ -61,6 +65,7 @@ export class MatchFlow {
     app.hud.showNow(`${match.batter.name} to bat${also && `. ${also}`}`);
     for (const id of match.newAsides) app.hud.showTrait(id);
     if (match.hasCrowd) sound.play('murmur', match.underPressure ? 1.6 : 1);
+    if (match.userIsBatting && solo && match.batter.id !== solo) return this.watchOurs();
     if (match.userIsBatting) {
       app.clearTicker();
       if (this.asked) return this.confirmEnd();
@@ -68,6 +73,38 @@ export class MatchFlow {
     }
     if (match.isKeyMoment()) return this.takeTheField();
     this.watch();
+  }
+  /** Nothing to do from the bench, so go straight to coming on. */
+  private skipAhead(solo: string) {
+    const { match, app } = this;
+    const team = match.state.teams[match.state.user!];
+    while (match.state.phase !== 'over' && !team.batting.includes(solo)) {
+      if (match.state.phase !== 'break') {
+        match.simulateAtBat();
+        continue;
+      }
+      for (const side of [0, 1] as const) match.makePlannedSubstitutions(side);
+      // Plans change, but everyone gets a game.
+      const { half, inning } = match.state;
+      if (!team.batting.includes(solo) && team.bench.includes(solo) && half === 1 && inning >= match.innings - 1) substitute(team, solo, team.batting.filter((id) => id !== team.fielding.P).at(-1)!);
+      match.startNextHalf();
+    }
+    this.last = this.now = null;
+    this.wasFull = isFull(match.state.vibes);
+    if (match.state.phase === 'over') return this.next();
+    this.store();
+    app.hud.showMatch(match);
+    app.scene.rest(match.userIsBatting ? 'us' : 'them', match.fielders);
+    app.hud.showNow('');
+    app.say(text.career.on, put(text.career.score, { n: `${match.state.inning}` }));
+    app.scene.after(flow.comingOn, () => this.next());
+  }
+  /** Team mates bat for themselves, in quick commentary. */
+  private watchOurs() {
+    const { match, app } = this;
+    app.scene.rest('us', match.fielders);
+    app.say('');
+    this.commentary(match.simulateAtBat());
   }
   private offerRewind() {
     this.app.hud.showRewind(!!this.last && !!this.match.rewinder);
@@ -228,6 +265,10 @@ export class MatchFlow {
     }
     const entry =
       outcome.result === 'walk' ? match.finishWalk() : outcome.result === 'strikeout' ? match.finishStrikeout() : match.finishPlay(match.startPlay(outcome.ball!).finish());
+    this.commentary(entry);
+  }
+  private commentary(entry: LogEntry) {
+    const { match, app } = this;
     this.played();
     app.tick(tickerText(match, entry));
     app.hud.showMatch(match);
@@ -263,7 +304,7 @@ export class MatchFlow {
             write('field', id);
             this.store();
           },
-          onLineup: () =>
+          onLineup: this.leave.solo ? null : () =>
             app.open(
               lineupScreen({
                 team: match.state.teams[user],

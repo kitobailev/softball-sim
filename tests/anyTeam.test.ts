@@ -13,7 +13,7 @@ import { stakes, standing, verdict } from '../src/ui/seasonWords';
 
 const others = teams.teams.map((t) => t.id).filter((id) => id !== DEFAULT_TEAM);
 // Things that belong to one team and must never reach another
-const PRIVATE = /basemaker|\barty\b|sheephaven|pinstripe(?!")|\bcats?\b|dr dan|sideways|mornington/i;
+const PRIVATE = /Catch of the Day|basemaker|\barty\b|sheephaven|pinstripe(?!")|\bcats?\b|dr dan|sideways|mornington/i;
 
 describe('a team with no edition', () => {
   it('has a full made-up squad, held to the same total as anyone, with a trait each', () => {
