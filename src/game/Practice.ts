@@ -3,7 +3,7 @@ import { matchTuning, POSITIONS, type Player } from '../sim/config';
 import { LivePlay, type Fielders } from '../sim/play';
 import { createRng } from '../sim/rng';
 import { opposition } from '../sim/team';
-import { againScreen, type PitcherPreset } from '../ui/screens';
+import { againScreen, type PitcherPreset, type Tally } from '../ui/screens';
 import { resultText, text } from '../ui/words';
 import type { App } from './App';
 
@@ -12,6 +12,8 @@ export function practise(app: App, batter: Player, pitcher: PitcherPreset, leave
   const team = opposition(matchTuning.opponents[0]);
   const fielders = Object.fromEntries(POSITIONS.map((pos) => [pos, team.players[team.fielding[pos]]])) as Fielders;
 
+  /** How every swing of this session was struck. */
+  const tally: Tally = { perfect: 0, excellent: 0, good: 0, ok: 0, miss: 0 };
   const go = () => {
     app.close();
     app.playing({ label: 'Quit', run: leave.home });
@@ -19,7 +21,7 @@ export function practise(app: App, batter: Player, pitcher: PitcherPreset, leave
     const rng = createRng(Date.now());
     const end = (entry: Parameters<typeof resultText>[0]) => {
       app.say(...resultText(entry, 'bat'));
-      app.scene.after(matchTuning.flow.afterPlay, () => app.open(againScreen({ onAgain: go, onChange: leave.change, onHome: leave.home })));
+      app.scene.after(matchTuning.flow.afterPlay, () => app.open(againScreen({ tally, onAgain: go, onChange: leave.change, onHome: leave.home })));
     };
     const blank = { inning: 1, half: 0 as const, batter: batter.id, pitcher: pitcher.id, runs: [], outs: [] };
     app.scene.playAtBat({
@@ -36,6 +38,7 @@ export function practise(app: App, batter: Player, pitcher: PitcherPreset, leave
         const [big, small] = text.calls.bat[o.call as keyof typeof text.calls.bat];
         app.say(big, why || small);
       },
+      onSwing: (rating) => tally[rating ?? 'miss']++,
       onEnd: (e) => {
         if (e.result !== 'play') return end({ ...blank, result: e.result });
         const s = e.play.summary();

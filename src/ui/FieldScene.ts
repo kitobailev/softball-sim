@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { AtBat, BatterAction, PitchOutcome } from '../sim/atBat';
 import { answer } from '../sim/computer';
 import { groundAt, matchTuning, POSITIONS, tuning, type Alignment, type Player, type Position } from '../sim/config';
-import { aimRadius, timingWindow, type Aim, type BattedBall } from '../sim/contact';
+import { aimRadius, hintFor, rate, timingWindow, type Aim, type BattedBall, type Hint, type Rating } from '../sim/contact';
 import { pitchPosition, type Pitch } from '../sim/pitch';
 import { baseSpot, type Fielders, type LivePlay, type Runner } from '../sim/play';
 import { traitTuning } from '../sim/traits';
@@ -14,6 +14,7 @@ import { parkArt } from './art/parks';
 import type { ParkOrder, ParkPicture } from './art/parkWorker';
 import ParkWorker from './art/parkWorker?worker';
 import { BATTER_BOX, BATTER_POSES, drawPerson, lookKey, lookOf, PERSON_BOX, POSES, type BatterPose, type Kit, type PersonPose, type Pose } from './art/people';
+import { BURST, drawBurst } from './contactBurst';
 import type { Choice, ControlMode } from './Controls';
 import { Effects } from './Effects';
 import { sound } from './Sound';
@@ -38,11 +39,17 @@ export interface AtBatView {
   startPlay(ball: BattedBall): LivePlay;
   onPitch(outcome: PitchOutcome, why: string): void;
   /** Called once the ball has been dealt with. Returns after showing the result. */
-  onEnd(end: { result: 'walk' | 'strikeout' } | { result: 'play'; play: LivePlay }): void;
+  onEnd(end: { result: 'walk' | 'strikeout' } | { result: 'play'; play: LivePlay; rating?: Rating }): void;
+  /** The person has swung: how well it was struck, or null for a miss. */
+  onSwing?(rating: Rating | null): void;
 }
 export interface SceneOutput {
   controls(mode: ControlMode): void;
   clearCall(): void;
+  /** How well the person's swing was struck, next to the ball. Null takes it away. */
+  rated(what: { rating: Rating; hint: Hint | null; x: number; y: number } | null): void;
+  /** The view has moved away from the batter. */
+  cut(): void;
   /** Someone's trait has just done something. */
   trait(id: string): void;
 }
@@ -85,6 +92,10 @@ export class FieldScene extends Phaser.Scene {
   private tapTime: number | null = null;
   private meterStart: number | null = null;
   private outcome: PitchOutcome | null = null;
+  /** How well the person struck this one, and how long ago. */
+  private struck: { rating: Rating; at: { x: number; y: number }; age: number } | null = null;
+  /** Seconds left of holding still on a perfect hit. */
+  private freeze = 0;
   /** A pitch seen before it is thrown. */
   private glimpse: Pitch | null = null;
   private shown = new Set<string>();
@@ -233,7 +244,8 @@ export class FieldScene extends Phaser.Scene {
   /** Starts from the moment of contact, for a ball the computer has already hit. */
   playBall(view: AtBatView, play: LivePlay) {
     this.meet(view);
-    this.tapTime = this.meterStart = null;
+    this.tapTime = this.meterStart = this.struck = null;
+    this.output.rated(null);
     this.bunting = false;
     this.startPlay(play);
     this.setView(FIELDING);
@@ -275,6 +287,9 @@ export class FieldScene extends Phaser.Scene {
     this.bunting = this.held = false;
     this.progress = 0;
     this.effects.clear();
+    this.struck = null;
+    this.freeze = 0;
+    this.output.rated(null);
     this.setView(BATTING);
   }
 
@@ -327,6 +342,11 @@ export class FieldScene extends Phaser.Scene {
     }
   }
   private tick(dt: number) {
+    if (this.struck) this.struck.age += dt;
+    if (this.freeze > 0) {
+      this.freeze -= dt;
+      return;
+    }
     // One pitch that hangs in the air
     this.clock += dt * (this.phase === 'flight' && this.view?.atBat.slow ? traitTuning.slowMotion.pitchPace : 1);
     this.effects.advance(dt);
@@ -342,13 +362,14 @@ export class FieldScene extends Phaser.Scene {
   private nextPitch() {
     this.phase = 'ready';
     this.clock = 0;
-    this.pitch = this.plan = this.outcome = this.play = this.glimpse = null;
+    this.pitch = this.plan = this.outcome = this.play = this.glimpse = this.struck = null;
     if (this.view!.role === 'bat' && this.view!.atBat.foresees) this.glimpse = this.view!.atBat.nextPitch();
     this.tapTime = this.meterStart = null;
     this.aim = { ...MIDDLE };
     this.bunting = this.held && this.view!.role === 'bat';
     this.setView(BATTING);
     this.output.clearCall();
+    this.output.rated(null);
   }
   private waitForPitch() {
     const v = this.view!;
@@ -387,12 +408,13 @@ export class FieldScene extends Phaser.Scene {
 
     const o = v.atBat.respond(action);
     this.outcome = o;
+    if (!o.ball) this.showRating(o, action);
     if (!o.ball) sound.play(o.call === 'ball' ? 'ball' : o.call === 'calledStrike' ? 'strike' : 'miss');
-    else sound.play(o.ball.bunted ? 'bunt' : 'bat', clamp(o.ball.speed / 80, 0.5, 1.2));
+    else if (!this.showRating(o, action)) sound.play(o.ball.bunted ? 'bunt' : 'bat', clamp(o.ball.speed / 80, 0.5, 1.2));
     this.phase = 'afterPitch';
     this.clock = 0;
     if (o.result === 'inPlay') {
-      if (o.ball!.speed > 82 && !isCalm()) this.cameras.main.shake(110, 0.004);
+      if (o.ball!.speed > 82 && this.struck?.rating !== 'perfect' && !isCalm()) this.cameras.main.shake(110, 0.004);
       return this.startPlay(v.startPlay(o.ball!));
     }
     this.after(o.path ? 0.5 : 0, () => {
@@ -400,6 +422,24 @@ export class FieldScene extends Phaser.Scene {
       if (o.result) v.onEnd({ result: o.result as 'walk' | 'strikeout' });
       else this.after(flow.afterPitch, () => this.nextPitch());
     });
+  }
+  /** Rates a swing the person made. Returns whether there was one that connected. */
+  private showRating({ ball, path }: PitchOutcome, action: BatterAction) {
+    const v = this.view!;
+    if (v.role !== 'bat' || v.auto || action.type !== 'swing') return false;
+    const rating = ball ? rate(ball.quality!) : null;
+    v.onSwing?.(rating);
+    if (!rating) return false;
+    const at = path!.at(0);
+    const p = project(at.x, at.y, at.z);
+    this.struck = { rating, at: p, age: 0 };
+    this.output.rated({ rating, hint: hintFor(ball!), ...p });
+    sound.play(({ ok: 'batOk', good: 'bat', excellent: 'batExcellent', perfect: 'batPerfect' } as const)[rating], clamp(ball!.speed / 80, 0.5, 1.2));
+    if (rating === 'perfect' && !isCalm()) {
+      this.freeze = tuning.ratings.freeze;
+      this.cameras.main.shake(140, 0.005);
+    }
+    return true;
   }
   private explain(o: PitchOutcome, action: BatterAction, pitch: Pitch) {
     if (o.call !== 'swingingStrike' || this.view!.role === 'pitch') return '';
@@ -431,7 +471,7 @@ export class FieldScene extends Phaser.Scene {
     if (play.outs.length > outs) sound.play(play.outs.at(-1)!.how === 'caught' ? 'catch' : 'out');
     if (play.dropped && !dropped) sound.play('drop');
     this.kickUpDust(play, dt);
-    if (play.over) this.view!.onEnd({ result: 'play', play });
+    if (play.over) this.view!.onEnd({ result: 'play', play, rating: this.struck?.rating });
   }
   /** Goes in close to follow a high ball someone has to catch, then back out for the running. */
   private chooseCamera(play: LivePlay) {
@@ -443,6 +483,7 @@ export class FieldScene extends Phaser.Scene {
       const land = play.path.at(play.meetTime);
       follow(CLOSE, (ball.x + land.x * 2) / 3, (ball.y + land.y * 2) / 3, Math.min(ball.z, 30) / 2);
     }
+    if (this.cam === BATTING) this.output.cut();
     if (cam !== this.cam) this.setView(cam);
   }
   private kickUpDust(play: LivePlay, dt: number) {
@@ -565,7 +606,10 @@ export class FieldScene extends Phaser.Scene {
     if (path) {
       const p = path.at(this.clock);
       if (p.y > -8) this.drawBall(g, p);
-      if (this.clock < 0.09) this.drawFlash(g, path.at(0));
+      if (this.struck) {
+        const { at, rating, age } = this.struck;
+        if (isCalm() || age < BURST) drawBurst(g, at.x, at.y, rating, age, isCalm());
+      } else if (this.clock < 0.09) this.drawFlash(g, path.at(0));
     }
   }
   private drawFlash(g: Graphics, at: { x: number; y: number; z: number }) {

@@ -16,9 +16,9 @@ Each has a neutral default in the game for now.
 - **Final boss:** happy with the Mind Mavericks appearing after a Cup win, and with their note?
 - **Regent's Park:** is the pitch near the Hub? The direction it faces, roughly west-south-west with the sun low over right field, is estimated from one photo.
 - **Hyde Park:** where do the tower block and the Albert Memorial sit, seen from home plate? Neither is in the photo, so their positions are guesses. The direction the pitch faces, roughly north with the sunset far to the left, is estimated too.
-- **Sharing the game:** once it is shared beyond the team, are the real team names, and the real Basemakers players, fine to show?
 - **Hyde Park and Regent's Park:** both were redrawn on 23 December from one photo of each. Do they look right?
 - **Finsbury Park:** does it look right? It was redrawn on 23 December from team photos.
+- **Swing ratings:** does Perfect come up about as often as it should, and do the hints help?
 - **2023 Plate final:** what was the score?
 - **Andy, Harry and Kate:** which positions do they play?
 - **Veterans:** who should be on the list?
@@ -47,7 +47,13 @@ Match length, measured with the scripted player on League difficulty over 12 lea
 
 Ending innings at 12 turned one of the twelve wins into a draw, so it is a real choice. Cup finals have five innings and stronger opponents: the ten measured took 7 to 13 minutes, typically between 11 and 12, and big leads were rare.
 
+## 23 December 2026: sharing the game, Keith
+
+Passed on by another Claude session. Teammates are happy for their names to be seen outside the team, and the league is happy for the game to use its name and the real team names: "Yea and yes to permissions". This covers names only. It is still first names only, with no logos, photos or surnames, and opposition players stay fictional.
+
 ## 23 December 2026: request from Keith, passed on by another Claude session
+
+- **Swing feedback:** "it'd be good to have swing accuracy feedback. Maybe a scale of ok, good, excellent, perfect would help users know how they're doing. A little animation would be cool as you connect with the ball". Built, not yet play-tested. The limits are in `ratings` in `data/at-bat.json`. They were set by simulating a person who is 45 milliseconds and a third of a foot out. The timing and aiming windows are narrower for players with low Contact, so the same swing is rated lower for them, just as it hits less hard. That person gets about 2% Perfect with the weakest batters, 6% with an average one and 15% with the strongest.
 
 - **Greater London House:** "needs more detail - there are steps that run between the cats to the entrance of the building". Done. The steps, plinths, handrails, doorway, rope moulding, columns and small top windows follow the photos. The number of steps is 13 in two flights, slightly fewer than in real life so they read on a phone. The railings are simplified, and the old company lettering is left out.
 - **The way in:** Keith confirmed the curved revolving door is still right.

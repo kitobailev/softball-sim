@@ -1,7 +1,7 @@
 import { AtBat } from './atBat';
 import { alignment, difficulty, groundAt, matchTuning, PARKS, POSITIONS, rules, tuning, type Alignment, type Player, type Position, type Skills } from './config';
 import { playOut } from './computer';
-import type { BattedBall } from './contact';
+import type { BattedBall, Rating } from './contact';
 import type { Count } from './count';
 import { LivePlay, type BatterResult, type Fielders, type Out, type PlaySummary } from './play';
 import { createRng, type Rng } from './rng';
@@ -24,6 +24,8 @@ export interface LogEntry {
   outs: Out[];
   fielder?: string;
   feet?: number;
+  /** How well the person struck it. Left out for swings the computer made, and in older saves. */
+  rating?: Rating;
   /** Whose traits did something, or 'vibes' when a full meter was spent on a slow-motion catch. */
   traits?: string[];
 }
@@ -279,9 +281,9 @@ export class Match {
   finishStrikeout() {
     return this.finish({ result: 'strikeout', runs: [], outs: [] }, this.state.bases, 1);
   }
-  finishPlay(play: PlaySummary) {
+  finishPlay(play: PlaySummary, rating?: Rating) {
     const { batter, runs, outs, bases, fielder, carry, traits } = play;
-    return this.finish({ result: batter, runs, outs, fielder, feet: Math.round(carry), traits }, bases, outs.length);
+    return this.finish({ result: batter, runs, outs, fielder, feet: Math.round(carry), traits, ...(rating && { rating }) }, bases, outs.length);
   }
 
   private finish(entry: Omit<LogEntry, 'inning' | 'half' | 'batter' | 'pitcher'>, bases: (string | null)[], outs = 0): LogEntry {

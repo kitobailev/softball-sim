@@ -29,6 +29,9 @@
       "foul": ["Foul", "Counts as a strike"]
     }
   },
+  "perfectSwings": "Perfect swings",
+  "rating": { "ok": "OK", "good": "Good", "excellent": "Excellent", "perfect": "Perfect!", "miss": "Missed" },
+  "hint": { "early": "A bit early", "late": "A bit late", "higher": "Aim higher", "lower": "Aim lower", "left": "Aim left", "right": "Aim right", "reached": "Not a strike" },
   "missed": { "early": "A bit early", "late": "A bit late", "aim": "Right on time, wrong place", "bunt": "Bunt missed it" },
   "results": {
     "bat": {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AtBat } from '../src/sim/atBat';
 import { rules, tuning } from '../src/sim/config';
-import { bunt, swing } from '../src/sim/contact';
+import { bunt, hintFor, rate, swing, type Rating } from '../src/sim/contact';
 import { applyCall } from '../src/sim/count';
 import { isFair, isFairBall } from '../src/sim/ballPath';
 import { isStrike, makePitch, pitchPosition } from '../src/sim/pitch';
@@ -138,5 +138,44 @@ describe('skills make a visible difference', () => {
   });
   it('Speed beats out more bunts', () => {
     expect(simulate({ speed: 8 }, 5, 4000, true).hits).toBeGreaterThan(simulate({ speed: 4 }, 5, 4000, true).hits + 0.05);
+  });
+});
+
+describe('swing ratings', () => {
+  const p = makePitch(0, 3, 9);
+  const sweet = p.duration - tuning.swing.delay;
+  const skilled = (contact: number) => ({ ...average, contact });
+  const hit = (contact: number, off: { t?: number; x?: number; h?: number }) => swing(p, sweet + (off.t ?? 0), { x: -(off.x ?? 0), h: 3 - (off.h ?? 0) }, skilled(contact), createRng(1))!;
+
+  it('go up exactly at each limit', () => {
+    const { limits } = tuning.ratings;
+    expect(limits.map((l) => l.id)).toEqual(['perfect', 'excellent', 'good', 'ok']);
+    limits.forEach(({ id, from }, i) => {
+      expect(rate(from)).toBe(id);
+      if (i < limits.length - 1) expect(rate(from - 0.001)).toBe(limits[i + 1].id);
+    });
+  });
+  it.each([1, 5, 10])('are perfect for a perfect swing, whatever the skill: %i', (contact) => {
+    const ball = hit(contact, {});
+    expect(rate(ball.quality!)).toBe('perfect');
+    expect(hintFor(ball)).toBeNull();
+  });
+  it('do not depend on luck, and always agree with how hard it was hit', () => {
+    const rng = createRng(9);
+    const balls = Array.from({ length: 400 }, () => swing(p, sweet + rng.gauss(0.05), { x: rng.gauss(0.4), h: 3 + rng.gauss(0.4) }, average, rng)).filter((b) => b !== null);
+    const order: Rating[] = ['ok', 'good', 'excellent', 'perfect'];
+    balls.sort((a, b) => a.speed - b.speed);
+    for (const [i, b] of balls.entries()) if (i) expect(order.indexOf(rate(b.quality!))).toBeGreaterThanOrEqual(order.indexOf(rate(balls[i - 1].quality!)));
+    expect(new Set(balls.map((b) => rate(b.quality!))).size).toBe(4);
+  });
+  it('point at the bigger mistake', () => {
+    expect(hintFor(hit(5, { t: -0.13 }))).toBe('early');
+    expect(hintFor(hit(5, { t: 0.13 }))).toBe('late');
+    expect(hintFor(hit(5, { h: 0.9 }))).toBe('higher');
+    expect(hintFor(hit(5, { h: -0.9 }))).toBe('lower');
+    expect(hintFor(hit(5, { x: 0.9 }))).toBe('right');
+    expect(hintFor(hit(5, { x: -0.9 }))).toBe('left');
+    const wide = makePitch(1.25, 3, 9);
+    expect(hintFor(swing(wide, wide.duration - tuning.swing.delay, { x: 1.25, h: 3 }, average, createRng(1))!)).toBe('reached');
   });
 });

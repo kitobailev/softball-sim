@@ -10,6 +10,7 @@ import { DEFAULT_TEAM as US } from '../src/sim/edition';
 
 /** Our matches from several seasons. Everyone else's scores are made up, which is quicker. */
 const played: { match: MatchState; fixture: Fixture }[] = [];
+// Slow when everything else is running too, so it has a minute.
 beforeAll(() => {
   for (const difficulty of ['friendly', 'league', 'finals']) for (let seed = 1; seed <= 6; seed++) {
     const s = newSeason(seed, seed);
@@ -20,7 +21,7 @@ beforeAll(() => {
       nextWeek(s);
     }
   }
-});
+}, 60_000);
 /** The computer rarely walks the same person twice, but someone patient with their thumb can. */
 const patient = ({ match, fixture }: (typeof played)[number]) => {
   const copy = structuredClone(match);

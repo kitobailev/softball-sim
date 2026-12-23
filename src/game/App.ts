@@ -7,13 +7,15 @@ import type { FieldScene } from '../ui/FieldScene';
 import { sound, type TuneName } from '../ui/Sound';
 import { Hud } from '../ui/Hud';
 import { howScreen, pauseScreen, settingsScreen, walkScreen } from '../ui/screens';
-import type { text } from '../ui/words';
+import { stage } from '../ui/view';
+import { text } from '../ui/words';
 
 /** Holds the parts every mode shares: the field, the thumb controls, the scoreboard and the screens. */
 export class App {
   readonly hud: Hud;
   readonly controls: Controls;
   private call = h('div', { class: 'call', role: 'status', 'aria-live': 'polite' });
+  private rating = h('div', { class: 'rating', role: 'status' });
   private ticker = h('ol', { class: 'ticker', hidden: true });
   private screens = h('div');
   private quit: { label: string; run: () => void } | null = null;
@@ -28,9 +30,9 @@ export class App {
       { press: (t) => scene.press(t), release: () => scene.release(), choose: (k) => scene.choose(k), drag: (x, y) => scene.drag(x, y) },
       unit,
     );
-    scene.output = { controls: (mode) => this.controls.show(mode), clearCall: () => this.say(''), trait: (id) => this.hud.showTrait(id) };
+    scene.output = { controls: (mode) => this.controls.show(mode), clearCall: () => this.say(''), rated: (what) => this.rate(what), cut: () => this.rating.classList.add('aside'), trait: (id) => this.hud.showTrait(id) };
     ui.addEventListener('click', (e) => (e.target as HTMLElement).closest?.('.screen button') && sound.play('tap'));
-    ui.append(this.hud.el, this.call, this.ticker, this.controls.el, this.screens);
+    ui.append(this.hud.el, this.call, this.rating, this.ticker, this.controls.el, this.screens);
     addEventListener('visibilitychange', () => document.hidden && this.pause());
   }
 
@@ -60,6 +62,17 @@ export class App {
 
   say(big: string, small = '') {
     this.call.replaceChildren(big, ...(small ? [h('small', {}, small)] : []));
+  }
+  /** How well a swing was struck, beside the ball and clear of the button. It goes away by itself. */
+  private rate(what: Parameters<FieldScene['output']['rated']>[0]) {
+    this.rating.replaceChildren();
+    this.rating.classList.remove('aside');
+    if (!what) return;
+    const word = h('p', { class: what.rating }, text.rating[what.rating], what.hint && h('small', {}, text.hint[what.hint]));
+    word.addEventListener('animationend', () => word.remove());
+    this.rating.style.left = `calc(${Math.round(Math.min(what.x + 10, stage.width - 150))} * var(--u))`;
+    this.rating.style.top = `calc(${Math.round(Math.max(68, what.y - 9))} * var(--u))`;
+    this.rating.append(word);
   }
   /** Adds a line of quick commentary. */
   tick(line: string) {

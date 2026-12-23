@@ -64,6 +64,17 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
   text-shadow: var(--u) var(--u) 0 #20242f, calc(-1 * var(--u)) var(--u) 0 #20242f, var(--u) calc(-1 * var(--u)) 0 #20242f, calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #20242f;
 }
 .call small { display: block; font-size: calc(7 * var(--u)); }
+.rating { position: absolute; pointer-events: none; }
+/* From above, the middle of the screen is where the ball is, so the word waits in the corner. */
+.rating.aside { left: calc(8 * var(--u) + var(--left)) !important; top: auto !important; bottom: calc(8 * var(--u) + var(--foot)); }
+.rating p {
+  font-size: calc(8 * var(--u)); line-height: 1.3; white-space: nowrap; color: #fff; animation: rating 1.3s both;
+  text-shadow: var(--u) var(--u) 0 #20242f, calc(-1 * var(--u)) var(--u) 0 #20242f, var(--u) calc(-1 * var(--u)) 0 #20242f, calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #20242f;
+}
+.rating .excellent, .rating .perfect { color: #ffd75e; }
+.rating .perfect { font-size: calc(9.5 * var(--u)); }
+.rating small { display: block; font-size: calc(5.5 * var(--u)); color: #fff; }
+@keyframes rating { 0% { opacity: 0; scale: 0.6; } 8% { opacity: 1; scale: 1.12; } 14%, 85% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
 .ticker {
   position: absolute; left: calc(6 * var(--u) + var(--left)); bottom: calc(6 * var(--u) + var(--foot)); padding: calc(4 * var(--u)); list-style: none;
   background: #20242fee; font-size: calc(5.5 * var(--u)); line-height: 1.4; display: grid; gap: calc(3 * var(--u)); max-width: calc(170 * var(--u));
@@ -295,6 +306,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .album .when { grid-column: 1 / -1; color: #c5cadb; font-size: calc(5 * var(--u)); }
 
 .after.screen { top: auto; background: none; display: grid; grid-template-columns: 1fr 1.3fr 1.3fr; gap: calc(4 * var(--u)); }
+.after .tally { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: calc(2 * var(--u)) calc(9 * var(--u)); list-style: none; font-size: calc(6 * var(--u)); }
 [hidden] { display: none !important; }
 .results .league th, .results .league td { padding-block: calc(1.4 * var(--u)); }
 .hub .pair.three .choice { padding-block: calc(5 * var(--u)); }

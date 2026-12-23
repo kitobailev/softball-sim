@@ -104,7 +104,7 @@ export class MatchFlow {
         this.store();
       },
       onEnd: (end) => {
-        const entry = end.result === 'play' ? match.finishPlay(end.play.summary()) : end.result === 'walk' ? match.finishWalk() : match.finishStrikeout();
+        const entry = end.result === 'play' ? match.finishPlay(end.play.summary(), end.rating) : end.result === 'walk' ? match.finishWalk() : match.finishStrikeout();
         this.show(entry, role);
       },
     };

@@ -1,4 +1,5 @@
 import { matchTuning, PARKS, POSITIONS, rules, tuning, type Difficulty, type Player } from '../sim/config';
+import type { Rating } from '../sim/contact';
 import type { Match } from '../sim/match';
 import { positionOf, substitute, swapBatting, swapFielding, type Substitution, type TeamSheet } from '../sim/team';
 import { vibesAtEnd, vibesData } from '../sim/vibes';
@@ -237,6 +238,7 @@ export function summaryScreen(o: { match: Match; next: { label: string; run(): v
   const beamers = count((e) => e.result === 'homeRun');
   const longest = ours.filter((e) => HITS.includes(e.result)).sort((a, b) => (b.feet ?? 0) - (a.feet ?? 0))[0];
   const catches = s.log.filter((e) => e.half !== user && e.result === 'caught').length;
+  const perfect = ours.filter((e) => e.rating === 'perfect').length;
   const fact = (label: string, value: string) => h('li', {}, h('span', {}, label), h('b', {}, value));
   return placed(
     'pub',
@@ -248,6 +250,7 @@ export function summaryScreen(o: { match: Match; next: { label: string; run(): v
       beamers.length > 0 && fact('Beamers', beamers.map(([id, n]) => (n > 1 ? `${name(id)} x${n}` : name(id))).join(', ')),
       longest && fact('Furthest hit', `${name(longest.batter)}, ${longest.feet} feet`),
       fact('Catches', `${catches}`),
+      perfect > 0 && fact(text.perfectSwings, `${perfect}`),
     ),
     big(o.next.label, o.next.run)),
   );
@@ -270,6 +273,13 @@ export function settingsScreen(o: { now: Record<Switch, boolean>; onChange(what:
   };
   return screen('board settings', h('div', { class: 'top' }, h('h1', {}, 'Settings'), big('Done', o.onBack)), row('effects'), row('music'), row('calm'), h('p', { class: 'blurb' }, text.settings.note));
 }
-export function againScreen(o: { onAgain(): void; onChange(): void; onHome(): void }) {
-  return h('div', { class: 'after screen' }, small('Home', o.onHome), small('Change players', o.onChange), big('Go again', o.onAgain));
+/** The session so far, best first. */
+export type Tally = Record<Rating | 'miss', number>;
+export function tallyLine(tally: Tally) {
+  const swings = Object.values(tally).reduce((a, b) => a + b, 0);
+  const words = (['perfect', 'excellent', 'good', 'ok', 'miss'] as const).filter((r) => tally[r]).map((r) => `${text.rating[r].replace('!', '')} ${tally[r]}`);
+  return swings ? h('ul', { class: 'tally card' }, ...words.map((w) => h('li', {}, w))) : null;
+}
+export function againScreen(o: { tally: Tally; onAgain(): void; onChange(): void; onHome(): void }) {
+  return h('div', { class: 'after screen' }, tallyLine(o.tally), small('Home', o.onHome), small('Change players', o.onChange), big('Go again', o.onAgain));
 }

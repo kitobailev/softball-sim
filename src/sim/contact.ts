@@ -17,6 +17,32 @@ export interface BattedBall {
   bunted?: boolean;
   /** How well a full swing was struck, from 0 to 1. */
   quality?: number;
+  /** How far out a full swing was. Quality comes from these and nothing else. */
+  error?: SwingError;
+}
+export interface SwingError {
+  /** Share of the timing window. Negative is early. */
+  timing: number;
+  /** Feet from the aim to the ball, right and up. */
+  x: number;
+  h: number;
+  /** Share of quality lost to timing, and to aim. */
+  lost: { timing: number; aim: number };
+  /** Most of the aim was lost by reaching for a bad pitch. */
+  reached: boolean;
+}
+export type Rating = 'ok' | 'good' | 'excellent' | 'perfect';
+export type Hint = 'early' | 'late' | 'higher' | 'lower' | 'left' | 'right' | 'reached';
+
+/** The person's own swing in words. Only ever feedback: it changes nothing about the hit. */
+export const rate = (quality: number) => tuning.ratings.limits.find((l) => quality >= l.from)!.id as Rating;
+/** The bigger of the two mistakes, for a swing with room to improve. */
+export function hintFor(ball: BattedBall): Hint | null {
+  const { quality, error: e } = ball;
+  if (quality === undefined || !e || !['ok', 'good'].includes(rate(quality))) return null;
+  if (e.lost.timing >= e.lost.aim) return e.timing < 0 ? 'early' : 'late';
+  if (e.reached) return 'reached';
+  return Math.abs(e.x) > Math.abs(e.h) ? (e.x < 0 ? 'left' : 'right') : e.h < 0 ? 'lower' : 'higher';
 }
 
 /** scale widens or narrows it for the chosen difficulty. */
@@ -41,13 +67,16 @@ export function swing(pitch: Pitch, tapTime: number, aim: Aim, skills: Skills, r
   const timing = (tapTime + s.delay - pitch.duration) / timingWindow(skills.contact, timingScale);
   const off = missBy(pitch, aim) / aimRadius(skills.contact);
   if (Math.abs(timing) > 1 || off > 1) return null;
-  const quality = (1 - s.timingQualityLoss * timing ** 2) * (1 - s.aimQualityLoss * off ** 2);
+  const lost = { timing: s.timingQualityLoss * timing ** 2, aim: s.aimQualityLoss * off ** 2 };
+  const quality = (1 - lost.timing) * (1 - lost.aim);
+  const [x, h] = [pitch.x - aim.x, pitch.h - aim.h];
   return {
     speed: bySkill(s.skill.exitSpeed, skills.power) * (s.minSpeedShare + (1 - s.minSpeedShare) * quality),
     launch: s.launchBase + (pitch.h - aim.h) * s.launchPerFoot + rng.gauss(s.launchNoise),
     spray: timing * s.sprayPerTiming + rng.gauss(s.sprayNoise),
     height: pitch.h,
     quality,
+    error: { timing, x, h, lost, reached: outsideBy(pitch.x, pitch.h) * s.chasePenalty > Math.hypot(x, h) },
   };
 }
 

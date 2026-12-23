@@ -108,6 +108,46 @@ test('batting practice runs in real time with real touches', async ({ page }) =>
     if (await page.locator('.main').isVisible()) await page.locator('.main').tap({ timeout: 500 }).catch(() => {});
     await expect(button(page, 'Go again')).toBeVisible({ timeout: 700 });
   }).toPass({ timeout: 45_000 });
+  expect(await findMisfits(page)).toEqual([]);
+});
+
+// Struck perfectly, then badly, by setting the aim and the moment of the tap.
+for (const calm of [false, true]) test(`a swing is rated beside the ball${calm ? ', with less movement' : ''}`, async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  if (calm) await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  await button(page, 'Batting practice').tap();
+  await button(page, 'Bat').tap();
+  await button(page, 'Play ball').tap();
+  const swing = (late: number, low: number) => page.evaluate(([late, low]) => {
+    const { scene, game } = window.softball;
+    game.loop.sleep();
+    let now = performance.now();
+    const step = () => game.step((now += 16), 16);
+    // A foul has the next pitch waiting already.
+    scene.timers = [];
+    scene.nextPitch();
+    while (scene.phase !== 'flight') step();
+    scene.aim = { x: scene.pitch.x, h: scene.pitch.h - low };
+    scene.pitch.strike = true;
+    scene.tapTime = scene.pitch.duration - 0.05 + late;
+    while (scene.phase === 'flight') step();
+    const el = document.querySelector('.rating')!.getBoundingClientRect();
+    const button = document.querySelector('.main')!.getBoundingClientRect();
+    return { text: document.querySelector('.rating')!.textContent, frozen: scene.freeze > 0, clear: !button.width || el.right < button.left || el.bottom < button.top, inside: el.left > 0 && el.right < innerWidth && el.bottom < innerHeight && el.width > 0 };
+  }, [late, low]);
+  const fine = { clear: true, inside: true };
+  // The pitch may be a bad one, so throw until there is a strike.
+  await page.evaluate(() => {
+    const { atBat } = window.softball.scene.view;
+    const next = atBat.nextPitch.bind(atBat);
+    atBat.nextPitch = () => { let p; do p = next(); while (!p.strike); return p; };
+    const respond = atBat.respond.bind(atBat);
+    atBat.respond = (a: unknown) => { const o = respond(a); atBat.count = { balls: 0, strikes: 0 }; atBat.result = null; return o; };
+  });
+  expect(await swing(0, 0)).toEqual({ text: 'Perfect!', frozen: !calm, ...fine });
+  expect(await swing(-0.12, 0)).toMatchObject({ text: expect.stringMatching(/^(OK|Good)A bit early$/), ...fine });
+  expect(await swing(0, 0.8)).toMatchObject({ text: expect.stringMatching(/^(OK|Good)Aim higher$/), ...fine });
 });
 
 /** Anything outside the screen, or with words that do not fit its box. */
