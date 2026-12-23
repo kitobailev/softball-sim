@@ -45,7 +45,8 @@ All three use the same match engine.
 
 - The camera sits low behind home plate and looks past the batter to the outfield.
 - Real scores are high. League teams averaged 14.5 runs a match in 2026, so expect plenty of hits.
-- The player bats for everyone, but only fields the key moments: up to two an innings, such as bases loaded, a tight finish or a high ball. The rest of the opposition's innings goes by as quick commentary. This keeps matches short.
+- The player bats for everyone, and unless they choose otherwise only fields the key moments: up to two an innings, such as bases loaded, a tight finish or a high ball. The rest of the opposition's innings goes by as quick commentary. This keeps matches short.
+- "Every batter" fields the whole innings by hand instead. It is offered next to Simulate, between innings and during a match, counts from the next batter, and is remembered.
 - Later: tactical fields, such as outfield deep, infield in, or shaded to one side. Each is a new entry in `alignments` in `data/match.json`.
 - Offer three difficulty levels: Friendly, League and Finals Night.
 - Always show the count, outs, innings, score and runners.

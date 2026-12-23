@@ -4,6 +4,7 @@
 //   npm run played -- 24                   more of them
 //   npm run played -- 24 league middling   only that row
 //   npm run played -- 24 league all match.fielding.reaction=0.5   try out a change to data/match.json (match.) or data/at-bat.json (bat.), or how someone plays (person.)
+//   npm run played -- 24 league all every   fielding every batter by hand, not only the key moments
 import { chromium } from '@playwright/test';
 import { availableParallelism } from 'node:os';
 import { preview } from 'vite';
@@ -17,7 +18,8 @@ const PLAYERS = {
   sharp: { timing: 0.16, aim: 0.5, chase: 0.15, catching: 0.3 },
 };
 const LEVELS = ['friendly', 'league', 'finals'];
-const args = process.argv.slice(2);
+const args = process.argv.slice(2).filter((a) => a !== 'every');
+const every = process.argv.includes('every');
 const changes = args.filter((a) => a.includes('=')).map((a) => a.split('='));
 const [count = '12', level = 'all', who = 'all'] = args.filter((a) => !a.includes('='));
 const n = Number(count);
@@ -33,9 +35,10 @@ await Promise.all(
   Array.from({ length: Math.max(2, availableParallelism() - 1) }, async () => {
     const page = await (await browser.newContext({ viewport: { width: 640, height: 360 }, isMobile: true, hasTouch: true })).newPage();
     page.on('pageerror', (e) => console.error('Page error:', e.message));
-    await page.addInitScript(() => {
+    await page.addInitScript((everyBatter) => {
+      localStorage.setItem('softball.settings', JSON.stringify({ version: 9, data: { everyBatter } }));
       for (const k of ['batting', 'fielding']) localStorage.setItem(`softball.seen.${k}`, '{"version":3,"data":true}');
-    });
+    }, every);
     await page.goto(`${url}?debug`);
     await page.waitForFunction(() => window.softball?.parts && document.querySelector('.home'));
     for (let job; (job = jobs.shift()); ) {

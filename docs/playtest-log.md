@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 23 December 2026: fielding a whole innings, Keith
+
+"Think it would be good to give an option to play a whole fielding inning as well as the key moments. Some people would want to do that in the high stakes games. Could it be an option alongside simulate". Added, not yet seen by Keith.
+
+- "You field" switches between "Key moments", as before, and "Every batter". It is next to Simulate, between innings, and a small button while they bat.
+- It is a choice for the person, not part of a match, so it is remembered and old saves are unaffected.
+- **Length:** 24 matches each way on League, played by a script at three standards. A typical match went from about 8 minutes to about 12, and the longest was 17. That is over the five to eight minutes we aim for, so key moments stays the usual.
+- **Difficulty:** the other side scored about as many runs either way, 11 to 14 a match. Too few matches to see a small difference.
+- "In the field", for where everyone stands, is now "Positions", so the two are not confused.
+
 ## 23 December 2026: match reports, Keith
 
 "Match reports are good but probably could do with a bit of a spruce up and more effort- ie less AI language and some pics from the game included." Rewritten, not yet seen by Keith.
@@ -19,6 +29,7 @@ Newest first.
 
 Each has a neutral default in the game for now.
 
+- **Fielding every batter:** a match takes about 12 minutes that way. Is that right for a big game, or should the time between batters be shorter?
 - **Knockout ties:** the pattern for the Plate and Shield is worked out from the Cup's. Is it right?
 - **Losers of the Cup last 16:** their competition is called "Second chance" in the game, so that no sponsor is named. What should it be called?
 - **Difficulty:** knockout opponents get stronger each round when you play by hand. Does the final feel hard but fair?

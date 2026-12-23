@@ -248,14 +248,30 @@ export function eventScreen(o: { event: GameEvent; choices: Choice[]; words: Rec
   return screen('paused ask event scenic', h('div', { class: 'card' }, h('h1', {}, event.name), line), buttons);
 }
 
-export function breakScreen(o: { match: Match; changes: Substitution[]; onField(id: string): void; /** Null when the captain picks the team and the field. */ onLineup: (() => void) | null; onDone(): void }) {
+/** How much of the fielding to do by hand. A tap switches it. */
+export type FieldingChoice = { every: boolean; onEvery(on: boolean): void };
+export function fieldingButton(o: FieldingChoice) {
+  let { every } = o;
+  const words = text.fielding;
+  const el = h('button', { class: 'choice swap', onclick: () => {
+    every = !every;
+    o.onEvery(every);
+    draw();
+  } });
+  const draw = () => el.replaceChildren(words.label, h('small', {}, every ? words.every : words.key));
+  draw();
+  return el;
+}
+
+export function breakScreen(o: FieldingChoice & { match: Match; changes: Substitution[]; onField(id: string): void; /** Null when the captain picks the team and the field. */ onLineup: (() => void) | null; onDone(): void }) {
   const { match, changes } = o;
   const s = match.state;
   const next = s.half === 0 ? s.teams[1] : s.teams[0];
   const team = s.teams[s.user!];
   const fields = matchTuning.alignments;
   // Only worth asking when we are about to go out there
-  const field = next === team || !o.onLineup ? null : h('button', { class: 'choice', onclick: () => {
+  const fielding = next === team ? null : fieldingButton(o);
+  const field = !fielding || !o.onLineup ? null : h('button', { class: 'choice', onclick: () => {
     const to = fields[(fields.findIndex((f) => f.id === s.field) + 1) % fields.length];
     o.onField(to.id);
     name();
@@ -267,7 +283,7 @@ export function breakScreen(o: { match: Match; changes: Substitution[]; onField(
     col(h('h1', {}, `${s.half === 0 ? 'Middle' : 'End'} of ${ordinal(s.inning)}`), lineScore(match)),
     col(...changes.map((c) => h('p', { class: 'card' }, `As planned, ${team.players[c.on].name} comes on for ${team.players[c.off].name}.`)),
     h('p', {}, `${next.name} to bat.`),
-    o.onLineup && h('div', { class: field ? 'pair' : 'pair one' }, field, small('Line-up', o.onLineup)), big('Play on', o.onDone)),
+    (fielding || o.onLineup) && h('div', { class: field ? 'pair three' : 'pair one' }, field, fielding, o.onLineup && small('Line-up', o.onLineup)), big('Play on', o.onDone)),
   );
 }
 

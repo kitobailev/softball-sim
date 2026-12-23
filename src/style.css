@@ -38,7 +38,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .pip.on { background: #ffd75e; border-color: #ffd75e; }
 .strikes .pip.on, .outs .pip.on { background: #ff6b5e; border-color: #ff6b5e; }
 .pause { pointer-events: auto; margin-left: auto; width: calc(27 * var(--u)); background: #20242f; display: flex; justify-content: center; align-items: center; gap: calc(3 * var(--u)); }
-.end-innings { pointer-events: auto; position: absolute; right: 0; top: calc(30 * var(--u)); height: calc(20 * var(--u)); padding: 0 calc(5 * var(--u)); background: #20242fe6; color: #d9dcea; font-size: calc(5 * var(--u)); }
+.end-innings, .field-every { pointer-events: auto; position: absolute; right: 0; top: calc(30 * var(--u)); height: calc(20 * var(--u)); padding: 0 calc(5 * var(--u)); background: #20242fe6; color: #d9dcea; font-size: calc(5 * var(--u)); }
 .pause i { width: calc(3 * var(--u)); height: calc(9 * var(--u)); background: #fff; }
 .vibes { background: #383c4ef2; box-shadow: 0 0 0 calc(0.5 * var(--u)) #20242f; padding: 0 calc(4 * var(--u)) 0 calc(2 * var(--u)); display: flex; align-items: center; gap: calc(2 * var(--u)); }
 .vibes[hidden], .practice .vibes { display: none; }
@@ -51,7 +51,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .now { position: absolute; left: 0; top: calc(29 * var(--u)); padding: calc(3 * var(--u)) calc(4 * var(--u)); background: #20242fcc; }
 /* Out of the way of the batter, the pitcher and the ball */
 .notes { position: absolute; right: 0; top: calc(29 * var(--u)); width: calc(92 * var(--u)); display: grid; justify-items: end; gap: calc(1.5 * var(--u)); }
-.end-innings:not([hidden]) ~ .notes { top: calc(52 * var(--u)); }
+:is(.end-innings, .field-every):not([hidden]) ~ .notes { top: calc(52 * var(--u)); }
 .notes p { display: grid; font-size: calc(5.5 * var(--u)); line-height: 1.5; gap: calc(1.5 * var(--u)); padding: calc(3 * var(--u)) calc(4 * var(--u)); background: #20242fee; border-left: calc(1.5 * var(--u)) solid #ffd75e; animation: note 2.8s both; }
 .notes b { font-weight: 400; font-size: calc(5 * var(--u)); color: #ffd75e; }
 @keyframes note { 0% { opacity: 0; transform: translateY(calc(-3 * var(--u))); } 8%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
@@ -365,7 +365,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .cell small { color: #aeb4c8; }
 .cell b { font-weight: 400; font-size: calc(6.5 * var(--u)); color: #ffd75e; }
 .cell:disabled { opacity: 1; background: #2b3041e6; }
-.break .choice small { display: block; margin-top: calc(1.5 * var(--u)); color: #ffd75e; }
+.break .choice small, .hub .choice.swap small { display: block; margin-top: calc(1.5 * var(--u)); color: #ffd75e; }
 .tip { font-size: calc(5 * var(--u)); color: #fff; text-shadow: var(--u) var(--u) 0 #20242f; }
 /* The team photo: a print on the left, and what to do next beside it. */
 .print { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(7 * var(--u)); align-items: center; padding-top: calc(5 * var(--u)); padding-bottom: calc(5 * var(--u)); }

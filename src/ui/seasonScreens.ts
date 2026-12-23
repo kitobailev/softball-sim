@@ -4,7 +4,7 @@ import { PARKS, rules } from '../sim/config';
 import { COMPETITIONS, fixtures, isDone, ourFinish, groundFor, LEAGUES, table, ties, venueFor, weekOf, winnerOf, type Fixture, type Knockout, type SeasonState } from '../sim/season';
 import { backdrop } from './art/places';
 import { h } from './dom';
-import { big, col, placed, radios, screen, small } from './screens';
+import { big, col, fieldingButton, placed, radios, screen, small, type FieldingChoice } from './screens';
 import { aboutOpponent, goesTo, partOf, put, stakes, standing, verdict } from './seasonWords';
 import { text } from './words';
 
@@ -18,7 +18,7 @@ const against = (s: SeasonState, f: Fixture) => teamName(f.teams.find((t) => t !
 export type Extra = { note: string; label: string; run(): void };
 type Hub = { onAlbum(): void; onTables(): void; onKnockouts(): void; onHome(): void };
 /** The week ahead: at the park when there is a match, or at the office. */
-export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; extra: Extra | null; /** The person being played, in a career. */ you?: { label: string; run(): void } | null; album: boolean; /** Ends the season early. A career has this next to starting again. */ onQuit: (() => void) | null; saved: string | null; onPlay(): void; onSimulate(): void; onNext(): void }) {
+export function hubScreen(s: SeasonState, o: Hub & FieldingChoice & { fixture: Fixture | null; extra: Extra | null; /** The person being played, in a career. */ you?: { label: string; run(): void } | null; album: boolean; /** Ends the season early. A career has this next to starting again. */ onQuit: (() => void) | null; saved: string | null; onPlay(): void; onSimulate(): void; onNext(): void }) {
   const week = weekOf(s)!;
   const { fixture: f } = o;
   const about: HTMLElement[] = [];
@@ -35,7 +35,7 @@ export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; ex
     if (!o.saved) about.push(h('p', {}, o.extra?.note ?? stakes(s, f)));
     if (arrives) about.push(h('p', { class: 'news' }, arrives));
     if (o.saved) about.push(h('p', {}, `In progress: ${o.saved}`));
-    buttons = o.saved ? big('Carry on', o.onPlay) : h('div', { class: 'pair' }, small('Simulate', o.onSimulate), big('Play', o.onPlay));
+    buttons = o.saved ? big('Carry on', o.onPlay) : h('div', { class: 'pair three' }, small('Simulate', o.onSimulate), fieldingButton(o), big('Play', o.onPlay));
   } else {
     const waiting = fixtures(s).length > 0;
     if (week.stage === 'draw' && s.pots) about.push(h('p', {}, put(words.drawTonight, { teams: `${s.pots.flat().length}`, pots: `${s.pots.length}` })), h('p', { class: 'fine' }, words.drawNote));

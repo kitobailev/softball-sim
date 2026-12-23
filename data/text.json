@@ -66,7 +66,7 @@
   },
   "ready": {
     "title": "Getting ready",
-    "parts": { "away": "Who is here", "drill": "Training", "snacks": "Snacks", "tunes": "Tunes", "costume": "Costume", "field": "In the field" },
+    "parts": { "away": "Who is here", "drill": "Training", "snacks": "Snacks", "tunes": "Tunes", "costume": "Costume", "field": "Positions" },
     "away": "No {names}", "allHere": "Everyone", "ask": "Tap to ask once more", "settled": "All settled", "back": "{name} can make it", "noLuck": "No luck this time",
     "noDrill": "None yet", "train": "Tap for a quick drill", "levels": ["Turned up", "Going well", "Flying"],
     "trainTitle": "A quick drill", "go": "{n} of {of}", "drillAgainst": "Training",
@@ -218,6 +218,7 @@
     "no": "Bat on",
     "yes": "End it here"
   },
+  "fielding": { "label": "You field", "key": "Key moments", "every": "Every batter", "toEvery": "Field every batter", "toKey": "Key moments only" },
   "keyMoment": {
     "loaded": ["Bases loaded", "You're in the field"],
     "twoOut": ["Two out, runners on", "You're in the field"],

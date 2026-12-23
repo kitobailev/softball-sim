@@ -2,7 +2,7 @@ import { Match } from '../sim/match';
 import { choicesFor } from '../sim/events';
 import { askOnceMore, chooseBefore, claimWin, eveningOf, finishChicken, finishQuiz, passOn, quizTonight, tipsTonight, createMatch, createRivalMatch, eventBefore, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, pastOf, readyFor, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
 import type { Past } from '../sim/draw';
-import { isCalm } from '../state/settings';
+import { change, isCalm, settings } from '../state/settings';
 import { careerMatchSave, read, remove, seasonMatchSave, write, type MatchSave } from '../state/save';
 import { eventScreen, summaryScreen } from '../ui/screens';
 import { aroundScreen, drawScreen, endSeasonScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Extra, type Honour } from '../ui/seasonScreens';
@@ -139,6 +139,8 @@ export class SeasonFlow {
         album: this.albums().length > 0,
         onQuit: this.career ? null : () => this.quit(this.show),
         saved: match && match.state.teams.map((t, i) => `${t.name} ${match.score[i]}`).join(', '),
+        every: settings().everyBatter,
+        onEvery: (everyBatter) => change({ everyBatter }),
         onPlay: () => (match ? this.play(ours!, match) : this.prepare(ours!)),
         onSimulate: () => {
           const played = simulateFixture(s, ours!, { us: this.team(ours!), difficulty: chosenLevel().id });

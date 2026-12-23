@@ -6,6 +6,7 @@ import { substitute } from '../sim/team';
 import type { LivePlay } from '../sim/play';
 import { isFull } from '../sim/vibes';
 import { write, type MatchSave } from '../state/save';
+import { change, settings } from '../state/settings';
 import type { AtBatView } from '../ui/FieldScene';
 import { sound } from '../ui/Sound';
 import { breakScreen, endInningsScreen, eventScreen, lineupScreen, pubScreen, summaryScreen } from '../ui/screens';
@@ -40,6 +41,10 @@ export class MatchFlow {
     this.app.scene.costume = this.match.state.costume;
     this.app.hud.onEndInnings = () => this.askToEnd();
     this.app.hud.onRewind = () => this.rewind();
+    this.app.hud.onFielding = () => {
+      change({ everyBatter: !settings().everyBatter });
+      this.offerFielding();
+    };
     this.app.playing({ label: 'Save and quit', run: this.leave.home });
     this.next();
   }
@@ -50,6 +55,7 @@ export class MatchFlow {
     app.hud.showMatch(match);
     const { solo } = this.leave;
     app.hud.showEndInnings(match.canEndInnings && !solo ? 'offer' : null);
+    this.offerFielding();
     app.scene.progress = Math.min(1, (match.state.inning - 1 + match.state.half / 2) / (match.innings - 0.5));
     // Three outs came first, so there is nothing left to end.
     if (!match.canEndInnings) this.asked = false;
@@ -71,8 +77,13 @@ export class MatchFlow {
       if (this.asked) return this.confirmEnd();
       return app.explainOnce('batting', () => this.playAtBat('bat'));
     }
-    if (match.isKeyMoment()) return this.takeTheField();
+    if (settings().everyBatter || match.isKeyMoment()) return this.takeTheField();
     this.watch();
+  }
+  /** Can be changed at any time in the field. It counts from the next batter. */
+  private offerFielding() {
+    const { match, app } = this;
+    app.hud.showFielding(match.state.phase !== 'atBat' || match.userIsBatting ? null : settings().everyBatter ? 'every' : 'key');
   }
   /** Nothing to do from the bench, so go straight to coming on. */
   private skipAhead(solo: string) {
@@ -133,6 +144,7 @@ export class MatchFlow {
     app.say('');
     app.hud.showNow('');
     app.hud.showEndInnings(null);
+    app.hud.showFielding(null);
     app.open(
       eventScreen({
         event,
@@ -240,10 +252,16 @@ export class MatchFlow {
   }
   private takeTheField() {
     const s = this.match.state;
+    // Fielding everyone, only the moments that matter are worth stopping to announce.
+    const key = this.match.isKeyMoment();
     const on = s.bases.filter(Boolean).length;
     const why = on === 3 ? 'loaded' : s.outs === 2 && on > 0 ? 'twoOut' : on === 0 && s.outs === 0 && s.inning < this.match.innings ? 'first' : 'tight';
     this.app.clearTicker();
     this.app.explainOnce('fielding', () => {
+      if (!key) {
+        this.app.say('');
+        return this.playAtBat('pitch');
+      }
       s.keyMomentsUsed++;
       this.announce(text.keyMoment[why], () => this.playAtBat('pitch'));
     });
@@ -301,6 +319,8 @@ export class MatchFlow {
           match,
           changes,
           onDone: carryOn,
+          every: settings().everyBatter,
+          onEvery: (everyBatter) => change({ everyBatter }),
           onField: (id) => {
             match.state.field = id;
             write('field', id);

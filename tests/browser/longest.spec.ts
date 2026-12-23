@@ -17,7 +17,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       const US = parts.edition.DEFAULT_TEAM;
       const longest = [...teams].map((t: any) => t.name as string).sort((a, b) => b.length - a.length);
       const nothing = () => {};
-      const links = { onAlbum: nothing, onTables: nothing, onKnockouts: nothing, onHome: nothing, onQuit: nothing, onPlay: nothing, onSimulate: nothing, onNext: nothing };
+      const links = { onAlbum: nothing, onTables: nothing, onKnockouts: nothing, onHome: nothing, onQuit: nothing, onPlay: nothing, onSimulate: nothing, onNext: nothing, every: true, onEvery: nothing };
       const seen = new Set<string>();
       const bad: string[] = [];
       const look = (what: string, el: HTMLElement) => {
@@ -199,7 +199,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         }
         for (const x of window.misfits()) bad.push(`scoreboard: ${x}`);
         app.hud.hide();
-        look('break', screens.breakScreen({ match: m, changes: [], onField: nothing, onLineup: nothing, onDone: nothing }));
+        look('break', screens.breakScreen({ match: m, changes: [], every: true, onEvery: nothing, onField: nothing, onLineup: nothing, onDone: nothing }));
         look('end innings', screens.endInningsScreen({ match: m, onYes: nothing, onNo: nothing }));
         m.simulate();
         // A match with everything there is to say about it

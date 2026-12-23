@@ -25,6 +25,7 @@ export class Hud {
   private middle = h('div', { class: 'middle' }, this.inning, h('div', { class: 'diamond' }, ...this.bases));
   private outRow = h('div', { class: 'row outs' }, 'O', ...this.outs);
   private end = h('button', { class: 'end-innings', hidden: true, onclick: () => this.onEndInnings() });
+  private field = h('button', { class: 'field-every', hidden: true, onclick: () => this.onFielding() });
   private back = h('button', { class: 'rewind', hidden: true, onclick: () => this.onRewind() }, text.legends.rewind);
   /** Names of everyone who might have a trait. */
   private known: Record<string, string> = {};
@@ -34,6 +35,8 @@ export class Hud {
   /** What the small button for ending an innings early does. */
   onEndInnings = () => {};
   onRewind = () => {};
+  /** What the small button for fielding more or less by hand does. */
+  onFielding = () => {};
   readonly el: HTMLElement;
 
   constructor(onPause: () => void) {
@@ -45,6 +48,7 @@ export class Hud {
       this.vibes,
       h('button', { class: 'pause', 'aria-label': 'Pause', onclick: onPause }, h('i'), h('i')),
       this.end,
+      this.field,
       this.back,
       this.now,
       this.notes,
@@ -117,11 +121,17 @@ export class Hud {
     this.end.hidden = !state;
     if (state) setText(this.end, text.endInnings[state]);
   }
+  /** Offers whichever way of fielding is not in use. */
+  showFielding(now: 'every' | 'key' | null) {
+    this.field.hidden = !now;
+    if (now) setText(this.field, now === 'every' ? text.fielding.toKey : text.fielding.toEvery);
+  }
   showRewind(on: boolean) {
     this.back.hidden = !on;
   }
   hide() {
     this.showRewind(false);
+    this.showFielding(null);
     this.notes.replaceChildren();
     this.showEndInnings(null);
     this.el.hidden = true;

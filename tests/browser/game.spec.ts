@@ -120,7 +120,7 @@ for (const what of ['Batting', 'Catching']) test(`getting ready: choices are kep
   const cell = (name: string) => page.locator('.cell', { hasText: name });
   await cell('Snacks').tap();
   await cell('Costume').tap();
-  await cell('In the field').tap();
+  await cell('Positions').tap();
   await expect(cell('Costume')).toContainText('Loud shirts');
   expect(await findMisfits(page)).toEqual([]);
   await cell('Training').tap();
@@ -1032,4 +1032,71 @@ test('how someone looks can be set, is remembered, and can be copied', async ({ 
   await expect(page.getByRole('radio', { name: 'Ginger' })).toHaveAttribute('aria-checked', 'true');
   await button(page, 'Reset').tap();
   await expect(page.getByRole('radio', { name: 'Ginger' })).toHaveAttribute('aria-checked', 'false');
+});
+
+test('every batter can be fielded by hand, and it can be changed at any time', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await open(page);
+  // They bat first, so there is no break to choose at.
+  await page.evaluate(() => {
+    const { parts: P, play } = window.softball;
+    play(P.Match.create(P.team.opposition(P.matchTuning.opponents[0]), P.team.ourSquad('basemakers'), 77, { user: 1, events: false }));
+  });
+  await atThePark(page);
+  const some = page.locator('.field-every');
+  await expect(some).toHaveText('Field every batter');
+  await some.evaluate((el: HTMLElement) => el.click());
+  await expect(some).toHaveText('Key moments only');
+  /** Plays up to the next break. Says how many of their batters there were, and how many we pitched to. */
+  const innings = () => page.evaluate(() => {
+    const { match, scene } = window.softball;
+    const m = match();
+    const from = m.state.log.length;
+    const pitchedTo = new Set<number>();
+    let commentary = false;
+    window.person.playFor(1500, () => {
+      if (scene.phase === 'flight' && scene.view.role === 'pitch') pitchedTo.add(m.state.log.length);
+      commentary ||= !!document.querySelector('.ticker:not([hidden]) li');
+      return m.state.log.length > from && !!document.querySelector('.break');
+    });
+    return { batters: m.state.log.length - from, pitchedTo: pitchedTo.size, commentary };
+  });
+  const first = await innings();
+  expect(first.batters).toBeGreaterThan(2);
+  // Whoever was already at the plate when the button was tapped may have gone by in commentary.
+  expect(first.pitchedTo).toBeGreaterThanOrEqual(first.batters - 1);
+  await expect(some).toBeHidden();
+  // We bat next, so there is nothing to choose yet.
+  await expect(button(page, 'You field Every batter')).toHaveCount(0);
+  await button(page, 'Play on').tap();
+  await innings();
+  const choice = page.locator('.break .swap');
+  await expect(choice).toContainText('Every batter');
+  expect(await findMisfits(page)).toEqual([]);
+  await button(page, 'Play on').tap();
+  const second = await innings();
+  expect(second).toEqual({ batters: second.batters, pitchedTo: second.batters, commentary: false });
+  await button(page, 'Play on').tap();
+  await innings();
+  await choice.tap();
+  await expect(choice).toContainText('Key moments');
+  await button(page, 'Play on').tap();
+  await expect(some).toHaveText('Field every batter');
+  expect((await innings()).pitchedTo).toBeLessThanOrEqual(2);
+});
+
+test('how much to field sits next to simulate, and is remembered', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await open(page);
+  const season = () => button(page, 'Season').tap();
+  await season();
+  while (!(await button(page, 'Simulate').isVisible())) await page.locator('.go').first().tap();
+  const choice = page.locator('.hub .swap');
+  await expect(choice).toContainText('Key moments');
+  await choice.tap();
+  await expect(choice).toContainText('Every batter');
+  expect(await findMisfits(page)).toEqual([]);
+  await open(page);
+  await season();
+  await expect(choice).toContainText('Every batter');
 });
