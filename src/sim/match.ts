@@ -38,6 +38,8 @@ export interface MatchState {
   log: LogEntry[];
   phase: 'atBat' | 'break' | 'over';
   keyMomentsUsed: number;
+  /** Half innings the batting captain ended early, as a kindness. */
+  endedEarly: { inning: number; half: 0 | 1 }[];
   difficulty: string;
   /** Which park, so the ground plays the same after a save. */
   venue: string;
@@ -67,6 +69,7 @@ export class Match {
       log: [],
       phase: 'atBat',
       keyMomentsUsed: 0,
+      endedEarly: [],
       difficulty: difficulty(options.difficulty ?? null).id,
       venue: options.venue ?? tuning.venue,
       ground: options.ground ?? groundAt(options.venue ?? tuning.venue).id,
@@ -170,6 +173,20 @@ export class Match {
     if (secondHasWon) s.phase = 'over';
     else if (s.outs >= rules.match.outsPerHalfInning) this.endHalf();
     return full;
+  }
+
+  /** The Basemakers sometimes stop batting when they are well ahead. Only the person can choose to, and only between batters. */
+  get canEndInnings() {
+    const { phase, count, user } = this.state;
+    if (phase !== 'atBat' || !this.userIsBatting || count.balls || count.strikes) return false;
+    return this.score[user!] - this.score[1 - user!] >= matchTuning.endInnings.lead;
+  }
+  /** Whoever was due to bat leads off next time. */
+  endInnings() {
+    if (!this.canEndInnings) throw new Error('This innings cannot be ended');
+    const { inning, half } = this.state;
+    this.state.endedEarly.push({ inning, half });
+    this.endHalf();
   }
 
   private endHalf() {

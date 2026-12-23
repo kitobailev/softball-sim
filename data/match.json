@@ -112,6 +112,7 @@
     "flagReaction": 0.55,
     "flagNoise": 0.12
   },
+  "endInnings": { "lead": 12, "note": "How far ahead the Basemakers must be before the captain may end their innings early. A habit of the team, not a league rule, and never automatic." },
   "flow": {
     "pace": {
       "running": 1,

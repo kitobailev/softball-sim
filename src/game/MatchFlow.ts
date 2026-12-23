@@ -5,7 +5,7 @@ import type { LivePlay } from '../sim/play';
 import type { MatchSave } from '../state/save';
 import type { AtBatView } from '../ui/FieldScene';
 import { sound } from '../ui/Sound';
-import { breakScreen, lineupScreen, pubScreen, summaryScreen } from '../ui/screens';
+import { breakScreen, endInningsScreen, lineupScreen, pubScreen, summaryScreen } from '../ui/screens';
 import { resultText, text, tickerText, type Role } from '../ui/words';
 import type { App } from './App';
 
@@ -15,6 +15,8 @@ const flow = matchTuning.flow;
 export class MatchFlow {
   /** The computer plays for the person too. Used for testing. */
   auto = false;
+  /** The captain wants to stop batting once this batter is done. */
+  private asked = false;
 
   constructor(
     private readonly app: App,
@@ -27,6 +29,7 @@ export class MatchFlow {
   start() {
     this.app.close();
     this.app.scene.stop();
+    this.app.hud.onEndInnings = () => this.askToEnd();
     this.app.playing({ label: 'Save and quit', run: this.leave.home });
     this.next();
   }
@@ -35,17 +38,41 @@ export class MatchFlow {
     const { match, app } = this;
     this.store();
     app.hud.showMatch(match);
+    app.hud.showEndInnings(match.canEndInnings ? 'offer' : null);
     app.scene.progress = Math.min(1, (match.state.inning - 1 + match.state.half / 2) / (match.innings - 0.5));
+    // Three outs came first, so there is nothing left to end.
+    if (!match.canEndInnings) this.asked = false;
     if (match.state.phase === 'over') return this.finish();
     if (match.state.phase === 'break') return this.takeBreak();
     app.hud.showNow(`${match.batter.name} to bat${match.underPressure ? `. ${text.pressure}` : ''}`);
     if (match.hasCrowd) sound.play('murmur', match.underPressure ? 1.6 : 1);
     if (match.userIsBatting) {
       app.clearTicker();
+      if (this.asked) return this.confirmEnd();
       return app.explainOnce('batting', () => this.playAtBat('bat'));
     }
     if (match.isKeyMoment()) return this.takeTheField();
     this.watch();
+  }
+  /** Asks at once if nothing has been thrown to this batter, or else as soon as the batter is done. Never during a pitch. */
+  private askToEnd() {
+    if (this.match.canEndInnings && this.app.scene.waiting) return this.confirmEnd();
+    this.asked = !this.asked;
+    this.app.hud.showEndInnings(this.asked ? 'asked' : 'offer');
+  }
+  private confirmEnd() {
+    const { match, app } = this;
+    this.asked = false;
+    app.scene.stop();
+    app.say('');
+    app.hud.showNow('');
+    app.hud.showEndInnings(null);
+    const then = (run?: () => void) => () => {
+      app.close();
+      run?.();
+      this.next();
+    };
+    app.open(endInningsScreen({ match, onYes: then(() => match.endInnings()), onNo: then() }));
   }
   private store() {
     this.save.store(this.match.snapshot());

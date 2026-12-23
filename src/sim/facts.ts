@@ -136,7 +136,11 @@ export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
   if (line(us, best) >= 4) Object.assign(f, { bestNth: ordinal(best + 1), bestRuns: line(us, best) });
   const worst = [...s.line[them].keys()].sort((a, b) => line(them, b) - line(them, a))[0];
   if (line(them, worst) >= 4) Object.assign(f, { theirBestNth: ordinal(worst + 1), theirBestRuns: line(them, worst) });
-  const quiet = s.line[us].indexOf(0);
+  // Reports kept from before innings could be ended early have no such list.
+  const called = (s.endedEarly ?? []).filter((e) => e.half === us).map((e) => e.inning);
+  if (called.length) f.calledNth = ordinal(called[0]);
+  // No runs by choice is not the same as no runs.
+  const quiet = s.line[us].findIndex((runs, i) => runs === 0 && !called.includes(i + 1));
   if (quiet >= 0) f.quietNth = ordinal(quiet + 1);
   // The last half innings can stop early, so only count those that ran to three outs.
   const shut = [...s.line[them].keys()].filter((i) => line(them, i) === 0);
@@ -152,6 +156,7 @@ export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
     const inn = highlights(s.log.filter((e) => e.inning === i + 1));
     Object.assign(inn, { nth: ordinal(i + 1), us: line(us, i), them: line(them, i), soFar: `${a} to ${b}` });
     if (s.line[us][i] === undefined) inn.notNeeded = true;
+    else if (called.includes(i + 1)) inn.called = true;
     else if (line(us, i) === 0) inn.blank = true;
     if (line(us, i) >= 6) inn.big = true;
     if (line(them, i) === 0) inn.shut = true;

@@ -20,11 +20,11 @@ export const small = (label: string, onclick: () => void) => h('button', { class
 
 export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onSeason(): void; onPractice(): void; onSettings(): void }) {
   return placed('office',
-    'home split',
+    'home split front',
     backdrop('office'),
     h('h1', {}, text.title),
     col(
-      o.resume && h('div', { class: 'card' }, h('p', {}, 'Match in progress'), h('p', {}, o.resume), big('Carry on', o.onResume)),
+      o.resume && h('div', { class: 'card' }, h('p', {}, o.resume), big('Carry on', o.onResume)),
       o.resume ? small('New match', o.onMatch) : big('Play a match', o.onMatch),
       h('div', { class: 'pair' }, small('Season', o.onSeason), small('Batting practice', o.onPractice)),
       h('div', { class: canFillScreen() ? 'pair' : 'pair one' }, small('Settings', o.onSettings), canFillScreen() && small('Full screen', fillScreen)),
@@ -180,6 +180,15 @@ function lineScore(match: Match) {
   );
 }
 
+/** Well ahead, the captain can choose to stop batting. */
+export function endInningsScreen(o: { match: Match; onYes(): void; onNo(): void }) {
+  const { match } = o;
+  const [ours, theirs] = [match.score[match.state.half], match.score[1 - match.state.half]];
+  const words = text.endInnings;
+  const put = (line: string) => line.replace('{lead}', `${ours - theirs}`).replace('{opponent}', match.fielding.name).replace('{batter}', match.batter.name);
+  return screen('paused ask scenic', h('div', { class: 'card' }, h('h1', {}, words.title), h('p', {}, put(words.lead)), h('p', {}, put(match.state.inning < match.innings ? words.next : words.last))), h('div', { class: 'pair' }, small(words.no, o.onNo), big(words.yes, o.onYes)));
+}
+
 export function breakScreen(o: { match: Match; changes: Substitution[]; onLineup(): void; onDone(): void }) {
   const { match, changes } = o;
   const s = match.state;
@@ -220,8 +229,10 @@ export function summaryScreen(o: { match: Match; next: { label: string; run(): v
   const longest = ours.filter((e) => HITS.includes(e.result)).sort((a, b) => (b.feet ?? 0) - (a.feet ?? 0))[0];
   const catches = s.log.filter((e) => e.half !== user && e.result === 'caught').length;
   const fact = (label: string, value: string) => h('li', {}, h('span', {}, label), h('b', {}, value));
-  return screen(
+  return placed(
+    'pub',
     'summary split',
+    backdrop('pub'),
     col(h('h1', {}, outcome(match)), lineScore(match), h('div', { class: 'pair' }, small('Match report', o.onReport), o.onHome ? small('Home', o.onHome) : null)),
     col(h('ul', { class: 'facts card' },
       hits && fact('Most hits', `${name(hits[0])}, ${hits[1]}`),

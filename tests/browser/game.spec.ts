@@ -419,3 +419,40 @@ test('opens and plays with no signal, once it has been opened before', async ({ 
   await page.evaluate(() => window.person.playFor(30));
   expect(await page.evaluate(() => document.fonts.check("8px 'Press Start 2P'"))).toBe(true);
 });
+
+test('well ahead, the captain can end the innings between batters', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  await open(page);
+  await button(page, 'Play a match').tap();
+  await button(page, 'To the toss').tap();
+  await button(page, 'Heads').tap();
+  await page.locator('.toss .go').first().tap();
+  await atThePark(page);
+  const early = page.locator('.end-innings');
+  const state = () => page.evaluate(() => { const s = window.softball.match().state; return { half: s.half, ended: s.endedEarly.length, next: s.next[s.user!] }; });
+  // Get to our innings, then give ourselves a big lead.
+  await page.evaluate(() => { const m = window.softball.match(); window.person.playFor(600, () => m.userIsBatting && m.state.phase === 'atBat' && !document.querySelector('.screen')); });
+  await expect(early).toBeHidden();
+  await page.evaluate(() => { const m = window.softball.match(); m.state.line[m.state.user!][0] += 30; const n = m.state.log.length; window.person.playFor(200, () => m.state.log.length > n); window.person.playFor(4, () => window.softball.scene.phase === 'flight'); });
+  await expect(early).toHaveText('End innings');
+  expect(await findMisfits(page)).toEqual([]);
+  // In the middle of a pitch it waits for the batter to finish.
+  await early.evaluate((el: HTMLElement) => el.click());
+  await expect(early).toHaveText('After this batter');
+  await expect(page.locator('.ask')).toHaveCount(0);
+  await page.evaluate(() => window.person.playFor(200, () => !!document.querySelector('.screen')));
+  await expect(page.locator('.ask')).toBeVisible();
+  expect(await findMisfits(page)).toEqual([]);
+  const before = await state();
+  await button(page, 'Bat on').tap();
+  expect(await state()).toEqual(before);
+  await expect(early).toHaveText('End innings');
+  // Before the first pitch it asks straight away.
+  await early.evaluate((el: HTMLElement) => el.click());
+  await button(page, 'End it here').tap();
+  await expect(page.locator('.break')).toBeVisible();
+  await expect(early).toBeHidden();
+  expect(await state()).toEqual({ ...before, ended: 1 });
+  await page.evaluate(() => window.person.playFor(3000, window.person.finished));
+  await expect(page.locator('.summary')).toBeVisible();
+});

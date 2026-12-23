@@ -123,6 +123,16 @@
     "message": "A note on the cool box: 'Finsbury Park. Five innings. Bring everyone.' Signed, the Mind Mavericks.",
     "play": "Accept", "again": "Play them again", "beaten": "Mind Mavericks beaten", "lost": "Mind Mavericks won"
   },
+  "endInnings": {
+    "offer": "End innings",
+    "asked": "After this batter",
+    "title": "End the innings?",
+    "lead": "You lead by {lead}.",
+    "next": "{opponent} bat next, and {batter} leads off when you are back.",
+    "last": "{opponent} still have their last innings to come.",
+    "no": "Bat on",
+    "yes": "End it here"
+  },
   "keyMoment": {
     "loaded": ["Bases loaded", "You're in the field"],
     "twoOut": ["Two out, runners on", "You're in the field"],

@@ -28,6 +28,8 @@ const patient = ({ match, fixture }: (typeof played)[number]) => {
   for (const e of quiet) if (e.batter === twice?.batter) Object.assign(e, { result: 'walk', fielder: undefined, feet: undefined });
   return { match: copy, fixture };
 };
+/** The computer never ends an innings early. The captain can. */
+const early = ({ match, fixture }: (typeof played)[number]) => ({ fixture, match: { ...match, endedEarly: [{ inning: 2, half: ourSide(match) }] } });
 const words = (b: Block): string[] => {
   switch (b.kind) {
     case 'list': return b.items;
@@ -137,7 +139,7 @@ describe('reports', () => {
   });
   it('can use every line we have written', () => {
     const recent: Recent = {};
-    for (let n = 0; n < 3; n++) for (const { match, fixture } of [...played, ...played.slice(0, 20).map(patient)]) for (const { id } of FORMATS) writeReport(match, id, { fixture, recent });
+    for (let n = 0; n < 3; n++) for (const { match, fixture } of [...played, ...played.slice(0, 20).map(patient), ...played.slice(0, 20).map(early)]) for (const { id } of FORMATS) writeReport(match, id, { fixture, recent });
     // The letters are answered in order, so the replies are not picked for themselves.
     const unused = lineNames().filter(({ id }) => !(id in recent) && !id.startsWith('magazine.reply')).map((x) => `${x.id} ${x.line}`);
     expect(unused).toEqual([]);

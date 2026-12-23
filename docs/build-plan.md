@@ -36,7 +36,7 @@ All 48 teams, simulated results, tables, knockouts and the calendar.
 
 **Progress:** built, waiting for a play-test. Over 100 simulated seasons (17,300 matches) teams averaged 14.55 runs, and the Basemakers won 17 Cups. A scripted player with good timing won one Cup in three. `npm run seasons` repeats the 100 seasons.
 
-**Open:** the order for teams level on points is not confirmed. See the questions in `docs/playtest-log.md`.
+**Decided:** Keith confirmed the order for teams level on points on 23 December 2026.
 
 ## Art, built before stage 3
 

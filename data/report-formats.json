@@ -151,7 +151,7 @@
     }
   ],
   "fonts": {
-    "serif": "Georgia, 'Times New Roman', serif",
+    "serif": "'PT Serif', Georgia, serif",
     "sans": "system-ui, 'Segoe UI', Roboto, sans-serif",
     "heading": "'Press Start 2P'"
   },

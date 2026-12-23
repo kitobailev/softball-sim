@@ -9,7 +9,9 @@ const heading = (px: number) => `${px}px ${formats.fonts.heading}`;
 
 /** Draws a report as one tall picture for the team chat. The same routine measures it first, then paints it. */
 export async function reportImage(report: Report): Promise<Blob> {
-  await document.fonts.load(heading(20));
+  // A picture cannot wait for a font once it is being painted.
+  const face = faceOf(report.format);
+  await Promise.all([heading(20), ...['', 'bold ', 'italic '].map((style) => `${style}20px ${face}`)].map((font) => document.fonts.load(font)));
   const canvas = document.createElement('canvas');
   const c = canvas.getContext('2d')!;
   canvas.width = W;

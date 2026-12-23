@@ -46,6 +46,7 @@
       "{scorer} came home {scored#time#times}, and must know the way by now.",
       "We had {hits#hit#hits} between us. I counted, then I counted again, because I enjoyed it."
     ],
+    "dispatch.called": ["We closed our {calledNth} innings early, by choice, so that everyone got more of a game.", "We stopped batting early in the {calledNth}. Fielding is also nice."],
     "dispatch.catch": [
       "Then there was the catch. {caught} hit it {catchFeet} feet, and {catcher} was underneath it in the {catchNth} as if by appointment.",
       "{catcher} caught {caught} in the {catchNth}. I had already started my consoling face and had to put it away.",
@@ -120,6 +121,7 @@
       "They put one down and {gifted} was on base before anyone could apologise.",
       "[blank] Three outs, no runs, and a brief look at our shoes."
     ],
+    "innings.called": ["[called] We stopped there by choice and swapped over.", "[called] That was enough batting, so we picked up our gloves early."],
     "innings.field": [
       "{catcher} took a good catch to get rid of {caught}.",
       "{caught} hit it up, {catcher} waited, {caught} sat down.",
@@ -186,6 +188,7 @@
       "{catches#catch#catches}. {catcher} showed ownership, mostly of the ball.",
       "{pitcher} closed out {strikeouts#case#cases} on strikes."
     ],
+    "review.called": ["The {calledNth} innings was closed early by choice, releasing resources to the fielding workstream.", "Batting concluded ahead of schedule in the {calledNth}, at our own request."],
     "review.better.1": [
       "{drops#ball was#balls were} released back into the community. The first was in the {dropNth}, by {dropper}, who has reflected.",
       "The {theirBestNth} innings, in which {opponent} were allowed {theirBestRuns} runs. Root cause: they hit it.",
@@ -269,6 +272,7 @@
       "The real reason I am writing is snacks. We are bringing eleven kinds of crisp and no plan. I have made a spreadsheet. The spreadsheet has tabs.",
       "Which brings me to my actual point: Arty has not missed a match, has never once dropped a ball, and has never been thanked. I would like that corrected."
     ],
+    "email.called": ["In the {calledNth} we stopped batting of our own accord, which is more than I have ever managed with biscuits.", "We ended our {calledNth} innings early on purpose. I mention it because so little else that we do is on purpose."],
     "email.mvp": [
       "For the record, and I do want a record, {mvp} was MVP. {mvpDid}. It was not close, although people were polite about it.",
       "MVP was {mvp}, who had {mvpDid} and has been insufferable in a way we can all support.",
@@ -376,17 +380,17 @@
   "formats": {
     "dispatch": [
       { "say": "dispatch.admin" }, { "say": "dispatch.result" }, { "say": "dispatch.big" }, { "say": "dispatch.bat", "take": 2 },
-      { "say": "dispatch.catch" }, { "say": "dispatch.field", "take": 2 }, { "say": "dispatch.mvp" }, { "say": "dispatch.signoff" }
+      { "say": "dispatch.called" }, { "say": "dispatch.catch" }, { "say": "dispatch.field", "take": 2 }, { "say": "dispatch.mvp" }, { "say": "dispatch.signoff" }
     ],
     "innings": [
-      { "heading": "Before the match", "say": "innings.scene" }, { "innings": ["innings.events", "innings.more", "innings.field"] },
+      { "heading": "Before the match", "say": "innings.scene" }, { "innings": ["innings.events", "innings.more", "innings.field", "innings.called"] },
       { "heading": "Beamers", "say": "innings.beamers" },
       { "heading": "Awards", "rows": [["Our MVP", "innings.mvp"], ["Their MVP", "innings.theirs"], ["Golden glove", "innings.gloves"]] },
       { "heading": "Injury report", "list": "innings.injuries", "take": 2 }, { "heading": "Fines committee", "list": "innings.fines", "take": 3 }, { "say": "innings.close" }
     ],
     "review": [
       { "say": "review.intro" },
-      { "heading": "What went well?", "list": ["review.well.1", "review.well.2", "review.well.3", "review.well.4"] },
+      { "heading": "What went well?", "list": ["review.well.1", "review.well.2", "review.well.3", "review.well.4", "review.called"] },
       { "heading": "What could have gone better?", "list": ["review.better.1", "review.better.2"] },
       { "heading": "Development items", "list": "review.items", "take": 3 },
       { "heading": "Objectives", "rows": "goals" },
@@ -394,7 +398,7 @@
     ],
     "epic-email": [
       { "say": "email.open" }, { "say": "email.weather" }, { "say": "email.score" }, { "say": "email.incident" }, { "say": "email.incident2", "take": 2 },
-      { "say": "email.mvp" }, { "say": "email.reason" }, { "say": "email.signoff" }
+      { "say": "email.called" }, { "say": "email.mvp" }, { "say": "email.reason" }, { "say": "email.signoff" }
     ],
     "magazine": [
       { "say": "magazine.strap", "as": "strap" },

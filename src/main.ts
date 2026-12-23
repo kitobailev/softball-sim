@@ -1,4 +1,7 @@
 import '@fontsource/press-start-2p/400.css';
+import '@fontsource/pt-serif/latin-400.css';
+import '@fontsource/pt-serif/latin-400-italic.css';
+import '@fontsource/pt-serif/latin-700.css';
 import Phaser from 'phaser';
 import { App } from './game/App';
 import { MatchFlow } from './game/MatchFlow';

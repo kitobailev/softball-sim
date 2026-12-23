@@ -6,17 +6,16 @@ Newest first.
 
 Each has a neutral default in the game for now.
 
-- **Teams level on points:** what splits them? The game uses the match between them, then run difference, runs scored and drawing lots.
 - **Knockout ties:** the pattern for the Plate and Shield is worked out from the Cup's. Is it right?
 - **Losers of the Cup last 16:** their competition is called "Second chance" in the game, so that no sponsor is named. What should it be called?
 - **League draw:** season 1 uses the real 2026 leagues, and later seasons are drawn at random. Is that what you want?
+- **Match length:** league matches fit the five to eight minutes in the plan, but five-innings finals take about 12. Our own batting is about three quarters of it. Is that right for a final, or should it be quicker?
+- **Ending an innings early:** is 12 runs ahead the right time to offer it?
 - **Difficulty:** knockout opponents get stronger each round when you play by hand. Does the final feel hard but fair?
 - **Reports:** is the tone right, and is anyone uncomfortable with what is said in their name? The magazine interview and Dr Dan's column are made up, and the interview says so.
 - **Full team talk:** how strong should the language get when that setting is on? It is not built.
 - **Sound:** do the tunes and effects sound right? They have been measured but nobody has listened to them.
-- **High scores:** played well by hand, matches can reach 40 or 50 runs. Too many?
 - **Final boss:** happy with the Mind Mavericks appearing after a Cup win, and with their note?
-- **Pub:** your notes say bright green, and a July 2025 photo shows dark green. Drawn dark. Which is it?
 - **Regent's Park:** is the pitch near the Hub, and which way does it face?
 - **Hyde Park and Regent's Park:** every team photo looked at so far is from a finals day or the pub, so there is nothing to check these two against. The red-brick skyline at Regent's Park has no source behind it. Do you have a photo of either pitch?
 - **Office and Finsbury Park:** do they look right? Finsbury was redrawn on 23 December from team photos.
@@ -24,6 +23,24 @@ Each has a neutral default in the game for now.
 - **Andy, Harry and Kate:** which positions do they play?
 - **Veterans:** who should be on the list?
 - **Players' looks:** descriptions from each person, when they are ready.
+
+## 23 December 2026: decisions from Keith
+
+Answers to questions, passed on by another Claude session. These are decisions, not a play-test.
+
+- **Teams level on points:** the current order is fine: the match between them, run difference, runs scored, then drawing lots.
+- **High scores:** no limit on runs. Added a way for the captain to end the Basemakers' innings early when well ahead, as the team sometimes does. It is offered from 12 runs ahead (`endInnings` in `data/match.json`), always a choice, and separate from the league rules, which have no mercy rule.
+- **Pub:** the front is dark green. Nothing else about the pub is confirmed.
+
+Match length, measured with the scripted player on League difficulty over 12 league matches. It ends an innings the moment it can, which a person may not:
+
+| Ends innings at | Typical match | Range | Wins |
+| --- | --- | --- | --- |
+| Never | 7.5 min | 6.4 to 9.5 | 10 of 12 |
+| 16 ahead | 7.2 min | 6.4 to 8.3 | 10 of 12 |
+| 12 ahead | 6.4 min | 4.6 to 7.7 | 9 of 12 |
+
+Ending innings at 12 turned one of the twelve wins into a draw, so it is a real choice. Cup finals have five innings and stronger opponents: the ten measured took 7 to 13 minutes, typically between 11 and 12, and big leads were rare.
 
 ## 22 December 2026: art stage, Keith
 

@@ -252,6 +252,10 @@ export class FieldScene extends Phaser.Scene {
     this.side = batting;
     this.setView(FIELDING);
   }
+  /** Whether the pitcher still has the ball. */
+  get waiting() {
+    return this.phase === 'ready';
+  }
   stop() {
     this.phase = 'idle';
     this.play = null;

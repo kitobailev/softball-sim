@@ -15,8 +15,8 @@
       "runsFor",
       "lots"
     ],
-    "tieBreakersConfirmed": false,
-    "tieBreakersNote": "Inferred. In 2026 some level teams finished above rivals with better run difference, so run difference is not first.",
+    "tieBreakersConfirmed": true,
+    "tieBreakersNote": "Order confirmed by Keith on 23 December 2026. In 2026 some level teams finished above rivals with better run difference, so run difference is not first.",
     "walkoverScore": [
       10,
       0

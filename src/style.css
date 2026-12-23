@@ -38,6 +38,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .pip.on { background: #ffd75e; border-color: #ffd75e; }
 .strikes .pip.on, .outs .pip.on { background: #ff6b5e; border-color: #ff6b5e; }
 .pause { pointer-events: auto; margin-left: auto; width: calc(27 * var(--u)); background: #20242f; display: flex; justify-content: center; align-items: center; gap: calc(3 * var(--u)); }
+.end-innings { pointer-events: auto; position: absolute; right: 0; top: calc(30 * var(--u)); height: calc(20 * var(--u)); padding: 0 calc(5 * var(--u)); background: #20242fe6; color: #d9dcea; font-size: calc(5 * var(--u)); }
 .pause i { width: calc(3 * var(--u)); height: calc(9 * var(--u)); background: #fff; }
 .now { position: absolute; left: 0; top: calc(29 * var(--u)); padding: calc(3 * var(--u)) calc(4 * var(--u)); background: #20242fcc; }
 .practice .middle, .practice .outs { display: none; }
@@ -100,6 +101,17 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .pub { justify-content: flex-end; align-items: flex-end; }
 .pub .card { width: 52%; background: #2b3041f2; box-shadow: 0 0 0 calc(1 * var(--u)) #20242f; }
 .walk { justify-content: center; align-items: center; }
+/* The menu keeps to one side, so the office can be seen. */
+.front.split { grid-template-columns: minmax(0, 1fr) calc(112 * var(--u)); align-items: end; }
+.front h1 { align-self: start; }
+.front .col { gap: calc(3.5 * var(--u)); }
+.front .pair { gap: calc(3.5 * var(--u)); }
+.front .card { background: #2b3041f2; padding: calc(4 * var(--u)); font-size: calc(6 * var(--u)); }
+.front .go { padding: calc(8 * var(--u)) calc(2 * var(--u)); font-size: calc(8 * var(--u)); }
+.front .choice { padding: calc(5 * var(--u)) calc(1 * var(--u)); min-height: calc(22 * var(--u)); font-size: calc(5.5 * var(--u)); }
+.ask .card { background: #2b3041f2; }
+.summary > .col { position: relative; }
+.summary:not(.ending) > .col { background: #2b3041f2; padding: calc(6 * var(--u)); }
 .places .choice { font-size: calc(5 * var(--u)); }
 .tips { display: grid; gap: calc(5 * var(--u)); font-size: calc(6 * var(--u)); }
 .how b { color: #ffd75e; font-weight: 400; }
@@ -273,3 +285,4 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .ending .card .facts { gap: calc(2.5 * var(--u)) calc(4 * var(--u)); }
 .ending .card .facts li { font-size: calc(5 * var(--u)); }
 .ending h1 { font-size: calc(10 * var(--u)); }
+.ties small { display: block; font-size: calc(5 * var(--u)); color: #aeb4c8; margin-bottom: calc(2 * var(--u)); }

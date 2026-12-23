@@ -2,6 +2,7 @@ import { rules } from '../sim/config';
 import type { Count } from '../sim/count';
 import type { Match } from '../sim/match';
 import { h, setText } from './dom';
+import { text } from './words';
 
 const pips = (n: number) => Array.from({ length: n }, () => h('i', { class: 'pip' }));
 
@@ -19,6 +20,9 @@ export class Hud {
   private now = h('div', { class: 'now' });
   private middle = h('div', { class: 'middle' }, this.inning, h('div', { class: 'diamond' }, ...this.bases));
   private outRow = h('div', { class: 'row outs' }, 'O', ...this.outs);
+  private end = h('button', { class: 'end-innings', hidden: true, onclick: () => this.onEndInnings() });
+  /** What the small button for ending an innings early does. */
+  onEndInnings = () => {};
   readonly el: HTMLElement;
 
   constructor(onPause: () => void) {
@@ -28,6 +32,7 @@ export class Hud {
       this.middle,
       h('div', { class: 'count', 'aria-hidden': true }, h('div', { class: 'row balls' }, 'B', ...this.balls), h('div', { class: 'row strikes' }, 'S', ...this.strikes), this.outRow),
       h('button', { class: 'pause', 'aria-label': 'Pause', onclick: onPause }, h('i'), h('i')),
+      this.end,
       this.now,
       this.spoken,
     );
@@ -55,6 +60,7 @@ export class Hud {
   showPractice(batter: string, pitcher: string) {
     this.el.hidden = false;
     this.el.classList.add('practice');
+    this.showEndInnings(null);
     setText(this.names[0], batter);
     setText(this.names[1], `v ${pitcher}`);
     this.scores.forEach((el) => setText(el, ''));
@@ -71,7 +77,13 @@ export class Hud {
     setText(this.now, line);
     this.now.hidden = !line;
   }
+  /** Offers to end the innings early, or says that it has been asked for. */
+  showEndInnings(state: 'offer' | 'asked' | null) {
+    this.end.hidden = !state;
+    if (state) setText(this.end, text.endInnings[state]);
+  }
   hide() {
+    this.showEndInnings(null);
     this.el.hidden = true;
   }
 }

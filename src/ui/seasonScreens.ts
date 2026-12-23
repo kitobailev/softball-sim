@@ -98,13 +98,13 @@ export function knockoutsScreen(s: SeasonState, onBack: () => void) {
   return screen('board', h('div', { class: 'top' }, h('h1', {}, 'Knockouts'), small('Back', onBack)), radios('Competition', 'four', list, list.find((c) => c.id === competition)!, (c) => pick(c.id)), picker, body);
 }
 /** A list of matches, with scores for those already played. */
-function scores(s: SeasonState, list: Fixture[]) {
+function scores(s: SeasonState, list: Fixture[], named = false) {
   return h(
     'ul',
     { class: 'ties' },
     ...list.map((f) => {
       const done = isDone(s, f) && s.results.find((r) => r.stage === f.stage && r.competition === f.competition && r.slot === f.slot && r.game === f.game);
-      return h('li', { class: f.teams.includes(US) ? 'us' : undefined }, ...f.teams.map((t, i) => {
+      return h('li', { class: f.teams.includes(US) ? 'us' : undefined }, named && h('small', {}, words.competitions[f.competition]), ...f.teams.map((t, i) => {
         const won = done && done.score[i] > done.score[1 - i];
         return h('p', { class: won ? 'won' : undefined }, h('span', {}, teamName(t)), h('b', {}, done ? `${done.score[i]}` : '-'));
       }));
@@ -123,12 +123,13 @@ export function resultsScreen(s: SeasonState, o: { onTables(): void; onKnockouts
   const all = fixtures(s);
   const mine = all.find((f) => f.teams.includes(US));
   const show = mine?.competition ?? 'cup';
-  const list = all.filter((f) => f.competition === show && (show !== 'league' || f.slot === mine!.slot));
+  const finals = weekOf(s)!.stage === 'final';
+  const list = finals ? all : all.filter((f) => f.competition === show && (show !== 'league' || f.slot === mine!.slot));
   const league = show === 'league';
   return screen(
     'board results',
-    h('div', { class: 'top' }, h('div', { class: 'said' }, h('h1', {}, `${weekOf(s)!.label}${league || show === 'friendly' ? '' : `, ${words.competitions[show]}`}`), h('p', {}, verdict(s))), league ? small('Tables', o.onTables) : show !== 'friendly' && small('Knockouts', o.onKnockouts), big('Next', o.onNext)),
-    h('div', { class: 'body' }, scores(s, list), league && leagueTable(s, mine!.slot)),
+    h('div', { class: 'top' }, h('div', { class: 'said' }, h('h1', {}, `${weekOf(s)!.label}${league || finals || show === 'friendly' ? '' : `, ${words.competitions[show]}`}`), h('p', {}, verdict(s))), league ? small('Tables', o.onTables) : show !== 'friendly' && small('Knockouts', o.onKnockouts), big('Next', o.onNext)),
+    h('div', { class: 'body' }, scores(s, list, finals), league && leagueTable(s, mine!.slot)),
   );
 }
 
