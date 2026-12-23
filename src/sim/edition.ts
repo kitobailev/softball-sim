@@ -1,6 +1,5 @@
 import squad from '../../data/basemakers.json';
 import basemakersReports from '../../data/basemakers-reports.json';
-import history from '../../data/history.json';
 import general from '../../data/general.json';
 
 /**
@@ -10,11 +9,9 @@ import general from '../../data/general.json';
  */
 export interface Edition {
   squad: typeof squad;
-  /** Real results, for its first season. */
-  results: { stage: string; opponent: string }[];
   reports: { words: Record<string, string>; lines: Record<string, string[]>; scenes: Record<string, string> };
 }
-const EDITIONS = new Map<string, Edition>([[squad.teamId, { squad, results: history.results2026, reports: basemakersReports }]]);
+const EDITIONS = new Map<string, Edition>([[squad.teamId, { squad, reports: basemakersReports }]]);
 /** The team a new player starts with, and the one every older save belongs to. */
 export const DEFAULT_TEAM = squad.teamId;
 export const editionOf = (team: string) => EDITIONS.get(team) ?? null;

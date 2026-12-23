@@ -23,3 +23,13 @@ export function createRng(seed: number): Rng {
     state: () => a,
   };
 }
+/** The same list in an order of its own, always the same one for the same seed. */
+export function shuffled<T>(list: T[], seed: number) {
+  const rng = createRng(seed);
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng.next() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}

@@ -1,13 +1,13 @@
 import calendar from '../../data/calendar.json';
 import history from '../../data/history.json';
-import teamData from '../../data/teams.json';
 import { difficulty, matchTuning, PARKS, rules, type Player } from './config';
 import { beforeMatch, decide, outcomeOf, usualChoice, type GameEvent, type Happening } from './events';
 import { Match, type Stage } from './match';
 import { askAgain, usualReady, whoIsHere, type Ready } from './prep';
 import { chickenVibes, mentoring, newEvening, pub, questionsFor, type Evening, type Tip } from './pub';
-import { createRng } from './rng';
-import { DEFAULT_TEAM, editionOf } from './edition';
+import { createRng, shuffled } from './rng';
+import { drifted, freshPast, makeDraw, worth, type Finish, type LastSeason, type Meeting, type Past } from './draw';
+import { DEFAULT_TEAM } from './edition';
 import { opposition, ourSquad, type TeamSheet } from './team';
 import { changeVibes, vibesAtEnd, vibesData, vibesNextWeek } from './vibes';
 
@@ -17,8 +17,16 @@ export interface SeasonState {
   us: string;
   number: number;
   seed: number;
-  /** Team ids, one list for each league. */
+  /** Team ids, one list for each league, in the order that settles who plays whom and when. */
   leagues: string[][];
+  /** The pots the leagues were drawn from, strongest first. None for a season that was drawn before there were any. */
+  pots: string[][] | null;
+  /** Who we warm up against. */
+  friendly: string;
+  /** How strong everyone is this season. */
+  strengths: Record<string, number>;
+  /** The season before this one, if it was finished. */
+  last: LastSeason | null;
   /** Position in the calendar. Past the end once the season is over. */
   week: number;
   results: Result[];
@@ -66,25 +74,16 @@ const SIZE = rules.season.teamsPerLeague;
 const ROUNDS = rules.knockouts.rounds;
 /** Winning in this one means playing in a final. */
 export const ROUND_BEFORE_FINAL = ROUNDS[ROUNDS.length - 2];
-const real2026 = () => Array.from({ length: LEAGUES }, (_, l) => teamData.teams.filter((t) => t.league === l + 1).map((t) => t.id));
-
-const shuffled = <T,>(list: T[], seed: number) => {
-  const rng = createRng(seed);
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rng.next() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-};
 /** A seed of its own for each thing in a season, so the order they are worked out in never matters. */
 const seedFor = (season: SeasonState, ...what: (string | number)[]) => [...what.join('/')].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), season.seed ^ 2166136261) >>> 0;
 
-/** The first season uses the real 2026 leagues. After that the draw is made afresh. */
-export function newSeason(seed: number, number = 1, us = DEFAULT_TEAM): SeasonState {
-  const drawn = shuffled(teamData.teams.map((t) => t.id), seed);
-  const leagues = number === 1 ? real2026() : Array.from({ length: LEAGUES }, (_, l) => drawn.slice(l * SIZE, (l + 1) * SIZE));
-  return { us, number, seed, leagues, week: 0, results: [], vibes: vibesData.start, before: null, seen: [], fairPlay: [], tip: null, evening: null };
+/** A season with a new draw, seeded on what has gone before. */
+export function newSeason(seed: number, number = 1, us = DEFAULT_TEAM, past: Past = freshPast()): SeasonState {
+  const { pots, leagues } = makeDraw(past, us, LEAGUES, seed);
+  const ours = leagues.find((l) => l.includes(us))!;
+  const before = new Set(past.last?.met.map((m) => m.team));
+  const others = shuffled(pots.flat().filter((id) => !ours.includes(id)), seed ^ 0xf41e);
+  return { us, number, seed, leagues, pots, friendly: others.find((id) => !before.has(id)) ?? others[0], ...past, week: 0, results: [], vibes: vibesData.start, before: null, seen: [], fairPlay: [], tip: null, evening: null };
 }
 
 export const weekOf = (s: SeasonState) => calendar.weeks[s.week] as (typeof calendar.weeks)[number] | undefined;
@@ -94,20 +93,10 @@ export const isOver = (s: SeasonState) => s.week >= calendar.weeks.length;
 
 /** Everyone meets everyone once: one team stays put and the rest move round a place each time. */
 export function leagueRound(s: SeasonState, league: number, round: number): [string, string][] {
-  const [first, ...rest] = order(s, league);
+  const [first, ...rest] = s.leagues[league];
   const turned = [...rest.slice(round), ...rest.slice(0, round)];
   const list = [first, ...turned];
   return Array.from({ length: SIZE / 2 }, (_, i): [string, string] => [list[i], list[SIZE - 1 - i]]);
-}
-/** The fixed team meets the last in the list, so our opponents are listed to come up in the order they really did. */
-function order(s: SeasonState, league: number): string[] {
-  const teams = s.leagues[league];
-  const real = editionOf(s.us)?.results;
-  if (s.number === 1 && real && teams.includes(s.us)) {
-    const met = real.filter((r) => r.stage === 'league').map((r) => r.opponent);
-    if (met.length === SIZE - 1 && met.every((id) => teams.includes(id))) return [s.us, ...met.slice(1), met[0]];
-  }
-  return shuffled(teams, seedFor(s, 'order', league));
 }
 
 export function table(s: SeasonState, league: number): Row[] {
@@ -189,16 +178,10 @@ export function winnerOf(s: SeasonState, competition: Knockout): string | null {
 /** Every match this week. */
 export function fixtures(s: SeasonState): Fixture[] {
   const stage = weekOf(s)?.stage ?? '';
-  if (stage === 'preseason') return [{ stage, competition: 'friendly', slot: 0, game: 0, teams: [s.us, friendlyOpponent(s)] }];
+  if (stage === 'preseason') return [{ stage, competition: 'friendly', slot: 0, game: 0, teams: [s.us, s.friendly] }];
   const round = /^round(\d)$/.exec(stage);
   if (round) return s.leagues.flatMap((_, slot) => leagueRound(s, slot, Number(round[1]) - 1).map((teams, game): Fixture => ({ stage, competition: 'league', slot, game, teams })));
   return ROUNDS.includes(stage) ? COMPETITIONS.flatMap((c) => ties(s, c, stage)) : [];
-}
-/** A real friendly from 2026, as long as they are not in our league. */
-function friendlyOpponent(s: SeasonState) {
-  const ours = s.leagues.find((l) => l.includes(s.us))!;
-  const known = (editionOf(s.us)?.results ?? []).filter((r) => r.stage === 'friendly').map((r) => r.opponent);
-  return [...known, ...s.leagues.flat()].find((id) => !ours.includes(id))!;
 }
 export const isDone = (s: SeasonState, f: Fixture) => s.results.some((r) => same(r, f));
 const same = (a: Fixture, b: Fixture) => a.stage === b.stage && a.competition === b.competition && a.slot === b.slot && a.game === b.game;
@@ -270,7 +253,7 @@ export function createMatch(s: SeasonState, f: Fixture, o: { batFirst?: 0 | 1; u
   const level = difficulty(o.difficulty ?? null);
   const user = f.teams.indexOf(s.us);
   const tougher: Record<string, number> = matchTuning.opponentSkillTotal.laterRounds;
-  const sheet = (id: string) => (id === s.us ? whoIsHere(o.us ?? ourSquad(id), ready!.away) : user < 0 ? opposition(id, undefined, matchTuning.opponentSkillTotal.withoutUs) : o.watched && !o.solo ? opposition(id, level.opponentBoost, tougher[f.stage]) : opposition(id, level.simulatedBoost));
+  const sheet = (id: string) => (id === s.us ? whoIsHere(o.us ?? ourSquad(id), ready!.away) : user < 0 ? opposition(id, undefined, matchTuning.opponentSkillTotal.withoutUs, s.strengths[id]) : o.watched && !o.solo ? opposition(id, level.opponentBoost, tougher[f.stage], s.strengths[id]) : opposition(id, level.simulatedBoost, 0, s.strengths[id]));
   const event = eventBefore(s, f);
   if (event) chooseBefore(s, f, event, usualChoice(event).id);
   const ready = user < 0 ? undefined : readyFor(s, f);
@@ -336,12 +319,33 @@ export function simulateFixture(s: SeasonState, f: Fixture, o: { us?: TeamSheet;
 }
 
 /** How our season ended, or null while there is still something to play for. */
-export function ourFinish(s: SeasonState): { competition: Knockout; stage: string; won: boolean } | null {
-  const last = [...s.results].reverse().find((r) => COMPETITIONS.includes(r.competition as Knockout) && r.teams.includes(s.us));
+export const ourFinish = (s: SeasonState) => finishOf(s, s.us);
+/** The same for anyone. */
+function finishOf(s: SeasonState, team: string): { competition: Knockout; stage: string; won: boolean } | null {
+  const last = [...s.results].reverse().find((r) => COMPETITIONS.includes(r.competition as Knockout) && r.teams.includes(team));
   if (!last) return null;
-  const won = side(last, true) === s.us;
+  const won = side(last, true) === team;
   if (won && last.stage !== ROUNDS[ROUNDS.length - 1]) return null;
   // Losing in the Cup's first round leads on to another competition.
   if (!won && last.competition === 'cup' && last.stage === ROUNDS[0]) return null;
   return { competition: last.competition as Knockout, stage: last.stage, won };
+}
+/** What the next draw needs to know. A season that was not finished does not count, so then it is what this one began with. */
+export function pastOf(s: SeasonState): Past {
+  if (!isOver(s) || !winnerOf(s, 'cup')) return { strengths: s.strengths, last: s.last };
+  const finishes: Record<string, Finish> = {};
+  const value = new Map<string, number>();
+  s.leagues.forEach((_, league) => table(s, league).forEach((row, i) => {
+    const finish = { place: i + 1, ...finishOf(s, row.team)! };
+    const wins = s.results.filter((r) => r.competition === finish.competition && side(r, true) === row.team).length;
+    finishes[row.team] = finish;
+    // Points and runs only ever settle what the season's worth leaves level.
+    value.set(row.team, worth(finish, wins) + row.points / 1e3 + (row.runsFor - row.runsAgainst) / 1e6);
+  }));
+  const order = [...value.keys()].sort((a, b) => value.get(b)! - value.get(a)!);
+  const met = s.results.filter((r) => r.teams.includes(s.us)).map((r): Meeting => {
+    const i = r.teams.indexOf(s.us);
+    return { team: r.teams[1 - i], competition: r.competition, score: [r.score[i], r.score[1 - i]] };
+  });
+  return { strengths: drifted(s.strengths, order), last: { finishes, order, met } };
 }

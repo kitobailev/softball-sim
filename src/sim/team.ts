@@ -5,7 +5,7 @@ import skillData from '../../data/skills.json';
 import teams from '../../data/teams.json';
 import { matchTuning, POSITIONS, type Player, type Position, type Skills } from './config';
 import { editionOf, type Edition } from './edition';
-import { createRng, type Rng } from './rng';
+import { createRng, shuffled, type Rng } from './rng';
 import { ownId } from './traits';
 
 export interface Substitution {
@@ -85,14 +85,15 @@ function madeUpSquad(id: string): TeamSheet {
 export const boosted = (skills: Skills, boost: { batting: number; fielding: number }) =>
   Object.fromEntries((Object.keys(skills) as (keyof Skills)[]).map((k) => [k, Math.min(skillData.max, Math.max(1, skills[k] + boost[FIELDING_SKILLS.includes(k) ? 'fielding' : 'batting']))])) as unknown as Skills;
 
-/** A made-up team as good as the real one's record. The same team always gets the same players. boost raises or lowers every skill, and extra is points to share between them. */
-export function opposition(id: string, boost = { batting: 0, fielding: 0 }, extra = 0): TeamSheet {
+/** A made-up team as good as the real one's record. The same team always gets the same players. boost raises or lowers every skill, and extra is points to share between them. Their strength moves from season to season, and who they are does not. */
+export function opposition(id: string, boost = { batting: 0, fielding: 0 }, extra = 0, strength?: number): TeamSheet {
   const team = [...teams.teams, history.rival].find((t) => t.id === id)!;
   const rng = createRng(seedOf(id));
+  const who = createRng(seedOf(id) ^ 0x3a3e);
   const pool = [...names.first];
-  const total = matchTuning.opponentSkillTotal.base + matchTuning.opponentSkillTotal.perStrength * team.strength + extra;
+  const total = Math.round(matchTuning.opponentSkillTotal.base + matchTuning.opponentSkillTotal.perStrength * (strength ?? team.strength)) + extra;
   const list = POSITIONS.map((pos, i): Player => {
-    const name = pool.splice(Math.floor(rng.next() * pool.length), 1)[0];
+    const name = pool.splice(Math.floor(who.next() * pool.length), 1)[0];
     const skills = lowest();
     if (pos === 'P') skills.pitching = 6;
     shareOut(skills, total, rng);
@@ -102,7 +103,7 @@ export function opposition(id: string, boost = { batting: 0, fielding: 0 }, extr
     id,
     name: team.name,
     players: Object.fromEntries(list.map((p) => [p.id, p])),
-    batting: list.map((p) => p.id).sort(() => rng.next() - 0.5),
+    batting: shuffled(list.map((p) => p.id), seedOf(id) ^ 0x0bad),
     fielding: Object.fromEntries(POSITIONS.map((pos, i) => [pos, list[i].id])) as Record<Position, string>,
     bench: [],
     planned: [],

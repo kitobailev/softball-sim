@@ -1,0 +1,20 @@
+{
+  "note": "The draw for a new season. Every team is ranked, the ranking is split into pots, and each league gets one team from each pot. Players never see these numbers.",
+  "lastSeasonShare": 0.7,
+  "lastSeasonShareNote": "How much of the ranking is last season. The rest is how strong a team has been for longer.",
+  "repeats": 1,
+  "repeatsNote": "The most of last season's league opponents we can be drawn with again.",
+  "worth": {
+    "note": "What a season was worth, to put the teams in order. A league place, and then each knockout match won in the competition it led to.",
+    "place": [10, 9, 7, 6, 4, 3],
+    "win": { "cup": 2, "plate": 1, "shield": 0.75, "bluestepCup": 0.5 }
+  },
+  "drift": {
+    "note": "How far a team's strength moves towards how it did, then back towards the middle. Strength stays between min and max.",
+    "towardsResults": 0.2,
+    "towardsMiddle": 0.03,
+    "middle": 5.5,
+    "min": 1,
+    "max": 10
+  }
+}

@@ -1,3 +1,4 @@
+import { asDrawnBefore, type OldSeason } from './oldDraw';
 import type { MatchState } from '../sim/match';
 import { DEFAULT_TEAM } from '../sim/edition';
 import { vibesData } from '../sim/vibes';
@@ -6,7 +7,7 @@ import { vibesData } from '../sim/vibes';
  * Saves stay on this device. Every save carries a version number. When the format changes, raise VERSION
  * and add a step to MIGRATIONS that turns the previous version into the new one. Never edit an old step.
  */
-export const VERSION = 8;
+export const VERSION = 9;
 const MIGRATIONS: Record<number, (data: never) => unknown> = {
   // Matches gained a park. Everything before that was played at Hyde Park.
   1: (data: unknown) => (data && typeof data === 'object' && 'half' in data ? { ...data, venue: 'hyde-park' } : data),
@@ -35,6 +36,8 @@ const MIGRATIONS: Record<number, (data: never) => unknown> = {
   6: (data: unknown) => (data && typeof data === 'object' && 'half' in data ? { ...data, field: 'standard', costume: null } : data),
   // Seasons gained evenings at the pub.
   7: (data: unknown) => (data && typeof data === 'object' && 'leagues' in data ? { ...data, tip: null, evening: null } : data),
+  // Seasons are drawn from pots, and carry how strong everyone is. One already begun keeps its leagues, and who plays whom.
+  8: (data: unknown) => (data && typeof data === 'object' && 'leagues' in data ? { ...data, ...asDrawnBefore(data as OldSeason) } : data),
 };
 
 const PREFIX = 'softball.';
