@@ -6,7 +6,7 @@ import { vibesData } from '../sim/vibes';
  * Saves stay on this device. Every save carries a version number. When the format changes, raise VERSION
  * and add a step to MIGRATIONS that turns the previous version into the new one. Never edit an old step.
  */
-export const VERSION = 5;
+export const VERSION = 6;
 const MIGRATIONS: Record<number, (data: never) => unknown> = {
   // Matches gained a park. Everything before that was played at Hyde Park.
   1: (data: unknown) => (data && typeof data === 'object' && 'half' in data ? { ...data, venue: 'hyde-park' } : data),
@@ -24,6 +24,12 @@ const MIGRATIONS: Record<number, (data: never) => unknown> = {
     if (!data || typeof data !== 'object') return data;
     if ('half' in data) return { ...data, vibes: vibesData.start, fired: [], asides: [], alterEgo: null };
     return 'leagues' in data ? { ...data, us: DEFAULT_TEAM, vibes: vibesData.start } : data;
+  },
+  // Matches and seasons gained events and fair play. A match already begun carries on without any.
+  5: (data: unknown) => {
+    if (!data || typeof data !== 'object') return data;
+    if ('half' in data) return { ...data, events: [], due: null, boosts: [], fairPlay: 0, fewer: 0 };
+    return 'leagues' in data ? { ...data, before: null, seen: [], fairPlay: [] } : data;
   },
 };
 

@@ -36,6 +36,13 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
 
       for (const t of teams) if (t.id !== US) t.name = longest[0];
       const name = longest[0];
+      for (const e of parts.events.EVENTS) for (const c of e.choices) for (const o of c.outcomes) {
+        const el = screens.eventScreen({ event: e, choices: e.choices, words: { opponent: name, batter: 'Christopher' }, onChoose: () => o, onDone: nothing });
+        look(`event ${e.id}`, el);
+        if (!o.say) continue;
+        [...el.querySelectorAll('button')].find((b) => b.textContent === c.label)!.click();
+        look(`event ${e.id} ${c.id}`, el);
+      }
       const saved = `${name} 38, Basemakers 36`;
       const hub = (s: any, fixture: any) => {
         for (const carry of fixture ? [null, saved] : [null]) look(`hub ${S.weekOf(s).label}`, seasonScreens.hubScreen(s, { ...links, fixture, album: true, saved: carry }));
@@ -107,6 +114,8 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         look('break', screens.breakScreen({ match: m, changes: [], onLineup: nothing, onDone: nothing }));
         look('end innings', screens.endInningsScreen({ match: m, onYes: nothing, onNo: nothing }));
         m.simulate();
+        // A match with everything there is to say about it
+        for (const e of m.state.log) if (e.half === m.state.user) Object.assign(e, { result: 'homeRun', feet: 212, rating: 'perfect' });
         look('pub', screens.pubScreen({ match: m, onDone: nothing }));
         look('summary', screens.summaryScreen({ match: m, next: { label: 'Play again', run: nothing }, onReport: nothing, onHome: nothing }));
       }

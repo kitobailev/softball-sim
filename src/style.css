@@ -317,3 +317,8 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .ending .card .facts li { font-size: calc(5 * var(--u)); }
 .ending h1 { font-size: calc(9 * var(--u)); }
 .ties small { display: block; font-size: calc(5 * var(--u)); color: #aeb4c8; margin-bottom: calc(2 * var(--u)); }
+.event .card p { line-height: 1.5; }
+.event .answers { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: calc(4 * var(--u)); width: 100%; }
+.event .answers .go:only-child { justify-self: center; width: 50%; }
+.summary .facts { grid-template-columns: repeat(3, auto); justify-content: space-between; }
+.summary .facts li:not(.short) { grid-column: 1 / -1; }

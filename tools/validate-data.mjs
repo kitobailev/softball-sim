@@ -70,6 +70,15 @@ check(friendlies.length > 0, 'There is no friendly for the season to start with'
 check(rules.season.tieBreakers.at(-1) === 'lots', 'The last tie-breaker must always give an answer');
 check(calendar.groundShiftDays.min <= calendar.groundShiftDays.max, 'The weather range is the wrong way round');
 unique(events.events.map((e) => e.id), 'event id');
+for (const e of events.events) {
+  check(e.choices.filter((c) => c.usual).length === 1, `${e.name} needs one usual choice`);
+  for (const c of e.choices) {
+    check(!c.usual || !(c.leagueOnly || c.outcomes.some((o) => o.effects.walkover)), `${e.name}: the usual choice must always be possible`);
+    check(c.outcomes.length && Math.abs(c.outcomes.reduce((sum, o) => sum + (o.chance ?? 1), 0) - 1) < 1e-9, `${e.name}: the chances of ${c.id} do not add up to 1`);
+    check(c.outcomes.every((o) => Object.keys(o.effects).length), `${e.name}: ${c.id} changes nothing`);
+  }
+  for (const pool of ['dispatch.event', 'innings.event', 'email.event']) check(load('reports').lines[pool].some((l) => l.startsWith(`[event-${e.id}]`)), `${pool} has nothing to say about ${e.name}`);
+}
 unique(reports.formats.map((f) => f.id), 'report format id');
 unique(venues.venues.map((v) => v.id), 'venue id');
 const lines = load('reports');

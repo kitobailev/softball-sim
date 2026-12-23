@@ -129,6 +129,11 @@ export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
     if (venueFor(fixture.stage) !== s.venue) throw new Error('That match was not played there');
   }
 
+  const began = s.events ?? [];
+  for (const h of began.filter((h) => !h.inning)) f[`event-${h.event}`] = true;
+  const stopped = began.find((h) => h.inning);
+  if (stopped) Object.assign(f, { [`event-${stopped.event}`]: true, eventNth: ordinal(stopped.inning) });
+
   // Innings
   const line = (side: 0 | 1, i: number) => s.line[side][i] ?? 0;
   const played = Math.max(s.line[0].length, s.line[1].length);

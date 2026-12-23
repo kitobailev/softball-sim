@@ -5,6 +5,7 @@ import text from '../data/text.json';
 import { matchFacts, ordinal, ourSide } from '../src/sim/facts';
 import type { MatchState } from '../src/sim/match';
 import { fill, FORMATS, lineNames, unlockedBy, writeReport, type Block, type Recent, type Report } from '../src/sim/report';
+import { EVENTS } from '../src/sim/events';
 import { isOver, newSeason, nextWeek, ourFixture, record, simulateFixture, toPlay, type Fixture } from '../src/sim/season';
 import { DEFAULT_TEAM as US } from '../src/sim/edition';
 
@@ -30,6 +31,8 @@ const patient = ({ match, fixture }: (typeof played)[number]) => {
   for (const e of quiet) if (e.batter === twice?.batter) Object.assign(e, { result: 'walk', fielder: undefined, feet: undefined });
   return { match: copy, fixture };
 };
+/** Every event, whether or not it came up in these seasons. */
+const eventful = (e: (typeof EVENTS)[number], i: number) => ({ fixture: played[i].fixture, match: { ...played[i].match, events: [{ event: e.id, choice: e.choices[0].id, outcome: 0, inning: e.phase === 'preMatch' ? 0 : 2, at: 5 }] } });
 /** The computer never ends an innings early. The captain can. */
 const early = ({ match, fixture }: (typeof played)[number]) => ({ fixture, match: { ...match, endedEarly: [{ inning: 2, half: ourSide(match) }] } });
 const words = (b: Block): string[] => {
@@ -141,7 +144,7 @@ describe('reports', () => {
   });
   it('can use every line we have written', () => {
     const recent: Recent = {};
-    for (let n = 0; n < 3; n++) for (const { match, fixture } of [...played, ...played.slice(0, 20).map(patient), ...played.slice(0, 20).map(early)]) for (const { id } of FORMATS) writeReport(match, id, { fixture, recent });
+    for (let n = 0; n < 3; n++) for (const { match, fixture } of [...played, ...played.slice(0, 20).map(patient), ...played.slice(0, 20).map(early), ...EVENTS.map(eventful)]) for (const { id } of FORMATS) writeReport(match, id, { fixture, recent });
     // The letters are answered in order, so the replies are not picked for themselves.
     const unused = lineNames(US).filter(({ id }) => !(id in recent) && !id.startsWith('magazine.reply')).map((x) => `${x.id} ${x.line}`);
     expect(unused).toEqual([]);

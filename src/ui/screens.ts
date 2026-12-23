@@ -1,5 +1,6 @@
 import { matchTuning, PARKS, POSITIONS, rules, tuning, type Difficulty, type Player } from '../sim/config';
 import type { Rating } from '../sim/contact';
+import type { Choice, GameEvent, Outcome } from '../sim/events';
 import type { Match } from '../sim/match';
 import { positionOf, substitute, swapBatting, swapFielding, type Substitution, type TeamSheet } from '../sim/team';
 import { vibesAtEnd, vibesData } from '../sim/vibes';
@@ -193,6 +194,23 @@ export function endInningsScreen(o: { match: Match; onYes(): void; onNo(): void 
   return screen('paused ask scenic', h('div', { class: 'card' }, h('h1', {}, words.title), h('p', {}, put(words.lead)), h('p', {}, put(match.state.inning < match.innings ? words.next : words.last))), h('div', { class: 'pair' }, small(words.no, o.onNo), big(words.yes, o.onYes)));
 }
 
+/** Something has happened. The big button is the usual answer, so one tap is always enough. */
+export function eventScreen(o: { event: GameEvent; choices: Choice[]; words: Record<string, string>; onChoose(id: string): Outcome | null; onDone(): void }) {
+  const { event, choices } = o;
+  const say = (line: string) => line.replace(/\{(\w+)\}/g, (_, k: string) => o.words[k]);
+  const buttons = h('div', { class: 'answers' });
+  const line = h('p', {}, say(event.text));
+  const pick = (id: string) => {
+    const outcome = o.onChoose(id);
+    if (!outcome?.say) return o.onDone();
+    line.textContent = say(outcome.say);
+    buttons.replaceChildren(big('Carry on', o.onDone));
+  };
+  const usual = choices.find((c) => c.usual)!;
+  buttons.append(...choices.filter((c) => c !== usual).map((c) => small(c.label, () => pick(c.id))), big(usual.label, () => pick(usual.id)));
+  return screen('paused ask event scenic', h('div', { class: 'card' }, h('h1', {}, event.name), line), buttons);
+}
+
 export function breakScreen(o: { match: Match; changes: Substitution[]; onLineup(): void; onDone(): void }) {
   const { match, changes } = o;
   const s = match.state;
@@ -239,7 +257,7 @@ export function summaryScreen(o: { match: Match; next: { label: string; run(): v
   const longest = ours.filter((e) => HITS.includes(e.result)).sort((a, b) => (b.feet ?? 0) - (a.feet ?? 0))[0];
   const catches = s.log.filter((e) => e.half !== user && e.result === 'caught').length;
   const perfect = ours.filter((e) => e.rating === 'perfect').length;
-  const fact = (label: string, value: string) => h('li', {}, h('span', {}, label), h('b', {}, value));
+  const fact = (label: string, value: string, short = false) => h('li', { class: short ? 'short' : undefined }, h('span', {}, label), h('b', {}, value));
   return placed(
     'pub',
     'summary split',
@@ -247,10 +265,11 @@ export function summaryScreen(o: { match: Match; next: { label: string; run(): v
     col(h('h1', {}, outcome(match)), lineScore(match), h('div', { class: 'pair' }, small('Match report', o.onReport), o.onHome ? small('Home', o.onHome) : null)),
     col(h('ul', { class: 'facts card' },
       hits && fact('Most hits', `${name(hits[0])}, ${hits[1]}`),
-      beamers.length > 0 && fact('Beamers', beamers.map(([id, n]) => (n > 1 ? `${name(id)} x${n}` : name(id))).join(', ')),
+      beamers.length > 0 && fact('Beamers', beamers.slice(0, 2).map(([id, n]) => (n > 1 ? `${name(id)} x${n}` : name(id))).join(', ') + (beamers.length > 2 ? ` and ${beamers.length - 2} more` : '')),
       longest && fact('Furthest hit', `${name(longest.batter)}, ${longest.feet} feet`),
-      fact('Catches', `${catches}`),
-      perfect > 0 && fact(text.perfectSwings, `${perfect}`),
+      fact('Catches', `${catches}`, true),
+      perfect > 0 && fact(text.perfectSwings, `${perfect}`, true),
+      fact(text.fairPlay, `${match.fairPlay}/${rules.afterMatch.fairPlayScore.max}`, true),
     ),
     big(o.next.label, o.next.run)),
   );

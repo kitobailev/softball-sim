@@ -1,6 +1,54 @@
 {
   "note": "Lines for match reports. {name} is a fact from src/sim/facts.ts, and a line is only used if every fact in it happened. {catches#catch#catches} counts something. Words in [square brackets] must also be true, and ! means must not be. Never add a claim the match log cannot back up, such as weather, injuries or who said what in real life.",
   "lines": {
+    "dispatch.event": [
+      "[event-tube-strike] No Tube, and we still got a match on. Thank you to everyone who took three buses to go four miles.",
+      "[event-england-match] There was some football on tonight. I am told. We had other plans.",
+      "[event-extreme-heat] It was hot. Not nice hot. The bases were warm to the touch.",
+      "[event-rain-video] Could whoever sent the rain video please add some words next time. Any words.",
+      "[event-oppo-short] {opponent} turned up short of players and in very good spirits, which is the right way round.",
+      "[event-oppo-kit-late] {opponent}'s kit took the scenic route. I know how it feels.",
+      "[event-captain-gig] The captain of {opponent} had a gig tonight. The rest of us have only ever had net practice.",
+      "[event-duck-or-goose] Play stopped in the {eventNth} for a large bird. There was a vote. For the record, it was a goose.",
+      "[event-crow-fox] In the {eventNth} a crow chased a fox across the outfield. I have checked the rules and there is nothing.",
+      "[event-volleyball] Our apologies to the volleyball players who joined us, briefly, in the {eventNth}.",
+      "[event-football-drift] In the {eventNth} a football match wandered over the outfield. We were very grown up about it.",
+      "[event-generous-umpire] There was a chat with the umpire in the {eventNth} about what a strike looks like. It was a good chat.",
+      "[event-wet-turf] The grass was wet. By the {eventNth}, so were several of us.",
+      "[event-calling-by-committee] Next time we have a runner on: one person shouts. One. We had six in the {eventNth}."
+    ],
+    "innings.event": [
+      "[event-tube-strike] The Tube, which was on strike.",
+      "[event-england-match] A football match elsewhere, which somebody kept checking.",
+      "[event-extreme-heat] The heat, which bowled a full spell.",
+      "[event-rain-video] A video of rain, sent without explanation.",
+      "[event-oppo-short] The seven players {opponent} arrived with, and their optimism.",
+      "[event-oppo-kit-late] {opponent}'s kit bag, last seen on a train.",
+      "[event-captain-gig] A guitar case, belonging to the captain of {opponent}.",
+      "[event-duck-or-goose] A goose, at second base, in the {eventNth}.",
+      "[event-crow-fox] A crow and a fox, in the {eventNth}. They would not give their names.",
+      "[event-volleyball] A volleyball match, in the {eventNth}, which did not ask for our ball.",
+      "[event-football-drift] Twenty-odd footballers, in the {eventNth}.",
+      "[event-generous-umpire] The umpire's eyesight, in the {eventNth}.",
+      "[event-wet-turf] The wet grass, which had already won twice by the {eventNth}.",
+      "[event-calling-by-committee] Everyone who told the runner what to do in the {eventNth}. All six."
+    ],
+    "email.event": [
+      "[event-tube-strike] I should add that there was no Tube, and that I now know the route of the 24 bus better than I know my own phone number.",
+      "[event-england-match] There was also an England match tonight. I mention it only because several people mentioned it to me, constantly.",
+      "[event-extreme-heat] It was also extremely hot. I say this as someone who was mostly sitting on the cool box.",
+      "[event-rain-video] I would also like to discuss the video of rain. No words. No context. Thirty seconds of weather. I have watched it several times and I am no closer.",
+      "[event-oppo-short] {opponent} arrived short of players, which I think took courage. I once cancelled a dinner because I had the wrong plates.",
+      "[event-oppo-kit-late] {opponent}'s kit was late. It had been put on a train. The train, I understand, was on time.",
+      "[event-captain-gig] It emerged that the captain of {opponent} is in a band. I said I used to play the recorder. Nobody followed this up.",
+      "[event-duck-or-goose] I have not yet mentioned the bird. In the {eventNth} a goose stood on second base and we voted on what it was. It was a goose. I remain shaken by how close it was.",
+      "[event-crow-fox] I have not yet mentioned the crow. It was chasing a fox. This was in the {eventNth}. I do not know what the fox had done.",
+      "[event-volleyball] There was also an incident in the {eventNth} concerning a volleyball match and our ball. I believe everyone has now apologised to everyone.",
+      "[event-football-drift] In the {eventNth} we were joined by a football match. Nobody had invited it. It was like my last birthday, but with more running.",
+      "[event-generous-umpire] There was a debate in the {eventNth} about whether a pitch was a strike. I had an excellent view and no idea.",
+      "[event-wet-turf] The ground was wet. In the {eventNth} I saw a grown adult sit down with great dignity and no warning.",
+      "[event-calling-by-committee] In the {eventNth} six people gave our runner directions at once. I have had satnavs like that."
+    ],
     "dispatch.title": ["Captain's dispatch", "A few words from the captain", "Dispatch: {opponent}", "Notes from the touchline", "Match report, as requested by nobody"],
     "dispatch.admin": [
       "Before anything else: please reply to the calendar invite. Yes, no or maybe. Silence is not a position.",
@@ -380,12 +428,13 @@
   "formats": {
     "dispatch": [
       { "say": "dispatch.admin" }, { "say": "dispatch.result" }, { "say": "dispatch.big" }, { "say": "dispatch.bat", "take": 2 },
-      { "say": "dispatch.called" }, { "say": "dispatch.catch" }, { "say": "dispatch.field", "take": 2 }, { "say": "dispatch.mvp" }, { "say": "dispatch.signoff" }
+      { "say": "dispatch.called" }, { "say": "dispatch.event", "take": 2 }, { "say": "dispatch.catch" }, { "say": "dispatch.field", "take": 2 }, { "say": "dispatch.mvp" }, { "say": "dispatch.signoff" }
     ],
     "innings": [
       { "heading": "Before the match", "say": "innings.scene" }, { "innings": ["innings.events", "innings.more", "innings.field", "innings.called"] },
       { "heading": "Beamers", "say": "innings.beamers" },
       { "heading": "Awards", "rows": [["Our MVP", "innings.mvp"], ["Their MVP", "innings.theirs"], ["Golden glove", "innings.gloves"]] },
+      { "heading": "Also present", "list": "innings.event", "take": 2 },
       { "heading": "Injury report", "list": "innings.injuries", "take": 2 }, { "heading": "Fines committee", "list": "innings.fines", "take": 3 }, { "say": "innings.close" }
     ],
     "review": [
@@ -398,7 +447,7 @@
     ],
     "epic-email": [
       { "say": "email.open" }, { "say": "email.weather" }, { "say": "email.score" }, { "say": "email.incident" }, { "say": "email.incident2", "take": 2 },
-      { "say": "email.called" }, { "say": "email.mvp" }, { "say": "email.reason" }, { "say": "email.signoff" }
+      { "say": "email.called" }, { "say": "email.event" }, { "say": "email.mvp" }, { "say": "email.reason" }, { "say": "email.signoff" }
     ],
     "magazine": [
       { "say": "magazine.strap", "as": "strap" },

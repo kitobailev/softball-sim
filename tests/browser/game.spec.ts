@@ -27,6 +27,12 @@ async function startMatch(page: Page) {
   await page.locator('.toss .go').first().tap();
   await atThePark(page);
 }
+/** Takes the usual answer to anything that happens before a match. */
+async function settle(page: Page) {
+  if (!(await page.locator('.event').count())) return;
+  await page.locator('.event .go').tap();
+  await page.locator('.event .go').tap();
+}
 /** The park is painted in the background, so wait for it. */
 const atThePark = (page: Page) => expect(page.locator('.hud')).toBeVisible();
 const state = (page: Page) => page.evaluate(() => window.softball.match().snapshot());
@@ -225,6 +231,7 @@ test('any team can be ours, from the title to the match report', async ({ page }
   await look();
   await button(page, 'Play').tap();
   await look();
+  await settle(page);
   await button(page, 'To the toss').tap();
   await button(page, 'Heads').tap();
   await page.locator('.toss .go').first().tap();
@@ -295,6 +302,7 @@ test('a season match can be played, left and carried on, and counts in the table
   await button(page, 'Next').tap();
   await expect(page.getByRole('heading', { name: 'Round 1' })).toBeVisible();
   await button(page, 'Play').tap();
+  await settle(page);
   await button(page, 'To the toss').tap();
   await expect(page.getByText('Hyde Park')).toBeVisible();
   await button(page, 'Heads').tap();

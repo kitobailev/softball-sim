@@ -29,6 +29,7 @@
       "foul": ["Foul", "Counts as a strike"]
     }
   },
+  "fairPlay": "Fair play",
   "perfectSwings": "Perfect swings",
   "rating": { "ok": "OK", "good": "Good", "excellent": "Excellent", "perfect": "Perfect!", "miss": "Missed" },
   "hint": { "early": "A bit early", "late": "A bit late", "higher": "Aim higher", "lower": "Aim lower", "left": "Aim left", "right": "Aim right", "reached": "Not a strike" },

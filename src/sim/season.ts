@@ -2,11 +2,12 @@ import calendar from '../../data/calendar.json';
 import history from '../../data/history.json';
 import teamData from '../../data/teams.json';
 import { difficulty, matchTuning, PARKS, rules } from './config';
+import { beforeMatch, decide, outcomeOf, usualChoice, type GameEvent, type Happening } from './events';
 import { Match, type Stage } from './match';
 import { createRng } from './rng';
 import { DEFAULT_TEAM, editionOf } from './edition';
 import { opposition, ourSquad, type TeamSheet } from './team';
-import { vibesAtEnd, vibesData, vibesNextWeek } from './vibes';
+import { changeVibes, vibesAtEnd, vibesData, vibesNextWeek } from './vibes';
 
 /** A whole season as plain data: who is in which league, how far we have got, and every score. Tables and brackets are worked out from these. */
 export interface SeasonState {
@@ -21,6 +22,12 @@ export interface SeasonState {
   results: Result[];
   /** How the team is feeling before its next match. */
   vibes: number;
+  /** What has been settled before this week's match. */
+  before: { stage: string; events: Happening[] } | null;
+  /** Events there have already been, so none comes round twice. */
+  seen: string[];
+  /** Fair play scores from the other sides, one for each match. */
+  fairPlay: number[];
 }
 export const COMPETITIONS = ['cup', 'plate', 'shield', 'bluestepCup'] as const;
 export type Knockout = (typeof COMPETITIONS)[number];
@@ -69,7 +76,7 @@ const seedFor = (season: SeasonState, ...what: (string | number)[]) => [...what.
 export function newSeason(seed: number, number = 1, us = DEFAULT_TEAM): SeasonState {
   const drawn = shuffled(teamData.teams.map((t) => t.id), seed);
   const leagues = number === 1 ? real2026() : Array.from({ length: LEAGUES }, (_, l) => drawn.slice(l * SIZE, (l + 1) * SIZE));
-  return { us, number, seed, leagues, week: 0, results: [], vibes: vibesData.start };
+  return { us, number, seed, leagues, week: 0, results: [], vibes: vibesData.start, before: null, seen: [], fairPlay: [] };
 }
 
 export const weekOf = (s: SeasonState) => calendar.weeks[s.week] as (typeof calendar.weeks)[number] | undefined;
@@ -222,6 +229,26 @@ export function matchStage({ competition, stage }: Fixture): Stage {
 }
 
 /** Gets a fixture ready to play. batFirst is which of its two teams bats first. */
+/** What happens before our match, if anything, and it has not been settled yet. */
+export function eventBefore(s: SeasonState, f: Fixture): GameEvent | null {
+  if (!f.teams.includes(s.us) || s.before?.stage === f.stage) return null;
+  return beforeMatch(seedFor(s, 'event', f.stage), { stage: f.stage, competition: f.competition, seen: s.seen });
+}
+/** Settles it. Returns what came of that. */
+export function chooseBefore(s: SeasonState, f: Fixture, event: GameEvent, choice: string) {
+  const h = decide(event, choice, seedFor(s, 'outcome', f.stage));
+  s.before = { stage: f.stage, events: [h] };
+  s.seen.push(event.id);
+  return outcomeOf(h);
+}
+/** Takes the win without playing. */
+export function claimWin(s: SeasonState, f: Fixture) {
+  const [win, loss] = rules.season.walkoverScore;
+  const { effects } = outcomeOf(s.before!.events[0]);
+  record(s, f, f.teams[0] === s.us ? [win, loss] : [loss, win]);
+  s.vibes = vibesNextWeek(changeVibes(s.vibes, effects.vibes ?? 0));
+  s.fairPlay.push(rules.afterMatch.fairPlayScore.min);
+}
 export function createMatch(s: SeasonState, f: Fixture, o: { batFirst?: 0 | 1; us?: TeamSheet; difficulty?: string; watched?: boolean } = {}) {
   const seed = seedFor(s, 'match', f.stage, f.competition, f.slot, f.game);
   const batFirst = o.batFirst ?? (createRng(seed).next() < 0.5 ? 0 : 1);
@@ -229,6 +256,8 @@ export function createMatch(s: SeasonState, f: Fixture, o: { batFirst?: 0 | 1; u
   const user = f.teams.indexOf(s.us);
   const tougher: Record<string, number> = matchTuning.opponentSkillTotal.laterRounds;
   const sheet = (id: string) => (id === s.us ? structuredClone(o.us ?? ourSquad(id)) : user < 0 ? opposition(id, undefined, matchTuning.opponentSkillTotal.withoutUs) : o.watched ? opposition(id, level.opponentBoost, tougher[f.stage]) : opposition(id, level.simulatedBoost));
+  const event = eventBefore(s, f);
+  if (event) chooseBefore(s, f, event, usualChoice(event).id);
   const order = [f.teams[batFirst], f.teams[1 - batFirst]];
   return Match.create(sheet(order[0]), sheet(order[1]), seed, {
     user: user < 0 ? undefined : (order.indexOf(s.us) as 0 | 1),
@@ -237,6 +266,7 @@ export function createMatch(s: SeasonState, f: Fixture, o: { batFirst?: 0 | 1; u
     venue: venueFor(f.stage),
     ground: groundFor(s, f.stage),
     vibes: s.vibes,
+    before: user < 0 ? undefined : (s.before?.events ?? []),
   });
 }
 /** The secret final boss, for anyone who has won the Cup. Not part of the season's results. */
@@ -248,7 +278,10 @@ export function createRivalMatch(seed: number, o: { us: TeamSheet; difficulty: s
 }
 /** Takes how we feel after a match into the next one. */
 export function keepVibes(s: SeasonState, m: Match) {
-  if (m.ours !== null) s.vibes = vibesNextWeek(vibesAtEnd(m));
+  if (m.ours === null) return;
+  s.vibes = vibesNextWeek(vibesAtEnd(m));
+  s.fairPlay.push(m.fairPlay);
+  s.seen.push(...m.state.events.filter((h) => h.inning).map((h) => h.event));
 }
 /** A match's score in the order the fixture lists the teams. */
 export const scoreFor = (f: Fixture, m: Match): [number, number] => (m.state.teams[0].id === f.teams[0] ? m.score : [m.score[1], m.score[0]]);

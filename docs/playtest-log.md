@@ -18,6 +18,7 @@ Each has a neutral default in the game for now.
 - **Hyde Park:** where do the tower block and the Albert Memorial sit, seen from home plate? Neither is in the photo, so their positions are guesses. The direction the pitch faces, roughly north with the sunset far to the left, is estimated too.
 - **Hyde Park and Regent's Park:** both were redrawn on 23 December from one photo of each. Do they look right?
 - **Finsbury Park:** does it look right? It was redrawn on 23 December from team photos.
+- **Events:** about half of matches start with one and about half have one during play. Is that the right amount? They are in `data/events.json`, and the wording is ours.
 - **Swing ratings:** does Perfect come up about as often as it should, and do the hints help?
 - **2023 Plate final:** what was the score?
 - **Andy, Harry and Kate:** which positions do they play?

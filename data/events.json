@@ -1,120 +1,128 @@
 {
-  "chancePerMatch": {
-    "preMatch": 0.5,
-    "inMatch": 0.6
-  },
+  "note": "Things that happen before or during a match. Each choice says what it does. 'usual' is the one taken for a simulated match, and the big button on screen. Boosts change skills for some innings: all, first, last, second half (late), this innings (now) or from here on (rest). 'depth' moves the outfielders, in feet. 'late' is how many of us miss how many innings.",
+  "chancePerMatch": { "preMatch": 0.5, "inMatch": 0.6 },
+  "likelyWeight": 25,
+  "fairPlay": { "usual": 3, "vibesPerPoint": 2, "note": "The other side scores us from 1 to 5. Anything above or below the usual changes Vibes afterwards." },
   "events": [
     {
-      "id": "tube-strike",
-      "name": "Tube strike",
-      "basis": "2026 league calendar",
-      "phase": "preMatch",
-      "weight": 4,
-      "effect": "Some players arrive an innings late. Cancelling is not allowed."
+      "id": "tube-strike", "name": "Tube strike", "basis": "2026 league calendar", "phase": "preMatch", "weight": 4, "likely": "round3",
+      "text": "No Tube tonight. Two of us are on a bus that has not moved for some time.",
+      "choices": [
+        { "id": "start", "label": "Start on time", "usual": true, "outcomes": [{ "say": "The other two will be here for the second innings.", "effects": { "late": { "players": 2, "innings": 1 } } }] },
+        { "id": "wait", "label": "Wait for them", "outcomes": [{ "say": "Everyone is here, and so is the evening. It will be gloomy by the last innings.", "effects": { "vibes": 2, "boosts": [{ "who": "both", "skill": "contact", "by": -1, "when": "last" }] } }] }
+      ]
     },
     {
-      "id": "england-match",
-      "name": "England match night",
-      "basis": "2026 league calendar",
-      "phase": "preMatch",
-      "weight": 4,
-      "effect": "Lower turnout, or agree an earlier start."
+      "id": "england-match", "name": "England match night", "basis": "2026 league calendar", "phase": "preMatch", "weight": 4, "likely": "round5",
+      "text": "England kick off in two hours. Half of London is looking for a screen.",
+      "choices": [
+        { "id": "early", "label": "Start early", "usual": true, "outcomes": [{ "say": "Everyone makes it, with no time to warm up. The first innings may be stiff.", "effects": { "boosts": [{ "who": "us", "skill": "contact", "by": -1, "when": "first" }] } }] },
+        { "id": "stay", "label": "Keep the time", "outcomes": [{ "say": "Two of us choose the football.", "effects": { "vibes": "poorTurnout", "late": { "players": 2, "innings": 9 } } }] }
+      ]
     },
     {
-      "id": "extreme-heat",
-      "name": "Extreme heat",
-      "basis": "League rules, June 2026",
-      "phase": "preMatch",
-      "weight": 3,
-      "effect": "Tired legs, or postpone. Moves Hyde Park towards the Tundra."
+      "id": "extreme-heat", "name": "Extreme heat", "basis": "League rules, June 2026", "phase": "preMatch", "weight": 3, "months": [6, 7, 8],
+      "text": "It is far too hot. The outfield is the colour of toast.",
+      "choices": [
+        { "id": "play", "label": "Play, with breaks", "usual": true, "outcomes": [{ "say": "Hard ground, long drinks of water, and slower legs in the second half.", "effects": { "driest": true, "boosts": [{ "who": "both", "skill": "speed", "by": -1, "when": "late" }] } }] },
+        { "id": "postpone", "label": "Move the match", "outcomes": [{ "say": "Much cooler, but two of us cannot make the new date.", "effects": { "vibes": -2, "late": { "players": 2, "innings": 9 } } }] }
+      ]
     },
     {
-      "id": "rain-video",
-      "name": "Rain video in the team chat",
-      "basis": "Globetrotters, 2026",
-      "phase": "preMatch",
-      "weight": 4,
-      "effect": "Check whether it is real before calling the match off."
+      "id": "rain-video", "name": "Rain video", "basis": "Globetrotters, 2026", "phase": "preMatch", "weight": 4,
+      "text": "Someone has sent the team chat a video of torrential rain. No message. Just rain.",
+      "choices": [
+        { "id": "window", "label": "Look outside", "usual": true, "outcomes": [
+          { "chance": 0.7, "say": "Blue sky. The video is from last March.", "effects": { "vibes": 4 } },
+          { "chance": 0.3, "say": "It really is raining. It stops in time, but the grass is soaked.", "effects": { "wet": true } }
+        ] },
+        { "id": "towels", "label": "Bring towels", "outcomes": [
+          { "chance": 0.7, "say": "Bone dry. We have nine towels.", "effects": { "vibes": 2 } },
+          { "chance": 0.3, "say": "Soaked grass, but we have dry hands. They do not.", "effects": { "wet": true, "boosts": [{ "who": "them", "skill": "catching", "by": -1, "when": "all" }] } }
+        ] }
+      ]
     },
     {
-      "id": "oppo-short",
-      "name": "Opposition short of players",
-      "basis": "Several matches, 2025 and 2026",
-      "phase": "preMatch",
-      "weight": 6,
-      "effect": "Lend players, play on or claim the win. Lending earns fair play."
+      "id": "oppo-short", "name": "Short of players", "basis": "Several matches, 2025 and 2026", "phase": "preMatch", "weight": 6,
+      "text": "{opponent} have seven players and a hopeful look.",
+      "choices": [
+        { "id": "lend", "label": "Lend them three", "usual": true, "outcomes": [{ "say": "A full match for everyone, and some new friends.", "effects": { "vibes": 4, "fairPlay": 2 } }] },
+        { "id": "seven", "label": "Play their seven", "outcomes": [{ "say": "There is a lot of grass out there with nobody on it.", "effects": { "boosts": [{ "who": "them", "skill": "catching", "by": -1, "when": "all" }, { "who": "them", "skill": "speed", "by": -1, "when": "all" }] } }] },
+        { "id": "claim", "label": "Claim the win", "leagueOnly": true, "outcomes": [{ "say": "A walkover. Three points, no softball, and nobody feels great about it.", "effects": { "vibes": -8, "fairPlay": -2, "walkover": true } }] }
+      ]
     },
     {
-      "id": "oppo-kit-late",
-      "name": "Opposition kit is late",
-      "basis": "Feministas, 2025",
-      "phase": "preMatch",
-      "weight": 3,
-      "effect": "More warm-up, less daylight."
+      "id": "oppo-kit-late", "name": "Their kit is late", "basis": "Feministas, 2025", "phase": "preMatch", "weight": 3,
+      "text": "{opponent} are here. Their kit bag is on a train, going the other way.",
+      "choices": [
+        { "id": "share", "label": "Lend them ours", "usual": true, "outcomes": [{ "say": "One set of gloves between two teams. It works fine.", "effects": { "vibes": 2, "fairPlay": 1 } }] },
+        { "id": "warm", "label": "Wait and warm up", "outcomes": [{ "say": "We start properly warm. We will finish in the gloom.", "effects": { "boosts": [{ "who": "us", "skill": "contact", "by": 1, "when": "first" }, { "who": "both", "skill": "contact", "by": -1, "when": "last" }] } }] }
+      ]
     },
     {
-      "id": "captain-gig",
-      "name": "The captain has a gig",
-      "basis": "Globetrotters, 2026",
-      "phase": "preMatch",
-      "weight": 2,
-      "effect": "Finish quickly for a bonus."
+      "id": "captain-gig", "name": "The captain has a gig", "basis": "Globetrotters, 2026", "phase": "preMatch", "weight": 2, "competitions": ["friendly", "league"],
+      "text": "The captain of {opponent} is in a band, and the band is on tonight.",
+      "choices": [
+        { "id": "full", "label": "Play the lot", "usual": true, "outcomes": [{ "say": "They will pitch the last innings with one eye on the clock.", "effects": { "boosts": [{ "who": "them", "skill": "pitching", "by": -2, "when": "last" }] } }] },
+        { "id": "quick", "label": "Play one less", "outcomes": [{ "say": "One innings fewer, and we are all on the guest list.", "effects": { "vibes": 5, "fairPlay": 1, "fewer": 1 } }] }
+      ]
     },
     {
-      "id": "duck-or-goose",
-      "name": "Duck or goose?",
-      "basis": "Snapdragons, 2026",
-      "phase": "inMatch",
-      "weight": 3,
-      "effect": "A large bird stops play for a vote. It is a goose."
+      "id": "duck-or-goose", "name": "Duck or goose?", "basis": "Snapdragons, 2026", "phase": "inMatch", "weight": 3,
+      "text": "Play stops. A large bird is standing on second base. The umpire calls for a vote.",
+      "choices": [
+        { "id": "goose", "label": "Goose", "usual": true, "outcomes": [{ "say": "Correct. The goose accepts the result and walks off.", "effects": { "vibes": 5 } }] },
+        { "id": "duck", "label": "Duck", "outcomes": [{ "say": "It is a goose. It expected better of you.", "effects": { "vibes": 2 } }] }
+      ]
     },
     {
-      "id": "crow-fox",
-      "name": "Crow attacks fox in the outfield",
-      "basis": "Real match, 2023",
-      "phase": "inMatch",
-      "weight": 1,
-      "effect": "Play halts. Vibes rise."
+      "id": "crow-fox", "name": "Crow against fox", "basis": "Real match, 2023", "phase": "inMatch", "weight": 1,
+      "text": "A crow is chasing a fox across the outfield. Everybody watches. Nobody picks a side.",
+      "choices": [{ "id": "watch", "label": "Play on", "usual": true, "outcomes": [{ "say": "", "effects": { "vibes": 6 } }] }]
     },
     {
-      "id": "volleyball",
-      "name": "Volleyball next door",
-      "basis": "Geckos, 2026",
-      "phase": "inMatch",
-      "weight": 2,
-      "effect": "A huge home run lands in someone else's game."
+      "id": "volleyball", "name": "Volleyball next door", "basis": "Geckos, 2026", "phase": "inMatch", "weight": 2, "when": "ourHomeRun",
+      "text": "That one came down in the middle of a volleyball match. They have all turned round.",
+      "choices": [
+        { "id": "sorry", "label": "Say sorry", "usual": true, "outcomes": [{ "say": "They send it back with a perfect serve.", "effects": { "vibes": 2, "fairPlay": 1 } }] },
+        { "id": "ask", "label": "Ask for a score", "outcomes": [{ "say": "Nine out of ten. They took one off for the landing.", "effects": { "vibes": 5 } }] }
+      ]
     },
     {
-      "id": "football-drift",
-      "name": "Football match drifts across",
-      "basis": "2019 notes",
-      "phase": "inMatch",
-      "weight": 3,
-      "effect": "Lose part of the outfield for one innings."
+      "id": "football-drift", "name": "Football drifts across", "basis": "2019 notes", "phase": "inMatch", "weight": 3, "when": "newInnings",
+      "text": "A football match is slowly drifting over the outfield. They have not noticed us.",
+      "choices": [
+        { "id": "share", "label": "Share the grass", "usual": true, "outcomes": [{ "say": "Both sets of outfielders come in for this innings. Anything deep is trouble.", "effects": { "vibes": 2, "boosts": [{ "who": "both", "skill": "depth", "by": -35, "when": "now" }] } }] },
+        { "id": "ask", "label": "Ask them to move", "outcomes": [
+          { "chance": 0.6, "say": "They look up, apologise and move. It was that easy.", "effects": { "vibes": 1 } },
+          { "chance": 0.4, "say": "They say they were here first. The outfielders come in for this innings.", "effects": { "vibes": "disputedCall", "boosts": [{ "who": "both", "skill": "depth", "by": -35, "when": "now" }] } }
+        ] }
+      ]
     },
     {
-      "id": "generous-umpire",
-      "name": "Generous umpiring",
-      "basis": "Feministas and Globetrotters",
-      "phase": "inMatch",
-      "weight": 5,
-      "effect": "Replay the pitch, or concede and gain fair play."
+      "id": "generous-umpire", "name": "A generous umpire", "basis": "Feministas and Globetrotters", "phase": "inMatch", "weight": 5, "when": "weBat",
+      "text": "First pitch to {batter}. The umpire calls it a ball. Everyone else saw a strike.",
+      "choices": [
+        { "id": "replay", "label": "Replay it", "usual": true, "outcomes": [{ "say": "No ball, no strike. Everyone nods.", "effects": { "fairPlay": 1 } }] },
+        { "id": "own", "label": "Take the strike", "outcomes": [{ "say": "A strike it is. {opponent} are impressed.", "effects": { "vibes": 2, "fairPlay": 2, "count": { "balls": 0, "strikes": 1 } } }] },
+        { "id": "quiet", "label": "Say nothing", "outcomes": [{ "say": "One ball. {opponent} are saying quite a lot.", "effects": { "vibes": "disputedCall", "fairPlay": -1, "count": { "balls": 1, "strikes": 0 } } }] }
+      ]
     },
     {
-      "id": "wet-turf",
-      "name": "Wet turf",
-      "basis": "Globetrotters, 2026",
-      "phase": "inMatch",
-      "weight": 3,
-      "effect": "Fielders may slide past the ball. Only after rain."
+      "id": "wet-turf", "name": "Wet turf", "basis": "Globetrotters, 2026", "phase": "inMatch", "weight": 12, "wetOnly": true, "when": "theyBat",
+      "text": "The grass has not dried. Two people have already sat down without meaning to.",
+      "choices": [
+        { "id": "careful", "label": "Small steps", "usual": true, "outcomes": [{ "say": "Slower for the rest of the match, but upright.", "effects": { "boosts": [{ "who": "us", "skill": "speed", "by": -1, "when": "rest" }] } }] },
+        { "id": "slide", "label": "Slide for it", "outcomes": [{ "say": "Spectacular. The ball is not always where the slide ends.", "effects": { "vibes": 5, "boosts": [{ "who": "us", "skill": "catching", "by": -1, "when": "rest" }] } }] }
+      ]
     },
     {
-      "id": "calling-by-committee",
-      "name": "Calling by committee",
-      "basis": "Globetrotters, 2026",
-      "phase": "inMatch",
-      "weight": 3,
-      "effect": "Too many base callers. The runner hesitates."
+      "id": "calling-by-committee", "name": "Calling by committee", "basis": "Globetrotters, 2026", "phase": "inMatch", "weight": 3, "when": "runnerOn",
+      "text": "Six people are shouting at the runner. They are shouting six different things.",
+      "choices": [
+        { "id": "one", "label": "Pick one voice", "usual": true, "outcomes": [{ "say": "One voice. The runner looks relieved. The other five are a little hurt.", "effects": { "vibes": -2 } }] },
+        { "id": "all", "label": "Keep shouting", "outcomes": [{ "say": "Louder, but no clearer. Our runners hesitate for the rest of this innings.", "effects": { "vibes": 4, "boosts": [{ "who": "us", "skill": "speed", "by": -1, "when": "now" }] } }] }
+      ]
     }
   ]
 }

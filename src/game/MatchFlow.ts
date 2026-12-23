@@ -1,12 +1,13 @@
 import { matchTuning } from '../sim/config';
 import { playOut } from '../sim/computer';
+import { usualChoice, type GameEvent } from '../sim/events';
 import type { LogEntry, Match } from '../sim/match';
 import type { LivePlay } from '../sim/play';
 import { isFull } from '../sim/vibes';
 import type { MatchSave } from '../state/save';
 import type { AtBatView } from '../ui/FieldScene';
 import { sound } from '../ui/Sound';
-import { breakScreen, endInningsScreen, lineupScreen, pubScreen, summaryScreen } from '../ui/screens';
+import { breakScreen, endInningsScreen, eventScreen, lineupScreen, pubScreen, summaryScreen } from '../ui/screens';
 import { resultText, text, tickerText, type Role } from '../ui/words';
 import type { App } from './App';
 
@@ -36,7 +37,7 @@ export class MatchFlow {
     this.next();
   }
 
-  private next() {
+  private next(): void {
     const { match, app } = this;
     this.store();
     app.hud.showMatch(match);
@@ -46,6 +47,8 @@ export class MatchFlow {
     if (!match.canEndInnings) this.asked = false;
     if (match.state.phase === 'over') return this.finish();
     if (match.state.phase === 'break') return this.takeBreak();
+    const { event } = match;
+    if (event) return this.happen(event);
     const form = match.userIsBatting ? match.form(match.batter.id) : 0;
     const also = match.underPressure ? text.pressure : form > 0 ? text.form.good : form < 0 ? text.form.bad : '';
     app.hud.showNow(`${match.batter.name} to bat${also && `. ${also}`}`);
@@ -58,6 +61,36 @@ export class MatchFlow {
     }
     if (match.isKeyMoment()) return this.takeTheField();
     this.watch();
+  }
+  /** Something stops play, and wants an answer. */
+  private happen(event: GameEvent): void {
+    const { match, app } = this;
+    if (this.auto) {
+      match.choose(usualChoice(event).id);
+      return this.next();
+    }
+    app.scene.rest(match.userIsBatting ? 'us' : 'them', match.fielders);
+    app.clearTicker();
+    app.say('');
+    app.hud.showNow('');
+    app.hud.showEndInnings(null);
+    app.open(
+      eventScreen({
+        event,
+        choices: event.choices,
+        words: { batter: match.batter.name, opponent: match.state.teams[1 - match.state.user!].name },
+        onChoose: (id) => {
+          const outcome = match.choose(id);
+          this.store();
+          app.hud.showMatch(match);
+          return outcome;
+        },
+        onDone: () => {
+          app.close();
+          this.next();
+        },
+      }),
+    );
   }
   /** Asks at once if nothing has been thrown to this batter, or else as soon as the batter is done. Never during a pitch. */
   private askToEnd() {

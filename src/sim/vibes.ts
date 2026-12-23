@@ -1,4 +1,5 @@
 import data from '../../data/vibes.json';
+import { eventTuning } from './events';
 import type { LogEntry, Match } from './match';
 import { has, traitOf } from './traits';
 
@@ -31,7 +32,9 @@ export function vibesAtEnd(match: Match) {
   if (ours === null) return state.vibes;
   const { batting } = state.teams[ours];
   const reporter = Math.max(...batting.map((id) => vibesTimes(id, 'matchReport')));
-  return changeVibes(winner === null ? state.vibes : changeVibes(state.vibes, winner === ours ? 'win' : 'loss'), 'matchReport', reporter);
+  const result = winner === null ? state.vibes : changeVibes(state.vibes, winner === ours ? 'win' : 'loss');
+  const manners = (match.fairPlay - eventTuning.fairPlay.usual) * eventTuning.fairPlay.vibesPerPoint;
+  return changeVibes(changeVibes(result, manners), 'matchReport', reporter);
 }
 /** A week later, some of it has worn off either way. */
 export const vibesNextWeek = (vibes: number) => clamp(data.start + (vibes - data.start) * data.carry);

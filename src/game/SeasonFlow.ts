@@ -1,7 +1,8 @@
 import { Match } from '../sim/match';
-import { createMatch, createRivalMatch, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
+import { choicesFor } from '../sim/events';
+import { chooseBefore, claimWin, createMatch, createRivalMatch, eventBefore, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
 import { read, seasonMatchSave, write } from '../state/save';
-import { summaryScreen } from '../ui/screens';
+import { eventScreen, summaryScreen } from '../ui/screens';
 import { aroundScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Honour } from '../ui/seasonScreens';
 import history from '../../data/history.json';
 import { text } from '../ui/words';
@@ -92,7 +93,29 @@ export class SeasonFlow {
   };
   private honours = () => read<Honour[]>('season.honours') ?? [];
 
+  /** Anything that happens before the match, then the line-up. */
   private prepare(f: Fixture) {
+    const s = this.season;
+    const event = eventBefore(s, f);
+    if (!event) return this.lineUp(f);
+    let claimed = false;
+    this.openHere(
+      eventScreen({
+        event,
+        choices: choicesFor(event, f.competition),
+        words: { opponent: teamName(f.teams.find((t) => t !== s.us)!) },
+        onChoose: (id) => {
+          const outcome = chooseBefore(s, f, event, id);
+          claimed = !!outcome.effects.walkover;
+          if (claimed) claimWin(s, f);
+          this.save();
+          return outcome;
+        },
+        onDone: () => (claimed ? this.show() : this.lineUp(f)),
+      }),
+    );
+  }
+  private lineUp(f: Fixture) {
     const at = { venue: venueFor(f.stage), ground: groundFor(this.season, f.stage) };
     prepare(this.app, {
       opponent: teamName(f.teams.find((t) => t !== this.season.us)!),
