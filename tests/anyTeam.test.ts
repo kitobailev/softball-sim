@@ -7,7 +7,9 @@ import { POSITIONS } from '../src/sim/config';
 import { ourSide } from '../src/sim/facts';
 import { FORMATS, lineNames, writeReport, type Recent } from '../src/sim/report';
 import { createMatch, isOver, newSeason, nextWeek, ourFinish, ourFixture, record, scoreFor, simulateFixture, table, toPlay } from '../src/sim/season';
-import { opposition, ourSquad } from '../src/sim/team';
+import { opposition, ourSquad, renamed, type TeamSheet } from '../src/sim/team';
+import { checkName } from '../src/sim/career';
+import { lookOf } from '../src/ui/art/people';
 import { traitOf } from '../src/sim/traits';
 import { stakes, standing, verdict } from '../src/ui/seasonWords';
 
@@ -15,6 +17,13 @@ const others = teams.teams.map((t) => t.id).filter((id) => id !== DEFAULT_TEAM);
 // Things that belong to one team and must never reach another
 const PRIVATE = /Catch of the Day|basemaker|\barty\b|sheephaven|pinstripe(?!")|\bcats?\b|dr dan|sideways|mornington/i;
 
+const firstMatch = (us: string, sheet: TeamSheet): Parameters<typeof createMatch> => {
+  const s = newSeason(5, 1, us);
+  while (!ourFixture(s)) nextWeek(s);
+  return [s, ourFixture(s)!, { us: sheet, watched: true, difficulty: 'league', batFirst: 1 }];
+};
+/** Real people's names, apart from the one that starts sentences. */
+const REAL = new RegExp(`\\b(${realPeople.map((p) => p.name).filter((n) => n !== 'Will').join('|')})\\b`);
 describe('a team with no edition', () => {
   it('has a full made-up squad, held to the same total as anyone, with a trait each', () => {
     for (const id of others) {
@@ -37,6 +46,31 @@ describe('a team with no edition', () => {
     expect([mascotOf('the-crabs'), editionName('the-crabs')]).toEqual([null, null]);
     expect(kitOf('the-crabs')).not.toEqual(squad.kit.home);
     expect(Object.values(placesOf('the-crabs'))).not.toEqual(Object.values(placesOf(DEFAULT_TEAM)));
+  });
+  it('has a varied squad, much the same whichever side they are on', () => {
+    for (const id of others) {
+      const people = Object.values(ourSquad(id).players);
+      const looks = people.map((p) => lookOf(p.id));
+      expect(new Set(looks.map((l) => l.skin)).size, id).toBeGreaterThan(1);
+      expect(new Set(looks.map((l) => l.style)).size, id).toBeGreaterThan(2);
+      const met = Object.values(opposition(id).players);
+      expect(met.map((p) => p.name)).toEqual(people.slice(0, met.length).map((p) => p.name));
+      expect(met.map((p) => lookOf(p.id))).toEqual(looks.slice(0, met.length));
+    }
+  });
+  it('keeps whatever its players are called, and nothing else changes', () => {
+    const t = ourSquad('the-crabs');
+    const [a, b] = Object.keys(t.players);
+    const now = renamed(t, { [a]: 'Bob', nobody: 'Sue' });
+    expect([now.players[a].name, now.players[b]]).toEqual(['Bob', t.players[b]]);
+    expect(Object.keys(now.players)).toEqual(Object.keys(t.players));
+    expect(t.players[a].name).not.toBe('Bob');
+    // Whatever somebody types is only letters by the time it is a name.
+    for (const [typed, name] of [['<b>$&{mvp}', 'bmvp'], ['  Zoë  C ', 'Zoë C'], ['Alexandrina-Maria', 'Alexandrin']]) expect(checkName(typed, t)).toEqual({ name });
+    for (const typed of ['', '   ', "'-'", '💥']) expect(checkName(typed, t)).toEqual({ problem: 'none' });
+    const m = createMatch(...firstMatch('the-crabs', renamed(t, Object.fromEntries(Object.keys(t.players).map((id, i) => [id, `O'Name-${i}`])))));
+    m.simulate();
+    for (const { id } of FORMATS) expect(JSON.stringify(writeReport(m.state, id, { recent: {} }).blocks), id).not.toMatch(/undefined|\{\w+\}/);
   });
   it('meets a made-up Basemakers, never the real people', () => {
     for (const p of Object.values(opposition(DEFAULT_TEAM).players)) {
@@ -71,6 +105,7 @@ describe('a team with no edition', () => {
             // They may well be playing the Basemakers, whose name is on the fixture list like anyone else's
             const opponent = m.state.teams[1 - m.state.user!].name;
             expect(text.replaceAll(opponent, ''), id).not.toMatch(PRIVATE);
+            if (m.state.teams.every((t) => t.id !== DEFAULT_TEAM)) expect(text, id).not.toMatch(REAL);
           }
         }
         for (const x of toPlay(s)) if (x.stage === 'preseason') simulateFixture(s, x); else record(s, x, x.teams[0] < x.teams[1] ? [9, 4] : [4, 9]);

@@ -2,6 +2,7 @@ import formats from '../../data/report-formats.json';
 import type { MatchState } from '../sim/match';
 import type { Block, Report } from '../sim/report';
 import { editionName } from '../sim/edition';
+import { teamBy } from '../sim/teams';
 import { us } from '../state/team';
 import { comicPanel } from './art/comic';
 import { momentPicture } from './art/momentPicture';
@@ -9,7 +10,7 @@ import { text } from './words';
 
 const { width: W, margin: M } = formats.image;
 /** The name of the game, and whose edition it is, under everything that gets shared. */
-const footer = () => [text.title, editionName(us())].filter(Boolean).join(': ');
+const footer = () => [text.title, editionName(us()) ?? teamBy(us())!.name].join(': ');
 /** What to call a saved picture, such as lcsl-27-28-team-photo.png. */
 const nameFor = (what: string) => `${text.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${what}.png`;
 export const styleOf = (format: string) => formats.formats.find((f) => f.id === format)!.style;
@@ -27,8 +28,8 @@ export async function reportImage(report: Report, match: MatchState): Promise<Bl
   const canvas = document.createElement('canvas');
   const c = canvas.getContext('2d')!;
   canvas.width = W;
-  canvas.height = lay(c, report, prints, false);
-  lay(c, report, prints, true);
+  canvas.height = lay(c, report, match, prints, false);
+  lay(c, report, match, prints, true);
   return new Promise((done, fail) => canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error('Could not make the picture'))), 'image/png'));
 }
 
@@ -50,7 +51,7 @@ function wrap(c: CanvasRenderingContext2D, text: string, width: number): string[
 /** The pictures that could be painted, by the block each belongs to. */
 type Prints = Map<Block, HTMLCanvasElement>;
 /** Works down the page, and returns how tall it is. */
-function lay(c: CanvasRenderingContext2D, report: Report, prints: Prints, paint: boolean): number {
+function lay(c: CanvasRenderingContext2D, report: Report, match: MatchState, prints: Prints, paint: boolean): number {
   const { paper, ink, accent } = styleOf(report.format);
   const face = faceOf(report.format);
   let y = M;
@@ -135,7 +136,7 @@ function lay(c: CanvasRenderingContext2D, report: Report, prints: Prints, paint:
       case 'panel': {
         const [gap, half] = [24, (W - M * 2 - 24) / 2];
         const whole = block.kind === 'picture' && report.format !== 'comic';
-        const print = block.kind === 'picture' ? prints.get(block) : comicPanel(block.moment, us(), block.who);
+        const print = block.kind === 'picture' ? prints.get(block) : comicPanel(block.moment, match, block.who);
         if (whole) {
           if (!print) return;
           const tall = Math.round(((W - M * 2) * print.height) / print.width);

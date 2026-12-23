@@ -3,7 +3,6 @@ import type { MatchState } from '../sim/match';
 import { FORMATS, illustrated, type Block, type Report } from '../sim/report';
 import { comicPanel } from './art/comic';
 import { momentPicture } from './art/momentPicture';
-import { us } from '../state/team';
 import { h } from './dom';
 import { faceOf, shareReport, styleOf } from './reportImage';
 import { big, radios, screen, small } from './screens';
@@ -49,7 +48,7 @@ function show(b: Block, match: MatchState): HTMLElement {
     case 'rows': return h('dl', {}, ...b.rows.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]));
     case 'talk': return h('div', { class: 'talk' }, ...b.lines.map((l) => h('p', { class: l.who }, l.text)));
     case 'panel': {
-      const art = comicPanel(b.moment, us(), b.who);
+      const art = comicPanel(b.moment, match, b.who);
       art.setAttribute('role', 'img');
       art.setAttribute('aria-label', b.caption);
       return h('figure', {}, art, b.shout && h('b', {}, b.shout), h('figcaption', {}, b.caption));

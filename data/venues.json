@@ -736,7 +736,18 @@
         ]
       }
     },
-    {"id": "clubhouse", "name": "The clubhouse", "type": "hub", "use": ["availability", "fixtures", "messages"], "features": ["wooden clubhouse with a clock", "veranda", "plane tree"], "art": {"sky": ["#46598A", "#6477A3", "#9490AE", "#CBA6A2", "#F0C48E", "#FFE3A6"], "sun": {"x": 0.8, "up": 10}, "leaves": ["#22332D", "#33492F", "#567038", "#B9A452"], "wood": "#A9764C", "roof": "#7E4A3C", "trim": "#F2EDE2", "glow": "#FFD98A", "grass": "#5E8C3C"}},
+    {
+      "id": "summer-park",
+      "name": "The park, on a summer evening",
+      "type": "hub",
+      "use": ["availability", "fixtures", "messages"],
+      "features": ["some of the squad warming up", "bunting in the team's colours"],
+      "scene": { "venue": "regents-park", "ground": "grass" },
+      "art": {
+        "sky": ["#5B7FB4", "#96BBE1", "#DCCBA9"],
+        "grass": "#5E8C3C"
+      }
+    },
     {"id": "local", "name": "The Home Plate", "type": "hub", "use": ["morale", "mentoring", "quiz", "chicken game"], "features": ["dark blue front", "sports shirts on the walls", "darts"], "art": {"sky": ["#3B4A7A", "#566593", "#8580A4", "#C49A9C", "#EDB98A", "#FFE0A0"], "front": "#2C4A78", "brick": "#A8604A", "gold": "#F2C75C", "glow": "#FFCF7A", "pavement": "#5F5C68", "shirts": ["#C5393A", "#2F5FA8", "#F2F2EC", "#3C8C5A", "#E0AE3C"], "sun": {"x": 0.62, "up": 30}, "leaves": ["#1B2A28", "#2C402E", "#48602F", "#A8953F"], "flowers": ["#E0457E", "#F06C9B", "#D93A5C", "#F7A6C0", "#C23A78"]}}
   ]
 }

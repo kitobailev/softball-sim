@@ -1,12 +1,15 @@
 import venues from '../../../data/venues.json';
 import { kitOf, mascotOf, placesOf } from '../../sim/edition';
-import { us } from '../../state/team';
+import { groundAt } from '../../sim/config';
+import { squad, us } from '../../state/team';
 import { stage } from '../view';
 import { Brush, clamp, hash, mix, noise, ramp, rgb, step } from './paint';
 import { sky, tree } from './parks';
-import { drawArty, drawPerson, lookOf, POSES } from './people';
+import { paint } from './momentPicture';
+import { BATTER_POSES, drawArty, drawPerson, lookOf, POSES, type Pose } from './people';
+import type { Scene } from './scene';
 
-interface PlaceArt { wood: string; roof: string; trim: string; grass: string; sky: string[]; sun: { x: number; up: number }; leaves: string[]; pavement: string; steps: string; glow: string; stone: string; shade: string; cat: string; stripes: string[]; bays: string; blue: string; front: string; brick: string; gold: string; flowers: string[]; shirts: string[] }
+interface PlaceArt { grass: string; sky: string[]; sun: { x: number; up: number }; leaves: string[]; pavement: string; steps: string; glow: string; stone: string; shade: string; cat: string; stripes: string[]; bays: string; blue: string; front: string; brick: string; gold: string; flowers: string[]; shirts: string[] }
 const place = (id: string) => venues.venues.find((v) => v.id === id)!;
 const artOf = (id: string) => place(id).art as unknown as PlaceArt;
 const INK = rgb('#1D1C26');
@@ -463,6 +466,13 @@ export function backdrop(where: 'home' | 'pub'): HTMLCanvasElement {
     canvas.width = b.w;
     canvas.height = b.h;
     const c = canvas.getContext('2d')!;
+    if (where === 'home' && id !== 'office') {
+      // Painted elsewhere, as parks are, with the evening sky there meanwhile
+      canvas.style.background = `linear-gradient(${artOf(id).sky.join(', ')} 50%, ${artOf(id).grass} 50%)`;
+      const size = canvas.width;
+      void gathered(id).then((p) => canvas.width === size && canvas.height === p.height && c.putImageData(p, 0, 0), () => {});
+      return;
+    }
     const words: (() => void)[] = [];
     const write = (text: string, x: number, y: number, size: number, colour: string) =>
       words.push(() => {
@@ -475,7 +485,6 @@ export function backdrop(where: 'home' | 'pub'): HTMLCanvasElement {
         c.fillText(text, Math.round(x * d), Math.round(y * d));
       });
     if (id === 'office') office(b);
-    else if (where === 'home') clubhouse(b, id);
     else pub(b, id, write);
     b.to(c);
     void document.fonts.load("8px 'Press Start 2P'").then(() => words.forEach((w) => w()));
@@ -509,43 +518,38 @@ function softballFace(b: Brush, x: number, y: number, r: number) {
   for (let a = 0.35; a < Math.PI - 0.35; a += 0.12) b.line(INK, x + Math.cos(a) * r * 0.38, y + r * 0.12 + Math.sin(a) * r * 0.3, x + Math.cos(a + 0.12) * r * 0.38, y + r * 0.12 + Math.sin(a + 0.12) * r * 0.3, 0.7);
 }
 
-/** A wooden clubhouse on the edge of a park, for a team with no office of its own. */
-function clubhouse(b: Brush, id: string) {
-  const a = artOf(id);
-  const { width: W, height: H } = stage;
-  const { d } = b;
-  const floor = H - 34;
-  sky({ b, art: a, W, hor: 92 });
-  const leaves = a.leaves.map(rgb);
-  for (let i = 0; i < 9; i++) tree({ b, art: a, W }, (i / 8) * W, floor - 6, 42 + hash(i, 3) * 20, 58, leaves, 40 + i);
-  const grass = ramp(a.grass);
-  for (let y = Math.round((floor - 8) * d); y < b.h; y++) for (let x = 0; x < b.w; x++) b.dot(x, y, step(grass, 1.4 + (noise(x / d / 14, y / d / 4) - 0.5) * 2 + (y / d - floor) / 40, x, y));
-  const [left, right, eaves] = [W * 0.1, W * 0.62, floor - 46];
-  const middle = (left + right) / 2;
-  const [wood, roof, trim, glow] = [ramp(a.wood), ramp(a.roof), rgb(a.trim), rgb(a.glow)];
-  b.shape(rgb('#181A2C'), [[left - 4, floor], [right + 4, floor], [right - 14, floor + 7], [left - 34, floor + 7]], undefined, 0.35);
-  // Boards, lighter towards the sun
-  for (let y = eaves; y < floor; y += 0.5) for (let x = left; x < right; x += 0.5) b.rect((y - eaves) % 4 < 0.6 ? wood[1] : wood[x > middle ? 3 : 2], x, y, 0.5, 0.5);
-  b.shape(roof, [[left - 9, eaves + 2], [right + 9, eaves + 2], [right - 16, eaves - 24], [left + 16, eaves - 24]]);
-  for (let y = 1; y < 6; y++) b.rect(roof[1], left - 9 + (24 * y) / 6, eaves + 2 - y * 4.3, right - left + 18 - (48 * y) / 6, 0.6);
-  // Gable and clock
-  b.shape(roof, [[middle - 22, eaves + 3], [middle + 22, eaves + 3], [middle, eaves - 34]]);
-  b.shape(wood, [[middle - 16, eaves + 3], [middle + 16, eaves + 3], [middle, eaves - 25]]);
-  b.limb([0, 1, 2, 3, 4].map(() => trim), middle, eaves - 7, 5.4, middle, eaves - 7, 5.4);
-  b.line(INK, middle, eaves - 7, middle, eaves - 10.6, 0.7);
-  b.line(INK, middle, eaves - 7, middle + 2.4, eaves - 5.8, 0.7);
-  // Door and lit windows
-  b.rect(roof[1], middle - 8, floor - 31, 16, 31);
-  for (const x of [middle - 6.6, middle + 0.8]) b.rect(glow, x, floor - 28.6, 5.8, 15);
-  for (const x of [left + 10, left + 38, right - 28, right - 56]) if (Math.abs(x + 9 - middle) > 20) {
-    b.rect(trim, x - 1.4, floor - 34.4, 20.8, 18.8);
-    b.rect(glow, x, floor - 33, 18, 16);
-    b.rect(trim, x + 8.4, floor - 33, 1.2, 16);
-    b.rect(trim, x, floor - 25.6, 18, 1.2);
-  }
-  // Veranda
-  for (let x = left - 4; x <= right + 4; x += (right - left + 8) / 6) b.rect(trim, x - 0.9, eaves + 2, 1.8, floor - eaves - 1);
-  b.rect(trim, left - 6, floor - 1, right - left + 12, 2.4);
-  drawPerson(b, right + 16, floor + 14, 4.7, POSES.stand, kitOf(us()), lookOf('anyone'));
-  tree({ b, art: a, W }, W + 6, floor + 12, 132, 104, leaves, 77);
+/** Before a match in a London park on a summer evening, for a team with no office of its own: some of the squad, and bunting in their colours. */
+function gathering(id: string): Scene {
+  const { scene } = place(id) as unknown as { scene: { venue: string; ground: string } };
+  const { height: H } = stage;
+  const kit = kitOf(us());
+  const team = Object.keys(squad().players);
+  const cam = { horizon: Math.round(H * 0.5), focal: 262, back: 17, height: 5.5, zoom: 1, panX: 0, panY: 0 };
+  const someone = (n: number, x: number, y: number, pose: Pose, turn: number) => ({ x, y, pose: { ...pose, face: pose.face + turn }, kit, look: lookOf(team[n]) });
+  const easy = (o: Partial<Pose>): Pose => ({ ...POSES.stand, glove: false, mood: 'grin', ...o });
+  return {
+    venue: scene.venue,
+    ground: groundAt(scene.venue, scene.ground),
+    cam,
+    infield: true,
+    people: [
+      someone(1, -8.6, 4, easy({}), 0.35),
+      someone(4, -5.9, 5.6, easy({ mood: 'smile' }), -0.3),
+      someone(2, -3.2, 2.2, { ...BATTER_POSES.ready0, mood: 'smile' }, 0),
+      someone(3, 1.2, 19, POSES.receive, -0.7),
+      someone(0, -13.5, 20, POSES.throw, 1.1),
+    ],
+    flags: [
+      { from: [-19, 12, 10.5], to: [-1.5, 15, 11], sag: 1.6, colours: [kit.body, kit.sleeves] },
+      { from: [-1.5, 15, 11], to: [15, 13, 10.5], sag: 1.6, colours: [kit.sleeves, kit.body] },
+    ],
+  };
+}
+/** Kept, so that coming back to it is instant. */
+let last: { key: string; picture: Promise<ImageData> } | null = null;
+function gathered(id: string) {
+  const scene = gathering(id);
+  const key = JSON.stringify([scene, stage]);
+  if (last?.key !== key) last = { key, picture: paint(scene, { ...stage }) };
+  return last.picture;
 }

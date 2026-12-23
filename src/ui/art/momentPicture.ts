@@ -20,7 +20,7 @@ let worker: Worker | null = null;
 let last = 0;
 const waiting = new Map<number, { finish(p: ImageData): void; fail(): void }>();
 /** One at a time, away from the main thread, so reading never stalls. */
-function paint(scene: Scene): Promise<ImageData> {
+export function paint(scene: Scene, size: typeof stage = { ...PRINT } as typeof stage): Promise<ImageData> {
   worker ??= Object.assign(new SceneWorker(), {
     onmessage: ({ data: p }: MessageEvent<ScenePicture>) => {
       waiting.get(p.id)?.finish(new ImageData(p.data, p.w, p.h));
@@ -36,7 +36,7 @@ function paint(scene: Scene): Promise<ImageData> {
   const id = ++last;
   return new Promise((finish, fail) => {
     waiting.set(id, { finish, fail: () => fail(new Error('Could not paint the picture')) });
-    worker!.postMessage({ id, size: { ...PRINT } as typeof stage, scene } satisfies SceneOrder);
+    worker!.postMessage({ id, size, scene } satisfies SceneOrder);
   });
 }
 function stop() {

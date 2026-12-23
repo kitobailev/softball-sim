@@ -26,6 +26,10 @@ export interface TeamSheet {
 const FIELDING_SKILLS: (keyof Skills)[] = ['catching', 'throwing', 'pitching'];
 const teamName = (id: string) => teams.teams.find((t) => t.id === id)!.name;
 
+/** The same team, with whatever anyone has been called since. */
+export function renamed(team: TeamSheet, names: Record<string, string>): TeamSheet {
+  return { ...team, players: Object.fromEntries(Object.entries(team.players).map(([id, p]) => [id, names[id] ? { ...p, name: names[id] } : p])) };
+}
 /** The person's own team: the real squad if it has an edition, or a made-up one held to the same total. */
 export function ourSquad(id: string): TeamSheet {
   const edition = editionOf(id);
@@ -89,11 +93,13 @@ export const boosted = (skills: Skills, boost: { batting: number; fielding: numb
 export function opposition(id: string, boost = { batting: 0, fielding: 0 }, extra = 0, strength?: number): TeamSheet {
   const team = [...teams.teams, history.rival].find((t) => t.id === id)!;
   const rng = createRng(seedOf(id));
-  const who = createRng(seedOf(id) ^ 0x3a3e);
+  // Whoever has this team as their own meets the same people.
+  const who = teams.teams.some((t) => t.id === id) ? Object.values(madeUpSquad(id).players) : [];
   const pool = [...names.first];
+  const other = createRng(seedOf(id) ^ 0x3a3e);
   const total = Math.round(matchTuning.opponentSkillTotal.base + matchTuning.opponentSkillTotal.perStrength * (strength ?? team.strength)) + extra;
   const list = POSITIONS.map((pos, i): Player => {
-    const name = pool.splice(Math.floor(who.next() * pool.length), 1)[0];
+    const name = who[i]?.name ?? pool.splice(Math.floor(other.next() * pool.length), 1)[0];
     const skills = lowest();
     if (pos === 'P') skills.pitching = 6;
     shareOut(skills, total, rng);

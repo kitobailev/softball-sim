@@ -1,9 +1,8 @@
 import type { Career } from '../sim/career';
 import { PARKS } from '../sim/config';
-import { ourSquad } from '../sim/team';
 import { hasPlayed, read, write } from '../state/save';
 import { change, isCalm, settings } from '../state/settings';
-import { moveTo, us } from '../state/team';
+import { moveTo, squad, us } from '../state/team';
 import { Controls } from '../ui/Controls';
 import { h } from '../ui/dom';
 import type { FieldScene } from '../ui/FieldScene';
@@ -132,7 +131,7 @@ export class App {
   /** atHome is when nothing is being played, so there is a choice of team. */
   settings(back: () => void, atHome = false) {
     const career = read<Career>('career');
-    const everyone = () => [...Object.values(ourSquad(us()).players), ...(career?.team === us() ? [career.player] : [])];
+    const everyone = () => [...Object.values(squad().players), ...(career?.team === us() ? [career.player] : [])];
     const show = (): void => this.open(settingsScreen({ now: { ...settings(), calm: isCalm() }, onChange: (what) => (change(what), show()), onLooks: () => this.open(looksScreen(us(), everyone(), { calm: isCalm(), onDone: show })), onTeam: atHome ? () => this.open(teamScreen({ now: us(), hasPlayed, onPick: moveTo, onBack: show })) : undefined, onBack: back }));
     show();
   }

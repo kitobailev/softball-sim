@@ -13,11 +13,11 @@ import { SeasonFlow } from './game/SeasonFlow';
 import { matchTuning, tuning } from './sim/config';
 import { Match } from './sim/match';
 import { isNewStarter, type Career } from './sim/career';
-import { opposition, ourSquad } from './sim/team';
+import { opposition } from './sim/team';
 import { secretCode, welcome } from './sim/legends';
 import { chosenLooks, loadLooks, setLook } from './state/looks';
 import { isCalm } from './state/settings';
-import { legendBook, moveTo, ourTeam, teamInLink, us } from './state/team';
+import { legendBook, loadKit, moveTo, ourTeam, squad, teamInLink, us } from './state/team';
 import { CAREER_KEYS, isNew, matchSave, read, remove, write, type MatchSave } from './state/save';
 import './style.css';
 import { FieldScene } from './ui/FieldScene';
@@ -51,6 +51,7 @@ function fit() {
 }
 fit();
 loadLooks();
+loadKit();
 addEventListener('contextmenu', (e) => e.preventDefault());
 
 const scene = new FieldScene();
@@ -109,7 +110,7 @@ function newStarter() {
   // Whoever comes along next has a look of their own, whatever someone who never started was given.
   const kept = read<Career>('career')?.player.id;
   for (const id of Object.keys(chosenLooks())) if (id !== kept && isNewStarter(id)) setLook(id, null);
-  const start = starterScreen(ourSquad(us()), crypto.getRandomValues(new Uint8Array(1))[0], {
+  const start = starterScreen(squad(), crypto.getRandomValues(new Uint8Array(1))[0], {
       onBack: back,
       onDone: (c) => {
         for (const key of CAREER_KEYS) remove(key);

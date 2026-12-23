@@ -18,8 +18,37 @@ export interface Scene {
   infield: boolean;
   people: Actor[];
   ball?: Vec;
+  /** Little flags strung between two points, in these colours. */
+  flags?: { from: Vec; to: Vec; sag: number; colours: string[] }[];
   /** Bases to add, where they are. */
   bases?: { x: number; y: number; plate?: boolean }[];
+}
+
+function bunting(b: Brush, cam: Camera, { from, to, sag, colours }: NonNullable<Scene['flags']>[number]) {
+  const at = (t: number) => {
+    const [x, y, z] = from.map((v, i) => v + (to[i] - v) * t);
+    return project(x, y, z - sag * 4 * t * (1 - t), cam);
+  };
+  const cord = rgb('#EDE6D6');
+  const pole = ramp('#8A6A4A');
+  for (const [x, y, z] of [from, to]) {
+    const [top, foot] = [project(x, y, z + 0.4, cam), project(x, y, 0, cam)];
+    b.limb(pole, top.x, top.y, 0.09 * top.scale, foot.x, foot.y, 0.12 * foot.scale);
+  }
+  const N = 48;
+  for (let i = 0; i < N; i++) {
+    const [p, q] = [at(i / N), at((i + 1) / N)];
+    b.line(cord, p.x, p.y, q.x, q.y, Math.max(0.35, 0.05 * p.scale));
+  }
+  const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const flags = Math.floor(long / 1.5);
+  for (let i = 0; i < flags; i++) {
+    const [p, q] = [at((i + 0.18) / flags), at((i + 0.82) / flags)];
+    const tones = ramp(colours[i % colours.length]);
+    const tip: [number, number] = [(p.x + q.x) / 2 + 0.06 * p.scale * ((i % 3) - 1), (p.y + q.y) / 2 + 1.25 * p.scale];
+    b.shape(tones[2], [[p.x, p.y], [q.x, q.y], tip]);
+    b.shape(tones[1], [[(p.x + q.x) / 2, (p.y + q.y) / 2], [q.x, q.y], tip]);
+  }
 }
 
 /** Paints a scene the size of the stage. */
@@ -37,6 +66,7 @@ export function paintScene(o: Scene): Brush {
     b.shape(rgb('#8F7F69'), shape(0.09));
     b.shape(rgb('#FFFAF0'), shape(plate ? 0 : -0.06));
   }
+  for (const line of o.flags ?? []) bunting(b, cam, line);
   const drawn = [...o.people].sort((p, q) => q.y - p.y).map((who) => {
     const at = project(who.x, who.y, 0, cam);
     const body = new Body(at.scale * detail);

@@ -1,5 +1,7 @@
 import formats from '../../../data/report-formats.json';
-import { editionOf, kitOf, realPeople } from '../../sim/edition';
+import { kitOf, mascotOf } from '../../sim/edition';
+import { ourSide } from '../../sim/facts';
+import type { MatchState } from '../../sim/match';
 import { Brush, mix, ramp, rgb } from './paint';
 import { BATTER_POSES, drawArty, drawPerson, lookOf, POSES, type Pose } from './people';
 
@@ -9,7 +11,7 @@ const FLOOR = 72;
 export type PanelArt = Exclude<keyof typeof formats.comic, 'grass'>;
 
 /** One comic panel: rays, dots, grass, and whoever it is about. */
-export function comicPanel(kind: PanelArt, team: string, who?: string): HTMLCanvasElement {
+export function comicPanel(kind: PanelArt, match: MatchState, who?: string): HTMLCanvasElement {
   const b = new Brush(W, H, DENSITY);
   const [light, dark] = formats.comic[kind].map(rgb);
   const grass = ramp(formats.comic.grass);
@@ -27,10 +29,12 @@ export function comicPanel(kind: PanelArt, team: string, who?: string): HTMLCanv
       const dot = Math.hypot((px % 4) - 2, (py % 4) - 2) < far * 2;
       b.dot(x, y, dot ? dark : ray ? mix(light, dark, 0.35) : light);
     }
-  const look = lookOf((editionOf(team) && realPeople.find((p) => p.name === who)?.id) || who || 'anyone');
+  const team = match.teams[ourSide(match)];
+  const look = lookOf(Object.values(team.players).find((p) => p.name === who)?.id ?? 'anyone');
+  const arty = mascotOf(team.id) === 'arty';
   const stand = (pose: Pose, x: number, size = 9) => {
     b.shape(mix(grass[1], [0, 0, 0], 0.3), Array.from({ length: 12 }, (_, i): [number, number] => [x + Math.cos((i / 6) * Math.PI) * size * 1.5, FLOOR + 1 + Math.sin((i / 6) * Math.PI) * size * 0.25]));
-    drawPerson(b, x, FLOOR, size, pose, kitOf(team), look);
+    drawPerson(b, x, FLOOR, size, pose, kitOf(team.id), look);
   };
   const ball = (x: number, y: number, r: number, from?: [number, number]) => {
     if (from) for (const o of [-1.6, 0, 1.6]) b.line(rgb('#FFFFFF'), from[0], from[1] + o, x, y + o, 0.7, 0.8);
@@ -54,8 +58,13 @@ export function comicPanel(kind: PanelArt, team: string, who?: string): HTMLCanv
     ball(50, 20, 4, [57, 33]);
   } else if (kind === 'end') {
     stand(POSES.cheer, 60);
-    drawArty(b, 92, FLOOR + 1, 9);
-  } else drawArty(b, 60, FLOOR, 17);
+    if (arty) drawArty(b, 92, FLOOR + 1, 9);
+  } else if (arty) drawArty(b, 60, FLOOR, 17);
+  else {
+    // Nobody in particular, warming up
+    stand(BATTER_POSES.ready0, 40);
+    ball(84, 30, 4, [104, 20]);
+  }
   const canvas = document.createElement('canvas');
   canvas.width = b.w;
   canvas.height = b.h;

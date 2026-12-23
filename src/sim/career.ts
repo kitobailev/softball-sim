@@ -45,7 +45,7 @@ export const suggestedName = (n: number) => suggestions[n % suggestions.length];
 /** Tidies a name, or says what is wrong with it. */
 export function checkName(typed: string, squad: TeamSheet): { name: string } | { problem: 'none' | 'taken' } {
   const name = typed.replace(/[^\p{L}\p{N}' -]/gu, '').replace(/\s+/g, ' ').trim().slice(0, data.nameLength).trim();
-  if (!name) return { problem: 'none' };
+  if (!/[\p{L}\p{N}]/u.test(name)) return { problem: 'none' };
   const legends = editionOf(squad.id)?.squad.legends ?? [];
   const taken = [...Object.values(squad.players), ...legends].some((p) => p.name.toLowerCase() === name.toLowerCase());
   return taken ? { problem: 'taken' } : { name };

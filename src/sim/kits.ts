@@ -19,6 +19,15 @@ export const SHIRTS = (Object.keys(PALETTE) as Colour[]).filter((c) => !data.sle
 export const madeOf = ({ shirt, sleeves, stripe }: Colours): Shirt => ({ body: PALETTE[shirt], pinstripe: PALETTE[stripe ?? shirt], sleeves: PALETTE[sleeves], shoulders: PALETTE[sleeves] });
 export const coloursOf = (team: string) => ((data.teams as Record<string, Colours>)[team] ?? data.others) as Colours;
 
+/** Colours somebody has chosen for a team of their own on this phone. */
+let chosen: { team: string; colours: Colours } | null = null;
+/** Null goes back to the colours in the data. Anything that is not in the palette is left out. */
+export function dressIn(team: string, colours: Colours | null) {
+  const fits = !!colours && SHIRTS.includes(colours.shirt) && [colours.sleeves, colours.stripe ?? colours.shirt].every((c) => c in PALETTE);
+  chosen = fits ? { team, colours } : null;
+}
+export const wornBy = (team: string) => (chosen?.team === team ? chosen.colours : coloursOf(team));
+
 type Three = [number, number, number];
 const linear = (hex: string) => [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }) as Three;
 const times = (m: readonly number[][], v: Three) => m.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]) as Three;

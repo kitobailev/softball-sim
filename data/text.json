@@ -200,9 +200,11 @@
     ],
     "notSaved": "There is no room left on this phone, so this will not be saved."
   },
+  "colours": { "white": "White", "cream": "Cream", "gold": "Gold", "orange": "Orange", "pink": "Pink", "red": "Red", "maroon": "Maroon", "purple": "Purple", "sky": "Sky blue", "blue": "Blue", "navy": "Navy", "teal": "Teal", "charcoal": "Charcoal", "grey": "Grey", "green": "Green", "lime": "Lime" },
   "settings": {
     "effects": ["Sounds", "The bat, the glove, the crowd"],
     "music": ["Music", "At the office and in the pub"],
+    "musicAnywhere": ["Music", "Between matches and in the pub"],
     "calm": ["Less movement", "No shaking, dust or confetti"],
     "note": "Everything stays on this phone.",
     "looks": "How we look"
@@ -210,7 +212,8 @@
   "looks": {
     "title": "How we look", "done": "Done", "before": "Player before", "after": "Next player",
     "skin": "Skin", "hair": "Hair", "style": "Style", "wears": "Wears", "height": "Height", "capColour": "Cap", "kit": "Kit",
-    "one": "Your look", "pages": { "face": "Face and hair", "kit": "Kit and height" }, "left": "Turn left", "right": "Turn right", "drag": "Drag to turn",
+    "one": "Your look", "own": "Your players", "name": "First name", "pages": { "face": "Face and hair", "kit": "Kit and height", "colours": "Team kit" },
+    "shirt": "Shirt", "sleeves": "Sleeves", "pattern": "Pattern", "plain": "Plain", "stripe": "Pinstripe", "left": "Turn left", "right": "Turn right", "drag": "Drag to turn",
     "heights": ["Shortest", "Short", "In the middle", "Tall", "Tallest"],
     "caps": { "team": "Team colour", "second": "Second team colour", "white": "White", "navy": "Navy", "gold": "Gold", "sky": "Sky blue", "black": "Black", "green": "Green" },
     "skins": { "light": "Light", "medium": "Medium", "tan": "Tan", "brown": "Brown", "dark": "Dark" },

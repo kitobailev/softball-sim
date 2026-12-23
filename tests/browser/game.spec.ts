@@ -357,6 +357,98 @@ test('a Basemakers season is just as it was after a spell with another team', as
   expect(await store(page, 'team.the-crabs.season')).toEqual(theirs);
 });
 
+test('a whole season with another team never shows anything that belongs to the Basemakers', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.goto('/?debug&team=rowntrees-fruit-pistols');
+  await button(page, 'Yes').tap();
+  await expect(page.locator('.title')).toContainText("Rowntree's Fruit Pistols");
+  const said = await page.evaluate(async () => {
+    const all: string[] = [];
+    const names = (el: Element) => [...el.querySelectorAll('[aria-label]')].map((x) => x.getAttribute('aria-label'));
+    const note = () => {
+      const ui = document.getElementById('ui')!;
+      const words = [ui.innerText, ...names(ui)].join('\n');
+      if (all.at(-1) !== words) all.push(words);
+    };
+    const find = (...labels: string[]) => [...document.querySelectorAll<HTMLButtonElement>('.screen button')].find((b) => labels.includes(b.innerText.split('\n')[0]));
+    const wait = () => new Promise((done) => setTimeout(done, 40));
+    note();
+    find('Settings')!.click(); note(); find('Your players')!.click(); note(); find('Done')!.click(); find('Done')!.click();
+    find('Career')!.click(); note(); find('Back', 'Home')?.click();
+    find('Season')!.click();
+    let read = 0;
+    for (let i = 0; i < 1500 && !document.querySelector('.ending'); i++) {
+      note();
+      // The first few matches are read about in every style there is.
+      if (document.querySelector('.summary') && read < 3) {
+        read++;
+        find('Match report')!.click(); note();
+        for (let n = 0; ; n++) {
+          find('Style')!.click(); note();
+          const styles = document.querySelectorAll<HTMLButtonElement>('.styles button:not(:disabled)');
+          if (n >= styles.length) { find('Back')!.click(); break; }
+          styles[n].click(); note();
+        }
+        find('Done', 'Back')?.click();
+        await wait();
+      }
+      (find('Simulate') ?? find('Skip') ?? document.querySelector<HTMLElement>('.screen .go'))?.click();
+      await wait();
+    }
+    note();
+    return all;
+  });
+  await expect(page.locator('.ending')).toBeVisible();
+  expect(said.length).toBeGreaterThan(30);
+  const people = JSON.parse(readFileSync('data/basemakers.json', 'utf8'));
+  const names = [...people.players, ...people.legends].map((p: { name: string }) => p.name).filter((n: string) => n !== 'Will').join('|');
+  for (const text of said) {
+    expect(text).not.toMatch(/\bArty\b|\bcats?\b|Basemakers Edition|A Basemaker\b|Up the Basemakers|Dear Basemakers|Sheephaven|Mornington|sideways|the office/i);
+    expect(text).not.toMatch(new RegExp(`\\b(${names})\\b`));
+  }
+});
+
+test('a made-up team can have names and colours of its own, and a name is only ever a name', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.goto('/?debug&team=parkinsons-peacocks');
+  await button(page, 'Yes').tap();
+  await expect(page.locator('.title')).toContainText("Parkinson's Peacocks");
+  expect(await findMisfits(page)).toEqual([]);
+  await button(page, 'Settings').tap();
+  await button(page, 'Your players').tap();
+  const name = page.getByLabel('First name');
+  const first = await name.inputValue();
+  await button(page, 'Next player').tap();
+  await name.fill(first);
+  await name.press('Enter');
+  await expect(page.locator('.looks .problem')).toContainText('already have one');
+  await name.fill('<img src=x onerror=alert(1)>');
+  await name.press('Enter');
+  const typed = await name.inputValue();
+  expect(typed).toMatch(/^[a-z ]{1,10}$/);
+  expect(await findMisfits(page)).toEqual([]);
+  await page.getByRole('radio', { name: 'Team kit' }).tap();
+  await page.getByRole('radiogroup', { name: 'Shirt' }).getByRole('radio', { name: 'Purple' }).tap();
+  await page.getByRole('radio', { name: 'Pinstripe' }).tap();
+  expect(await findMisfits(page)).toEqual([]);
+  await page.goto('/?debug');
+  await expect(page.locator('.title')).toContainText("Parkinson's Peacocks");
+  expect(await page.evaluate(() => window.softball.parts.edition.kitOf('parkinsons-peacocks').body)).toBe('#6B4A96');
+  await button(page, 'Play a match').tap();
+  await expect(page.locator('.list').first()).toContainText(typed);
+  await expect(page.locator('img')).toHaveCount(0);
+  // The Basemakers are real people in their real kit, so theirs stay as they are.
+  await page.goto('/?debug&team=basemakers');
+  await button(page, 'Yes').tap();
+  await expect(page.locator('.title')).toContainText('Basemakers Edition');
+  await button(page, 'Settings').tap();
+  await button(page, 'How we look').tap();
+  await expect(name).toHaveCount(1);
+  await expect(name).toBeHidden();
+  await expect(page.getByRole('radio', { name: 'Team kit' })).toHaveCount(0);
+});
+
 test('a link for a team asks first, and only once', async ({ page }) => {
   await page.goto('/?debug&team=the-crabs');
   await expect(page.getByRole('heading', { name: 'Play as The Crabs?' })).toBeVisible();

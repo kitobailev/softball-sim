@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import kits from '../data/kits.json';
 import teams from '../data/teams.json';
 import { DEFAULT_TEAM, kitOf, theirKit } from '../src/sim/edition';
-import { apart, clear, madeOf, PALETTE, SHIRTS, type Colour } from '../src/sim/kits';
+import { apart, clear, dressIn, madeOf, PALETTE, SHIRTS, type Colour } from '../src/sim/kits';
 import { optionsFor } from '../src/sim/prep';
 import { byLeague, byLetter, strengthOf } from '../src/sim/teams';
 
@@ -37,6 +37,24 @@ describe('kits', () => {
   it('red and green are close for some, and black and white never are', () => {
     expect(apart('#B04A30', '#6E7A2F')).toBeLessThan(25);
     expect(apart('#000000', '#FFFFFF')).toBeGreaterThan(90);
+  });
+});
+describe('colours of your own', () => {
+  it('can be chosen, change what the other side wear, and go back', () => {
+    const usual = kitOf('the-crabs');
+    dressIn('the-crabs', { shirt: 'navy', sleeves: 'lime', stripe: 'lime' });
+    expect(kitOf('the-crabs')).toEqual({ body: PALETTE.navy, pinstripe: PALETTE.lime, sleeves: PALETTE.lime, shoulders: PALETTE.lime });
+    expect(theirKit('dt-underdogs', kitOf('the-crabs')).body).not.toBe(PALETTE.navy);
+    dressIn('the-crabs', { shirt: 'green', sleeves: 'nonsense' as Colour });
+    expect(kitOf('the-crabs')).toEqual(usual);
+    dressIn('the-crabs', null);
+    expect(kitOf('the-crabs')).toEqual(usual);
+  });
+  it('never change a team with an edition', () => {
+    const real = kitOf(DEFAULT_TEAM);
+    dressIn(DEFAULT_TEAM, { shirt: 'pink', sleeves: 'lime' });
+    expect(kitOf(DEFAULT_TEAM)).toEqual(real);
+    dressIn(DEFAULT_TEAM, null);
   });
 });
 describe('finding a team', () => {

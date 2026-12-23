@@ -522,3 +522,10 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .link .card h1 { align-self: end; }
 .link .card p { align-self: start; }
 .link .pair { align-self: stretch; }
+.looks .line span { font-size: calc(5 * var(--u)); }
+.looks .three { grid-template-columns: repeat(3, 1fr); }
+.looks .tabs.three .choice { font-size: calc(4.6 * var(--u)); }
+.looks .whose input { width: 100%; text-align: center; font-size: calc(5.5 * var(--u)); padding: calc(3 * var(--u)) 0; }
+.looks .whose [hidden] { display: none; }
+.looks .swatches:has(:nth-child(9)) { grid-auto-flow: row; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.looks .swatches:has(:nth-child(9)) .choice { min-height: calc(19 * var(--u)); }

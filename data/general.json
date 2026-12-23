@@ -1,7 +1,7 @@
 {
   "note": "What a team gets when it has no edition of its own. No real people, places or team names.",
   "mvpLift": { "name": "MVP", "how": "shoulders", "said": "up on everyone's shoulders" },
-  "places": { "home": "clubhouse", "pub": "local" },
+  "places": { "home": "summer-park", "pub": "local" },
   "reports": { "columnist": "Auntie Shortstop", "member": "One of the team" },
   "squad": { "size": 14, "skillTotal": 35 }
 }

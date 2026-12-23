@@ -13,7 +13,7 @@ import { albumScreen } from '../ui/reportScreens';
 import type { App } from './App';
 import type { MatchFlow } from './MatchFlow';
 import type { ReportDesk, Story } from './ReportDesk';
-import { legendBook, ourTeam, us } from '../state/team';
+import { legendBook, ourTeam, squad, us } from '../state/team';
 import { createOldFacesMatch, earn, legendsOf, metBy, nextArrival, OLD_FACES, oldFaces } from '../sim/legends';
 import { seasonMedals, type MedalList } from '../sim/medals';
 import type { MatchState } from '../sim/match';
@@ -28,7 +28,7 @@ import { readyScreen, trainScreen } from '../ui/readyScreen';
 import { dayOf, put } from '../ui/seasonWords';
 import { afterMatch, careerSheet, drillGrowth, grow, tipGrowth, type Career, type CareerNews } from '../sim/career';
 import type { Skills } from '../sim/config';
-import { ourSquad, type TeamSheet } from '../sim/team';
+import type { TeamSheet } from '../sim/team';
 import { restartScreen, sheetScreen, youScreen } from '../ui/careerScreens';
 import { drill } from './Drill';
 import { chosenField, chosenLevel, prepare } from './prepare';
@@ -72,7 +72,7 @@ export class SeasonFlow {
   private team(f?: Fixture): TeamSheet {
     const { career, season: s } = this;
     if (!career) return ourTeam();
-    const here = f ? whoIsHere(ourSquad(s.us), readyFor(s, f).away) : ourSquad(s.us);
+    const here = f ? whoIsHere(squad(), readyFor(s, f).away) : squad();
     return careerSheet(career, here, s.seed + s.week);
   }
   private keepCareer() {

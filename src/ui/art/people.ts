@@ -71,7 +71,8 @@ function fromDescription(d: Described): Look {
 export function lookOf(id: string): Look {
   const own = chosen.get(id) ?? described.get(id);
   if (own) return fromDescription(own);
-  const n = [...id].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0), 7);
+  // Someone made up looks the same whether they are on our side or the other
+  const n = [...id.replace(/^(.+)-(\d+)$/, '$1:$2')].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0), 7);
   const pick = <T,>(list: T[], salt: number) => list[Math.floor(hash(n, salt) * list.length)];
   return {
     skin: pick(Object.keys(looks.skin), 1) as Look['skin'],

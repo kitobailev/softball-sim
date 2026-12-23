@@ -123,7 +123,7 @@ Keith said yes on 23 December 2026: "Go ahead with play as any team". Then: "I w
 So the game opens as the Basemakers Edition for everyone, and says nothing about other teams on the way in. The only way to another team is a quiet line low down in Settings. There is no team picker at the start and no button for sharing. A link such as `?team=the-crabs` works, for Keith to use, and always asks first. Where polish has to be shared out, the Basemakers Edition comes first.
 
 - **A. Changing team.** Done. A picker with the Basemakers first, by letter or by league. Every team keeps its own season, career, line-up, looks, album and medals (`src/state/save.ts`), and the Basemakers' saves have not moved. Made-up kit colours for all 48 (`data/kits.json`), with a change of shirt whenever two sides are too alike.
-- **B. A team that feels like theirs.** To do. Made-up squads that can be renamed, kits that can be changed, a general home screen, and reports with nothing of the Basemakers in them.
+- **B. A team that feels like theirs.** Done. Every team has a made-up squad, always the same one. Under Settings, "Your players" sets names, looks and kit colours, all kept on the phone. The home screen is a park on a summer evening with their players and bunting in their colours. The Basemakers' own names and kit cannot be changed, because they are real.
 - **C. Playing against the Basemakers.** To do. Their real first names, looks and kit, told warmly.
 - **D. Balance.** To do. Each team starts from its own record.
 
