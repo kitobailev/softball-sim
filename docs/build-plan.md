@@ -58,7 +58,7 @@ Each part is published by itself, once every check passes. Tick it off when it i
 - [x] **A. Vibes and traits.** The Vibes meter with the mascot's face, or a plain one (`data/vibes.json`), and the slow-motion catch when it is full. Every trait in `data/basemakers.json` works in the match engine, for simulated and hand-played matches alike, and the game says when one does something.
 - [x] **B. Events.** The events in `data/events.json`, each a short choice or moment with a real effect. They are logged, so match reports can mention them.
 - [x] **C. Before the match.** Availability, training drills of about 20 seconds, snacks, tunes, optional costume, and tactical fields (`alignments` in `data/match.json`). Every choice changes something in the match. They are all on one screen with an answer already chosen, and are in `data/prep.json`.
-- [ ] **D. After the match.** Team photo with Arty and the MVP lift, the album, then the pub: mentoring, the quiz and the chicken game.
+- [x] **D. After the match.** Team photo with the mascot and the MVP lift, kept in the album with each report, then the pub: a tip from a veteran, the quiz and the chicken game. Each is worth something in the next match, and one tap skips them all. In `data/pub.json` and `data/quiz.json`.
 - [ ] **E. Legends.** Unlocks, the "old face" arrival, guest spots, and Rachel's secret code and rewind, following `legendRules`.
 
 **Teams and editions.** On 23 December 2026 Keith said this is meant to be a London Charity Softball game with a Basemakers edition, and that in the end people should be able to play as any team. So, before part A is published:

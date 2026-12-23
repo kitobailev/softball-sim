@@ -5,6 +5,7 @@ import { difficulty, matchTuning, PARKS, rules } from './config';
 import { beforeMatch, decide, outcomeOf, usualChoice, type GameEvent, type Happening } from './events';
 import { Match, type Stage } from './match';
 import { askAgain, usualReady, whoIsHere, type Ready } from './prep';
+import { chickenVibes, mentoring, newEvening, pub, questionsFor, type Evening, type Tip } from './pub';
 import { createRng } from './rng';
 import { DEFAULT_TEAM, editionOf } from './edition';
 import { opposition, ourSquad, type TeamSheet } from './team';
@@ -29,6 +30,10 @@ export interface SeasonState {
   seen: string[];
   /** Fair play scores from the other sides, one for each match. */
   fairPlay: number[];
+  /** Something someone was told at the pub, until they next play. */
+  tip: Tip | null;
+  /** The pub after our last match. */
+  evening: Evening | null;
 }
 export const COMPETITIONS = ['cup', 'plate', 'shield', 'bluestepCup'] as const;
 export type Knockout = (typeof COMPETITIONS)[number];
@@ -77,7 +82,7 @@ const seedFor = (season: SeasonState, ...what: (string | number)[]) => [...what.
 export function newSeason(seed: number, number = 1, us = DEFAULT_TEAM): SeasonState {
   const drawn = shuffled(teamData.teams.map((t) => t.id), seed);
   const leagues = number === 1 ? real2026() : Array.from({ length: LEAGUES }, (_, l) => drawn.slice(l * SIZE, (l + 1) * SIZE));
-  return { us, number, seed, leagues, week: 0, results: [], vibes: vibesData.start, before: null, seen: [], fairPlay: [] };
+  return { us, number, seed, leagues, week: 0, results: [], vibes: vibesData.start, before: null, seen: [], fairPlay: [], tip: null, evening: null };
 }
 
 export const weekOf = (s: SeasonState) => calendar.weeks[s.week] as (typeof calendar.weeks)[number] | undefined;
@@ -268,7 +273,11 @@ export function createMatch(s: SeasonState, f: Fixture, o: { batFirst?: 0 | 1; u
   if (event) chooseBefore(s, f, event, usualChoice(event).id);
   const ready = user < 0 ? undefined : readyFor(s, f);
   const order = [f.teams[batFirst], f.teams[1 - batFirst]];
-  return Match.create(sheet(order[0]), sheet(order[1]), seed, {
+  const sheets = [sheet(order[0]), sheet(order[1])] as const;
+  // A tip waits if whoever it was for cannot make it this week.
+  const tip = user >= 0 && s.tip && sheets[order.indexOf(s.us)].players[s.tip.who] && !ready!.away.includes(s.tip.who) ? s.tip : null;
+  return Match.create(...sheets, seed, {
+    tip,
     user: user < 0 ? undefined : (order.indexOf(s.us) as 0 | 1),
     stage: matchStage(f),
     difficulty: o.watched ? level.id : undefined,
@@ -290,9 +299,30 @@ export function createRivalMatch(seed: number, o: { us: TeamSheet; difficulty: s
 /** Takes how we feel after a match into the next one. */
 export function keepVibes(s: SeasonState, m: Match) {
   if (m.ours === null) return;
-  s.vibes = vibesNextWeek(vibesAtEnd(m));
+  // Everyone goes to the pub, whatever happened.
+  s.vibes = vibesNextWeek(changeVibes(vibesAtEnd(m), 'pubTrip'));
+  if (s.tip && m.state.boosts.some((b) => b.who === s.tip!.who)) s.tip = null;
   s.fairPlay.push(m.fairPlay);
   s.seen.push(...m.state.events.filter((h) => h.inning).map((h) => h.event));
+}
+/** Tonight at the pub: what has been done so far, and what there is to do. */
+export function eveningOf(s: SeasonState, f: Fixture) {
+  if (s.evening?.stage !== f.stage) s.evening = newEvening(f.stage);
+  return s.evening!;
+}
+export const tipsTonight = (s: SeasonState, f: Fixture, team: TeamSheet) => mentoring(team, readyFor(s, f).away, seedFor(s, 'mentor', f.stage));
+export const quizTonight = (s: SeasonState) => questionsFor(seedFor(s, 'quiz'), s.fairPlay.length - 1);
+export function passOn(s: SeasonState, f: Fixture, tip: Tip) {
+  eveningOf(s, f).tip = true;
+  s.tip = tip;
+}
+export function finishQuiz(s: SeasonState, f: Fixture, right: number) {
+  eveningOf(s, f).quiz = right;
+  s.vibes = changeVibes(s.vibes, right * pub.quiz.vibes);
+}
+export function finishChicken(s: SeasonState, f: Fixture, place: number) {
+  eveningOf(s, f).chicken = place;
+  s.vibes = changeVibes(s.vibes, chickenVibes(place));
 }
 /** A match's score in the order the fixture lists the teams. */
 export const scoreFor = (f: Fixture, m: Match): [number, number] => (m.state.teams[0].id === f.teams[0] ? m.score : [m.score[1], m.score[0]]);

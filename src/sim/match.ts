@@ -6,6 +6,7 @@ import type { Count } from './count';
 import { arriveLate, boost, decide, duringMatch, eventBy, eventTuning, outcomeOf, usualChoice, type Boost, type Effects, type GameEvent, type Happening } from './events';
 import { LivePlay, type BatterResult, type Fielders, type Out, type PlaySummary } from './play';
 import { effectsOf, type Ready } from './prep';
+import { pub, type Tip } from './pub';
 import { createRng, type Rng } from './rng';
 import { substitute, type TeamSheet } from './team';
 import { has, traitOf, traitTuning, VIBES } from './traits';
@@ -88,7 +89,7 @@ export class Match {
     this.rng = createRng(state.rng);
   }
 
-  static create(first: TeamSheet, second: TeamSheet, seed: number, options: { user?: 0 | 1; stage?: Stage; difficulty?: string; venue?: string; ground?: string; vibes?: number; before?: Happening[]; ready?: Ready; field?: string; events?: boolean } = {}) {
+  static create(first: TeamSheet, second: TeamSheet, seed: number, options: { user?: 0 | 1; stage?: Stage; difficulty?: string; venue?: string; ground?: string; vibes?: number; before?: Happening[]; ready?: Ready; tip?: Tip | null; field?: string; events?: boolean } = {}) {
     const stage = options.stage ?? 'league';
     const match = new Match({
       stage,
@@ -126,6 +127,7 @@ export class Match {
       const before = options.before ?? [];
       for (const h of before) match.apply(h, seed);
       for (const e of options.ready ? effectsOf(options.ready) : []) match.applyEffects(e, seed);
+      if (options.tip) match.state.boosts.push({ side: options.user, who: options.tip.who, skill: options.tip.skill, by: pub.tip.by, from: 1, to: 99 });
       if (options.events !== false) match.state.due = duringMatch(seed, before.some((h) => outcomeOf(h).effects.wet));
     }
     match.betweenHalves();
@@ -200,7 +202,7 @@ export class Match {
   /** Everyone as good as they are right now. */
   private today(player: Player): Player {
     const side = this.state.teams[0].players[player.id] ? 0 : 1;
-    const boosts = this.boostsFor(side).filter((b) => b.skill !== 'depth');
+    const boosts = this.boostsFor(side).filter((b) => b.skill !== 'depth' && (!b.who || b.who === player.id));
     const by = this.hasAlterEgo(player.id) ? has(player.id, 'allSkillsBonus') : 0;
     if (!by && !boosts.length) return player;
     const change = (skill: string) => boosts.reduce((sum, b) => sum + (b.skill === skill || b.skill === 'all' ? b.by : 0), by);

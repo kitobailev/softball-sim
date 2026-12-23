@@ -1,0 +1,16 @@
+{
+  "note": "The evening after a match. Everything here is optional and adds a little to the next match. Going to the pub at all is worth pubTrip in vibes.json, whether or not anyone plays.",
+  "tip": { "by": 1, "pupils": 3, "general": 4, "note": "by is how many skill points a tip is worth in the next match. general is how many people pass on tips in a team with no veterans marked." },
+  "quiz": { "questions": 3, "vibes": 2, "note": "vibes for each right answer." },
+  "chicken": {
+    "note": "beat is how many seconds each cluck lasts. It gets shorter by faster each time, down to fastest. slip is how often anyone else gets it wrong, and rises by slipMore each time. turn is how often it changes direction.",
+    "others": 5,
+    "beat": 0.85,
+    "faster": 0.975,
+    "fastest": 0.42,
+    "slip": 0.05,
+    "slipMore": 0.004,
+    "turn": 0.16,
+    "vibes": { "win": 6, "second": 3 }
+  }
+}

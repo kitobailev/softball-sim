@@ -1,6 +1,6 @@
 import { Match } from '../sim/match';
 import { choicesFor } from '../sim/events';
-import { askOnceMore, chooseBefore, claimWin, createMatch, createRivalMatch, eventBefore, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, readyFor, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
+import { askOnceMore, chooseBefore, claimWin, eveningOf, finishChicken, finishQuiz, passOn, quizTonight, tipsTonight, createMatch, createRivalMatch, eventBefore, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, readyFor, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
 import { read, seasonMatchSave, write } from '../state/save';
 import { eventScreen, summaryScreen } from '../ui/screens';
 import { aroundScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Honour } from '../ui/seasonScreens';
@@ -14,7 +14,10 @@ import type { ReportDesk, Story } from './ReportDesk';
 import { ourTeam, us } from '../state/team';
 import { matchTuning } from '../sim/config';
 import { whoIsHere } from '../sim/prep';
+import { pub } from '../sim/pub';
+import { chickenScreen, photoScreen, pubScreen, quizScreen, skillName, tipScreen } from '../ui/afterScreens';
 import { readyScreen, trainScreen } from '../ui/readyScreen';
+import { put } from '../ui/seasonWords';
 import { drill } from './Drill';
 import { chosenField, chosenLevel, prepare } from './prepare';
 
@@ -130,6 +133,7 @@ export class SeasonFlow {
         names: Object.fromEntries(Object.values(ourTeam().players).map((p) => [p.id, p.name])),
         fields: matchTuning.alignments,
         field: chosenField(),
+        tip: s.tip && put(text.after.waiting, { name: ourTeam().players[s.tip.who].name, skill: skillName(s.tip.skill).toLowerCase() }),
         onAsk: () => {
           const who = askOnceMore(s, f);
           this.save();
@@ -169,7 +173,7 @@ export class SeasonFlow {
   private play(f: Fixture, match: Match) {
     this.o.play(match, seasonMatchSave, {
       home: this.o.home,
-      next: { label: 'Carry on', run: this.show },
+      next: { label: 'Carry on', run: () => this.photo(f) },
       report: (_, back) => this.report(f, back),
       finished: (m) => {
         record(this.season, f, scoreFor(f, m));
@@ -178,6 +182,55 @@ export class SeasonFlow {
       },
     });
   }
+  /** The team photo, then the pub. Either can be left with one tap. */
+  private photo(f: Fixture) {
+    const entry = this.album().find((x) => x.fixture.stage === f.stage);
+    if (!entry) return this.show();
+    this.app.playing(null);
+    this.app.open(photoScreen(entry.match, [{ label: text.after.skip, run: this.show }, { label: text.after.toPub, run: () => this.pub(f) }]));
+  }
+  private pub = (f: Fixture): void => {
+    const { season: s, app } = this;
+    const team = ourTeam();
+    const name = (id: string) => team.players[id].name;
+    const back = () => this.pub(f);
+    // Nothing to get ready for once the season is over.
+    const tips = ourFinish(s) ? null : tipsTonight(s, f, team);
+    const done = () => {
+      this.save();
+      back();
+    };
+    app.open(
+      pubScreen({
+        evening: eveningOf(s, f),
+        mentor: tips && name(tips.mentor),
+        onDone: this.show,
+        onTip: () =>
+          app.open(tipScreen({
+            mentor: name(tips!.mentor),
+            skills: tips!.skills,
+            pupils: tips!.pupils.map((id) => ({ id, name: name(id) })),
+            onDone: (who, skill) => {
+              passOn(s, f, { who, skill, from: tips!.mentor });
+              done();
+            },
+            onBack: back,
+          })),
+        onQuiz: () => app.open(quizScreen(quizTonight(s), (right) => {
+          finishQuiz(s, f, right);
+          done();
+        })),
+        onChicken: () => app.open(chickenScreen({
+          names: ['', ...team.batting.slice(0, pub.chicken.others).map(name)],
+          onDone: (place) => {
+            finishChicken(s, f, place);
+            done();
+          },
+          onBack: back,
+        })),
+      }),
+    );
+  };
   private remember(fixture: Fixture, match: Match) {
     const album = this.album();
     const entry: AlbumEntry = { fixture, match: match.snapshot() };
@@ -192,6 +245,11 @@ export class SeasonFlow {
     const entry = album.find((x) => x.fixture.stage === fixture.stage);
     if (entry) this.desk.show(entry, back, () => write('season.album', album));
   }
+  /** One page of the album: the photo, with the report behind it. */
+  private page = (fixture: Fixture): void => {
+    const { match } = this.album().find((x) => x.fixture.stage === fixture.stage)!;
+    this.app.open(photoScreen(match, [{ label: 'Back', run: this.showAlbum }, { label: 'Match report', run: () => this.report(fixture, () => this.page(fixture)) }]));
+  };
   private showAlbum = (): void =>
     this.app.open(
       albumScreen({
@@ -199,7 +257,7 @@ export class SeasonFlow {
           name: `${calendar.weeks.find((w) => w.stage === fixture.stage)!.label}: ${teamName(fixture.teams.find((t) => t !== this.season.us)!)}`,
           score: scoreFor({ ...fixture, teams: [this.season.us, ''] }, new Match(match)).join(' - '),
           title: (shown && reports?.[shown]?.title) || 'Not written up yet',
-          run: () => this.report(fixture, this.showAlbum),
+          run: () => this.page(fixture),
         })),
         onBack: this.show,
       }),

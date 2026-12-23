@@ -48,6 +48,22 @@ const caught = (e: LogEntry) => e.result === 'caught' && !!e.fielder;
 /** Whichever side the person's team is. A match without them is told from the first team's side. */
 export const ourSide = (s: MatchState): 0 | 1 => s.user ?? 0;
 
+/** Whoever did most for one side, or no one if nothing happened. */
+export function mvpOf(s: MatchState, side: 0 | 1): string | undefined {
+  const score = new Map<string, number>();
+  const add = (id: string, n: number) => score.set(id, (score.get(id) ?? 0) + n);
+  for (const e of s.log) {
+    if (e.half === side) {
+      add(e.batter, (BASES[e.result] ?? 0) + (e.result === 'walk' ? 0.5 : 0) + e.runs.length);
+      for (const id of e.runs) add(id, 0.5);
+    } else {
+      if (e.fielder) add(e.fielder, e.outs.length * 1.5);
+      if (e.result === 'strikeout') add(e.pitcher, 1.5);
+    }
+  }
+  return [...score].sort((x, y) => y[1] - x[1])[0]?.[0];
+}
+
 export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
   const us = ourSide(s);
   const them = us === 0 ? 1 : 0;
@@ -177,20 +193,7 @@ export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
   if (f.won && us === 1 && last?.half === 1 && last.runs.length) f.finisher = name(last.batter);
 
   // People
-  const worth = (side: 0 | 1) => {
-    const score = new Map<string, number>();
-    const add = (id: string, n: number) => score.set(id, (score.get(id) ?? 0) + n);
-    for (const e of s.log) {
-      if (e.half === side) {
-        add(e.batter, (BASES[e.result] ?? 0) + (e.result === 'walk' ? 0.5 : 0) + e.runs.length);
-        for (const id of e.runs) add(id, 0.5);
-      } else {
-        if (e.fielder) add(e.fielder, e.outs.length * 1.5);
-        if (e.result === 'strikeout') add(e.pitcher, 1.5);
-      }
-    }
-    return [...score].sort((x, y) => y[1] - x[1])[0]?.[0];
-  };
+  const worth = (side: 0 | 1) => mvpOf(s, side);
   const did = (id: string) => {
     const at = s.log.filter((e) => e.batter === id);
     const made = s.log.filter((e) => caught(e) && e.fielder === id).length;

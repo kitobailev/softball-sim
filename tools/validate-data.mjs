@@ -69,6 +69,16 @@ const friendlies = history.results2026.filter((r) => r.stage === 'friendly');
 check(friendlies.length > 0, 'There is no friendly for the season to start with');
 check(rules.season.tieBreakers.at(-1) === 'lots', 'The last tie-breaker must always give an answer');
 check(calendar.groundShiftDays.min <= calendar.groundShiftDays.max, 'The weather range is the wrong way round');
+const quiz = load('quiz');
+unique(quiz.questions.map((q) => q.ask), 'quiz question');
+for (const q of quiz.questions) {
+  check(q.answers.length === 3 && new Set(q.answers).size === 3, `Needs three different answers: ${q.ask}`);
+  if (!q.rule) continue;
+  const [part, key, want] = q.rule;
+  const now = (rules[part] ?? rules.season[part])[key];
+  const same = want && typeof want === 'object' ? Object.entries(want).every(([k, v]) => now[k] === v) : now === want;
+  check(same, `The rules no longer say so: ${q.ask}`);
+}
 const prep = load('prep');
 for (const [part, list] of Object.entries(prep.options)) {
   unique(list.map((x) => x.id), `${part} id`);

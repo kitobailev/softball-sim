@@ -30,6 +30,20 @@
     }
   },
   "fairPlay": "Fair play",
+  "after": {
+    "toPhoto": "Team photo", "toPub": "To the pub", "home": "Head home", "skip": "Home",
+    "mvp": "Their MVP pick: {name}",
+    "tip": "Pass on a tip", "tipAbout": "{name} has some advice", "tipDone": "Advice given", "noTip": "That will keep until next season",
+    "tipAsk": "{name} is happy to pass something on. What should it be?", "skill": "Which skill?", "pupil": "Who for? They will be better at it in their next match.", "pass": "Pass it on",
+    "waiting": "{name} has a {skill} tip to try",
+    "quiz": "Quiz", "quizAbout": "{n} questions", "quizDone": "{n} out of {of}",
+    "question": "Question {n} of {of}", "right": "Right!", "wrong": "Not this time", "answer": "The answer is {answer}.", "next": "Next", "finish": "Hand it in",
+    "chicken": "Chicken", "chickenAbout": "Cluck in turn. Last one in wins",
+    "chickenHow": "The cluck goes round the table. Tap when it reaches you, and only then. Watch out: it can turn round.",
+    "you": "You", "start": "Start", "cluck": "Cluck!", "out": "Out", "lost": "{name} is out", "turned": "Other way!",
+    "goodPlace": "{place}! Good for Vibes.", "badPlace": "{place}. Good clucking.",
+    "places": ["Winner", "Second", "Third", "Fourth", "Fifth", "Sixth"]
+  },
   "ready": {
     "title": "Getting ready",
     "parts": { "away": "Who is here", "drill": "Training", "snacks": "Snacks", "tunes": "Tunes", "costume": "Costume", "field": "In the field" },

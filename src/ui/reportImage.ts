@@ -141,12 +141,36 @@ function shout(c: CanvasRenderingContext2D, text: string, x: number, y: number, 
   c.fillText(text, x + 14, y + 14);
 }
 
+export async function shareReport(report: Report) {
+  return share(await reportImage(report), `charity-softball-${report.format}.png`, report.title);
+}
+/** Shares a picture with a line of writing under it. */
+export async function sharePicture(picture: HTMLCanvasElement, words: string) {
+  await document.fonts.load(heading(20));
+  const canvas = document.createElement('canvas');
+  const c = canvas.getContext('2d')!;
+  const scale = W / picture.width;
+  const top = Math.round(picture.height * scale);
+  c.font = heading(26);
+  const lines = wrap(c, words, W - M * 2);
+  [canvas.width, canvas.height] = [W, top + M + lines.length * 44 + M / 2];
+  c.fillStyle = '#2B3041';
+  c.fillRect(0, 0, W, canvas.height);
+  c.imageSmoothingEnabled = false;
+  c.drawImage(picture, 0, 0, W, top);
+  c.font = heading(26);
+  c.textBaseline = 'top';
+  c.fillStyle = '#FFFFFF';
+  lines.forEach((l, n) => c.fillText(l, M, top + M / 1.4 + n * 44));
+  const blob = await new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('Could not make the picture'))), 'image/png'));
+  return share(blob, 'charity-softball-team-photo.png', words);
+}
 /** Offers the picture to the phone's own share menu, or saves it where there isn't one. */
-export async function shareReport(report: Report): Promise<'shared' | 'saved' | 'cancelled'> {
-  const file = new File([await reportImage(report)], `charity-softball-${report.format}.png`, { type: 'image/png' });
+async function share(picture: Blob, name: string, title: string): Promise<'shared' | 'saved' | 'cancelled'> {
+  const file = new File([picture], name, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: report.title });
+      await navigator.share({ files: [file], title });
       return 'shared';
     } catch (e) {
       if ((e as Error).name === 'AbortError') return 'cancelled';

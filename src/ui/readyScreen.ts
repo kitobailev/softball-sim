@@ -9,7 +9,7 @@ import { text } from './words';
 const words = text.ready;
 type Field = { id: string; name: string; about: string };
 /** Everything there is to settle before a match. Each has an answer already, so one tap on the big button is enough. */
-export function readyScreen(o: { ready: Ready; names: Record<string, string>; fields: Field[]; field: string; onAsk(): string | null; onField(id: string): void; onChange(): void; onTrain(): void; onBack(): void; onDone(): void }) {
+export function readyScreen(o: { ready: Ready; names: Record<string, string>; fields: Field[]; field: string; /** Something someone was told at the pub. */ tip: string | null; onAsk(): string | null; onField(id: string): void; onChange(): void; onTrain(): void; onBack(): void; onDone(): void }) {
   const { ready, names } = o;
   const cell = (label: string, name: string, about: string, tap: (() => void) | null) =>
     h('button', { class: 'choice cell', disabled: !tap, onclick: tap ?? undefined }, h('small', {}, label), h('b', {}, name), h('span', {}, about));
@@ -48,7 +48,7 @@ export function readyScreen(o: { ready: Ready; names: Record<string, string>; fi
     );
   };
   draw();
-  return placed(ready.tunes as TuneName, 'ready scenic', h('div', { class: 'top' }, h('h1', {}, words.title), small('Back', o.onBack), big('Line-up', o.onDone)), cells);
+  return placed(ready.tunes as TuneName, 'ready scenic', h('div', { class: 'top' }, h('div', {}, h('h1', {}, words.title), o.tip && h('p', { class: 'tip' }, o.tip)), small('Back', o.onBack), big('Line-up', o.onDone)), cells);
 }
 
 export function trainScreen(o: { onDrill(id: string): void; onBack(): void }) {

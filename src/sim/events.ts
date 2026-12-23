@@ -9,6 +9,8 @@ import type { VibesChange } from './vibes';
 export interface Boost {
   /** Which side it helps or hinders, or null for both. */
   side: 0 | 1 | null;
+  /** One person only, if this is set. */
+  who?: string;
   skill: keyof Skills | 'all' | 'depth';
   by: number;
   from: number;

@@ -285,6 +285,14 @@ test('any team can be ours, from the title to the match report', async ({ page }
   await button(page, 'Done').tap();
   await button(page, 'Carry on').tap();
   await look();
+  await button(page, 'To the pub').tap();
+  await expect(page.getByRole('heading', { name: 'The Home Plate' })).toBeVisible();
+  await look();
+  await page.locator('.cell', { hasText: 'Pass on a tip' }).tap();
+  await look();
+  await button(page, 'Pass it on').tap();
+  await button(page, 'Head home').tap();
+  await look();
   const season = await store(page, 'season');
   expect(season.us).toBe('dt-underdogs');
   expect(season.results[0].teams).toContain('dt-underdogs');
@@ -358,11 +366,94 @@ test('a season match can be played, left and carried on, and counts in the table
   await page.evaluate(() => window.person.playFor(2400, window.person.finished));
   const score = await page.evaluate(() => window.person.score());
   await button(page, 'Carry on').tap();
+  // The photo can be left with one tap.
+  await button(page, 'Home').tap();
   await expect(page.locator('.results .league .us')).toContainText('Basemakers');
   const ours = (await store(page, 'season')).results.find((r: { stage: string; teams: string[] }) => r.stage === 'round1' && r.teams.includes('basemakers'));
   expect([...ours.score].sort()).toEqual([...score].sort());
   expect(await store(page, 'season.album')).toHaveLength(2);
   expect(await store(page, 'season.match')).toBeUndefined();
+});
+
+test('after a match: the photo, a tip, the quiz and chicken all count towards the next one', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  await open(page);
+  await button(page, 'Season').tap();
+  await button(page, 'Start the season').tap();
+  await button(page, 'Play').tap();
+  await settle(page);
+  await button(page, 'To the toss').tap();
+  await button(page, 'Heads').tap();
+  await page.locator('.toss .go').first().tap();
+  await atThePark(page);
+  await page.evaluate(() => window.person.playFor(2400, window.person.finished));
+  await button(page, 'Carry on').tap();
+  await expect(page.locator('.photo[data-ready]')).toBeVisible({ timeout: 20_000 });
+  expect(await findMisfits(page)).toEqual([]);
+  await page.evaluate(() => Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true }));
+  const picture = page.waitForEvent('download');
+  await button(page, 'Share').tap();
+  expect((await picture).suggestedFilename()).toBe('charity-softball-team-photo.png');
+  await button(page, 'To the pub').tap();
+  const before = (await store(page, 'season')).vibes;
+  const cell = (name: string) => page.locator('.cell', { hasText: name });
+
+  await cell('Pass on a tip').tap();
+  await page.getByRole('radiogroup', { name: 'Who for' }).getByRole('radio').nth(1).tap();
+  const who = await page.getByRole('radiogroup', { name: 'Who for' }).getByRole('radio').nth(1).innerText();
+  await button(page, 'Pass it on').tap();
+  await expect(cell('Pass on a tip')).toBeDisabled();
+
+  await cell('Quiz').tap();
+  for (let i = 0; i < 3; i++) {
+    await page.locator('.answers .choice').first().tap();
+    await page.locator('.answers .go').tap();
+  }
+  await expect(cell('Quiz')).toBeDisabled();
+
+  // Clucking whenever it is our turn wins.
+  await cell('Chicken').tap();
+  await button(page, 'Start').tap();
+  await page.evaluate(() => {
+    const timer = setInterval(() => {
+      const seat = document.querySelector('.seat.on[data-seat="0"]');
+      if (!document.querySelector('.chicken')) clearInterval(timer);
+      else if (seat && !seat.lastElementChild!.textContent) document.querySelector<HTMLElement>('.chicken .go')!.click();
+    }, 20);
+  });
+  await expect(button(page, 'Carry on')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('.say')).toContainText('Winner!');
+  await button(page, 'Carry on').tap();
+  const season = await store(page, 'season');
+  expect(season.evening).toMatchObject({ tip: true, chicken: 1 });
+  expect(season.vibes).toBe(Math.min(100, before + season.evening.quiz * 2 + 6));
+
+  await button(page, 'Head home').tap();
+  await expect(page.locator('.results')).toBeVisible({ timeout: 30_000 });
+  await page.locator('.results .go').tap();
+  await button(page, 'Play').tap();
+  if (await page.locator('.event').count()) for (const _ of [1, 2]) await page.locator('.event .go').tap();
+  await expect(page.locator('.tip')).toContainText(who.trim());
+
+  // The album has the photo, with the report behind it.
+  await button(page, 'Back').tap();
+  await button(page, 'Album').tap();
+  await page.locator('.album button').first().tap();
+  await expect(page.locator('.photo')).toBeVisible();
+  await button(page, 'Match report').tap();
+  await button(page, 'Done').tap();
+  await expect(page.locator('.photo')).toBeVisible();
+});
+test('clucking out of turn puts you out of chicken', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const { app, parts } = window.softball;
+    app.open(parts.afterScreens.chickenScreen({ names: ['', 'A', 'B', 'C', 'D', 'E'], onDone: () => {}, onBack: () => {} }));
+  });
+  await button(page, 'Start').tap();
+  await button(page, 'Cluck!').tap();
+  await expect(page.locator('.say')).toContainText('Good clucking');
+  await expect(page.locator('.seat[data-seat="0"]')).toContainText('Out');
 });
 
 for (const [width, height] of [[640, 360], [667, 331]]) {

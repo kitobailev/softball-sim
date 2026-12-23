@@ -23,6 +23,8 @@ Each has a neutral default in the game for now.
 - **Getting ready:** the snacks, tunes and costumes are general ones we made up for the whole team. What would yours really be? They are in `data/prep.json`.
 - **Who is here:** one to three people miss each season match, picked at random. Is that about right?
 - **Training:** are the two drills, batting and catching, worth the 20 seconds?
+- **The pub:** is chicken at the right speed, and does its name for the game you play match the rules? We made ours up: the cluck goes round the table and you tap on your turn.
+- **Quiz:** 39 questions, all general knowledge or league rules. Would the team like to write some of their own?
 - **2023 Plate final:** what was the score?
 - **Andy, Harry and Kate:** which positions do they play?
 - **Veterans:** who should be on the list?

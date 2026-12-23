@@ -22,12 +22,14 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       const bad: string[] = [];
       const look = (what: string, el: HTMLElement) => {
         const key = `${what}: ${el.textContent}`;
-        if (seen.has(key)) return;
+        if (seen.has(key)) return el;
         seen.add(key);
         el.classList.add('scenic');
         app.open(el);
         for (const m of window.misfits()) bad.push(`${what}: ${m.replace(/\s+/g, ' ').slice(0, 200)}`);
+        return el;
       };
+      let photos = 0;
 
       // The draw names a whole league, so there it is the five longest together.
       const drawn = S.newSeason(1);
@@ -49,9 +51,22 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       const { fields } = parts;
       for (let i = 0; i < 4; i++) for (const drill of [null, { id: 'catching', level: 1 }]) {
         const pick = (part: string) => prep.optionsFor(part)[i % 3].id;
-        look('ready', parts.readyScreens.readyScreen({ ready: { snacks: pick('snacks'), tunes: pick('tunes'), costume: pick('costume'), drill, away: long.slice(0, i), asked: i > 2 }, names, fields, field: fields[i].id, onAsk: nothing, onField: nothing, onChange: nothing, onTrain: nothing, onBack: nothing, onDone: nothing }));
+        look('ready', parts.readyScreens.readyScreen({ ready: { snacks: pick('snacks'), tunes: pick('tunes'), costume: pick('costume'), drill, away: long.slice(0, i), asked: i > 2 }, names, fields, field: fields[i].id, tip: i ? `${names[long[0]]} has a discipline tip to try` : null, onAsk: nothing, onField: nothing, onChange: nothing, onTrain: nothing, onBack: nothing, onDone: nothing }));
       }
       for (const level of [0, 1, 2]) look('trained', parts.readyScreens.trainedScreen({ level, skill: 'Catching', onDone: nothing }));
+      const { pub, afterScreens } = parts;
+      const evening = (tip: boolean, quiz: number | null, chicken: number | null) => ({ stage: 'round1', tip, quiz, chicken });
+      for (const e of [evening(false, null, null), evening(true, 3, 4)]) for (const mentor of [names[long[0]], null]) look('pub', afterScreens.pubScreen({ evening: e, mentor, onTip: nothing, onQuiz: nothing, onChicken: nothing, onDone: nothing }));
+      look('tip', afterScreens.tipScreen({ mentor: names[long[0]], skills: ['discipline', 'throwing'], pupils: long.map((id: string) => ({ id, name: names[id] })), onDone: nothing, onBack: nothing }));
+      for (let i = 0; i < 13; i++) for (const q of pub.questionsFor(1, i)) {
+        const el = look('quiz', afterScreens.quizScreen([q], nothing));
+        for (const b of el.querySelectorAll('.answers button')) if (b.textContent !== q.right) {
+          (b as HTMLElement).click();
+          look('quiz answer', el);
+          break;
+        }
+      }
+      look('chicken', afterScreens.chickenScreen({ names: ['', ...long, ...long].slice(0, 6), onDone: nothing, onBack: nothing }));
       const saved = `${name} 38, Basemakers 36`;
       const hub = (s: any, fixture: any) => {
         for (const carry of fixture ? [null, saved] : [null]) look(`hub ${S.weekOf(s).label}`, seasonScreens.hubScreen(s, { ...links, fixture, album: true, saved: carry }));
@@ -126,6 +141,8 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         // A match with everything there is to say about it
         for (const e of m.state.log) if (e.half === m.state.user) Object.assign(e, { result: 'homeRun', feet: 212, rating: 'perfect' });
         look('pub', screens.pubScreen({ match: m, onDone: nothing }));
+        // Each photo paints a park, so a dozen are enough.
+        if (photos++ < 12) for (const buttons of [['Home', 'To the pub'], ['Back', 'Match report']]) look('photo', afterScreens.photoScreen(m.state, buttons.map((label) => ({ label, run: nothing }))));
         look('summary', screens.summaryScreen({ match: m, next: { label: 'Play again', run: nothing }, onReport: nothing, onHome: nothing }));
       }
       return { bad: [...new Set(bad)], seen: [...seen] };

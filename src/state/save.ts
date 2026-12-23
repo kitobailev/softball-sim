@@ -6,7 +6,7 @@ import { vibesData } from '../sim/vibes';
  * Saves stay on this device. Every save carries a version number. When the format changes, raise VERSION
  * and add a step to MIGRATIONS that turns the previous version into the new one. Never edit an old step.
  */
-export const VERSION = 7;
+export const VERSION = 8;
 const MIGRATIONS: Record<number, (data: never) => unknown> = {
   // Matches gained a park. Everything before that was played at Hyde Park.
   1: (data: unknown) => (data && typeof data === 'object' && 'half' in data ? { ...data, venue: 'hyde-park' } : data),
@@ -33,6 +33,8 @@ const MIGRATIONS: Record<number, (data: never) => unknown> = {
   },
   // Matches gained tactical fields and costumes.
   6: (data: unknown) => (data && typeof data === 'object' && 'half' in data ? { ...data, field: 'standard', costume: null } : data),
+  // Seasons gained evenings at the pub.
+  7: (data: unknown) => (data && typeof data === 'object' && 'leagues' in data ? { ...data, tip: null, evening: null } : data),
 };
 
 const PREFIX = 'softball.';
