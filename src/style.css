@@ -222,18 +222,18 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .league .total { font-size: calc(6 * var(--u)); }
 .league .goes { color: #aeb4c8; font-size: calc(5 * var(--u)); text-align: right; }
 .league .us, .ties .us { background: #6d2b33; }
-.draw-table { flex: 1; display: grid; grid-template-columns: calc(116 * var(--u)) minmax(0, 1fr); gap: calc(8 * var(--u)); min-height: 0; }
+.draw-table { flex: 1; display: grid; grid-template-columns: calc(118 * var(--u)) minmax(0, 1fr); gap: calc(6 * var(--u)); min-height: 0; }
 .draw .top h2 { color: #fff; }
 .draw-pot { display: flex; flex-direction: column; gap: calc(4 * var(--u)); }
 .draw-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(2 * var(--u)); }
 .board .draw-tabs .choice { padding: calc(4 * var(--u)) 0; }
 .draw-pot ul, .draw-group { list-style: none; padding: 0; margin: 0; display: grid; gap: calc(2 * var(--u)); flex: 1; }
-.draw-pot li { background: #383c4e; padding: 0 calc(3 * var(--u)); display: grid; align-items: center; font-size: calc(5 * var(--u)); line-height: 1.2; }
+.draw-pot li { background: #383c4e; padding: 0 calc(3 * var(--u)); display: grid; align-items: center; font-size: calc(4.6 * var(--u)); line-height: 1.2; }
 .draw-pot .picked { background: #ffd75e; color: #20242f; }
 .draw-ours { display: flex; flex-direction: column; gap: calc(4 * var(--u)); min-width: 0; }
-.draw-group li { background: #383c4e; padding: calc(1.5 * var(--u)) calc(4 * var(--u)); display: grid; align-content: center; gap: calc(1.5 * var(--u)); line-height: 1.2; }
+.draw-group li { background: #383c4e; padding: calc(1 * var(--u)) calc(3 * var(--u)); display: grid; align-content: center; gap: calc(1 * var(--u)); line-height: 1.2; }
 .draw-group b { font-weight: 400; font-size: calc(6 * var(--u)); }
-.draw-group span { font-size: calc(5 * var(--u)); color: #c5cadb; }
+.draw-group span { font-size: calc(4.8 * var(--u)); color: #c5cadb; }
 .draw-group .us { background: #6d2b33; }
 .draw-group .to-come { background: none; box-shadow: inset 0 0 0 calc(0.5 * var(--u)) #454c64; color: #aeb4c8; }
 .draw-group .fresh { animation: arrive 0.35s ease-out; }

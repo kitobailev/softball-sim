@@ -146,7 +146,7 @@
       "title": "The draw", "pot": "Pot {n}", "league": "League {league}", "us": "That's you", "see": "See the draw", "start": "Start the season", "skip": "Skip",
       "seeds": ["One of the top seeds", "Seeded {from} to {to}"],
       "beat": "You beat them {score} in the {cup}", "lostTo": "They beat you {score} in the {cup}", "drewWith": "You drew {score} last season",
-      "won": "Won the {cup} last season", "final": "Lost the {cup} final last season", "semi": "Reached the {cup} semi-finals",
+      "won": "Won the {cup} last season", "final": "Lost the {cup} final", "semi": "In the {cup} semi-finals",
       "place": "Came {place} in their league"
     },
     "drawNote": "Top two go to the Cup, the next two to the Plate, the last two to the Shield.",
