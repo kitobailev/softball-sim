@@ -15,6 +15,8 @@ export interface BattedBall {
   spray: number;
   height: number;
   bunted?: boolean;
+  /** How well a full swing was struck, from 0 to 1. */
+  quality?: number;
 }
 
 /** scale widens or narrows it for the chosen difficulty. */
@@ -45,6 +47,7 @@ export function swing(pitch: Pitch, tapTime: number, aim: Aim, skills: Skills, r
     launch: s.launchBase + (pitch.h - aim.h) * s.launchPerFoot + rng.gauss(s.launchNoise),
     spray: timing * s.sprayPerTiming + rng.gauss(s.sprayNoise),
     height: pitch.h,
+    quality,
   };
 }
 

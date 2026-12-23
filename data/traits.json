@@ -1,0 +1,20 @@
+{
+  "note": "General traits, for a team with no edition of its own. They work exactly like the ones in basemakers.json. Each made-up player on the person's own team gets one.",
+  "traits": [
+    { "name": "Good eye", "description": "Spots bad pitches early", "trigger": "pitchThrown", "effect": "earlyBallCue", "value": 1 },
+    { "name": "Rocket arm", "description": "Quicker throws to base", "trigger": "throw", "effect": "throwSpeedMultiplier", "value": 1.25 },
+    { "name": "Velcro gloves", "description": "Hard ground balls never bounce away", "trigger": "groundBall", "effect": "noFumble", "value": 1 },
+    { "name": "Sweet spot", "description": "A clean hit goes further", "trigger": "cleanHit", "effect": "distanceMultiplier", "value": 1.15 },
+    { "name": "Homeward bound", "description": "Gives runners a burst for home", "trigger": "runnerHeadingHome", "effect": "speedMultiplier", "value": 1.2 },
+    { "name": "Big occasion", "description": "Hits harder with runners on base", "trigger": "runnersOn", "effect": "powerBonus", "value": 1 },
+    { "name": "Follow that", "description": "A hit makes the next hit easier", "trigger": "afterOwnHit", "effect": "nextBatterContactBonus", "value": 1 },
+    { "name": "Party starter", "description": "Home runs fill Vibes faster", "trigger": "homeRun", "effect": "vibesMultiplier", "value": 2 },
+    { "name": "Full stretch", "description": "Wider reach at full sprint", "trigger": "catchWhileRunning", "effect": "catchRadiusMultiplier", "value": 1.25 },
+    { "name": "Steady hands", "description": "Holds the ball under pressure", "trigger": "runnersOn", "effect": "catchRadiusMultiplier", "value": 1.2 },
+    { "name": "All one move", "description": "Picks up a ground ball and throws straight away", "trigger": "groundBall", "effect": "fieldAndThrowInstantly", "value": 1 },
+    { "name": "Third base coach", "description": "Better advice to runners", "trigger": "baseRunning", "effect": "clearerRiskCue", "value": 1 },
+    { "name": "Take a look", "description": "Taking the first pitch builds a bigger swing", "trigger": "firstPitchTaken", "effect": "powerBonus", "value": 2 },
+    { "name": "Short memory", "description": "Never has a bad streak", "trigger": "always", "effect": "ignoreFormPenalty", "value": 1 },
+    { "name": "Rallying cry", "description": "Gains power whenever a team-mate is out", "trigger": "teamMateOut", "effect": "powerBonus", "value": 1 }
+  ]
+}

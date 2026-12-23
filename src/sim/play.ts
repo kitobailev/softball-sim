@@ -2,6 +2,7 @@ import { ballPath, type Path } from './ballPath';
 import { alignment, bySkill, matchTuning, POSITIONS, type Alignment, type Ground, type Player, type Position } from './config';
 import type { BattedBall } from './contact';
 import type { Rng } from './rng';
+import { Fired, has, traitOf, traitTuning, VIBES } from './traits';
 
 /**
  * A ball in play, from contact until everyone stops. It is stepped forward in small slices of time,
@@ -43,6 +44,8 @@ export interface PlaySummary {
   bases: (string | null)[];
   fielder: string;
   carry: number;
+  /** Whose traits did something. */
+  traits: string[];
 }
 export interface Runner {
   player: Player;
@@ -72,6 +75,12 @@ export interface PlaySetup {
   ground?: Ground;
   /** Which side, if any, a person is controlling. */
   control?: 'running' | 'fielding';
+  /** Traits that work once a match and have been used. */
+  used?: string[];
+  /** Our Vibes are full, so the next high ball to us comes down in slow motion. */
+  slowCatch?: boolean;
+  /** Someone on the batting side who gives good advice to runners. */
+  voice?: string;
 }
 export type Risk = 'safe' | 'close' | 'risky';
 
@@ -90,6 +99,9 @@ export class LivePlay {
   ball: Ball = { mode: 'hit' };
   caught = false;
   dropped = false;
+  readonly fired = new Fired();
+  /** The catch comes down in slow motion, and is hard to miss. */
+  readonly slow: boolean;
 
   private readonly reaction: number;
   private readonly boost: number;
@@ -105,17 +117,23 @@ export class LivePlay {
   constructor(private readonly setup: PlaySetup) {
     this.path = ballPath(setup.ball, setup.ground);
     // Infielders see the batter square up and charge in.
-    this.reaction = setup.ball.bunted ? field.onBunt.reaction : field.reaction;
+    const hesitate = has(setup.batter.id, 'fielderHesitates') && this.fresh(setup.batter.id);
+    if (hesitate) this.fired.add(setup.batter.id);
+    this.reaction = (setup.ball.bunted ? field.onBunt.reaction : field.reaction) + (hesitate ? traitTuning.hesitate : 0);
     this.boost = setup.ball.bunted ? field.onBunt.speedBoost : 1;
     this.homes = setup.positions ?? alignment();
     for (const pos of POSITIONS) this.spots[pos] = { x: this.homes[pos][0], y: this.homes[pos][1] };
 
-    const met = this.findMeeting();
+    const met = this.stopIt(this.findMeeting());
     this.chaser = met.pos;
     this.meetTime = met.t;
     const where = this.path.at(met.t);
     this.pickup = Math.hypot(where.x, where.y) < field.pickup.infieldDepth ? field.pickup.infield : field.pickup.outfield;
     this.catchable = met.t < this.path.hang;
+    const catcher = setup.fielders[met.pos].id;
+    const by = !this.catchable || this.path.hang < traitTuning.slowMotion.hang ? null : has(catcher, 'slowMotion') && this.fresh(catcher) ? catcher : setup.slowCatch ? VIBES : null;
+    this.slow = by !== null;
+    if (by) this.fired.add(by);
     for (const base of [1, 2, 3, 4] as const) {
       const options = field.covers[`${base}`] as Position[];
       this.covers[base] = options.find((p) => p !== this.chaser)!;
@@ -144,7 +162,21 @@ export class LivePlay {
     return this.setup.control === 'fielding' && !this.over && this.ball.mode === 'held';
   }
   catchWindow() {
-    return bySkill(field.skill.catchWindow, this.setup.fielders[this.chaser].skills.catching);
+    return bySkill(field.skill.catchWindow, this.setup.fielders[this.chaser].skills.catching) * (this.slow ? traitTuning.slowMotion.catchWindow : 1) * this.safeHands();
+  }
+  /** Some people are harder to beat when running, or with runners on. */
+  private safeHands() {
+    const { id } = this.setup.fielders[this.chaser];
+    const k = has(id, 'catchRadiusMultiplier');
+    if (!k) return 1;
+    if (traitOf(id)!.trigger === 'runnersOn') return this.setup.on.some(Boolean) ? k : 1;
+    const spot = this.path.at(this.meetTime);
+    const [x, y] = this.homes[this.chaser];
+    return this.catchable && distance(spot.x, spot.y, x, y) >= traitTuning.sprint ? k : 1;
+  }
+  /** Whether a trait that works once a match still can. */
+  private fresh(id: string) {
+    return !this.setup.used?.includes(id);
   }
 
   /** The base a runner could be sent to next, or null if they cannot go. */
@@ -156,6 +188,13 @@ export class LivePlay {
     const next = this.nextBase(r);
     const margin = next === null ? 0 : this.margin(r, next);
     return margin > run.risk.safe ? 'safe' : margin > run.risk.close ? 'close' : 'risky';
+  }
+  /** Seconds in hand, or short, for someone with good advice in their ear. Null without it. */
+  advice(r: Runner): number | null {
+    const next = this.nextBase(r);
+    if (!this.setup.voice || next === null) return null;
+    this.fired.add(this.setup.voice);
+    return this.margin(r, next);
   }
   /** Sends a runner on. Anyone standing in the way is sent on too. */
   send(r: Runner) {
@@ -196,7 +235,23 @@ export class LivePlay {
     this.checkOver();
   }
 
-  private findMeeting(): { pos: Position; t: number } {
+  /** Two people can get to a ball nobody else would: one a high ball at full stretch, one, once a match, a ball on the ground. */
+  private stopIt(met: { pos: Position; t: number }) {
+    const { hang } = this.path;
+    if (met.t < hang) return met;
+    for (const pos of POSITIONS) {
+      const { id } = this.setup.fielders[pos];
+      const dives = traitOf(id)?.trigger === 'catchWhileRunning';
+      if (!dives && !(has(id, 'guaranteedStop') && pos !== met.pos && this.fresh(id))) continue;
+      const further = dives ? field.reach * has(id, 'catchRadiusMultiplier') + traitTuning.dive - field.reach : traitTuning.stopReach;
+      const stop = this.findMeeting(pos, further);
+      if (stop.pos !== pos || (dives && stop.t >= hang)) continue;
+      this.fired.add(id);
+      return stop;
+    }
+    return met;
+  }
+  private findMeeting(who?: Position, further = 0): { pos: Position; t: number } {
     const fielders = POSITIONS.map((pos) => ({ pos, x: this.homes[pos][0], y: this.homes[pos][1], speed: this.fielderSpeed(pos) * this.boost }));
     for (let t = 0.2; t < 40; t += STEP) {
       const p = this.path.at(t);
@@ -204,7 +259,7 @@ export class LivePlay {
       let best: Position | null = null;
       let bestGap = Infinity;
       for (const { pos, x, y, speed } of fielders) {
-        const gap = distance(p.x, p.y, x, y) - field.reach - speed * Math.max(0, t - this.reaction);
+        const gap = distance(p.x, p.y, x, y) - field.reach - (pos === who ? further : 0) - speed * Math.max(0, t - this.reaction);
         if (gap <= 0 && gap < bestGap) {
           best = pos;
           bestGap = gap;
@@ -254,16 +309,31 @@ export class LivePlay {
     if (this.canCatch()) {
       const window = this.catchWindow();
       if (this.catchTap !== null && this.t >= this.meetTime) {
-        if (Math.abs(this.catchTap - this.meetTime) <= window) this.makeCatch(hold);
+        const off = Math.abs(this.catchTap - this.meetTime);
+        if (off <= window) {
+          if (off > window / this.safeHands()) this.fired.add(this.setup.fielders[this.chaser].id);
+          this.makeCatch(hold);
+        }
         else this.drop(hold);
       } else if (this.t > this.meetTime + window) this.drop(hold);
       return;
     }
     if (this.t < this.meetTime) return;
-    const clean = this.setup.rng.next() < bySkill(field.skill.cleanChance, skill);
+    const { id } = this.setup.fielders[this.chaser];
+    const roll = this.setup.rng.next();
+    let clean = roll < bySkill(field.skill.cleanChance, skill) || this.slow;
+    // A trait only gets the credit if it made the difference.
+    const saved = roll < 1 - (1 - bySkill(field.skill.cleanChance, skill)) / this.safeHands() ** 2;
+    if (!clean && (saved || (!this.catchable && has(id, 'noFumble')) || (has(id, 'guaranteedStop') && this.fired.list.includes(id)))) {
+      clean = true;
+      this.fired.add(id);
+    }
     if (!clean) this.drop(hold);
     else if (this.catchable) this.makeCatch(hold);
-    else hold(this.pickup);
+    else if (has(id, 'fieldAndThrowInstantly')) {
+      this.fired.add(id);
+      hold(traitTuning.instantPickup);
+    } else hold(this.pickup);
   }
   private drop(hold: (delay: number) => void) {
     this.dropped = true;
@@ -295,7 +365,28 @@ export class LivePlay {
   }
 
   private pace(r: Runner) {
-    return bySkill(run.skill.speed, r.player.skills.speed) / run.basePath;
+    return (bySkill(run.skill.speed, r.player.skills.speed) * this.burst(r)) / run.basePath;
+  }
+  private burst(r: Runner) {
+    const { batter, on } = this.setup;
+    const own = has(r.player.id, 'speedMultiplier');
+    const kind = traitOf(r.player.id)?.trigger;
+    // Heading home with the right person batting, or running.
+    const zoom = kind === 'runnerHeadingHome' ? own : traitOf(batter.id)?.trigger === 'runnerHeadingHome' ? has(batter.id, 'speedMultiplier') : 0;
+    if (zoom && r.at >= 3) {
+      if (r.target === 4) this.fired.add(kind === 'runnerHeadingHome' ? r.player.id : batter.id);
+      return zoom;
+    }
+    if (own && kind === 'oncePerMatch' && r.start === 0 && this.fresh(r.player.id)) {
+      this.fired.add(r.player.id);
+      return own;
+    }
+    // Someone on first has been explaining how it is done.
+    if (r.start === 0 && on[0] && traitOf(on[0].id)?.trigger === 'onFirstBase') {
+      this.fired.add(on[0].id);
+      return has(on[0].id, 'speedMultiplier');
+    }
+    return 1;
   }
 
   private moveRunner(r: Runner) {
@@ -317,10 +408,21 @@ export class LivePlay {
     }
   }
 
+  /** Quicker throws, from some people or around second base. */
+  private arm(pos: Position, base: number) {
+    const { fielders } = this.setup;
+    let k = has(fielders[pos].id, 'throwSpeedMultiplier');
+    if (k && traitOf(fielders[pos].id)!.trigger === 'throw') return { k, by: fielders[pos].id };
+    const pair = base === 2 ? [pos, this.covers[2]].find((p) => traitOf(fielders[p].id)?.trigger === 'outAtSecond') : undefined;
+    if (!pair) return { k: 1, by: null };
+    const friend = traitOf(fielders[pair].id)!.alongside;
+    k = has(fielders[pair].id, 'throwSpeedMultiplier') * (friend && POSITIONS.some((p) => fielders[p].id === friend.who) ? friend.by : 1);
+    return { k, by: fielders[pair].id };
+  }
   private throwTime(pos: Position, fromX: number, fromY: number, base: number) {
     const [x, y] = baseSpot(base);
     const d = distance(fromX, fromY, x, y);
-    const thrown = field.release + d / bySkill(field.skill.throwSpeed, this.setup.fielders[pos].skills.throwing);
+    const thrown = field.release + d / (bySkill(field.skill.throwSpeed, this.setup.fielders[pos].skills.throwing) * this.arm(pos, base).k);
     const cover = this.covers[base];
     const ready = cover === pos ? Infinity : distance(this.spots[cover].x, this.spots[cover].y, x, y) / this.fielderSpeed(cover);
     const onFoot = d / this.fielderSpeed(pos);
@@ -350,14 +452,17 @@ export class LivePlay {
   }
 
   private decideRunning() {
-    const needed = this.setup.control === 'running' ? run.autoMargin.player : run.autoMargin.computer;
+    const needed = this.setup.control === 'running' ? run.autoMargin.player : run.autoMargin.computer * (this.setup.voice ? traitTuning.voiceMargin : 1);
     const inAir = !this.released && !this.caught;
     // Lead runners decide first, which clears the way for those behind.
     for (const r of [...this.runners].sort((a, b) => b.at - a.at)) {
       const next = this.nextBase(r);
       if (next === null || (inAir && r.start > 0) || r.target - r.at > 0.15 || r.at > r.target) continue;
       if (next < 4 && this.runners.some((o) => o !== r && !o.out && !o.home && o.target === next)) continue;
-      if (this.margin(r, next) > needed) r.target = next;
+      const margin = this.margin(r, next);
+      if (margin <= needed) continue;
+      r.target = next;
+      if (this.setup.voice && this.setup.control !== 'running' && margin <= run.autoMargin.computer) this.fired.add(this.setup.voice);
     }
   }
 
@@ -391,8 +496,11 @@ export class LivePlay {
     const s = this.spots[ball.by];
     const { time, carried } = this.throwTime(ball.by, s.x, s.y, to);
     const wild = !carried && this.setup.rng.next() < bySkill(field.skill.wildChance, this.setup.fielders[ball.by].skills.throwing);
+    this.quick = carried ? null : this.arm(ball.by, to).by;
     this.ball = { mode: 'moving', by: carried ? ball.by : this.covers[to], to, fromX: s.x, fromY: s.y, start: this.t, arrive: this.t + time, carried, wild };
   }
+  /** Whoever helped the last throw along. */
+  private quick: string | null = null;
   private receive(b: Extract<Ball, { mode: 'moving' }>) {
     const [x, y] = baseSpot(b.to);
     this.spots[b.by] = { x, y };
@@ -416,6 +524,13 @@ export class LivePlay {
     }
   }
   private putOut(r: Runner, base: number, how: Out['how']) {
+    const sticky = has(r.player.id, 'safeChanceBonus') * traitTuning.safeAtThird;
+    if (sticky && base === 3 && how !== 'caught' && !r.returning && this.setup.rng.next() < sticky) {
+      r.at = r.target = r.touched = 3;
+      this.fired.add(r.player.id);
+      return;
+    }
+    if (how !== 'caught' && this.quick) this.fired.add(this.quick);
     r.out = true;
     this.outs.push({ player: r.player.id, base, how });
     if (this.setup.outs + this.outs.length >= 3) {
@@ -445,6 +560,7 @@ export class LivePlay {
       bases,
       fielder: this.setup.fielders[this.chaser].id,
       carry: this.path.carry,
+      traits: [...this.fired.list],
     };
   }
   private batterResult(): BatterResult {

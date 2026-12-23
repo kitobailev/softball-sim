@@ -2,7 +2,7 @@
   "pressure": { "timing": 0.9, "lastInnings": 2, "margin": 4, "note": "Where there is a crowd, in the last innings of a close match. First guess." },
   "reports": { "deepFeet": 180, "longFeet": 100 },
   "note": "Running, fielding, computer players and match flow. Feet and seconds. Pairs in \"skill\" blocks are the values at skill 1 and skill 10.",
-  "opponent": "dt-underdogs",
+  "opponents": ["dt-underdogs", "girlguiding"],
   "practiceVenue": "regents-park",
   "opponentKit": {
     "body": "#4F8FBF",
@@ -111,6 +111,13 @@
     "highArcError": 0.05,
     "flagReaction": 0.55,
     "flagNoise": 0.12
+  },
+  "form": { "streak": 2, "contact": 1, "note": "This many hits or walks in a row in one match and a batter sees the ball better. This many outs in a row and it goes the other way. First guess." },
+  "traits": {
+    "cleanQuality": 0.8, "cleanLaunch": 8, "earlyFlag": 0.6, "hesitate": 0.4, "infieldDepth": 9, "instantPickup": 0.12,
+    "safeAtThird": 0.5, "sprint": 13, "voiceMargin": 0.5, "teamTalkBehind": 3, "stopReach": 7, "dive": 4,
+    "slowMotion": { "hang": 1.2, "catchWindow": 2, "contact": 10, "pitchPace": 0.6, "playPace": 0.5, "lead": 1.3 },
+    "note": "How each trait in basemakers.json turns into feet and seconds. First guesses."
   },
   "endInnings": { "lead": 12, "note": "How far ahead the Basemakers must be before the captain may end their innings early. A habit of the team, not a league rule, and never automatic." },
   "flow": {

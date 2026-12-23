@@ -4,10 +4,10 @@ import type { BattedBall } from '../src/sim/contact';
 import { Match } from '../src/sim/match';
 import { LivePlay, type PlaySetup } from '../src/sim/play';
 import { createRng } from '../src/sim/rng';
-import { basemakers, opposition, substitute } from '../src/sim/team';
+import { opposition, ourSquad, substitute } from '../src/sim/team';
 import { nine, player } from './helpers';
 
-const start = (seed = 1, options = {}) => Match.create(basemakers(), opposition('dt-underdogs'), seed, options);
+const start = (seed = 1, options = {}) => Match.create(ourSquad('basemakers'), opposition('dt-underdogs'), seed, options);
 const sure = { catching: 10, throwing: 10 };
 /** A generator that never fumbles or throws wild. */
 const steady = { ...createRng(1), next: () => 0.5 };
@@ -136,7 +136,7 @@ describe('a match', () => {
     expect(m.state.log.filter((e) => e.batter === 'milly').every((e) => e.inning > 2)).toBe(true);
   });
   it('keeps the slot and position when someone comes on', () => {
-    const t = basemakers();
+    const t = ourSquad('basemakers');
     const slot = t.batting.indexOf('emily');
     substitute(t, 'milly', 'emily');
     expect(t.batting[slot]).toBe('milly');

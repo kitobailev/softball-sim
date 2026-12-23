@@ -9,13 +9,13 @@ import type { App } from './App';
 
 /** One batter, one pitcher, bases empty, as many goes as you like. */
 export function practise(app: App, batter: Player, pitcher: PitcherPreset, leave: { home(): void; change(): void }) {
-  const team = opposition(matchTuning.opponent);
+  const team = opposition(matchTuning.opponents[0]);
   const fielders = Object.fromEntries(POSITIONS.map((pos) => [pos, team.players[team.fielding[pos]]])) as Fielders;
 
   const go = () => {
     app.close();
     app.playing({ label: 'Quit', run: leave.home });
-    app.hud.showPractice(batter.name, `${pitcher.name} pitcher`);
+    app.hud.showPractice(batter, `${pitcher.name} pitcher`);
     const rng = createRng(Date.now());
     const end = (entry: Parameters<typeof resultText>[0]) => {
       app.say(...resultText(entry, 'bat'));
@@ -26,7 +26,7 @@ export function practise(app: App, batter: Player, pitcher: PitcherPreset, leave
       role: 'bat',
       batting: 'us',
       batter,
-      atBat: new AtBat(batter.skills, pitcher.pitching, rng),
+      atBat: new AtBat(batter.skills, pitcher.pitching, rng, undefined, 1, { who: batter.id }),
       fielders,
       on: [null, null, null],
       startPlay: (ball) => new LivePlay({ ball, batter, on: [null, null, null], outs: 0, fielders, rng, control: 'running' }),

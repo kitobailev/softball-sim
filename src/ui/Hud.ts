@@ -1,6 +1,10 @@
-import { rules } from '../sim/config';
+import { rules, type Player } from '../sim/config';
 import type { Count } from '../sim/count';
 import type { Match } from '../sim/match';
+import { traitOf, VIBES } from '../sim/traits';
+import { isFull, vibesData } from '../sim/vibes';
+import { us } from '../state/team';
+import { teamFace } from './art/places';
 import { h, setText } from './dom';
 import { text } from './words';
 
@@ -21,6 +25,11 @@ export class Hud {
   private middle = h('div', { class: 'middle' }, this.inning, h('div', { class: 'diamond' }, ...this.bases));
   private outRow = h('div', { class: 'row outs' }, 'O', ...this.outs);
   private end = h('button', { class: 'end-innings', hidden: true, onclick: () => this.onEndInnings() });
+  /** Names of everyone who might have a trait. */
+  private known: Record<string, string> = {};
+  private level = h('i');
+  private vibes = h('div', { class: 'vibes', role: 'img', 'aria-label': text.vibes.name }, teamFace(us()), h('div', { class: 'meter' }, this.level));
+  private notes = h('div', { class: 'notes', role: 'status' });
   /** What the small button for ending an innings early does. */
   onEndInnings = () => {};
   readonly el: HTMLElement;
@@ -31,15 +40,18 @@ export class Hud {
       h('div', { class: 'teams' }, ...this.rows),
       this.middle,
       h('div', { class: 'count', 'aria-hidden': true }, h('div', { class: 'row balls' }, 'B', ...this.balls), h('div', { class: 'row strikes' }, 'S', ...this.strikes), this.outRow),
+      this.vibes,
       h('button', { class: 'pause', 'aria-label': 'Pause', onclick: onPause }, h('i'), h('i')),
       this.end,
       this.now,
+      this.notes,
       this.spoken,
     );
   }
 
   showMatch(match: Match) {
     const s = match.state;
+    for (const t of s.teams) for (const p of Object.values(t.players)) this.known[p.id] = p.name;
     this.el.hidden = false;
     this.el.classList.remove('practice');
     s.teams.forEach((team, i) => {
@@ -51,13 +63,19 @@ export class Hud {
     [2, 3, 1].forEach((n, i) => this.bases[i].classList.toggle('on', s.bases[n - 1] !== null));
     this.showCount(s.count);
     this.outs.forEach((p, i) => p.classList.toggle('on', i < s.outs));
+    this.vibes.hidden = match.ours === null;
+    const share = (s.vibes - vibesData.min) / (vibesData.max - vibesData.min);
+    this.level.style.width = `${Math.round(share * 100)}%`;
+    this.vibes.classList.toggle('full', isFull(s.vibes));
+    this.vibes.setAttribute('aria-label', `${text.vibes.name} ${Math.round(share * 100)}%`);
     const on = s.bases.map((id, i) => (id ? ['first', 'second', 'third'][i] : '')).filter(Boolean);
     setText(
       this.spoken,
       `${s.teams[0].name} ${match.score[0]}, ${s.teams[1].name} ${match.score[1]}. ${s.half === 0 ? 'Top' : 'Bottom'} of innings ${s.inning}. ${s.outs} out. ${on.length ? `Runners on ${on.join(', ')}.` : 'Bases empty.'}`,
     );
   }
-  showPractice(batter: string, pitcher: string) {
+  showPractice({ id, name: batter }: Player, pitcher: string) {
+    this.known[id] = batter;
     this.el.hidden = false;
     this.el.classList.add('practice');
     this.showEndInnings(null);
@@ -77,12 +95,27 @@ export class Hud {
     setText(this.now, line);
     this.now.hidden = !line;
   }
+  /** Says whose trait has just done something. */
+  showTrait(id: string) {
+    const trait = traitOf(id);
+    if (id === VIBES) this.showNotice(text.vibes.spent);
+    else if (trait) this.showNotice([this.known[id] ?? '', trait.name]);
+  }
+  /** A small note that goes away by itself. The last two stay up together. */
+  showNotice([who, what]: string[]) {
+    if ([...this.notes.children].some((n) => n.textContent === `${who}${what}`)) return;
+    const note = h('p', {}, h('b', {}, who), h('span', {}, what));
+    note.addEventListener('animationend', () => note.remove());
+    this.notes.append(note);
+    while (this.notes.children.length > 2) this.notes.firstElementChild!.remove();
+  }
   /** Offers to end the innings early, or says that it has been asked for. */
   showEndInnings(state: 'offer' | 'asked' | null) {
     this.end.hidden = !state;
     if (state) setText(this.end, text.endInnings[state]);
   }
   hide() {
+    this.notes.replaceChildren();
     this.showEndInnings(null);
     this.el.hidden = true;
   }

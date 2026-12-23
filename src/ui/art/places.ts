@@ -1,15 +1,21 @@
-import squad from '../../../data/basemakers.json';
 import venues from '../../../data/venues.json';
+import { kitOf, mascotOf, placesOf } from '../../sim/edition';
+import { us } from '../../state/team';
 import { stage } from '../view';
 import { Brush, clamp, hash, mix, noise, ramp, rgb, step } from './paint';
 import { sky, tree } from './parks';
 import { drawArty, drawPerson, lookOf, POSES } from './people';
 
-interface PlaceArt { sky: string[]; sun: { x: number; up: number }; leaves: string[]; pavement: string; steps: string; glow: string; stone: string; shade: string; cat: string; stripes: string[]; bays: string; blue: string; front: string; brick: string; gold: string; flowers: string[]; shirts: string[] }
+interface PlaceArt { wood: string; roof: string; trim: string; grass: string; sky: string[]; sun: { x: number; up: number }; leaves: string[]; pavement: string; steps: string; glow: string; stone: string; shade: string; cat: string; stripes: string[]; bays: string; blue: string; front: string; brick: string; gold: string; flowers: string[]; shirts: string[] }
 const place = (id: string) => venues.venues.find((v) => v.id === id)!;
 const artOf = (id: string) => place(id).art as unknown as PlaceArt;
 const INK = rgb('#1D1C26');
 const WHITE = rgb('#F6F2E8');
+
+/** Whoever comes along to every match, if the team has a mascot. */
+function mascot(b: Brush, x: number, y: number, s: number) {
+  if (mascotOf(us()) === 'arty') drawArty(b, x, y, s);
+}
 
 function pavement(b: Brush, colour: string, top: number, glow: string) {
   const tones = ramp(colour);
@@ -262,15 +268,15 @@ function office(b: Brush) {
     b.shape(ramp('#A9ADB5'), [[door + s * 28 - 1, floor + upper - 5], [door + s * 28 + 1, floor + upper - 5], [door + s * 28 + 1, floor + upper + 2], [door + s * 28 - 1, floor + upper + 2]]);
   }
   // Someone is ready for softball, to one side so the steps stay clear
-  drawPerson(b, door + 69, ground + 11, 4.7, POSES.stand, squad.kit.home, lookOf('anyone'));
-  drawArty(b, door + 58, ground + 12, 5.6);
+  drawPerson(b, door + 69, ground + 11, 4.7, POSES.stand, kitOf(us()), lookOf('anyone'));
+  mascot(b, door + 58, ground + 12, 5.6);
   // A plane tree at the kerb
   tree({ b, art: a, W }, W + 6, ground + 4, 128, 104, a.leaves.map(rgb), 77);
 }
 
 /** A two-storey London pub in yellow brick, with a dark green front and far too many flowers. */
-function pub(b: Brush, write: (text: string, x: number, y: number, size: number, colour: string) => void) {
-  const a = artOf('pub');
+function pub(b: Brush, id: string, write: (text: string, x: number, y: number, size: number, colour: string) => void) {
+  const a = artOf(id);
   const { width: W, height: H } = stage;
   const { d } = b;
   const floor = H - 32;
@@ -408,18 +414,19 @@ function pub(b: Brush, write: (text: string, x: number, y: number, size: number,
     b.rect(WHITE, x - 1.9, y - 8.2, 3.8, 1.6);
   };
   for (const x of [-17, -11, 11, 17]) pint(tx + x, ty - 16.6);
-  drawArty(b, tx, ty - 16.4, 7);
+  mascot(b, tx, ty - 16.4, 7);
   // Blackboard
   const sign = left + 14;
   b.shape(ramp('#7A4F2E'), [[sign - 7, floor + 1], [sign + 7, floor + 1], [sign + 8.5, floor + 19], [sign - 8.5, floor + 19]]);
   b.shape(rgb('#26302F'), [[sign - 5.6, floor + 2.4], [sign + 5.6, floor + 2.4], [sign + 6.8, floor + 16.5], [sign - 6.8, floor + 16.5]]);
   for (const [y, w] of [[5, 7], [8, 9], [11, 6], [13.6, 8]]) b.rect(rgb('#E9E2D0'), sign - w / 2, floor + y, w, 0.8);
   tree({ b, art: a, W }, -4, floor + 6, 134, 92, a.leaves.map(rgb), 31);
-  write(place('pub').name, middle + 8, board + 9.6, 7, a.gold);
+  write(place(id).name, middle + 8, board + 9.6, 7, a.gold);
 }
 
 /** A picture of a place, filling the screen behind a menu. Redrawn if the phone is turned. */
-export function backdrop(id: 'office' | 'pub'): HTMLCanvasElement {
+export function backdrop(where: 'home' | 'pub'): HTMLCanvasElement {
+  const id = placesOf(us())[where];
   const canvas = document.createElement('canvas');
   canvas.className = 'backdrop';
   canvas.setAttribute('role', 'img');
@@ -441,7 +448,8 @@ export function backdrop(id: 'office' | 'pub'): HTMLCanvasElement {
         c.fillText(text, Math.round(x * d), Math.round(y * d));
       });
     if (id === 'office') office(b);
-    else pub(b, write);
+    else if (where === 'home') clubhouse(b, id);
+    else pub(b, id, write);
     b.to(c);
     void document.fonts.load("8px 'Press Start 2P'").then(() => words.forEach((w) => w()));
   };
@@ -449,4 +457,68 @@ export function backdrop(id: 'office' | 'pub'): HTMLCanvasElement {
   const again = () => (canvas.isConnected ? paint() : removeEventListener('stagechange', again));
   addEventListener('stagechange', again);
   return canvas;
+}
+
+/** A face for the Vibes meter: the mascot's, or a cheerful softball. */
+export function teamFace(team: string, units = 21): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'face';
+  const b = new Brush(units, units, 3);
+  if (mascotOf(team) === 'arty') drawArty(b, units / 2, units * 0.96, units * 0.37);
+  else softballFace(b, units / 2, units / 2, units * 0.4);
+  canvas.width = b.w;
+  canvas.height = b.h;
+  b.to(canvas.getContext('2d')!);
+  return canvas;
+}
+function softballFace(b: Brush, x: number, y: number, r: number) {
+  b.limb(ramp('#D3D63E'), x, y, r, x, y, r);
+  const red = rgb('#C52F2F');
+  for (const s of [-1, 1]) for (let i = -4; i <= 4; i++) {
+    const [sx, sy] = [x + s * r * (0.62 + (i * i) / 90), y + (i / 5) * r * 0.9];
+    b.line(red, sx - s * r * 0.1, sy, sx + s * r * 0.06, sy - r * 0.05, 0.5);
+  }
+  for (const s of [-1, 1]) b.limb([0, 1, 2, 3, 4].map(() => INK), x + s * r * 0.24, y - r * 0.2, r * 0.1, x + s * r * 0.24, y - r * 0.14, r * 0.1);
+  for (let a = 0.35; a < Math.PI - 0.35; a += 0.12) b.line(INK, x + Math.cos(a) * r * 0.38, y + r * 0.12 + Math.sin(a) * r * 0.3, x + Math.cos(a + 0.12) * r * 0.38, y + r * 0.12 + Math.sin(a + 0.12) * r * 0.3, 0.7);
+}
+
+/** A wooden clubhouse on the edge of a park, for a team with no office of its own. */
+function clubhouse(b: Brush, id: string) {
+  const a = artOf(id);
+  const { width: W, height: H } = stage;
+  const { d } = b;
+  const floor = H - 34;
+  sky({ b, art: a, W, hor: 92 });
+  const leaves = a.leaves.map(rgb);
+  for (let i = 0; i < 9; i++) tree({ b, art: a, W }, (i / 8) * W, floor - 6, 42 + hash(i, 3) * 20, 58, leaves, 40 + i);
+  const grass = ramp(a.grass);
+  for (let y = Math.round((floor - 8) * d); y < b.h; y++) for (let x = 0; x < b.w; x++) b.dot(x, y, step(grass, 1.4 + (noise(x / d / 14, y / d / 4) - 0.5) * 2 + (y / d - floor) / 40, x, y));
+  const [left, right, eaves] = [W * 0.1, W * 0.62, floor - 46];
+  const middle = (left + right) / 2;
+  const [wood, roof, trim, glow] = [ramp(a.wood), ramp(a.roof), rgb(a.trim), rgb(a.glow)];
+  b.shape(rgb('#181A2C'), [[left - 4, floor], [right + 4, floor], [right - 14, floor + 7], [left - 34, floor + 7]], undefined, 0.35);
+  // Boards, lighter towards the sun
+  for (let y = eaves; y < floor; y += 0.5) for (let x = left; x < right; x += 0.5) b.rect((y - eaves) % 4 < 0.6 ? wood[1] : wood[x > middle ? 3 : 2], x, y, 0.5, 0.5);
+  b.shape(roof, [[left - 9, eaves + 2], [right + 9, eaves + 2], [right - 16, eaves - 24], [left + 16, eaves - 24]]);
+  for (let y = 1; y < 6; y++) b.rect(roof[1], left - 9 + (24 * y) / 6, eaves + 2 - y * 4.3, right - left + 18 - (48 * y) / 6, 0.6);
+  // Gable and clock
+  b.shape(roof, [[middle - 22, eaves + 3], [middle + 22, eaves + 3], [middle, eaves - 34]]);
+  b.shape(wood, [[middle - 16, eaves + 3], [middle + 16, eaves + 3], [middle, eaves - 25]]);
+  b.limb([0, 1, 2, 3, 4].map(() => trim), middle, eaves - 7, 5.4, middle, eaves - 7, 5.4);
+  b.line(INK, middle, eaves - 7, middle, eaves - 10.6, 0.7);
+  b.line(INK, middle, eaves - 7, middle + 2.4, eaves - 5.8, 0.7);
+  // Door and lit windows
+  b.rect(roof[1], middle - 8, floor - 31, 16, 31);
+  for (const x of [middle - 6.6, middle + 0.8]) b.rect(glow, x, floor - 28.6, 5.8, 15);
+  for (const x of [left + 10, left + 38, right - 28, right - 56]) if (Math.abs(x + 9 - middle) > 20) {
+    b.rect(trim, x - 1.4, floor - 34.4, 20.8, 18.8);
+    b.rect(glow, x, floor - 33, 18, 16);
+    b.rect(trim, x + 8.4, floor - 33, 1.2, 16);
+    b.rect(trim, x, floor - 25.6, 18, 1.2);
+  }
+  // Veranda
+  for (let x = left - 4; x <= right + 4; x += (right - left + 8) / 6) b.rect(trim, x - 0.9, eaves + 2, 1.8, floor - eaves - 1);
+  b.rect(trim, left - 6, floor - 1, right - left + 12, 2.4);
+  drawPerson(b, right + 16, floor + 14, 4.7, POSES.stand, kitOf(us()), lookOf('anyone'));
+  tree({ b, art: a, W }, W + 6, floor + 12, 132, 104, leaves, 77);
 }

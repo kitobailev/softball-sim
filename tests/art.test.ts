@@ -90,7 +90,7 @@ describe('parks', () => {
 
 it('matches saved before parks and seasons were added can carry on', () => {
   const store = (data: unknown) => ({ getItem: () => JSON.stringify({ version: 1, data }), setItem: () => {} });
-  expect(read('match', store({ half: 0, inning: 2 }))).toEqual({ half: 0, inning: 2, venue: 'hyde-park', ground: 'green', endedEarly: [] });
+  expect(read('match', store({ half: 0, inning: 2 }))).toMatchObject({ half: 0, inning: 2, venue: 'hyde-park', ground: 'green', endedEarly: [], vibes: 50 });
   expect(read('lineup', store({ id: 'basemakers' }))).toEqual({ id: 'basemakers' });
   expect(read('difficulty', store('league'))).toBe('league');
 });

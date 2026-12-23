@@ -1,5 +1,6 @@
 import formats from '../../data/report-formats.json';
 import type { Block, Report } from '../sim/report';
+import { us } from '../state/team';
 import { comicPanel } from './art/comic';
 
 const { width: W, margin: M, footer } = formats.image;
@@ -98,7 +99,7 @@ function lay(c: CanvasRenderingContext2D, report: Report, paint: boolean): numbe
         const [x, top] = [M + column * (wide + gap), y];
         if (paint) {
           c.imageSmoothingEnabled = false;
-          c.drawImage(comicPanel(block.moment, block.who), x, top, wide, tall);
+          c.drawImage(comicPanel(block.moment, us(), block.who), x, top, wide, tall);
           c.lineWidth = 6;
           c.strokeStyle = ink;
           c.strokeRect(x, top, wide, tall);

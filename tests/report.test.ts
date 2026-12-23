@@ -5,7 +5,8 @@ import text from '../data/text.json';
 import { matchFacts, ordinal, ourSide } from '../src/sim/facts';
 import type { MatchState } from '../src/sim/match';
 import { fill, FORMATS, lineNames, unlockedBy, writeReport, type Block, type Recent, type Report } from '../src/sim/report';
-import { isOver, newSeason, nextWeek, ourFixture, record, simulateFixture, toPlay, US, type Fixture } from '../src/sim/season';
+import { isOver, newSeason, nextWeek, ourFixture, record, simulateFixture, toPlay, type Fixture } from '../src/sim/season';
+import { DEFAULT_TEAM as US } from '../src/sim/edition';
 
 /** Our matches from several seasons. Everyone else's scores are made up, which is quicker. */
 const played: { match: MatchState; fixture: Fixture }[] = [];
@@ -111,7 +112,7 @@ describe('reports', () => {
     for (const { match: s, fixture } of played) {
       const { match, innings, moments } = matchFacts(s, fixture);
       const known = new Set(JSON.stringify([match, innings, moments]).match(/\d+/g));
-      const jokes = new Set([...lineNames().map((x) => x.line), JSON.stringify(reports.moments)].flatMap((line) => line.replace(/\{[^}]*\}/g, '').match(/\d+/g) ?? []));
+      const jokes = new Set([...lineNames(US).map((x) => x.line), JSON.stringify(reports.moments)].flatMap((line) => line.replace(/\{[^}]*\}/g, '').match(/\d+/g) ?? []));
       for (const { id } of FORMATS) for (const line of all(writeReport(s, id, { fixture })).filter((x) => x !== s.teams[1 - ourSide(s)].name)) for (const n of line.match(/\d+/g) ?? []) expect(known.has(n) || jokes.has(n), `${id}: ${line}`).toBe(true);
     }
   });
@@ -141,7 +142,7 @@ describe('reports', () => {
     const recent: Recent = {};
     for (let n = 0; n < 3; n++) for (const { match, fixture } of [...played, ...played.slice(0, 20).map(patient), ...played.slice(0, 20).map(early)]) for (const { id } of FORMATS) writeReport(match, id, { fixture, recent });
     // The letters are answered in order, so the replies are not picked for themselves.
-    const unused = lineNames().filter(({ id }) => !(id in recent) && !id.startsWith('magazine.reply')).map((x) => `${x.id} ${x.line}`);
+    const unused = lineNames(US).filter(({ id }) => !(id in recent) && !id.startsWith('magazine.reply')).map((x) => `${x.id} ${x.line}`);
     expect(unused).toEqual([]);
   });
   it('know the ground at every park, and only quote people happy to appear', () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fixtures, newSeason, nextWeek, ourFixture, record, toPlay, US, weekOf, type SeasonState } from '../src/sim/season';
+import { fixtures, newSeason, nextWeek, ourFixture, record, toPlay, weekOf, type SeasonState } from '../src/sim/season';
+import { DEFAULT_TEAM as US } from '../src/sim/edition';
 import { stakes, verdict } from '../src/ui/seasonWords';
 
 /** Plays a season where we win every match until `loseAt`. Collects what was said each week. */

@@ -1,7 +1,7 @@
 import calendar from '../../data/calendar.json';
 import teamData from '../../data/teams.json';
 import { PARKS, rules } from '../sim/config';
-import { COMPETITIONS, fixtures, isDone, ourFinish, groundFor, LEAGUES, table, ties, US, venueFor, weekOf, winnerOf, type Fixture, type Knockout, type SeasonState } from '../sim/season';
+import { COMPETITIONS, fixtures, isDone, ourFinish, groundFor, LEAGUES, table, ties, venueFor, weekOf, winnerOf, type Fixture, type Knockout, type SeasonState } from '../sim/season';
 import { backdrop } from './art/places';
 import { h } from './dom';
 import { big, col, placed, radios, screen, small } from './screens';
@@ -13,7 +13,7 @@ const ROUNDS = rules.knockouts.rounds;
 export const teamName = (id: string) => teamData.teams.find((t) => t.id === id)!.name;
 const day = (date: string) => new Date(date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const roundName = (stage: string) => words.rounds[stage as keyof typeof words.rounds];
-const against = (f: Fixture) => teamName(f.teams.find((t) => t !== US)!);
+const against = (s: SeasonState, f: Fixture) => teamName(f.teams.find((t) => t !== s.us)!);
 
 type Hub = { onAlbum(): void; onTables(): void; onKnockouts(): void; onHome(): void };
 /** The week ahead: at the park when there is a match, or at the office. */
@@ -30,7 +30,7 @@ export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; al
     // News of the ground says what it is like, so there is no need to say it twice. A match already begun needs neither that nor what it is for.
     const arrives = !o.saved && before && groundFor(s, before.stage) !== ground && words.groundArrives[ground as keyof typeof words.groundArrives];
     const where = league ? park : `${words.competitions[f.competition]} at ${park}`;
-    about.push(h('p', {}, h('b', {}, `v ${against(f)}`)), h('p', {}, arrives ? `${where}.` : `${where}. ${words.ground[ground]}.`));
+    about.push(h('p', {}, h('b', {}, `v ${against(s, f)}`)), h('p', {}, arrives ? `${where}.` : `${where}. ${words.ground[ground]}.`));
     if (!o.saved) about.push(h('p', {}, stakes(s, f)));
     if (arrives) about.push(h('p', { class: 'news' }, arrives));
     if (o.saved) about.push(h('p', {}, `In progress: ${o.saved}`));
@@ -38,7 +38,7 @@ export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; al
   } else {
     const waiting = fixtures(s).length > 0;
     if (week.stage === 'draw') {
-      const others = s.leagues[Number(standing(s).league) - 1].filter((t) => t !== US).map(teamName);
+      const others = s.leagues[Number(standing(s).league) - 1].filter((t) => t !== s.us).map(teamName);
       about.push(h('p', { class: 'fine' }, put(words.draw, { league: standing(s).league, teams: `${others.slice(0, -1).join(', ')} and ${others.at(-1)}` })), h('p', { class: 'fine' }, words.drawNote));
     } else about.push(h('p', {}, waiting ? words.out : `${week.notes ? `${week.notes}. ` : ''}${words.rest}`));
     buttons = big(waiting ? 'See the results' : week.stage === 'draw' ? 'Start the season' : 'Next week', o.onNext);
@@ -46,7 +46,7 @@ export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; al
   return placed(
     'office',
     'home split hub',
-    !f && backdrop('office'),
+    !f && backdrop('home'),
     h('div', { class: 'card' }, h('h1', { class: week.label.length > 20 ? 'long' : undefined }, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${day(week.date)}`), o.album && small('Album', o.onAlbum)),
     col(h('div', { class: 'card' }, ...about), buttons, h('div', { class: 'pair three' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), small('Home', o.onHome))),
   );
@@ -54,7 +54,7 @@ export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; al
 
 export function tablesScreen(s: SeasonState, onBack: () => void) {
   const leagues = Array.from({ length: LEAGUES }, (_, i) => ({ id: `${i}`, name: `${i + 1}` }));
-  const ours = s.leagues.findIndex((l) => l.includes(US));
+  const ours = s.leagues.findIndex((l) => l.includes(s.us));
   const body = h('div', { class: 'body' });
   const title = h('h1', {});
   const show = (league: number) => {
@@ -73,7 +73,7 @@ export function leagueTable(s: SeasonState, league: number) {
     h('tr', {}, ...head.map((t, i) => h('th', { scope: 'col', 'aria-label': names[i] }, t))),
     ...table(s, league).map((r, i) => {
       const gap = r.runsFor - r.runsAgainst;
-      return h('tr', { class: r.team === US ? 'us' : undefined }, h('th', { scope: 'row' }, teamName(r.team)), ...[r.played, r.won, r.drawn, r.lost, gap > 0 ? `+${gap}` : gap, r.points].map((v, n) => h('td', { class: n === 5 ? 'total' : undefined }, `${v}`)), h('td', { class: 'goes' }, goesTo(i + 1)));
+      return h('tr', { class: r.team === s.us ? 'us' : undefined }, h('th', { scope: 'row' }, teamName(r.team)), ...[r.played, r.won, r.drawn, r.lost, gap > 0 ? `+${gap}` : gap, r.points].map((v, n) => h('td', { class: n === 5 ? 'total' : undefined }, `${v}`)), h('td', { class: 'goes' }, goesTo(i + 1)));
     }),
   );
 }
@@ -83,7 +83,7 @@ export function knockoutsScreen(s: SeasonState, onBack: () => void) {
   const list = COMPETITIONS.map((id) => ({ id, name: name(id) }));
   const rounds = ROUNDS.map((id) => ({ id, name: roundName(id) }));
   const latest = (c: Knockout) => [...rounds].reverse().find((r) => ties(s, c, r.id).length) ?? rounds[0];
-  let competition: Knockout = [...COMPETITIONS].reverse().find((c) => ties(s, c, latest(c).id).some((t) => t.teams.includes(US))) ?? 'cup';
+  let competition: Knockout = [...COMPETITIONS].reverse().find((c) => ties(s, c, latest(c).id).some((t) => t.teams.includes(s.us))) ?? 'cup';
   const picker = h('div', {});
   const body = h('div', { class: 'body' });
   const show = (round: string) => {
@@ -106,7 +106,7 @@ function scores(s: SeasonState, list: Fixture[], named = false) {
     { class: 'ties' },
     ...list.map((f) => {
       const done = isDone(s, f) && s.results.find((r) => r.stage === f.stage && r.competition === f.competition && r.slot === f.slot && r.game === f.game);
-      return h('li', { class: f.teams.includes(US) ? 'us' : undefined }, named && h('small', {}, words.competitions[f.competition]), ...f.teams.map((t, i) => {
+      return h('li', { class: f.teams.includes(s.us) ? 'us' : undefined }, named && h('small', {}, words.competitions[f.competition]), ...f.teams.map((t, i) => {
         const won = done && done.score[i] > done.score[1 - i];
         return h('p', { class: won ? 'won' : undefined }, h('span', {}, teamName(t)), h('b', {}, done ? `${done.score[i]}` : '-'));
       }));
@@ -123,7 +123,7 @@ export function aroundScreen() {
 /** What happened this week in the competition we are in, or in the Cup. */
 export function resultsScreen(s: SeasonState, o: { onTables(): void; onKnockouts(): void; onNext(): void }) {
   const all = fixtures(s);
-  const mine = all.find((f) => f.teams.includes(US));
+  const mine = all.find((f) => f.teams.includes(s.us));
   const show = mine?.competition ?? 'cup';
   const finals = weekOf(s)!.stage === 'final';
   const list = finals ? all : all.filter((f) => f.competition === show && (show !== 'league' || f.slot === mine!.slot));

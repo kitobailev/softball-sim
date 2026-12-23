@@ -3,7 +3,8 @@ import calendar from '../data/calendar.json';
 import history from '../data/history.json';
 import teamData from '../data/teams.json';
 import { rules } from '../src/sim/config';
-import { COMPETITIONS, createMatch, fixtures, groundFor, isOver, knowsTieBreaker, LEAGUES, leagueRound, matchStage, newSeason, nextWeek, ourFinish, ourFixture, rank, record, scoreFor, simulateFixture, table, ties, toPlay, US, venueFor, weekOf, winnerOf, type Fixture, type Result, type Row, type SeasonState } from '../src/sim/season';
+import { COMPETITIONS, createMatch, fixtures, groundFor, isOver, knowsTieBreaker, LEAGUES, leagueRound, matchStage, newSeason, nextWeek, ourFinish, ourFixture, rank, record, scoreFor, simulateFixture, table, ties, toPlay, venueFor, weekOf, winnerOf, type Fixture, type Result, type Row, type SeasonState } from '../src/sim/season';
+import { DEFAULT_TEAM as US } from '../src/sim/edition';
 
 const stages = calendar.weeks.map((w) => w.stage);
 /** Runs a season with made-up scores, which is quick enough to check every rule. */

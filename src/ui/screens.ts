@@ -1,8 +1,10 @@
-import squad from '../../data/basemakers.json';
 import { matchTuning, PARKS, POSITIONS, rules, tuning, type Difficulty, type Player } from '../sim/config';
 import type { Match } from '../sim/match';
 import { positionOf, substitute, swapBatting, swapFielding, type Substitution, type TeamSheet } from '../sim/team';
-import { backdrop } from './art/places';
+import { vibesAtEnd, vibesData } from '../sim/vibes';
+import { editionName } from '../sim/edition';
+import { us } from '../state/team';
+import { backdrop, teamFace } from './art/places';
 import { h } from './dom';
 import type { TuneName } from './Sound';
 import { canFillScreen, fillScreen } from './turn';
@@ -22,8 +24,8 @@ export const small = (label: string, onclick: () => void) => h('button', { class
 export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onSeason(): void; onPractice(): void; onSettings(): void }) {
   return placed('office',
     'home split front',
-    backdrop('office'),
-    h('div', { class: 'title' }, h('h1', {}, text.title), h('p', {}, squad.edition)),
+    backdrop('home'),
+    h('div', { class: 'title' }, h('h1', {}, text.title), editionName(us()) && h('p', {}, editionName(us()))),
     col(
       o.resume && h('div', { class: 'card' }, h('p', {}, o.resume), big('Carry on', o.onResume)),
       o.resume ? small('New match', o.onMatch) : big('Play a match', o.onMatch),
@@ -204,11 +206,17 @@ export function breakScreen(o: { match: Match; changes: Substitution[]; onLineup
   );
 }
 
+/** The meter and its face, for a screen. */
+export function vibesRow(vibes: number) {
+  const share = Math.round((100 * vibes) / vibesData.max);
+  return h('div', { class: 'vibes-row', role: 'img', 'aria-label': `${text.vibes.end}: ${share}%` }, teamFace(us()), h('div', { class: 'meter' }, h('i', { style: `width: ${share}%` })), h('span', {}, text.vibes.name));
+}
+
 /** After the match, everyone ends up here. */
 export function pubScreen(o: { match: Match; onDone(): void }) {
   const { match } = o;
   const { teams } = match.state;
-  return placed('pub', 'pub', backdrop('pub'), h('div', { class: 'card' }, h('h1', {}, outcome(match)), ...teams.map((t, i) => h('p', {}, `${t.name} ${match.score[i]}`)), big('How it went', o.onDone)));
+  return placed('pub', 'pub', backdrop('pub'), h('div', { class: 'card' }, h('h1', {}, outcome(match)), ...teams.map((t, i) => h('p', {}, `${t.name} ${match.score[i]}`)), match.ours !== null && vibesRow(vibesAtEnd(match)), big('How it went', o.onDone)));
 }
 const outcome = (match: Match) => (match.winner === null ? 'A draw' : match.winner === match.state.user ? 'You win!' : 'Beaten this time');
 

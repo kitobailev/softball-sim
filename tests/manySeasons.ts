@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { isOver, newSeason, nextWeek, simulateFixture, toPlay, US, winnerOf } from '../src/sim/season';
+import { isOver, newSeason, nextWeek, simulateFixture, toPlay, winnerOf } from '../src/sim/season';
+import { DEFAULT_TEAM as US } from '../src/sim/edition';
 
 /** Plays whole seasons, every match in full. Split over several files so they run side by side. */
 export function checkSeasons(from: number, seasons = Number(process.env.SEASONS ?? 24) / 4) {

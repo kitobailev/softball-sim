@@ -1,5 +1,5 @@
 import { Match } from '../sim/match';
-import { createMatch, createRivalMatch, groundFor, isDone, isOver, newSeason, nextWeek, ourFinish, ourFixture, record, scoreFor, simulateFixture, toPlay, fixtures, US, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
+import { createMatch, createRivalMatch, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
 import { read, seasonMatchSave, write } from '../state/save';
 import { summaryScreen } from '../ui/screens';
 import { aroundScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Honour } from '../ui/seasonScreens';
@@ -10,13 +10,14 @@ import { albumScreen } from '../ui/reportScreens';
 import type { App } from './App';
 import type { MatchFlow } from './MatchFlow';
 import type { ReportDesk, Story } from './ReportDesk';
-import { chosenLevel, ourTeam, prepare } from './prepare';
+import { ourTeam, us } from '../state/team';
+import { chosenLevel, prepare } from './prepare';
 
 /** A match we have finished this season, kept whole with its reports. */
 type AlbumEntry = Story & { fixture: Fixture };
 const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
-/** Takes the Basemakers through a season, a week at a time. Saved after everything that changes it. */
+/** Takes the person's team through a season, a week at a time. Saved after everything that changes it. */
 export class SeasonFlow {
   private season: SeasonState;
   constructor(
@@ -28,7 +29,7 @@ export class SeasonFlow {
   }
 
   private begin(number: number) {
-    const s = newSeason(seed(), number);
+    const s = newSeason(seed(), number, us());
     write('season', s);
     write('season.album', []);
     write('season.rival', null);
@@ -94,10 +95,10 @@ export class SeasonFlow {
   private prepare(f: Fixture) {
     const at = { venue: venueFor(f.stage), ground: groundFor(this.season, f.stage) };
     prepare(this.app, {
-      opponent: teamName(f.teams.find((t) => t !== US)!),
+      opponent: teamName(f.teams.find((t) => t !== this.season.us)!),
       at,
       onReady: ({ team, level, batFirst }) => {
-        const us = f.teams.indexOf(US) as 0 | 1;
+        const us = f.teams.indexOf(this.season.us) as 0 | 1;
         this.play(f, createMatch(this.season, f, { us: team, difficulty: level.id, watched: true, batFirst: batFirst ? us : us === 0 ? 1 : 0 }));
       },
     });
@@ -109,6 +110,7 @@ export class SeasonFlow {
       report: (_, back) => this.report(f, back),
       finished: (m) => {
         record(this.season, f, scoreFor(f, m));
+        keepVibes(this.season, m);
         this.remember(f, m);
       },
     });
@@ -131,8 +133,8 @@ export class SeasonFlow {
     this.app.open(
       albumScreen({
         matches: this.album().map(({ fixture, match, reports, shown }) => ({
-          name: `${calendar.weeks.find((w) => w.stage === fixture.stage)!.label}: ${teamName(fixture.teams.find((t) => t !== US)!)}`,
-          score: scoreFor({ ...fixture, teams: [US, ''] }, new Match(match)).join(' - '),
+          name: `${calendar.weeks.find((w) => w.stage === fixture.stage)!.label}: ${teamName(fixture.teams.find((t) => t !== this.season.us)!)}`,
+          score: scoreFor({ ...fixture, teams: [this.season.us, ''] }, new Match(match)).join(' - '),
           title: (shown && reports?.[shown]?.title) || 'Not written up yet',
           run: () => this.report(fixture, this.showAlbum),
         })),

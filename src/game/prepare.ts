@@ -1,10 +1,10 @@
 import { difficulty, PARKS, tuning, type Difficulty } from '../sim/config';
-import { basemakers, type TeamSheet } from '../sim/team';
+import type { TeamSheet } from '../sim/team';
 import { read, write } from '../state/save';
+import { ourTeam } from '../state/team';
 import { lineupScreen, tossScreen, type Park } from '../ui/screens';
 import type { App } from './App';
 
-export const ourTeam = () => read<TeamSheet>('lineup') ?? basemakers();
 export const chosenLevel = () => difficulty(read('difficulty'));
 
 /** Line-up, then the toss. Without a fixed place, the person chooses the park as well. */

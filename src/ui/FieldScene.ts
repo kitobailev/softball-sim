@@ -1,11 +1,13 @@
 import Phaser from 'phaser';
-import squad from '../../data/basemakers.json';
 import type { AtBat, BatterAction, PitchOutcome } from '../sim/atBat';
-import { chooseAction } from '../sim/computer';
-import { groundAt, matchTuning, POSITIONS, tuning, type Player, type Position } from '../sim/config';
+import { answer } from '../sim/computer';
+import { groundAt, matchTuning, POSITIONS, tuning, type Alignment, type Player, type Position } from '../sim/config';
 import { aimRadius, timingWindow, type Aim, type BattedBall } from '../sim/contact';
-import { ballFlagTime, pitchPosition, type Pitch } from '../sim/pitch';
+import { pitchPosition, type Pitch } from '../sim/pitch';
 import { baseSpot, type Fielders, type LivePlay, type Runner } from '../sim/play';
+import { traitTuning } from '../sim/traits';
+import { kitOf, mascotOf } from '../sim/edition';
+import { us } from '../state/team';
 import { isCalm } from '../state/settings';
 import { Brush } from './art/paint';
 import { parkArt } from './art/parks';
@@ -29,6 +31,8 @@ export interface AtBatView {
   /** Who is in the field and on base, so they can be drawn. */
   fielders: Fielders;
   on: (Player | null)[];
+  /** Where the fielders stand. The usual places if this is left out. */
+  positions?: Alignment;
   /** The computer plays both sides. Used for testing. */
   auto?: boolean;
   startPlay(ball: BattedBall): LivePlay;
@@ -39,6 +43,8 @@ export interface AtBatView {
 export interface SceneOutput {
   controls(mode: ControlMode): void;
   clearCall(): void;
+  /** Someone's trait has just done something. */
+  trait(id: string): void;
 }
 
 type Phase = 'idle' | 'ready' | 'flight' | 'afterPitch' | 'play';
@@ -50,7 +56,7 @@ const WIND_UP = 0.45;
 const CUT = 0.22;
 const MIDDLE: Aim = { x: 0, h: (tuning.strikeZone.knee + tuning.strikeZone.shoulder) / 2 };
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const KITS: Record<Side, Kit> = { us: squad.kit.home, them: matchTuning.opponentKit };
+const kitFor = (side: Side): Kit => (side === 'us' ? kitOf(us()) : matchTuning.opponentKit);
 const INFIELD: Position[] = ['P', 'C', '1B', '2B', '3B', 'SS'];
 /** Each size of figure is drawn once. Sizes go up in steps this big. */
 const SIZE_STEP = 1.07;
@@ -79,6 +85,9 @@ export class FieldScene extends Phaser.Scene {
   private tapTime: number | null = null;
   private meterStart: number | null = null;
   private outcome: PitchOutcome | null = null;
+  /** A pitch seen before it is thrown. */
+  private glimpse: Pitch | null = null;
+  private shown = new Set<string>();
   private play: LivePlay | null = null;
   private timers: { left: number; run: () => void }[] = [];
 
@@ -155,7 +164,7 @@ export class FieldScene extends Phaser.Scene {
     });
     // Never show one park's close view on another.
     if (this.textures.exists('park-close') && this.cam !== CLOSE) this.textures.remove('park-close');
-    this.worker.postMessage({ id, size: { ...stage }, venue, ground: groundAt(venue, ground) } satisfies ParkOrder);
+    this.worker.postMessage({ id, size: { ...stage }, venue, ground: groundAt(venue, ground), mascot: mascotOf(us()) } satisfies ParkOrder);
     this.painted = { key, ready };
     return ready;
   }
@@ -182,7 +191,7 @@ export class FieldScene extends Phaser.Scene {
     const step = Math.round(Math.log(Math.max(p.scale, SMALLEST) * stage.detail) / Math.log(SIZE_STEP));
     const size = SIZE_STEP ** step;
     const key = `${side}:${lookKey(lookOf(id))}:${pose}:${step}`;
-    this.figure(key, size, PERSON_BOX, POSES[pose], KITS[side], id);
+    this.figure(key, size, PERSON_BOX, POSES[pose], kitFor(side), id);
     const d = stage.detail;
     image.setTexture(key).setDisplayOrigin(Math.round(PERSON_BOX.left * size), Math.round(PERSON_BOX.up * size)).setFlipX(flip);
     image.setPosition(Math.round(p.x * d), Math.round(p.y * d)).setDepth(p.y + 2).setVisible(true);
@@ -194,7 +203,7 @@ export class FieldScene extends Phaser.Scene {
   private paintBatter(id: string) {
     const set = this.batterKey(id, 'ready').replace(/ready$/, '');
     this.batterLooks = [...this.batterLooks.filter((k) => k !== set), set];
-    const [size, kit] = [this.batterSize(), KITS[this.side]];
+    const [size, kit] = [this.batterSize(), kitFor(this.side)];
     const [first, ...rest] = (Object.keys(BATTER_POSES) as BatterPose[]).map((pose) => () => this.figure(set + pose, size, BATTER_BOX, BATTER_POSES[pose], kit, id));
     first();
     this.toPaint = rest;
@@ -231,12 +240,13 @@ export class FieldScene extends Phaser.Scene {
   }
   private meet(view: AtBatView) {
     this.view = view;
+    this.shown.clear();
     this.side = view.batting;
     for (const pos of POSITIONS) this.names[pos] = view.fielders[pos].id;
   }
   /** For a beamer. */
   celebrate() {
-    const { body, sleeves, shoulders } = squad.kit.home;
+    const { body, sleeves, shoulders } = kitOf(us());
     this.effects.party([hex(body), hex(sleeves), hex(shoulders), 0xffd75e]);
     if (!isCalm()) this.cameras.main.shake(260, 0.006);
   }
@@ -311,9 +321,14 @@ export class FieldScene extends Phaser.Scene {
     for (let left = dt * this.speed; left > 0; left -= 0.1) this.tick(Math.min(left, 0.1));
     this.draw();
     this.output.controls(this.controlMode());
+    for (const id of [...(this.view?.atBat.fired.list ?? []), ...(this.play?.fired.list ?? [])]) if (!this.shown.has(id)) {
+      this.shown.add(id);
+      this.output.trait(id);
+    }
   }
   private tick(dt: number) {
-    this.clock += dt;
+    // One pitch that hangs in the air
+    this.clock += dt * (this.phase === 'flight' && this.view?.atBat.slow ? traitTuning.slowMotion.pitchPace : 1);
     this.effects.advance(dt);
     if (this.phase === 'ready') this.waitForPitch();
     else if (this.phase === 'flight') this.judge(this.pitch!);
@@ -327,7 +342,8 @@ export class FieldScene extends Phaser.Scene {
   private nextPitch() {
     this.phase = 'ready';
     this.clock = 0;
-    this.pitch = this.plan = this.outcome = this.play = null;
+    this.pitch = this.plan = this.outcome = this.play = this.glimpse = null;
+    if (this.view!.role === 'bat' && this.view!.atBat.foresees) this.glimpse = this.view!.atBat.nextPitch();
     this.tapTime = this.meterStart = null;
     this.aim = { ...MIDDLE };
     this.bunting = this.held && this.view!.role === 'bat';
@@ -342,8 +358,9 @@ export class FieldScene extends Phaser.Scene {
   }
   private throwBall(apex?: number) {
     const v = this.view!;
-    this.pitch = v.atBat.nextPitch(apex);
-    this.plan = v.role === 'pitch' || v.auto ? chooseAction(this.pitch, v.batter.skills, v.atBat.rng) : null;
+    this.pitch = this.glimpse ?? v.atBat.nextPitch(apex);
+    this.glimpse = null;
+    this.plan = v.role === 'pitch' || v.auto ? answer(v.atBat, this.pitch) : null;
     this.phase = 'flight';
     this.clock = 0;
     this.meterStart = null;
@@ -358,7 +375,7 @@ export class FieldScene extends Phaser.Scene {
   private judge(pitch: Pitch) {
     const v = this.view!;
     if (this.plan?.type === 'swing' && this.tapTime === null && this.clock >= this.plan.tapTime) this.tapTime = this.plan.tapTime;
-    const last = pitch.duration + timingWindow(v.batter.skills.contact, v.atBat.timingScale);
+    const last = pitch.duration + timingWindow(v.atBat.batter.contact, v.atBat.timingScale);
     let action: BatterAction | null = null;
     if (this.tapTime !== null) {
       const aim = this.plan?.type === 'swing' ? this.plan.aim : { ...this.aim };
@@ -388,7 +405,7 @@ export class FieldScene extends Phaser.Scene {
     if (o.call !== 'swingingStrike' || this.view!.role === 'pitch') return '';
     if (action.type !== 'swing') return text.missed.bunt;
     const off = action.tapTime + tuning.swing.delay - pitch.duration;
-    if (Math.abs(off) <= timingWindow(this.view!.batter.skills.contact, this.view!.atBat.timingScale)) return text.missed.aim;
+    if (Math.abs(off) <= timingWindow(this.view!.atBat.batter.contact, this.view!.atBat.timingScale)) return text.missed.aim;
     return off < 0 ? text.missed.early : text.missed.late;
   }
 
@@ -407,7 +424,8 @@ export class FieldScene extends Phaser.Scene {
     if (play.over) return;
     if (this.clock >= CUT) this.chooseCamera(play);
     const waiting = this.view!.role === 'pitch' && !this.view!.auto;
-    const slow = waiting ? flow.pace.fielding : flow.pace.running;
+    const drifting = waiting && play.slow && play.ball.mode === 'hit' && play.meetTime - play.t < traitTuning.slowMotion.lead;
+    const slow = drifting ? traitTuning.slowMotion.playPace : waiting ? flow.pace.fielding : flow.pace.running;
     const [outs, dropped] = [play.outs.length, play.dropped];
     play.advance(dt * (play.t > flow.pace.fastAfter && !play.awaitingThrow() ? flow.pace.fast : slow));
     if (play.outs.length > outs) sound.play(play.outs.at(-1)!.how === 'caught' ? 'catch' : 'out');
@@ -477,7 +495,9 @@ export class FieldScene extends Phaser.Scene {
       .sort((a, b) => b.start - a.start)
       .map((r): Choice => {
         const risk = play.risk(r);
-        return { key: r.player.id, label: r.player.name, note: `${text.bases[play.nextBase(r)!]}: ${text.risk[risk]}`, tone: risk };
+        const spare = play.advice(r);
+        const words = spare === null ? text.risk[risk] : text.advice[spare < 0 ? 'out' : 'in'].replace('{n}', Math.min(9.9, Math.abs(spare)).toFixed(1));
+        return { key: r.player.id, label: r.player.name, note: `${text.bases[play.nextBase(r)!]}: ${words}`, tone: risk };
       });
     return choices.length ? { kind: 'choices', layout: 'runners', choices } : { kind: 'none' };
   }
@@ -520,7 +540,7 @@ export class FieldScene extends Phaser.Scene {
   /** Everyone in position, as they are before a pitch. */
   private standAround() {
     for (const pos of POSITIONS) {
-      const [x, y] = matchTuning.alignments[0].positions[pos];
+      const [x, y] = (this.view?.positions ?? matchTuning.alignments[0].positions)[pos];
       // In the batting view the catcher would be standing on the camera.
       if (this.cam === BATTING && pos === 'C') this.fielders.C.setVisible(false);
       else this.showPerson(this.fielders[pos], x, y, this.phase !== 'idle' && INFIELD.includes(pos) && pos !== 'P' ? 'crouch' : 'stand', this.fieldingSide, this.names[pos]);
@@ -535,9 +555,9 @@ export class FieldScene extends Phaser.Scene {
       const [x, y] = baseSpot(i + 1);
       if (who) this.showPerson(this.runners[i], x, y, 'stand', this.side, who.id);
     });
-    const { role, auto, batter } = this.view;
+    const { role, auto } = this.view;
     const live = this.phase === 'ready' || this.phase === 'flight';
-    if (role === 'bat' && !auto && live) this.drawAim(g, batter);
+    if (role === 'bat' && !auto && live) this.drawAim(g);
     else if (live) this.drawZone(g);
     if (this.phase === 'ready' && role === 'pitch' && !auto) this.drawMeter(g);
     if (this.phase === 'flight' && this.pitch) this.drawBall(g, pitchPosition(this.pitch, Math.min(this.clock, this.pitch.duration)));
@@ -590,16 +610,21 @@ export class FieldScene extends Phaser.Scene {
     g.lineStyle(2.4, 0x20242f, 0.55).strokeCircle(x, y, r);
     g.lineStyle(1.1, colour, 1).strokeCircle(x, y, r);
   }
-  private drawAim(g: Graphics, batter: Player) {
+  private drawAim(g: Graphics) {
+    const { atBat } = this.view!;
     this.drawZone(g);
     const pitch = this.phase === 'flight' ? this.pitch : null;
-    const flagged = pitch && !pitch.strike && this.clock >= ballFlagTime(pitch, batter.skills.discipline);
+    const flagged = pitch && !pitch.strike && this.clock >= atBat.flagTime(pitch);
     const readable = pitch && (flagged || this.clock >= pitch.readAt);
     if (this.bunting) this.drawBuntLine(g, readable ? pitch : null);
 
     const a = project(this.aim.x, 0, this.aim.h);
-    this.ring(g, a.x, a.y, Math.round(aimRadius(batter.skills.contact) * a.scale * 0.62), 0xffd75e);
+    this.ring(g, a.x, a.y, Math.round(aimRadius(atBat.batter.contact) * a.scale * 0.62), 0xffd75e);
     g.fillStyle(0xffd75e, 1).fillRect(Math.round(a.x) - 1, Math.round(a.y) - 1, 2, 2);
+    if (this.glimpse) {
+      const m = project(this.glimpse.x, 0, this.glimpse.h);
+      g.lineStyle(1, 0xffffff, 0.75).strokeCircle(m.x, m.y, 5);
+    }
     if (!pitch || !readable) return;
 
     const m = project(pitch.x, 0, pitch.h);

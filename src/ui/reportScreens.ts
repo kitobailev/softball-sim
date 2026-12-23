@@ -1,6 +1,7 @@
 import reports from '../../data/reports.json';
 import { FORMATS, type Block, type Report } from '../sim/report';
 import { comicPanel } from './art/comic';
+import { us } from '../state/team';
 import { h } from './dom';
 import { faceOf, shareReport, styleOf } from './reportImage';
 import { big, screen, small } from './screens';
@@ -38,7 +39,7 @@ function show(b: Block): HTMLElement {
     case 'rows': return h('dl', {}, ...b.rows.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]));
     case 'talk': return h('div', { class: 'talk' }, ...b.lines.map((l) => h('p', { class: l.who }, l.text)));
     case 'panel': {
-      const art = comicPanel(b.moment, b.who);
+      const art = comicPanel(b.moment, us(), b.who);
       art.setAttribute('role', 'img');
       art.setAttribute('aria-label', b.caption);
       return h('figure', {}, art, b.shout && h('b', {}, b.shout), h('figcaption', {}, b.caption));

@@ -1,11 +1,16 @@
 import { AtBat } from './atBat';
-import { difficulty, groundAt, matchTuning, PARKS, POSITIONS, rules, tuning, type Player } from './config';
+import { alignment, difficulty, groundAt, matchTuning, PARKS, POSITIONS, rules, tuning, type Alignment, type Player, type Position, type Skills } from './config';
 import { playOut } from './computer';
 import type { BattedBall } from './contact';
 import type { Count } from './count';
 import { LivePlay, type BatterResult, type Fielders, type Out, type PlaySummary } from './play';
 import { createRng, type Rng } from './rng';
 import { substitute, type TeamSheet } from './team';
+import { has, traitOf, traitTuning, VIBES } from './traits';
+import { changeVibes, isFull, vibesData, vibesFrom } from './vibes';
+
+const HITS = ['single', 'double', 'triple', 'homeRun'];
+const INFIELD: Position[] = ['1B', '2B', 'SS', '3B'];
 
 export type Stage = keyof typeof rules.match.innings;
 /** One finished at bat. Match reports are written from these, so keep them truthful and complete. */
@@ -19,6 +24,8 @@ export interface LogEntry {
   outs: Out[];
   fielder?: string;
   feet?: number;
+  /** Whose traits did something, or 'vibes' when a full meter was spent on a slow-motion catch. */
+  traits?: string[];
 }
 /** Everything needed to save and resume. Plain data only. */
 export interface MatchState {
@@ -45,6 +52,14 @@ export interface MatchState {
   venue: string;
   /** How baked the ground is. */
   ground: string;
+  /** How the person's team is feeling, from data/vibes.json. */
+  vibes: number;
+  /** Traits already at work for whoever is batting. */
+  fired: string[];
+  /** Traits that did something between batters, and how many at bats had been played by then. */
+  asides: { who: string; at: number }[];
+  /** The innings in which someone's alter ego may turn up. */
+  alterEgo: number | null;
   rng: number;
 }
 
@@ -54,9 +69,10 @@ export class Match {
     this.rng = createRng(state.rng);
   }
 
-  static create(first: TeamSheet, second: TeamSheet, seed: number, options: { user?: 0 | 1; stage?: Stage; difficulty?: string; venue?: string; ground?: string } = {}) {
-    return new Match({
-      stage: options.stage ?? 'league',
+  static create(first: TeamSheet, second: TeamSheet, seed: number, options: { user?: 0 | 1; stage?: Stage; difficulty?: string; venue?: string; ground?: string; vibes?: number } = {}) {
+    const stage = options.stage ?? 'league';
+    const match = new Match({
+      stage,
       teams: [first, second],
       user: options.user ?? null,
       inning: 1,
@@ -73,8 +89,15 @@ export class Match {
       difficulty: difficulty(options.difficulty ?? null).id,
       venue: options.venue ?? tuning.venue,
       ground: options.ground ?? groundAt(options.venue ?? tuning.venue).id,
+      vibes: options.vibes ?? vibesData.start,
+      fired: [],
+      asides: [],
+      // A generator of its own, so it never changes anything else about the match
+      alterEgo: 1 + Math.floor(createRng(seed ^ 0x5eed).next() * rules.match.innings[stage]),
       rng: seed,
     });
+    match.betweenHalves();
+    return match;
   }
 
   /** A copy that is safe to store. */
@@ -108,6 +131,10 @@ export class Match {
     const sum = (runs: number[]) => runs.reduce((a, b) => a + b, 0);
     return [sum(this.state.line[0]), sum(this.state.line[1])];
   }
+  /** Which team is the person's, or null if neither is. */
+  get ours(): 0 | 1 | null {
+    return this.state.user;
+  }
   /** Index of the winning team, or null for a draw or an unfinished match. */
   get winner(): 0 | 1 | null {
     const [a, b] = this.score;
@@ -125,9 +152,103 @@ export class Match {
     return this.userIsBatting && this.hasCrowd && this.state.inning > this.innings - lastInnings && Math.abs(a - b) <= margin;
   }
 
+  // Traits
+
+  /** Traits that work once a match and have been used. */
+  private get used() {
+    return [...this.state.log.flatMap((e) => e.traits ?? []), ...this.state.asides.map((a) => a.who)];
+  }
+  private hasAlterEgo(id: string) {
+    return this.state.alterEgo === this.state.inning && traitOf(id)?.trigger === 'randomInnings';
+  }
+  /** Everyone as good as they are right now. */
+  private today(player: Player): Player {
+    if (!this.hasAlterEgo(player.id)) return player;
+    const by = has(player.id, 'allSkillsBonus');
+    return { ...player, skills: Object.fromEntries(Object.entries(player.skills).map(([k, v]) => [k, Math.min(10, v + by)])) as unknown as Skills };
+  }
+  /** Whether someone is seeing it well, or due one: 1, 0 or -1. Only counts this match, and starts again after a team talk. */
+  form(id: string): number {
+    const { streak } = matchTuning.form;
+    const from = Math.max(0, ...this.state.asides.filter((a) => has(a.who, 'resetFormAndBoostVibes')).map((a) => a.at));
+    const last = this.state.log.slice(from).filter((e) => e.batter === id).slice(-streak);
+    if (last.length < streak) return 0;
+    const good = last.map((e) => HITS.includes(e.result) || e.result === 'walk');
+    return good.every(Boolean) ? 1 : good.some(Boolean) ? 0 : -1;
+  }
+  /** The batter's skills for this at bat, and whose traits made a difference. */
+  private boosted(): { skills: Skills; fired: string[] } {
+    const { batter, state } = this;
+    const { id } = batter;
+    const skills = { ...this.today(batter).skills };
+    const fired: string[] = [];
+    const add = (skill: keyof Skills, by: number, who?: string) => {
+      if (!by) return;
+      skills[skill] = Math.min(10, Math.max(1, skills[skill] + by));
+      if (who) fired.push(who);
+    };
+    const form = this.form(id);
+    if (form < 0 && has(id, 'ignoreFormPenalty')) fired.push(id);
+    else add('contact', form * matchTuning.form.contact);
+    const trait = traitOf(id);
+    if (has(id, 'infieldDepthBonus')) fired.push(id);
+    if (trait?.trigger === 'runnersOn' && state.bases.some(Boolean)) add('power', has(id, 'powerBonus'), id);
+    if (trait?.trigger === 'teamMateOut') add('power', has(id, 'powerBonus') * state.outs, id);
+    const before = state.log.at(-1);
+    if (before && before.half === state.half && before.inning === state.inning && HITS.includes(before.result)) {
+      add('contact', has(before.batter, 'nextBatterContactBonus'), before.batter);
+      add('power', has(before.batter, 'nextBatterPowerBonus'), before.batter);
+    }
+    return { skills, fired };
+  }
+  /** Where the fielders stand for this batter. */
+  get positions(): Alignment {
+    const usual = alignment();
+    if (!has(this.batter.id, 'infieldDepthBonus')) return usual;
+    const back = has(this.batter.id, 'infieldDepthBonus') * traitTuning.infieldDepth;
+    return Object.fromEntries(
+      Object.entries(usual).map(([pos, [x, y]]) => {
+        const away = 1 + (INFIELD.includes(pos as Position) ? back / Math.hypot(x, y) : 0);
+        return [pos, [x * away, y * away]];
+      }),
+    ) as Alignment;
+  }
+  /** Between half innings, someone may have something to say. Returns whose traits did something. */
+  private betweenHalves() {
+    const s = this.state;
+    const note = (who: string) => s.asides.push({ who, at: s.log.length });
+    for (const team of s.teams) for (const id of team.batting) if (this.hasAlterEgo(id) && s.half === 0) note(id);
+    if (this.ours === null) return;
+    const team = s.teams[this.ours];
+    const talker = team.batting.find((id) => has(id, 'resetFormAndBoostVibes'));
+    const behind = this.score[1 - this.ours] - this.score[this.ours] >= traitTuning.teamTalkBehind;
+    if (talker && behind && s.half === this.ours && !this.used.includes(talker)) {
+      note(talker);
+      s.vibes = changeVibes(s.vibes, has(talker, 'resetFormAndBoostVibes'));
+    }
+  }
+  /** Whose traits did something since the last at bat, to be shown once. */
+  get newAsides() {
+    return this.state.asides.filter((a) => a.at === this.state.log.length).map((a) => a.who);
+  }
+
+  /** The at bat going on now, so its traits can go in the log. */
+  private atBat: AtBat | null = null;
   startAtBat(): AtBat {
     const timing = (this.userIsBatting ? difficulty(this.state.difficulty).timing : 1) * (this.underPressure ? matchTuning.pressure.timing : 1);
-    return new AtBat(this.batter.skills, this.pitcher.skills.pitching, this.rng, { ...this.state.count }, timing);
+    const { skills, fired } = this.boosted();
+    this.atBat = new AtBat(skills, this.today(this.pitcher).skills.pitching, this.rng, { ...this.state.count }, timing, {
+      who: this.batter.id,
+      used: this.used,
+      fired: [...new Set([...fired, ...this.state.fired])],
+    });
+    return this.atBat;
+  }
+  /** Remembers the at bat so far, so it can be picked up after a save. */
+  keepAtBat() {
+    if (!this.atBat) return;
+    this.state.count = this.atBat.count;
+    this.state.fired = [...this.atBat.fired.list];
   }
   startPlay(ball: BattedBall, control?: 'running' | 'fielding'): LivePlay {
     return new LivePlay({
@@ -137,8 +258,12 @@ export class Match {
       batter: this.batter,
       on: this.state.bases.map((id) => (id ? this.batting.players[id] : null)),
       outs: this.state.outs,
-      fielders: this.fielders,
+      fielders: Object.fromEntries(POSITIONS.map((pos) => [pos, this.today(this.fielders[pos])])) as Fielders,
       rng: this.rng,
+      positions: this.positions,
+      used: this.used,
+      slowCatch: this.ours !== null && this.ours !== this.state.half && isFull(this.state.vibes),
+      voice: this.batting.batting.find((id) => has(id, 'clearerRiskCue')),
     });
   }
 
@@ -155,14 +280,23 @@ export class Match {
     return this.finish({ result: 'strikeout', runs: [], outs: [] }, this.state.bases, 1);
   }
   finishPlay(play: PlaySummary) {
-    const { batter, runs, outs, bases, fielder, carry } = play;
-    return this.finish({ result: batter, runs, outs, fielder, feet: Math.round(carry) }, bases, outs.length);
+    const { batter, runs, outs, bases, fielder, carry, traits } = play;
+    return this.finish({ result: batter, runs, outs, fielder, feet: Math.round(carry), traits }, bases, outs.length);
   }
 
   private finish(entry: Omit<LogEntry, 'inning' | 'half' | 'batter' | 'pitcher'>, bases: (string | null)[], outs = 0): LogEntry {
     const s = this.state;
     const full: LogEntry = { inning: s.inning, half: s.half, batter: this.batter.id, pitcher: this.pitcher.id, ...entry };
+    const traits = [...new Set([...(this.atBat?.fired.list ?? []), ...(entry.traits ?? [])])];
+    if (traits.length) full.traits = traits;
+    else delete full.traits;
+    this.atBat = null;
+    s.fired = [];
     s.log.push(full);
+    if (this.ours !== null) {
+      if (traits.includes(VIBES)) s.vibes = vibesData.start;
+      s.vibes = vibesFrom(s.vibes, full, this.ours === s.half);
+    }
     s.line[s.half][s.inning - 1] += entry.runs.length;
     s.bases = bases;
     s.outs += outs;
@@ -175,7 +309,7 @@ export class Match {
     return full;
   }
 
-  /** The Basemakers sometimes stop batting when they are well ahead. Only the person can choose to, and only between batters. */
+  /** Some teams stop batting when they are well ahead. Only the person can choose to, and only between batters. */
   get canEndInnings() {
     const { phase, count, user } = this.state;
     if (phase !== 'atBat' || !this.userIsBatting || count.balls || count.strikes) return false;
@@ -209,6 +343,7 @@ export class Match {
     s.bases = [null, null, null];
     s.keyMomentsUsed = 0;
     s.phase = 'atBat';
+    this.betweenHalves();
   }
 
   /** Substitutions the captain planned for the end of this innings. Returns those made. */
@@ -237,7 +372,8 @@ export class Match {
   /** Whether a ball already hit is worth handing over: a real chance of a catch. */
   isChance(play: LivePlay): boolean {
     const k = matchTuning.flow.keyMoments;
-    return this.state.keyMomentsUsed < k.perHalfInning && play.catchable && play.path.hang >= k.chanceHang;
+    // A slow-motion catch is too good to leave to the computer.
+    return (this.state.keyMomentsUsed < k.perHalfInning || play.slow) && play.catchable && play.path.hang >= k.chanceHang;
   }
 
   /** Plays one at bat with no one watching. */

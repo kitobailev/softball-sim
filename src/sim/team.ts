@@ -1,10 +1,12 @@
-import squad from '../../data/basemakers.json';
+import general from '../../data/general.json';
 import history from '../../data/history.json';
 import names from '../../data/names.json';
 import skillData from '../../data/skills.json';
 import teams from '../../data/teams.json';
 import { matchTuning, POSITIONS, type Player, type Position, type Skills } from './config';
-import { createRng } from './rng';
+import { editionOf, type Edition } from './edition';
+import { createRng, type Rng } from './rng';
+import { ownId } from './traits';
 
 export interface Substitution {
   afterInnings: number;
@@ -24,7 +26,12 @@ export interface TeamSheet {
 const FIELDING_SKILLS: (keyof Skills)[] = ['catching', 'throwing', 'pitching'];
 const teamName = (id: string) => teams.teams.find((t) => t.id === id)!.name;
 
-export function basemakers(): TeamSheet {
+/** The person's own team: the real squad if it has an edition, or a made-up one held to the same total. */
+export function ourSquad(id: string): TeamSheet {
+  const edition = editionOf(id);
+  return edition ? realSquad(edition) : madeUpSquad(id);
+}
+function realSquad({ squad }: Edition): TeamSheet {
   const available = squad.players.filter((p) => p.agreedToAppear === true);
   const { batting, fielding, plannedSubstitutions } = squad.defaultLineup;
   return {
@@ -38,24 +45,54 @@ export function basemakers(): TeamSheet {
   };
 }
 
+const seedOf = (id: string) => [...id].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0), 7);
+/** Shares points between the skills until they come to the total. */
+function shareOut(skills: Skills, total: number, rng: Rng) {
+  const keys = Object.keys(skills) as (keyof Skills)[];
+  for (let left = total - keys.reduce((sum, k) => sum + skills[k], 0); left > 0; ) {
+    const k = keys[Math.floor(rng.next() * keys.length)];
+    if (skills[k] < skillData.startingMax) {
+      skills[k]++;
+      left--;
+    }
+  }
+}
+const lowest = () => Object.fromEntries(skillData.skills.map((s) => [s.id, skillData.startingMin])) as unknown as Skills;
+
+function madeUpSquad(id: string): TeamSheet {
+  const { size, skillTotal } = general.squad;
+  const rng = createRng(seedOf(id) ^ 0x5a11);
+  const pool = [...names.first];
+  const list = Array.from({ length: size }, (_, i): Player => {
+    const skills = lowest();
+    if (i === 0) skills.pitching = 6;
+    shareOut(skills, skillTotal, rng);
+    return { id: ownId(id, i + 1), name: pool.splice(Math.floor(rng.next() * pool.length), 1)[0], skills };
+  });
+  const starters = list.slice(0, POSITIONS.length).map((p) => p.id);
+  return {
+    id,
+    name: teamName(id),
+    players: Object.fromEntries(list.map((p) => [p.id, p])),
+    batting: starters,
+    fielding: Object.fromEntries(POSITIONS.map((pos, i) => [pos, starters[i]])) as Record<Position, string>,
+    bench: list.slice(POSITIONS.length).map((p) => p.id),
+    planned: [],
+  };
+}
+
 /** A made-up team as good as the real one's record. The same team always gets the same players. boost raises or lowers every skill, and extra is points to share between them. */
 export function opposition(id: string, boost = { batting: 0, fielding: 0 }, extra = 0): TeamSheet {
   const team = [...teams.teams, history.rival].find((t) => t.id === id)!;
-  const rng = createRng([...id].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0), 7));
+  const rng = createRng(seedOf(id));
   const pool = [...names.first];
   const total = matchTuning.opponentSkillTotal.base + matchTuning.opponentSkillTotal.perStrength * team.strength + extra;
   const list = POSITIONS.map((pos, i): Player => {
     const name = pool.splice(Math.floor(rng.next() * pool.length), 1)[0];
-    const skills = Object.fromEntries(skillData.skills.map((s) => [s.id, skillData.startingMin])) as unknown as Skills;
+    const skills = lowest();
     const keys = Object.keys(skills) as (keyof Skills)[];
     if (pos === 'P') skills.pitching = 6;
-    for (let left = total - keys.reduce((sum, k) => sum + skills[k], 0); left > 0; ) {
-      const k = keys[Math.floor(rng.next() * keys.length)];
-      if (skills[k] < skillData.startingMax) {
-        skills[k]++;
-        left--;
-      }
-    }
+    shareOut(skills, total, rng);
     for (const k of keys) skills[k] = Math.min(skillData.max, Math.max(1, skills[k] + boost[FIELDING_SKILLS.includes(k) ? 'fielding' : 'batting']));
     return { id: `${id}-${i + 1}`, name, skills };
   });

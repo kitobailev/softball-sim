@@ -2,6 +2,7 @@ import { matchTuning } from '../sim/config';
 import { playOut } from '../sim/computer';
 import type { LogEntry, Match } from '../sim/match';
 import type { LivePlay } from '../sim/play';
+import { isFull } from '../sim/vibes';
 import type { MatchSave } from '../state/save';
 import type { AtBatView } from '../ui/FieldScene';
 import { sound } from '../ui/Sound';
@@ -29,6 +30,7 @@ export class MatchFlow {
   start() {
     this.app.close();
     this.app.scene.stop();
+    this.wasFull = isFull(this.match.state.vibes);
     this.app.hud.onEndInnings = () => this.askToEnd();
     this.app.playing({ label: 'Save and quit', run: this.leave.home });
     this.next();
@@ -44,7 +46,10 @@ export class MatchFlow {
     if (!match.canEndInnings) this.asked = false;
     if (match.state.phase === 'over') return this.finish();
     if (match.state.phase === 'break') return this.takeBreak();
-    app.hud.showNow(`${match.batter.name} to bat${match.underPressure ? `. ${text.pressure}` : ''}`);
+    const form = match.userIsBatting ? match.form(match.batter.id) : 0;
+    const also = match.underPressure ? text.pressure : form > 0 ? text.form.good : form < 0 ? text.form.bad : '';
+    app.hud.showNow(`${match.batter.name} to bat${also && `. ${also}`}`);
+    for (const id of match.newAsides) app.hud.showTrait(id);
     if (match.hasCrowd) sound.play('murmur', match.underPressure ? 1.6 : 1);
     if (match.userIsBatting) {
       app.clearTicker();
@@ -87,6 +92,7 @@ export class MatchFlow {
       batter: match.batter,
       atBat: match.startAtBat(),
       fielders: match.fielders,
+      positions: match.positions,
       on: match.state.bases.map((id) => (id ? match.batting.players[id] : null)),
       startPlay: (ball) => match.startPlay(ball, this.auto ? undefined : role === 'bat' ? 'running' : 'fielding'),
       onPitch: (o, why) => {
@@ -94,7 +100,7 @@ export class MatchFlow {
         if (o.result) return;
         const [big, small] = text.calls[role][o.call as keyof typeof text.calls.bat];
         app.say(big, why || small);
-        match.state.count = o.count;
+        match.keepAtBat();
         this.store();
       },
       onEnd: (end) => {
@@ -106,6 +112,7 @@ export class MatchFlow {
   private show(entry: LogEntry, role: Role) {
     this.app.say(...resultText(entry, role));
     this.app.hud.showMatch(this.match);
+    if (this.wasFull !== isFull(this.match.state.vibes)) this.fullVibes();
     if (entry.result === 'homeRun' && role === 'bat') {
       this.app.scene.celebrate();
       sound.play('beamer');
@@ -114,6 +121,12 @@ export class MatchFlow {
     this.app.scene.after(flow.afterPlay, () => this.next());
   }
 
+  /** Says so the moment the meter fills. */
+  private wasFull = false;
+  private fullVibes() {
+    this.wasFull = !this.wasFull;
+    if (this.wasFull) this.app.hud.showNotice(text.vibes.full);
+  }
   private playAtBat(role: Role) {
     this.app.scene.playAtBat(this.view(role));
   }
@@ -155,6 +168,8 @@ export class MatchFlow {
       outcome.result === 'walk' ? match.finishWalk() : outcome.result === 'strikeout' ? match.finishStrikeout() : match.finishPlay(match.startPlay(outcome.ball!).finish());
     app.tick(tickerText(match, entry));
     app.hud.showMatch(match);
+    if (this.wasFull !== isFull(match.state.vibes)) this.fullVibes();
+    for (const id of entry.traits ?? []) app.hud.showTrait(id);
     app.scene.after(flow.tickerTime, () => this.next());
   }
 

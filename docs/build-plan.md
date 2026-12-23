@@ -55,7 +55,7 @@ On 23 December 2026 Keith asked to move on to stages that do not need his input,
 
 Each part is published by itself, once every check passes. Tick it off when it is live.
 
-- [ ] **A. Vibes and traits.** The Vibes meter with Arty's face (`data/vibes.json`), and the slow-motion catch when it is full. Every trait in `data/basemakers.json` works in the match engine, for simulated and hand-played matches alike, and the game says when one does something.
+- [x] **A. Vibes and traits.** The Vibes meter with the mascot's face, or a plain one (`data/vibes.json`), and the slow-motion catch when it is full. Every trait in `data/basemakers.json` works in the match engine, for simulated and hand-played matches alike, and the game says when one does something.
 - [ ] **B. Events.** The events in `data/events.json`, each a short choice or moment with a real effect. They are logged, so match reports can mention them.
 - [ ] **C. Before the match.** Availability, training drills of about 20 seconds, snacks, tunes, optional costume, and tactical fields (`alignments` in `data/match.json`). Every choice changes something in the match.
 - [ ] **D. After the match.** Team photo with Arty and the MVP lift, the album, then the pub: mentoring, the quiz and the chicken game.
@@ -64,7 +64,7 @@ Each part is published by itself, once every check passes. Tick it off when it i
 **Teams and editions.** On 23 December 2026 Keith said this is meant to be a London Charity Softball game with a Basemakers edition, and that in the end people should be able to play as any team. So, before part A is published:
 
 - [x] The title is "London Charity Softball Sim", with "Basemakers Edition" under it.
-- [ ] "Our team" is a value saved with the season and the line-up, not a constant. Everything that belongs only to the Basemakers comes from their edition.
+- [x] "Our team" is a value saved with the season and the line-up, not a constant. Everything that belongs only to the Basemakers comes from their edition.
 
 Rules for all of it:
 

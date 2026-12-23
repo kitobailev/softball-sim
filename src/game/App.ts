@@ -28,7 +28,7 @@ export class App {
       { press: (t) => scene.press(t), release: () => scene.release(), choose: (k) => scene.choose(k), drag: (x, y) => scene.drag(x, y) },
       unit,
     );
-    scene.output = { controls: (mode) => this.controls.show(mode), clearCall: () => this.say('') };
+    scene.output = { controls: (mode) => this.controls.show(mode), clearCall: () => this.say(''), trait: (id) => this.hud.showTrait(id) };
     ui.addEventListener('click', (e) => (e.target as HTMLElement).closest?.('.screen button') && sound.play('tap'));
     ui.append(this.hud.el, this.call, this.ticker, this.controls.el, this.screens);
     addEventListener('visibilitychange', () => document.hidden && this.pause());

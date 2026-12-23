@@ -13,7 +13,8 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
     await page.addScriptTag({ content: `window.misfits = ${findMisfits.toString()}` });
     const { bad, seen } = await page.evaluate(() => {
       const { app, parts } = window.softball;
-      const { teams, history, text, Match, season: S, team, screens, seasonScreens } = parts;
+      const { teams, history, text, squad, Match, season: S, team, screens, seasonScreens } = parts;
+      const US = parts.edition.DEFAULT_TEAM;
       const longest = [...teams].map((t: any) => t.name as string).sort((a, b) => b.length - a.length);
       const nothing = () => {};
       const links = { onAlbum: nothing, onTables: nothing, onKnockouts: nothing, onHome: nothing, onPlay: nothing, onSimulate: nothing, onNext: nothing };
@@ -30,10 +31,10 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
 
       // The draw names a whole league, so there it is the five longest together.
       const drawn = S.newSeason(1);
-      drawn.leagues = [[S.US, ...[...teams].sort((a: any, b: any) => b.name.length - a.name.length).slice(0, 5).map((t: any) => t.id)], ...drawn.leagues.slice(1)];
+      drawn.leagues = [[US, ...[...teams].sort((a: any, b: any) => b.name.length - a.name.length).slice(0, 5).map((t: any) => t.id)], ...drawn.leagues.slice(1)];
       look('draw', seasonScreens.hubScreen(drawn, { ...links, fixture: null, album: true, saved: null }));
 
-      for (const t of teams) if (t.id !== S.US) t.name = longest[0];
+      for (const t of teams) if (t.id !== US) t.name = longest[0];
       const name = longest[0];
       const saved = `${name} 38, Basemakers 36`;
       const hub = (s: any, fixture: any) => {
@@ -52,7 +53,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
           if (stage !== 'draw') for (let k = 0; k < (ours ? 25 : 1); k++) hub(Object.assign(s, { seed: k ? k * 101 : real }), ours);
           s.seed = real;
           for (const f of S.toPlay(s)) {
-            const us = f.teams.indexOf(S.US);
+            const us = f.teams.indexOf(US);
             const win = f.competition === 'league' ? won < wins : stage !== out;
             if (f.competition === 'league' && us >= 0) won++;
             S.record(s, f, (us < 0 ? f.teams[0] < f.teams[1] : win === (us === 0)) ? [38, 36] : [36, 38]);
@@ -72,7 +73,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         for (s.week = 0; !S.isOver(s); s.week++) {
           const { stage } = S.weekOf(s);
           const competitions = /^round/.test(stage) ? ['league'] : rounds.includes(stage) ? (stage === 'last16' ? ['cup', 'plate', 'shield'] : ['cup', 'plate', 'shield', 'bluestepCup']) : [];
-          for (const competition of competitions) hub(s, { stage, competition, slot: 0, game: 0, teams: [S.US, teams.find((t: any) => t.id !== S.US).id] });
+          for (const competition of competitions) hub(s, { stage, competition, slot: 0, game: 0, teams: [US, teams.find((t: any) => t.id !== US).id] });
         }
       }
       // Around a match
@@ -86,7 +87,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         }
       }
       for (const opponent of [name, history.rival.name]) for (const user of [0, 1]) {
-        const sheets = [team.basemakers(), team.opposition(teams.find((t: any) => t.id !== S.US).id)];
+        const sheets = [team.ourSquad(US), team.opposition(teams.find((t: any) => t.id !== US).id)];
         sheets[1].name = opponent;
         const m = Match.create(sheets[user], sheets[1 - user], 3, { user, stage: 'cupFinal' });
         m.state.line[0] = [36];
@@ -94,6 +95,13 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         app.close();
         app.hud.showMatch(m);
         app.hud.showEndInnings('asked');
+        // Every trait, in pairs, with the longest name at the plate
+        app.hud.showNow(`Will Jr to bat. ${text.pressure}`);
+        for (const p of [...squad.players, ...squad.legends]) {
+          app.hud.showNotice(text.vibes.full);
+          app.hud.showTrait(p.id);
+          for (const x of window.misfits()) bad.push(`trait ${p.id}: ${x}`);
+        }
         for (const x of window.misfits()) bad.push(`scoreboard: ${x}`);
         app.hud.hide();
         look('break', screens.breakScreen({ match: m, changes: [], onLineup: nothing, onDone: nothing }));

@@ -1,16 +1,15 @@
-import squad from '../../../data/basemakers.json';
 import formats from '../../../data/report-formats.json';
+import { editionOf, kitOf, realPeople } from '../../sim/edition';
 import { Brush, mix, ramp, rgb } from './paint';
 import { BATTER_POSES, drawArty, drawPerson, lookOf, POSES, type Pose } from './people';
 
 /** Size of a panel in game pixels, and how many art pixels each is drawn with. */
 const [W, H, DENSITY] = [120, 80, 3];
 const FLOOR = 72;
-const people = [...squad.players, ...squad.legends];
 export type PanelArt = Exclude<keyof typeof formats.comic, 'grass'>;
 
 /** One comic panel: rays, dots, grass, and whoever it is about. */
-export function comicPanel(kind: PanelArt, who?: string): HTMLCanvasElement {
+export function comicPanel(kind: PanelArt, team: string, who?: string): HTMLCanvasElement {
   const b = new Brush(W, H, DENSITY);
   const [light, dark] = formats.comic[kind].map(rgb);
   const grass = ramp(formats.comic.grass);
@@ -28,10 +27,10 @@ export function comicPanel(kind: PanelArt, who?: string): HTMLCanvasElement {
       const dot = Math.hypot((px % 4) - 2, (py % 4) - 2) < far * 2;
       b.dot(x, y, dot ? dark : ray ? mix(light, dark, 0.35) : light);
     }
-  const look = lookOf(people.find((p) => p.name === who)?.id ?? 'anyone');
+  const look = lookOf((editionOf(team) && realPeople.find((p) => p.name === who)?.id) || who || 'anyone');
   const stand = (pose: Pose, x: number, size = 9) => {
     b.shape(mix(grass[1], [0, 0, 0], 0.3), Array.from({ length: 12 }, (_, i): [number, number] => [x + Math.cos((i / 6) * Math.PI) * size * 1.5, FLOOR + 1 + Math.sin((i / 6) * Math.PI) * size * 0.25]));
-    drawPerson(b, x, FLOOR, size, pose, squad.kit.home, look);
+    drawPerson(b, x, FLOOR, size, pose, kitOf(team), look);
   };
   const ball = (x: number, y: number, r: number, from?: [number, number]) => {
     if (from) for (const o of [-1.6, 0, 1.6]) b.line(rgb('#FFFFFF'), from[0], from[1] + o, x, y + o, 0.7, 0.8);

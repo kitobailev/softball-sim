@@ -1,4 +1,3 @@
-import squad from '../../../data/basemakers.json';
 import venues from '../../../data/venues.json';
 import { matchTuning, type Ground } from '../../sim/config';
 import { BATTING, project, stage, type Camera } from '../view';
@@ -52,17 +51,17 @@ const CHALK = rgb('#F0E8CD');
 const WHITE = rgb('#FFFAF0');
 
 /** Everything a drawing function needs to know. Positions are in game pixels, or feet through at(). */
-interface Scene { b: Brush; art: ParkArt; cam: Camera; W: number; H: number; hor: number; /** Skyline things shrink when there is less sky to put them in. */ k: number; at(x: number, y: number, z?: number): { x: number; y: number; scale: number } }
+interface Scene { b: Brush; /** Who sits on the cool box. */ mascot: string | null; art: ParkArt; cam: Camera; W: number; H: number; hor: number; /** Skyline things shrink when there is less sky to put them in. */ k: number; at(x: number, y: number, z?: number): { x: number; y: number; scale: number } }
 
 /** Paints a whole park. density is art pixels to one game pixel. */
-export function paintPark(cam: Camera, density: number, venueId: string, ground: Ground): Brush {
+export function paintPark(cam: Camera, density: number, venueId: string, ground: Ground, mascot: string | null = null): Brush {
   const { width: W, height: H } = stage;
   const b = new Brush(W, H, density);
   const plain = { ...cam, horizon: cam.horizon, zoom: 1, panX: 0, panY: 0 };
   const own = parkArt(venueId);
   // A high sun still has to fit when there is less sky
   const art = { ...own, sun: { ...own.sun, up: Math.min(own.sun.up, cam.horizon * 0.55) } };
-  const s: Scene = { b, art, cam: plain, W, H, hor: cam.horizon, k: Math.min(1.15, cam.horizon / 62), at: (x, y, z = 0) => project(x, y, z, plain) };
+  const s: Scene = { b, mascot, art, cam: plain, W, H, hor: cam.horizon, k: Math.min(1.15, cam.horizon / 62), at: (x, y, z = 0) => project(x, y, z, plain) };
   sky(s);
   land(s, ground.bare);
   const draw = (when: 'back' | 'mid' | 'front') => {
@@ -707,7 +706,7 @@ function bases({ b, art, at }: Scene) {
   plate(0, WHITE, 0);
 }
 
-/** The team's things, well outside the foul line, with Arty watching from the cool box. */
+/** The team's things, well outside the foul line, and any mascot watching from the cool box. */
 function sideline(s: Scene) {
   const { b } = s;
   const { x, y, scale } = s.at(-12.4, 3);
@@ -721,7 +720,7 @@ function sideline(s: Scene) {
   limb('#D9A95C', -4.4, 0.3, 0.08, -3.7, 2.3, 0.17);
   b.shape(ramp('#3B6FB0'), [[x - 1.2 * k, y - 1.4 * k], [x + 1.2 * k, y - 1.4 * k], [x + 1.15 * k, y], [x - 1.15 * k, y]]);
   b.shape(ramp('#F2EDE2'), [[x - 1.3 * k, y - 1.8 * k], [x + 1.3 * k, y - 1.8 * k], [x + 1.3 * k, y - 1.35 * k], [x - 1.3 * k, y - 1.35 * k]]);
-  if (squad.mascot.id === 'arty') drawArty(b, x, y - 1.7 * k, k * 0.95);
+  if (s.mascot === 'arty') drawArty(b, x, y - 1.7 * k, k * 0.95);
 }
 
 /** Warm light from the sun, cooler towards the edges. */

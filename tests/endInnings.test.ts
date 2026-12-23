@@ -3,13 +3,13 @@ import { matchTuning, rules } from '../src/sim/config';
 import { matchFacts } from '../src/sim/facts';
 import { Match, type MatchState } from '../src/sim/match';
 import { writeReport } from '../src/sim/report';
-import { basemakers, opposition } from '../src/sim/team';
+import { opposition, ourSquad } from '../src/sim/team';
 import { read, VERSION } from '../src/state/save';
 
 const { lead } = matchTuning.endInnings;
 /** A match with the Basemakers batting and this far ahead. */
 function ahead(by: number, user: 0 | 1 = 0, inning = 1) {
-  const teams = [basemakers(), opposition('dt-underdogs')] as const;
+  const teams = [ourSquad('basemakers'), opposition('dt-underdogs')] as const;
   const m = Match.create(teams[user], teams[1 - user], 5, { user });
   const s = m.state;
   s.half = user;
@@ -69,7 +69,7 @@ describe('ending an innings early', () => {
     expect([m.state.phase, m.canEndInnings]).toEqual(['over', false]);
   });
   it('never happens by itself, and is not a league rule', () => {
-    const teams = () => [basemakers(), opposition('dt-underdogs')] as const;
+    const teams = () => [ourSquad('basemakers'), opposition('dt-underdogs')] as const;
     for (let seed = 0; seed < 20; seed++) expect(Match.create(...teams(), seed, { user: 0 }).simulate().state.endedEarly).toEqual([]);
     expect(rules.match.mercyRule).toBeNull();
   });

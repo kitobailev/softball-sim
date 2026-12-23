@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { Match } from '../src/sim/match';
-import { basemakers, opposition } from '../src/sim/team';
+import { opposition, ourSquad } from '../src/sim/team';
 
 /** Plays whole matches and checks nothing impossible happens. Split over several files so they run side by side. */
 export function checkMatches(from: number, matches = 300) {
@@ -8,7 +8,7 @@ export function checkMatches(from: number, matches = 300) {
   let draws = 0;
   it(`plays matches ${from} to ${from + matches - 1} without anything impossible`, () => {
     for (let seed = from; seed < from + matches; seed++) {
-      const m = Match.create(basemakers(), opposition('dt-underdogs'), seed);
+      const m = Match.create(ourSquad('basemakers'), opposition('dt-underdogs'), seed);
       while (m.state.phase !== 'over') {
         if (m.state.phase === 'break') m.startNextHalf();
         const { half, inning, outs } = m.state;

@@ -169,6 +169,44 @@ test('holding the phone upright pauses and asks you to turn it', async ({ page }
   expect(gap).toBeLessThan(8);
 });
 
+// There is no way to pick a team on screen yet. This sets it the way a picker would.
+test('any team can be ours, from the title to the match report', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => localStorage.setItem('softball.team', JSON.stringify({ version: 5, data: 'dt-underdogs' })));
+  await page.goto('/?debug');
+  await expect(page.getByRole('heading', { name: 'London Charity Softball Sim' })).toBeVisible();
+  await expect(page.getByText('Basemakers Edition')).toHaveCount(0);
+  await page.addScriptTag({ path: 'tests/browser/person.js' });
+  const seen: string[] = [];
+  const look = async () => seen.push(await page.locator('#ui').innerText());
+  await button(page, 'Season').tap();
+  await look();
+  await button(page, 'Start the season').tap();
+  await look();
+  await button(page, 'Play').tap();
+  await look();
+  await button(page, 'To the toss').tap();
+  await button(page, 'Heads').tap();
+  await page.locator('.toss .go').first().tap();
+  await atThePark(page);
+  expect((await state(page)).teams.map((t: { id: string }) => t.id)).toContain('dt-underdogs');
+  await page.evaluate(() => window.person.playFor(2400, window.person.finished));
+  await look();
+  const match = (await store(page, 'season.album'))[0].match;
+  expect(match.teams[match.user].id).toBe('dt-underdogs');
+  await button(page, 'Match report').tap();
+  await look();
+  await button(page, 'Done').tap();
+  await button(page, 'Carry on').tap();
+  await look();
+  const season = await store(page, 'season');
+  expect(season.us).toBe('dt-underdogs');
+  expect(season.results[0].teams).toContain('dt-underdogs');
+  // The Basemakers are still a team in the league, so their name alone is fine.
+  for (const text of seen) expect(text).not.toMatch(/Basemakers Edition|A Basemaker\b|Up the Basemakers|\bArty\b|Sheephaven|Keith|Zoe C/);
+  expect(await findMisfits(page)).toEqual([]);
+});
+
 test('the picture survives being repainted while it is on screen', async ({ page }) => {
   await startMatch(page);
   for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();

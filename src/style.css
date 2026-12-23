@@ -40,7 +40,21 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .pause { pointer-events: auto; margin-left: auto; width: calc(27 * var(--u)); background: #20242f; display: flex; justify-content: center; align-items: center; gap: calc(3 * var(--u)); }
 .end-innings { pointer-events: auto; position: absolute; right: 0; top: calc(30 * var(--u)); height: calc(20 * var(--u)); padding: 0 calc(5 * var(--u)); background: #20242fe6; color: #d9dcea; font-size: calc(5 * var(--u)); }
 .pause i { width: calc(3 * var(--u)); height: calc(9 * var(--u)); background: #fff; }
+.vibes { background: #383c4ef2; box-shadow: 0 0 0 calc(0.5 * var(--u)) #20242f; padding: 0 calc(4 * var(--u)) 0 calc(2 * var(--u)); display: flex; align-items: center; gap: calc(2 * var(--u)); }
+.vibes[hidden], .practice .vibes { display: none; }
+.face { width: calc(21 * var(--u)); height: calc(21 * var(--u)); image-rendering: pixelated; }
+.meter { width: calc(28 * var(--u)); height: calc(7 * var(--u)); background: #20242f; border: var(--u) solid #fff; }
+.meter i { display: block; height: 100%; background: #ef9fb0; transition: width 0.4s; }
+.vibes.full .meter i { background: #ffd75e; }
+.vibes.full { box-shadow: 0 0 0 calc(1 * var(--u)) #ffd75e; }
+.vibes-row { display: flex; align-items: center; gap: calc(4 * var(--u)); }
 .now { position: absolute; left: 0; top: calc(29 * var(--u)); padding: calc(3 * var(--u)) calc(4 * var(--u)); background: #20242fcc; }
+/* Out of the way of the batter, the pitcher and the ball */
+.notes { position: absolute; right: 0; top: calc(29 * var(--u)); width: calc(92 * var(--u)); display: grid; justify-items: end; gap: calc(1.5 * var(--u)); }
+.end-innings:not([hidden]) ~ .notes { top: calc(52 * var(--u)); }
+.notes p { display: grid; font-size: calc(5.5 * var(--u)); line-height: 1.5; gap: calc(1.5 * var(--u)); padding: calc(3 * var(--u)) calc(4 * var(--u)); background: #20242fee; border-left: calc(1.5 * var(--u)) solid #ffd75e; animation: note 2.8s both; }
+.notes b { font-weight: 400; font-size: calc(5 * var(--u)); color: #ffd75e; }
+@keyframes note { 0% { opacity: 0; transform: translateY(calc(-3 * var(--u))); } 8%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .practice .middle, .practice .outs { display: none; }
 .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 

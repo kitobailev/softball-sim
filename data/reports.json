@@ -65,27 +65,27 @@
       "[theirBeamers] {theirBeamerBy} hit a beamer for them. Good hit. I clapped. It was a small clap."
     ],
     "dispatch.mvp": [
-      "MVP: {mvp}, with {mvpDid}. Lift carefully.",
-      "The MVP is {mvp}: {mvpDid}. Held sideways, like a prize fish, as tradition demands.",
+      "MVP: {mvp}, with {mvpDid}. No further questions.",
+      "The MVP is {mvp}: {mvpDid}. There was applause, and some of it was not sarcastic.",
       "{mvp} gets MVP for {mvpDid}. Speech was brief. Speech was requested twice.",
       "{mvpDid}. That was {mvp}, and that is your MVP."
     ],
     "dispatch.signoff": [
-      "Pub. You know which one. Up the Basemakers.",
-      "Same again next time, but with more replies to the invite. Up the Basemakers.",
+      "Pub. You know which one.",
+      "Same again next time, but with more replies to the invite.",
       "That is all. If I have left you out, you were excellent and I was looking the other way.",
       "[won] First round is on whoever is reading this aloud.",
       "[lost] Heads up. The pub does not ask for the score at the door.",
-      "Bring a glove. Bring a friend. Bring back the ball. Up the Basemakers."
+      "Bring a glove. Bring a friend. Bring back the ball."
     ],
 
-    "innings.title": ["Basemakers v {opponent}: innings by innings", "{opponent}: the full account", "Blow by blow: {opponent}", "What happened, in order"],
+    "innings.title": ["{team} v {opponent}: innings by innings", "{opponent}: the full account", "Blow by blow: {opponent}", "What happened, in order"],
     "innings.scene": [
-      "Scene: {venue}, and the ground was {ground}. A bag of bats, a cool box, and Arty on top of it with an expression that gave nothing away.",
+      "Scene: {venue}, and the ground was {ground}. A bag of bats, a cool box, and a group of people pretending to stretch.",
       "Welcome to {venue}. Ground: {ground}. Opposition: {opponent}. Expectations: managed.",
       "To {venue}, then, where the ground was {ground} and {opponent} were already throwing the ball about like people who had practised.",
       "The setting was {venue}. Underfoot it was {ground}. The occasion was {occasion}. The sandwiches were private.",
-      "{venue}, for {occasion}. Arty took up the usual position by the bags and declined to comment.",
+      "{venue}, for {occasion}. The bags were put down where the bags always go.",
       "Gather round. This one was {occasion}, against {opponent}, on ground that was {ground}."
     ],
     "innings.name": [
@@ -103,7 +103,7 @@
       "[notNeeded] They had {them}. We did not need to bat. {soFar}, and out with the cool box."
     ],
     "innings.events": [
-      "{slammer} emptied the bases with one swing. Four in. Arty's eyes went in two directions, as usual, but with feeling.",
+      "{slammer} emptied the bases with one swing. Four in. The bench is still talking about it.",
       "[!slammer oneBeamer] Beamer from {beamerBy}. {beamerFeet} feet. Lovely.",
       "[!slammer oneBeamer] {beamerBy} sent one {beamerFeet} feet and took the scenic route home.",
       "[!slammer oneBeamer deep] {beamerBy} cleared everything. {beamerFeet} feet, if you are asking, and {beamerBy} will tell you if you are not.",
@@ -136,7 +136,7 @@
       "[shut] They got nothing. We were very pleasant about it."
     ],
     "innings.beamers": ["[oneBeamer] {beamerBy}, {beamerFeet} feet.", "[oneBeamer] Just the one: {beamerBy}, and a good one.", "[manyBeamers] {beamers}. Furthest: {farBeamerBy}, {beamerFeet} feet.", "[manyBeamers] {beamers}. {farBeamerBy} takes the distance prize with {beamerFeet} feet.", "[!beamerCount] None. We went for the wider experience."],
-    "innings.mvp": ["{mvp}. {mvpDid}.", "{mvp}, for {mvpDid}.", "{mvp}: {mvpDid}. Hold sideways."],
+    "innings.mvp": ["{mvp}. {mvpDid}.", "{mvp}, for {mvpDid}."],
     "innings.theirs": ["{theirMvp}, who had {theirMvpDid} and was a nuisance throughout.", "{theirMvp}: {theirMvpDid}. Annoyingly good.", "{theirMvp}, for {theirMvpDid}. Free next season?"],
     "innings.gloves": ["{safeHands}, {safeCatches#catch#catches}.", "{catcher}, for catching {caught} in the {catchNth}.", "[!catches] Not awarded. The panel waited."],
     "innings.injuries": [
@@ -144,7 +144,7 @@
       "The ball: hit for {beamerCount#beamer#beamers}. Has asked for some space.",
       "Second base: stood on repeatedly. Bearing up.",
       "The scorebook: {runs} runs, one short pencil.",
-      "The cool box: sat on by a knitted heart for the whole match. Honoured."
+      "The cool box: sat on for the whole match. Not consulted."
     ],
     "innings.fines": [
       "{dropper}: one ball, briefly held, in the {dropNth}. Fine: buy it a drink.",
@@ -155,11 +155,11 @@
       "The whole team: {runs} runs in the match, nobody brought a second pencil.",
       "The committee: for enjoying this too much."
     ],
-    "innings.close": ["[won] Final score {score}. Bats down, cups up. Up the Basemakers.", "[won] {score}. Done. Lovely. Pub.", "[lost] Final score {score}. Not ours, that one. Up the Basemakers regardless.", "[lost] {score}. The committee will not be taking questions.", "[drew] {score}. Honours even. Drinks also even."],
+    "innings.close": ["[won] Final score {score}. Bats down, cups up.", "[won] {score}. Done. Lovely. Pub.", "[lost] Final score {score}. Not ours, that one.", "[lost] {score}. The committee will not be taking questions.", "[drew] {score}. Honours even. Drinks also even."],
 
-    "review.title": ["Performance and development review", "Post-match review: {opponent}", "Quarterly review (it was one evening)", "Basemakers: reflect and review"],
+    "review.title": ["Performance and development review", "Post-match review: {opponent}", "Quarterly review (it was one evening)", "{team}: reflect and review"],
     "review.intro": [
-      "Reviewee: the Basemakers. Reviewer: also the Basemakers. Any conflict of interest has been noted and enjoyed.",
+      "Reviewee: {team}. Reviewer: also {team}. Any conflict of interest has been noted and enjoyed.",
       "Please complete all sections. Sections left blank will be assumed to say 'fielding'.",
       "This form covers one match against {opponent}, final score {score}. Evidence is attached in the form of a scorebook.",
       "Purpose: to reflect openly on {occasion}, and to use the word 'learnings' no more than once. That was it."
@@ -209,7 +209,7 @@
       "Improve sideline puns. Current level: emerging.",
       "Clarify who brings the bats. Then clarify who takes them home.",
       "Practise looking calm at third.",
-      "Investigate whether Arty can be used in the outfield. Risk assessment to follow."
+      "Investigate whether the cool box can be used in the outfield. Risk assessment to follow."
     ],
     "review.goal.win": ["[won] Achieved", "[lost] Carried forward", "[drew] Half achieved"],
     "review.goal.beamer": ["[beamerCount] Achieved: {beamerCount}", "[!beamerCount] Not started"],
@@ -217,7 +217,7 @@
     "review.goal.shut": ["[shutouts] Achieved: {shutouts}", "[!shutouts] Needs support"],
     "review.goal.catch": ["[catches] Achieved: {catches}", "[!catches] Under review"],
     "review.summary": [
-      "Outstanding individual contribution: {mvp}, for {mvpDid}. Reward: to be lifted sideways.",
+      "Outstanding individual contribution: {mvp}, for {mvpDid}. Reward: a firm handshake.",
       "Special recognition for {mvp}, with {mvpDid}. This has been added to the file. There is now a file.",
       "{mvp} is put forward for recognition: {mvpDid}. The panel was unanimous, as it was mostly {mvp}'s friends."
     ],
@@ -234,7 +234,7 @@
       "Dear all,\nI must begin with an apology. My notes from {venue} are poor. One page says '{ourScore}'. The next says 'good', underlined. I have done what I can.",
       "Team,\nWhat follows is a true account, reconstructed from a scorebook, a receipt, and a feeling. Where they disagreed I went with the scorebook.",
       "Friends, colleagues, people who are only here because of the reply-all,\nI said I would write this up, and I am a person of my word, eventually.",
-      "Dear Basemakers,\nI did take notes. I took them in pencil, in a hurry, resting on a cool box, and I now believe some of them are a shopping list.",
+      "Dear everyone,\nI did take notes. I took them in pencil, in a hurry, resting on a cool box, and I now believe some of them are a shopping list.",
       "All,\nPlease find below the match report. Please also find it in your hearts to read past the first paragraph."
     ],
     "email.weather": [
@@ -270,7 +270,7 @@
       "The real reason for this email is the group photo. We have been taking it in height order, by accident, and I would like us either to stop or to commit.",
       "But I did not sit down to write about softball. I sat down to ask who owns the blue jumper that has been in the kit bag since before records began. It is nearly one of us now.",
       "The real reason I am writing is snacks. We are bringing eleven kinds of crisp and no plan. I have made a spreadsheet. The spreadsheet has tabs.",
-      "Which brings me to my actual point: Arty has not missed a match, has never once dropped a ball, and has never been thanked. I would like that corrected."
+      "Which brings me to my actual point: the kit bag has not missed a match, has never once complained, and has never been thanked. I would like that corrected."
     ],
     "email.called": ["In the {calledNth} we stopped batting of our own accord, which is more than I have ever managed with biscuits.", "We ended our {calledNth} innings early on purpose. I mention it because so little else that we do is on purpose."],
     "email.mvp": [
@@ -279,10 +279,10 @@
       "I nearly forgot: {mvp}. MVP. {mvpDid}. I did not nearly forget. I was building up to it."
     ],
     "email.signoff": [
-      "Yours in sport, and in some discomfort from the cool box,\nA Basemaker",
-      "I remain, as ever, in left field,\nA Basemaker",
-      "With warmth, and with the bats, which I seem to have taken home again,\nA Basemaker",
-      "Thank you for reading. If you skipped to the end: {score}.\nA Basemaker"
+      "Yours in sport, and in some discomfort from the cool box,\n{member}",
+      "I remain, as ever, in left field,\n{member}",
+      "With warmth, and with the bats, which I seem to have taken home again,\n{member}",
+      "Thank you for reading. If you skipped to the end: {score}.\n{member}"
     ],
 
     "magazine.title": ["HEY, BATTER", "BASES!", "DIAMOND LIFE", "SLIDE"],
@@ -293,18 +293,18 @@
       "INSIDE! What really happened in the {bestNth} innings"
     ],
     "magazine.q1": ["So, {mvp}. {mvpDid}. How does it feel?", "{mvp}! {mvpDid}! Talk us through it.", "{mvpDid}, {mvp}. Who are you wearing?"],
-    "magazine.a1": ["Honestly? Heavy. They hold you sideways, you know.", "Pinstripes, darling. It is always pinstripes.", "I would like to thank my team, who were also there.", "I am just taking it one enormous achievement at a time."],
+    "magazine.a1": ["Honestly? Sweaty. Nobody tells you about the socks.", "This old shirt? It was in the bottom of the bag.", "I would like to thank my team, who were also there.", "I am just taking it one enormous achievement at a time."],
     "magazine.q2": ["And {opponent}? Any words?", "{score}. Discuss.", "What was going through your head out there?"],
     "magazine.a2": ["[won] Lovely people. Lovely, beaten people.", "[lost] We are taking some time apart. Until next season.", "[drew] We decided to stay friends.", "Mostly the song from the walk over.", "I was thinking about crisps. I am usually thinking about crisps."],
     "magazine.q3": ["What is the secret?", "Any advice for younger readers?", "What is next for you?"],
     "magazine.a3": ["Look at the pitcher as if you have read their diary.", "Bend your knees and lie about your average.", "A sit down. Then possibly a second sit down.", "Always know where the cool box is."],
     "magazine.note": ["Interview imagined by the magazine. The numbers are real."],
     "magazine.story": [
-      "[won] It was drama at {venue} as the Basemakers saw off {opponent} {score}, and insiders say the {bestNth} innings, a jaw-dropping {bestRuns} runs, is where it all kicked off.",
-      "[won] Basemakers {ourScore}, {opponent} {theirScore}. Sources close to the scorebook describe the mood as 'smug'.",
-      "[lost] Tears before last orders at {venue}, where {opponent} took it {score}. Friends of the Basemakers say they are 'doing really well, considering'.",
-      "[lost] It is OVER for now between the Basemakers and winning, after {score} against {opponent}. We are told they are still very much in touch.",
-      "[drew] Will they, won't they? They did not. {score} between the Basemakers and {opponent}, and neither side is ready to talk about it."
+      "[won] It was drama at {venue} as {opponent} went down {score}, and insiders say the {bestNth} innings, a jaw-dropping {bestRuns} runs, is where it all kicked off.",
+      "[won] {team} {ourScore}, {opponent} {theirScore}. Sources close to the scorebook describe the mood as 'smug'.",
+      "[lost] Tears before last orders at {venue}, where {opponent} took it {score}. Friends of the losing side say they are 'doing really well, considering'.",
+      "[lost] It is OVER for now between us and winning, after {score} against {opponent}. We are told the two are still very much in touch.",
+      "[drew] Will they, won't they? They did not. {score} against {opponent}, and neither side is ready to talk about it."
     ],
     "magazine.spot": [
       "SPOTTED: {catcher}, getting very close to a ball hit by {caught}. They left together.",
@@ -318,13 +318,13 @@
       "Aries: a bold start. Remember there are other bases.", "Taurus: someone will ask you to hold something 'for a second'. It will be longer.", "Gemini: you will call 'mine' and 'yours' at once.",
       "Cancer: strong feelings near second. Let them pass, then run.", "Leo: a strike is only an opinion.", "Virgo: you have already alphabetised the bats.",
       "Libra: you will see both sides of a close call. Pick one.", "Scorpio: keep your plans secret. Especially the bunt.", "Sagittarius: aim high, land safely, touch the base.",
-      "Capricorn: patience brings four balls and a nice walk.", "Aquarius: trust your instincts. Unless they are about sending the runner.", "Pisces: you will be held aloft like one."
+      "Capricorn: patience brings four balls and a nice walk.", "Aquarius: trust your instincts. Unless they are about sending the runner.", "Pisces: go with the flow. Then go with the throw."
     ],
     "magazine.letter": [
-      "Dear Dr Dan, I keep watching my own hits instead of running. What is wrong with me?",
-      "Dear Dr Dan, I only ever hit it to the shortstop. The shortstop has started waving. Help.",
-      "Dear Dr Dan, I called for a ball and so did somebody else. We have not spoken since.",
-      "Dear Dr Dan, how do I tell the captain I am a maybe?"
+      "Dear {columnist}, I keep watching my own hits instead of running. What is wrong with me?",
+      "Dear {columnist}, I only ever hit it to the shortstop. The shortstop has started waving. Help.",
+      "Dear {columnist}, I called for a ball and so did somebody else. We have not spoken since.",
+      "Dear {columnist}, how do I tell the captain I am a maybe?"
     ],
     "magazine.reply": [
       "Nothing at all. It is love. But love is a journey, and yours is only as far as first.",
@@ -332,37 +332,37 @@
       "Talk to them. Use 'I' statements, such as 'I have got it'.",
       "Be brave. Be kind. Be on time. There is no maybe in the calendar invite. There is, but do not press it."
     ],
-    "magazine.next": ["NEXT ISSUE: the kit bag speaks out!", "NEXT ISSUE: 20 looks for a windy outfield!", "NEXT ISSUE: Arty, unravelled!", "NEXT ISSUE: is your glove right for you? Take the quiz!"],
+    "magazine.next": ["NEXT ISSUE: the kit bag speaks out!", "NEXT ISSUE: 20 looks for a windy outfield!", "NEXT ISSUE: the lost ball speaks out!", "NEXT ISSUE: is your glove right for you? Take the quiz!"],
 
-    "adventure.title": ["You are the Basemaker", "Choose your own Basemaker", "The road to home plate"],
+    "adventure.title": ["You are the batter", "Choose your own at bat", "The road to home plate"],
     "adventure.intro": [
       "You step on to the grass at {venue}. It is {ground}. Across the way, {opponent} are warming up. This is {occasion}. You catch your reflection in the cool box. Who are you?",
-      "It is the day of {occasion}. {venue} lies before you, {ground}. {opponent} are here. So is Arty. You look down at the name on your kit bag. It says..."
+      "It is the day of {occasion}. {venue} lies before you, {ground}. {opponent} are here. You look down at the name on your kit bag. It says..."
     ],
     "adventure.end": [
       "And so it finished: {score}. {wonLine} You close the book. You were there. In a way, you still are.",
       "The scorebook shuts on {score}. {wonLine} Somewhere, a cool box is being lifted."
     ],
 
-    "comic.title": ["Basemakers v {opponent}: the comic", "Four panels at {venue}", "Pow! Basemakers v {opponent}"],
-    "comic.last": ["[won] {score}. Up the Basemakers!", "[won] Basemakers win it, {score}!", "[lost] {score}. We go again.", "[lost] Not today. {score}.", "[drew] {score}. Nobody move."],
+    "comic.title": ["{team} v {opponent}: the comic", "Four panels at {venue}", "Pow! {team} v {opponent}"],
+    "comic.last": ["[won] {score}. Get the drinks in!", "[won] {team} win it, {score}!", "[lost] {score}. We go again.", "[lost] Not today. {score}.", "[drew] {score}. Nobody move."],
     "comic.lastShout": ["[won] PUB!", "[won] GET IN!", "[lost] PUB ANYWAY!", "[lost] NEXT TIME!", "[drew] ER... PUB?"],
-    "comic.fill": ["{mvp}: {mvpDid}.", "The {bestNth} innings: {bestRuns} runs.", "{hits#hit#hits} for the Basemakers.", "Meanwhile, at {venue}..."],
+    "comic.fill": ["{mvp}: {mvpDid}.", "The {bestNth} innings: {bestRuns} runs.", "{hits#hit#hits} for {team}.", "Meanwhile, at {venue}..."],
 
-    "song.title": ["The Ballad of {venue}", "The Long Way Round", "{mvp}'s Song", "Pinstripes and Dust"],
+    "song.title": ["The Ballad of {venue}", "The Long Way Round", "{mvp}'s Song", "Chalk and Dust"],
     "song.open": [
       "We walked out to {venue} with the bats and the bag,\nAnd {opponent} were waiting, and they wanted to brag.",
       "Oh, the ground it was {ground} when we got off the train,\nAnd {opponent} were waiting to do it again.",
-      "There's a corner of {venue} where the pinstripes all go,\nAnd {opponent} came down there to put on a show."
+      "There's a corner of {venue} where the good people go,\nAnd {opponent} came down there to put on a show."
     ],
     "song.open2": [
-      "There was Arty on the cool box with the eyes all askew,\nAnd we said to each other, well, we know what to do.",
+      "There were bags by the baseline and the shadows were long,\nAnd we said to each other, well, what could go wrong?",
       "There was chalk on the baseline and a glove for us all,\nAnd we said to each other, keep your eye on the ball."
     ],
     "song.chorus": [
-      "[won] So it's home, bring them home, bring them all the way round,\nWith the dust on our pinstripes and our feet on the ground.\n{ourScore} on the board, and the evening's still young,\nAnd {theirScore} for the others, and the song's just begun.",
-      "[lost] So it's home, bring them home, bring them all the way round,\nWith the dust on our pinstripes and our feet on the ground.\n{ourScore} on the board, and we gave it our best,\nBut it's {theirScore} to the others, and the pub does the rest.",
-      "[drew] So it's home, bring them home, bring them all the way round,\nWith the dust on our pinstripes and our feet on the ground.\n{ourScore} on the board, and the same on the line,\nSo we'll split it between us, and I think that's just fine."
+      "[won] So it's home, bring them home, bring them all the way round,\nWith the dust on our trousers and our feet on the ground.\n{ourScore} on the board, and the evening's still young,\nAnd {theirScore} for the others, and the song's just begun.",
+      "[lost] So it's home, bring them home, bring them all the way round,\nWith the dust on our trousers and our feet on the ground.\n{ourScore} on the board, and we gave it our best,\nBut it's {theirScore} to the others, and the pub does the rest.",
+      "[drew] So it's home, bring them home, bring them all the way round,\nWith the dust on our trousers and our feet on the ground.\n{ourScore} on the board, and the same on the line,\nSo we'll split it between us, and I think that's just fine."
     ],
     "song.event": [
       "Then up stepped {farBeamerBy}, and {farBeamerBy} let fly,\n{beamerFeet} feet through the evening sky.",
@@ -403,8 +403,8 @@
     "magazine": [
       { "say": "magazine.strap", "as": "strap" },
       { "heading": "Cover star: {mvp}", "interview": [["magazine.q1", "magazine.a1"], ["magazine.q2", "magazine.a2"], ["magazine.q3", "magazine.a3"]] }, { "say": "magazine.note", "as": "small" },
-      { "heading": "Basemakers v {opponent}", "say": "magazine.story" }, { "say": "magazine.spot", "take": 3 },
-      { "heading": "Dr Dan's advice", "letter": ["magazine.letter", "magazine.reply"] },
+      { "heading": "{team} v {opponent}", "say": "magazine.story" }, { "say": "magazine.spot", "take": 3 },
+      { "heading": "{columnist}'s advice", "letter": ["magazine.letter", "magazine.reply"] },
       { "heading": "Your stars", "list": "magazine.stars", "take": 4 }, { "say": "magazine.next", "as": "strap" }
     ],
     "adventure": [{ "adventure": true }],
@@ -416,7 +416,7 @@
   },
   "moments": {
     "slam": {
-      "scene": "The {nth} innings. The bases are loaded. The pitcher looks at you. You look at the pitcher. Somewhere behind you, Arty looks in two directions at once.",
+      "scene": "The {nth} innings. The bases are loaded. The pitcher looks at you. You look at the pitcher. Somewhere behind you, the bench has gone very quiet.",
       "choices": [
         ["Swing", "You swing. {feet} feet later the ball has gone, all four of you are home, and the bench is a pile of people.", "true"],
         ["Ask whether anyone has seen your water bottle", "Nobody has. The pitcher waits politely. You are still at the plate, and the bases are still loaded.", "back"],

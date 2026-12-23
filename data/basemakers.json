@@ -1,6 +1,7 @@
 {
   "edition": "Basemakers Edition",
   "teamId": "basemakers",
+  "places": { "home": "office", "pub": "pub" },
   "note": "First names only. Skills are drafts until each player sets their own. The squad and legends are happy to appear. Maddy did not play in 2026 and returns for 2027. mainstay: automatic selection always picks this player when available. veteran: named in the 2019 match notes; add others as the team confirms them.",
   "kit": {
     "home": {
@@ -1323,7 +1324,7 @@
         "description": "Quicker outs at second, quicker still alongside Paul",
         "trigger": "outAtSecond",
         "effect": "throwSpeedMultiplier",
-        "value": 1.2,
+        "value": 1.2, "alongside": { "who": "paul", "by": 1.1 },
         "status": "draft"
       },
       "look": {

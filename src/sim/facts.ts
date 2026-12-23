@@ -45,8 +45,8 @@ const mostRuns = (a: LogEntry, b: LogEntry) => b.runs.length - a.runs.length || 
 const furthest = (a: LogEntry, b: LogEntry) => (b.feet ?? 0) - (a.feet ?? 0);
 const caught = (e: LogEntry) => e.result === 'caught' && !!e.fielder;
 
-/** Whichever side the Basemakers are. A match without them is told from the first team's side. */
-export const ourSide = (s: MatchState): 0 | 1 => s.user ?? (s.teams[1].id === 'basemakers' ? 1 : 0);
+/** Whichever side the person's team is. A match without them is told from the first team's side. */
+export const ourSide = (s: MatchState): 0 | 1 => s.user ?? 0;
 
 export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
   const us = ourSide(s);
@@ -116,7 +116,7 @@ export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
   };
 
   const f = highlights(s.log);
-  Object.assign(f, { opponent: s.teams[them].name, ourScore: ours, theirScore: theirs, score: `${Math.max(ours, theirs)} to ${Math.min(ours, theirs)}`, [ours > theirs ? 'won' : ours < theirs ? 'lost' : 'drew']: true });
+  Object.assign(f, { team: s.teams[us].name, opponent: s.teams[them].name, ourScore: ours, theirScore: theirs, score: `${Math.max(ours, theirs)} to ${Math.min(ours, theirs)}`, [ours > theirs ? 'won' : ours < theirs ? 'lost' : 'drew']: true });
   Object.assign(f, { venue: PARKS.find((p) => p.id === s.venue)!.name, ground: text.reportGround[s.ground as keyof typeof text.reportGround], [`ground-${s.ground}`]: true, runs: ours + theirs });
   const margin = Math.abs(ours - theirs);
   if (margin) f.margin = margin;

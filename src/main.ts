@@ -12,7 +12,8 @@ import { ReportDesk, type Story } from './game/ReportDesk';
 import { SeasonFlow } from './game/SeasonFlow';
 import { matchTuning, tuning } from './sim/config';
 import { Match } from './sim/match';
-import { basemakers, opposition } from './sim/team';
+import { opposition } from './sim/team';
+import { ourTeam, us } from './state/team';
 import { matchSave, read, write, type MatchSave } from './state/save';
 import './style.css';
 import { FieldScene } from './ui/FieldScene';
@@ -70,19 +71,21 @@ function home() {
   const resume = saved && saved.state.teams.map((t, i) => `${t.name} ${saved.score[i]}`).join(', ');
   app.open(homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home), onSeason: () => new SeasonFlow(app, desk, { home, play }).show(), onPractice: practice }));
 }
+/** Who a one-off match is against. */
+const rivals = () => matchTuning.opponents.find((id) => id !== us())!;
 function newMatch() {
   prepare(app, {
-    opponent: opposition(matchTuning.opponent).name,
+    opponent: opposition(rivals()).name,
     onReady: ({ team, level, venue, batFirst }) => {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-      const them = opposition(matchTuning.opponent, level.opponentBoost);
+      const them = opposition(rivals(), level.opponentBoost);
       quick(Match.create(batFirst ? team : them, batFirst ? them : team, seed, { user: batFirst ? 0 : 1, difficulty: level.id, venue }));
     },
   });
 }
 function practice() {
   app.playing(null);
-  const players = Object.values(basemakers().players);
+  const players = Object.values(ourTeam().players);
   app.open(
     practiceScreen({
       players,

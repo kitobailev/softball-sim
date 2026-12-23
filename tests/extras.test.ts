@@ -5,11 +5,11 @@ import teams from '../data/teams.json';
 import { matchTuning } from '../src/sim/config';
 import { Match } from '../src/sim/match';
 import { createRivalMatch, newSeason, RIVAL } from '../src/sim/season';
-import { basemakers, opposition } from '../src/sim/team';
+import { opposition, ourSquad } from '../src/sim/team';
 
 describe('the crowd at Finsbury Park', () => {
   const at = (venue: string, inning: number, gap: number, half: 0 | 1 = 0) => {
-    const m = Match.create(basemakers(), opposition('the-comix'), 1, { user: 0, venue, stage: 'cupFinal' });
+    const m = Match.create(ourSquad('basemakers'), opposition('the-comix'), 1, { user: 0, venue, stage: 'cupFinal' });
     m.state.line = [[gap], [0]];
     Object.assign(m.state, { inning, half });
     return m;
@@ -33,7 +33,7 @@ describe('the final boss', () => {
     expect(newSeason(3, 2).leagues.flat()).not.toContain(RIVAL);
   });
   it('is a five-innings final at Finsbury Park, against the strongest team there is', () => {
-    const m = createRivalMatch(5, { us: basemakers(), difficulty: 'league', batFirst: true });
+    const m = createRivalMatch(5, { us: ourSquad('basemakers'), difficulty: 'league', batFirst: true });
     expect([m.innings, m.state.venue, m.state.teams[1].name]).toEqual([5, 'finsbury-park', history.rival.name]);
     const skill = (t: ReturnType<typeof opposition>) => Object.values(t.players).reduce((n, p) => n + Object.values(p.skills).reduce((a, b) => a + b, 0), 0);
     for (const { id } of teams.teams) expect(skill(m.state.teams[1])).toBeGreaterThan(skill(opposition(id, matchTuning.difficulties[1].opponentBoost)));

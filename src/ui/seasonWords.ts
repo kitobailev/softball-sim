@@ -1,5 +1,5 @@
 import { rules } from '../sim/config';
-import { COMPETITIONS, table, US, weekOf, type Fixture, type SeasonState } from '../sim/season';
+import { COMPETITIONS, table, weekOf, type Fixture, type SeasonState } from '../sim/season';
 import { text } from './words';
 
 /** What a match is for, and what its result means. */
@@ -11,9 +11,9 @@ const nextRound = (stage: string) => theRound(ROUNDS[ROUNDS.indexOf(stage) + 1])
 export const goesTo = (place: number) => words.competitions[COMPETITIONS.find((c) => c !== 'bluestepCup' && rules.knockouts[c].includes(place))!];
 /** Where we are in our league. */
 export function standing(s: SeasonState) {
-  const league = s.leagues.findIndex((l) => l.includes(US));
+  const league = s.leagues.findIndex((l) => l.includes(s.us));
   const rows = table(s, league);
-  const at = rows.findIndex((r) => r.team === US);
+  const at = rows.findIndex((r) => r.team === s.us);
   return { league: `${league + 1}`, place: words.places[at], goes: goesTo(at + 1), row: rows[at] };
 }
 /** What this match is for. */
@@ -29,9 +29,9 @@ export function stakes(s: SeasonState, f: Fixture): string {
 /** What the week's result means for us. */
 export function verdict(s: SeasonState): string {
   const say = words.verdict;
-  const r = s.results.find((x) => x.stage === weekOf(s)!.stage && x.teams.includes(US));
+  const r = s.results.find((x) => x.stage === weekOf(s)!.stage && x.teams.includes(s.us));
   if (!r) return say.watching;
-  const us = r.teams.indexOf(US);
+  const us = r.teams.indexOf(s.us);
   const gap = r.score[us] - r.score[1 - us];
   if (r.competition === 'friendly') return gap > 0 ? say.friendlyWon : gap < 0 ? say.friendlyLost : say.friendlyDrawn;
   if (r.competition === 'league') {

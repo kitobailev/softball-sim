@@ -1,9 +1,10 @@
-import type { Skills } from './config';
+import { rules, type Skills } from './config';
 import { ballPath, isFairBall, type Path } from './ballPath';
 import { bunt, swing, type Aim, type BattedBall } from './contact';
 import { applyCall, type Count, type PitchCall } from './count';
-import { throwPitch, type Pitch } from './pitch';
+import { ballFlagTime, throwPitch, type Pitch } from './pitch';
 import type { Rng } from './rng';
+import { Fired, has, traitOf, traitTuning } from './traits';
 
 export type BatterAction =
   | { type: 'leave' }
@@ -19,23 +20,72 @@ export interface PitchOutcome {
   result: 'walk' | 'strikeout' | 'inPlay' | null;
 }
 
+/** What an at bat needs to know for the batter's trait to work. */
+export interface AtBatTraits {
+  /** Who is batting. */
+  who: string;
+  /** Traits that work once a match and have been used. */
+  used?: string[];
+  /** Traits already at work, such as a boost from the batter before. */
+  fired?: string[];
+}
+
 /** One batter against one pitcher, up to the moment the ball is put in play. */
 export class AtBat {
   result: PitchOutcome['result'] = null;
   pitch: Pitch | null = null;
 
   constructor(
-    readonly batter: Skills,
+    private readonly skills: Skills,
     readonly pitching: number,
     readonly rng: Rng,
     public count: Count = { balls: 0, strikes: 0 },
     readonly timingScale = 1,
-  ) {}
+    private readonly traits: AtBatTraits = { who: '' },
+  ) {
+    this.fired = new Fired(traits.fired);
+  }
+  readonly fired: Fired;
+  /** One pitch, once a match, that seems to hang in the air. */
+  slow = false;
+
+  /** The batter's skills at this moment. */
+  get batter(): Skills {
+    const { who } = this.traits;
+    const wound = this.leavesFirst && this.fired.list.includes(who) ? has(who, 'powerBonus') : 0;
+    if (!wound && !this.slow) return this.skills;
+    return { ...this.skills, power: Math.min(10, this.skills.power + wound), contact: this.slow ? traitTuning.slowMotion.contact : this.skills.contact };
+  }
+  private get leavesFirst() {
+    return traitOf(this.traits.who)?.trigger === 'firstPitchTaken';
+  }
+  /** Someone who likes to look at one first. */
+  get wantsToLeave() {
+    return this.leavesFirst && this.isFirst;
+  }
+  private get isFirst() {
+    return this.count.balls + this.count.strikes === 0;
+  }
+  /** Whether the batter sees where a pitch is going before it is thrown. */
+  get foresees() {
+    return has(this.traits.who, 'previewPitch') > 0;
+  }
+  /** When the batter is told that a pitch is a bad one, in seconds after release. */
+  flagTime(pitch: Pitch) {
+    return ballFlagTime(pitch, this.batter.discipline) * (has(this.traits.who, 'earlyBallCue') ? traitTuning.earlyFlag : 1);
+  }
 
   /** Give an apex, in feet, when a person is choosing the arc. */
   nextPitch(apex?: number): Pitch {
     if (this.result) throw new Error('The at bat is over');
     this.pitch = throwPitch(this.pitching, this.rng, apex);
+    const { who, used } = this.traits;
+    this.slow = has(who, 'slowMotion') > 0 && this.count.strikes === rules.atBat.strikesForOut - 1 && !used?.includes(who) && !this.fired.list.includes(who);
+    if (this.slow) this.fired.add(who);
+    if (this.foresees) {
+      this.pitch.readAt = 0;
+      this.fired.add(who);
+    }
     return this.pitch;
   }
 
@@ -54,6 +104,14 @@ export class AtBat {
           ? swing(pitch, action.tapTime, action.aim, this.batter, this.rng, this.timingScale)
           : bunt(pitch, action.aim, this.batter, this.rng);
       call = !ball ? 'swingingStrike' : isFairBall(ball) ? 'inPlay' : 'foul';
+    }
+    const { who } = this.traits;
+    if (action.type === 'leave') {
+      if (this.wantsToLeave || (!pitch.strike && has(who, 'earlyBallCue'))) this.fired.add(who);
+    } else if (ball && call === 'inPlay' && has(who, 'distanceMultiplier') && (ball.quality ?? 0) >= traitTuning.cleanQuality && ball.launch >= traitTuning.cleanLaunch) {
+      // Distance goes with the square of the speed.
+      ball.speed *= Math.sqrt(has(who, 'distanceMultiplier'));
+      this.fired.add(who);
     }
     const next = applyCall(this.count, call);
     this.count = next.count;

@@ -1,10 +1,12 @@
 import type { MatchState } from '../sim/match';
+import { DEFAULT_TEAM } from '../sim/edition';
+import { vibesData } from '../sim/vibes';
 
 /**
  * Saves stay on this device. Every save carries a version number. When the format changes, raise VERSION
  * and add a step to MIGRATIONS that turns the previous version into the new one. Never edit an old step.
  */
-export const VERSION = 4;
+export const VERSION = 5;
 const MIGRATIONS: Record<number, (data: never) => unknown> = {
   // Matches gained a park. Everything before that was played at Hyde Park.
   1: (data: unknown) => (data && typeof data === 'object' && 'half' in data ? { ...data, venue: 'hyde-park' } : data),
@@ -16,6 +18,13 @@ const MIGRATIONS: Record<number, (data: never) => unknown> = {
   },
   // Matches gained a note of any innings ended early.
   3: (data: unknown) => (data && typeof data === 'object' && 'half' in data ? { ...data, endedEarly: [] } : data),
+  // Matches and seasons gained Vibes, and matches keep track of traits.
+  // Seasons say whose they are. Until then everyone was the Basemakers.
+  4: (data: unknown) => {
+    if (!data || typeof data !== 'object') return data;
+    if ('half' in data) return { ...data, vibes: vibesData.start, fired: [], asides: [], alterEgo: null };
+    return 'leagues' in data ? { ...data, us: DEFAULT_TEAM, vibes: vibesData.start } : data;
+  },
 };
 
 const PREFIX = 'softball.';

@@ -99,7 +99,7 @@ check(hex.every((c) => /^"#[0-9A-F]{6}"$/.test(c)), 'A colour is not a valid hex
 const atBat = load('at-bat');
 const match = load('match');
 const names = load('names');
-check(teamIds.includes(match.opponent), 'Unknown opponent in match.json');
+check(match.opponents.length > 1 && match.opponents.every((id) => teamIds.includes(id)), 'Unknown opponent in match.json');
 unique(match.alignments.map((a) => a.id), 'alignment id');
 for (const a of match.alignments) {
   check(Object.keys(a.positions).sort().join() === Object.keys(rules.positions).sort().join(), `${a.name} alignment does not place all ten fielders`);

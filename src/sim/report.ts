@@ -1,6 +1,8 @@
 import formatData from '../../data/report-formats.json';
 import data from '../../data/reports.json';
-import { listed, matchFacts, ordinal, spelled, type Facts, type MatchFacts, type Moment } from './facts';
+import general from '../../data/general.json';
+import { editionOf } from './edition';
+import { listed, matchFacts, ordinal, ourSide, spelled, type Facts, type MatchFacts, type Moment } from './facts';
 import type { MatchState } from './match';
 import { createRng, type Rng } from './rng';
 import type { Fixture } from './season';
@@ -23,7 +25,11 @@ export type Recent = Record<string, number>;
 
 export const FORMATS = formatData.formats;
 export type Format = (typeof FORMATS)[number];
-const LINES = data.lines as Record<string, string[]>;
+/** Everyone's lines, then any that belong to one team. */
+const linesFor = (team: string): Record<string, string[]> => {
+  const own = editionOf(team)?.reports.lines ?? {};
+  return Object.fromEntries(Object.entries(data.lines).map(([pool, lines]) => [pool, [...lines, ...(own[pool] ?? [])]]));
+};
 type Part = {
   heading?: string;
   say?: string;
@@ -59,10 +65,14 @@ class Writer {
     private readonly rng: Rng,
     private readonly recent: Recent,
     private readonly issue: number,
-  ) {}
+    readonly team: string,
+  ) {
+    this.lines = linesFor(team);
+  }
+  readonly lines: Record<string, string[]>;
   /** Picks lines nobody has read lately, and never the same one twice in a report. */
   say(pool: string, facts: Facts, take = 1): string[] {
-    const usable = LINES[pool]
+    const usable = this.lines[pool]
       .map((line, i) => ({ id: `${pool}#${i}`, text: fill(line, facts), order: this.rng.next() }))
       .filter((x): x is typeof x & { text: string } => x.text !== null && this.recent[x.id] !== this.issue)
       .sort((a, b) => (this.recent[a.id] ?? -1) - (this.recent[b.id] ?? -1) || a.order - b.order);
@@ -77,14 +87,16 @@ class Writer {
 
 /** Writes a report. recent is updated with the lines that were used. */
 export function writeReport(s: MatchState, format: string, o: { fixture?: Fixture; recent?: Recent; seed?: number } = {}): Report {
+  const team = s.teams[ourSide(s)].id;
   const recent = o.recent ?? {};
   const issue = Math.max(0, ...Object.values(recent)) + 1;
-  const w = new Writer(createRng(o.seed ?? s.rng), recent, issue);
+  const w = new Writer(createRng(o.seed ?? s.rng), recent, issue, team);
   const all = matchFacts(s, o.fixture);
   const facts = all.match;
   facts.wonLine = data.wonLine[facts.won ? 'won' : facts.lost ? 'lost' : 'drew'];
   // A match with no fixture is just a match.
   facts.occasion ??= 'a one-off match';
+  Object.assign(facts, general.reports, editionOf(team)?.reports.words);
   const pool = `${format === 'epic-email' ? 'email' : format}.title`;
   const blocks = (data.formats[format as keyof typeof data.formats] as Part[]).flatMap((part) => {
     const made = write(part, w, all);
@@ -113,12 +125,12 @@ function write(part: Part, w: Writer, all: MatchFacts): Block[] {
     // Each letter has its own answer, in the same place in the list.
     const [ask, reply] = part.letter;
     const question = w.say(ask, facts)[0];
-    return [{ kind: 'talk', lines: [{ who: 'q', text: question }, { who: 'a', text: LINES[reply][LINES[ask].indexOf(question)] }] }];
+    return [{ kind: 'talk', lines: [{ who: 'q', text: question }, { who: 'a', text: w.lines[reply][w.lines[ask].findIndex((line) => fill(line, facts) === question)] }] }];
   }
   if (part.innings) {
     const pools = part.innings;
     return all.innings.flatMap(({ number, facts: f }): Block[] => {
-      const [score] = w.say('innings.score', f).concat(fill(LINES['innings.score'][number % 3], f) ?? []);
+      const [score] = w.say('innings.score', f).concat(fill(w.lines['innings.score'][number % 3], f) ?? []);
       const events = pools.flatMap((p) => w.say(p, f));
       return [{ kind: 'heading', text: [`${ordinal(number)} innings`, ...w.say('innings.name', f)].join(': ').replace(/^./, (c) => c.toUpperCase()) }, { kind: 'text', text: [score, ...events].filter(Boolean).join(' ') }];
     });
@@ -143,7 +155,7 @@ function adventure(w: Writer, all: MatchFacts): Block[] {
   const people = all.moments.filter(usable).slice(0, 3).map((m) => {
     const t = data.moments[m.type];
     const say = (line: string) => fill(line, momentFacts(m))!;
-    return { who: m.who, scene: say(t.scene), choices: t.choices.map(([label, text, ending]) => ({ label, text: say(text), ending: ending as 'true' | 'back' | 'bad' })) };
+    return { who: m.who, scene: say(editionOf(w.team)?.reports.scenes[m.type] ?? t.scene), choices: t.choices.map(([label, text, ending]) => ({ label, text: say(text), ending: ending as 'true' | 'back' | 'bad' })) };
   });
   return [{ kind: 'adventure', intro: w.say('adventure.intro', all.match)[0], people, end: w.say('adventure.end', all.match)[0] }];
 }
@@ -152,5 +164,5 @@ function adventure(w: Writer, all: MatchFacts): Block[] {
 export function unlockedBy(played: number, stages: string[]): string[] {
   return FORMATS.filter(({ unlock }) => unlock === 'start' || (unlock.startsWith('match') ? played >= Number(unlock.slice(5)) : stages.includes(unlock))).map((f) => f.id);
 }
-export const lineNames = () => Object.entries(LINES).flatMap(([pool, lines]) => lines.map((line, i) => ({ id: `${pool}#${i}`, line })));
+export const lineNames = (team: string) => Object.entries(linesFor(team)).flatMap(([pool, lines]) => lines.map((line, i) => ({ id: `${pool}#${i}`, line })));
 export { listed };

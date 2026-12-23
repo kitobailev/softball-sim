@@ -1,5 +1,5 @@
-import squad from '../../../data/basemakers.json';
 import looks from '../../../data/looks.json';
+import { realPeople } from '../../sim/edition';
 import { hash, mix, ramp, rgb, type Brush, type Pattern } from './paint';
 
 export interface Kit {
@@ -25,7 +25,7 @@ export interface Look {
 const usual = looks.default as Look;
 /** As written in basemakers.json. Anything null or missing has not been described yet. */
 type Described = { hair: string | null; accessories: string[]; skin?: string; style?: string; build?: number; height?: number };
-const described = new Map([...squad.players, ...squad.legends].map((p) => [p.id, p.look as Described]));
+const described = new Map(realPeople.map((p) => [p.id, p.look as Described]));
 const has = (d: Described, what: string) => d.accessories.includes(what);
 function fromDescription(d: Described): Look {
   const { skin, style, build, height } = { ...usual, ...d } as Look;

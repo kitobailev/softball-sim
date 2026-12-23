@@ -11,7 +11,8 @@
     "fielding": [
       ["Pitch:", "hold, then let go in the gold. Too high or too low is a ball."],
       ["Catch:", "tap as the ring closes."],
-      ["Throw:", "tap a base. A star means a runner is heading there."]
+      ["Throw:", "tap a base. A star means a runner is heading there."],
+      ["Vibes:", "fill the meter and the next high ball comes down slowly."]
     ]
   },
   "calls": {
@@ -123,6 +124,9 @@
     "message": "A note on the cool box: 'Finsbury Park. Five innings. Bring everyone.' Signed, the Mind Mavericks.",
     "play": "Accept", "again": "Play them again", "beaten": "Mind Mavericks beaten", "lost": "Mind Mavericks won"
   },
+  "form": { "good": "In form", "bad": "Due a hit" },
+  "vibes": { "name": "Vibes", "full": ["Full Vibes!", "The next high ball is yours"], "spent": ["Full Vibes", "Slow-motion catch"], "end": "Vibes after the match" },
+  "advice": { "in": "{n}s to spare", "out": "{n}s short" },
   "endInnings": {
     "offer": "End innings",
     "asked": "After this batter",
