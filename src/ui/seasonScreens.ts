@@ -5,7 +5,7 @@ import { COMPETITIONS, fixtures, isDone, ourFinish, groundFor, LEAGUES, table, t
 import { backdrop } from './art/places';
 import { h } from './dom';
 import { big, col, placed, radios, screen, small } from './screens';
-import { goesTo, partOf, put, stakes, standing, verdict } from './seasonWords';
+import { aboutOpponent, goesTo, partOf, put, stakes, standing, verdict } from './seasonWords';
 import { text } from './words';
 
 const words = text.season;
@@ -38,11 +38,12 @@ export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; ex
     buttons = o.saved ? big('Carry on', o.onPlay) : h('div', { class: 'pair' }, small('Simulate', o.onSimulate), big('Play', o.onPlay));
   } else {
     const waiting = fixtures(s).length > 0;
-    if (week.stage === 'draw') {
+    if (week.stage === 'draw' && s.pots) about.push(h('p', {}, put(words.drawTonight, { teams: `${s.pots.flat().length}`, pots: `${s.pots.length}` })), h('p', { class: 'fine' }, words.drawNote));
+    else if (week.stage === 'draw') {
       const others = s.leagues[Number(standing(s).league) - 1].filter((t) => t !== s.us).map(teamName);
       about.push(h('p', { class: 'fine' }, put(words.draw, { league: standing(s).league, teams: `${others.slice(0, -1).join(', ')} and ${others.at(-1)}` })), h('p', { class: 'fine' }, words.drawNote));
     } else about.push(h('p', {}, waiting ? words.out : `${week.notes ? `${week.notes}. ` : ''}${words.rest}`));
-    buttons = big(waiting ? 'See the results' : week.stage === 'draw' ? 'Start the season' : 'Next week', o.onNext);
+    buttons = big(waiting ? 'See the results' : week.stage === 'draw' ? (s.pots ? words.drawShow.see : words.drawShow.start) : 'Next week', o.onNext);
   }
   return placed(
     'office',
@@ -92,6 +93,60 @@ export function leagueTable(s: SeasonState, league: number) {
       return h('tr', { class: r.team === s.us ? 'us' : undefined }, h('th', { scope: 'row' }, teamName(r.team)), ...[r.played, r.won, r.drawn, r.lost, gap > 0 ? `+${gap}` : gap, r.points].map((v, n) => h('td', { class: n === 5 ? 'total' : undefined }, `${v}`)), h('td', { class: 'goes' }, goesTo(i + 1)));
     }),
   );
+}
+
+/** How long each team has to itself before the next is drawn. */
+const BALL = 1500;
+/** The draw, one pot at a time. A tap shows the rest at once, and so does asking for less movement. */
+export function drawScreen(s: SeasonState, o: { calm: boolean; onBack(): void; onDone(): void }) {
+  const say = words.drawShow;
+  const { league } = standing(s);
+  const ours = s.leagues[Number(league) - 1];
+  const picks = s.pots!.map((pot) => pot.find((id) => ours.includes(id))!);
+  const tabs = picks.map((_, i) => ({ id: `${i}`, name: `${i + 1}` }));
+  const pots = h('div', { class: 'draw-pot' });
+  const group = h('ol', { class: 'draw-group' });
+  const end = h('div', { class: 'draw-end' });
+  let shown = 0;
+  let timer = 0;
+  const showPot = (at: number) => pots.replaceChildren(
+    radios('Pot', 'draw-tabs', tabs, tabs[at], (t) => { finish(); showPot(Number(t.id)); }),
+    h('ul', {}, ...s.pots![at].map((id) => h('li', { class: at < shown && id === picks[at] ? (id === s.us ? 'picked us' : 'picked') : undefined }, teamName(id)))),
+  );
+  const showGroup = () => group.replaceChildren(...picks.map((id, i) => (i < shown
+    ? h('li', { class: `${id === s.us ? 'us' : ''}${i === shown - 1 ? ' fresh' : ''}` }, h('b', {}, teamName(id)), h('span', {}, id === s.us ? say.us : aboutOpponent(s, id)))
+    : h('li', { class: 'to-come' }, h('b', {}, put(say.pot, { n: `${i + 1}` }))))));
+  const next = () => {
+    // Nobody is watching once another screen is up.
+    if (shown && !el.isConnected) return;
+    showPot(shown);
+    timer = window.setTimeout(() => {
+      shown++;
+      showPot(shown - 1);
+      showGroup();
+      if (shown === picks.length) finish();
+      else timer = window.setTimeout(next, BALL * 0.6);
+    }, BALL * 0.4);
+  };
+  const finish = () => {
+    window.clearTimeout(timer);
+    if (shown < picks.length) {
+      shown = picks.length;
+      showPot(shown - 1);
+      showGroup();
+      group.lastElementChild!.classList.remove('fresh');
+    }
+    end.replaceChildren(big(say.start, o.onDone));
+  };
+  const el = screen('board draw', h('div', { class: 'top' }, h('h1', {}, say.title), h('h2', {}, put(say.league, { league })), small('Back', () => { window.clearTimeout(timer); o.onBack(); })), h('div', { class: 'draw-table' }, pots, h('div', { class: 'draw-ours' }, group, end)));
+  end.append(small(say.skip, finish));
+  showGroup();
+  if (o.calm) finish();
+  else {
+    el.addEventListener('pointerdown', (e) => { if (shown < picks.length && !(e.target as HTMLElement).closest('button')) finish(); });
+    next();
+  }
+  return el;
 }
 
 export function knockoutsScreen(s: SeasonState, onBack: () => void) {

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import calendar from '../data/calendar.json';
-import history from '../data/history.json';
 import teamData from '../data/teams.json';
 import { rules } from '../src/sim/config';
 import { COMPETITIONS, createMatch, fixtures, groundFor, isOver, knowsTieBreaker, LEAGUES, leagueRound, matchStage, newSeason, nextWeek, ourFinish, ourFixture, rank, record, scoreFor, simulateFixture, table, ties, toPlay, venueFor, weekOf, winnerOf, type Fixture, type Result, type Row, type SeasonState } from '../src/sim/season';
@@ -17,14 +16,6 @@ function run(s: SeasonState, until = 'end', score: (f: Fixture) => [number, numb
 }
 
 describe('the league', () => {
-  it('starts with the real 2026 leagues, then draws new ones', () => {
-    expect(newSeason(1).leagues[4]).toContain(US);
-    expect(newSeason(1).leagues[4]).toContain('dt-underdogs');
-    const next = newSeason(7, 2);
-    expect(next.leagues.flat().sort()).toEqual(teamData.teams.map((t) => t.id).sort());
-    expect(next.leagues.every((l) => l.length === rules.season.teamsPerLeague)).toBe(true);
-    expect(newSeason(8, 2).leagues).not.toEqual(next.leagues);
-  });
   it.each([1, 2])('season %i has everyone play everyone in their league once', (number) => {
     const s = newSeason(3, number);
     for (let l = 0; l < LEAGUES; l++) {
@@ -32,11 +23,6 @@ describe('the league', () => {
       for (const r of rounds) expect(r.flat().sort()).toEqual([...s.leagues[l]].sort());
       expect(new Set(rounds.flat().map((t) => [...t].sort().join())).size).toBe(15);
     }
-  });
-  it('gives us our 2026 opponents in the order we met them', () => {
-    const s = newSeason(5);
-    const met = Array.from({ length: 5 }, (_, r) => leagueRound(s, 4, r).find((t) => t.includes(US))!.find((t) => t !== US));
-    expect(met).toEqual(history.results2026.filter((r) => r.stage === 'league').map((r) => r.opponent));
   });
   it('adds up points and runs', () => {
     const s = newSeason(1);

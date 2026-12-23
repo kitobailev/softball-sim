@@ -35,6 +35,8 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       const drawn = S.newSeason(1);
       drawn.leagues = [[US, ...[...teams].sort((a: any, b: any) => b.name.length - a.name.length).slice(0, 5).map((t: any) => t.id)], ...drawn.leagues.slice(1)];
       look('draw', seasonScreens.hubScreen(drawn, { ...links, fixture: null, extra: null, album: true, saved: null }));
+      // One drawn before there were pots
+      look('old draw', seasonScreens.hubScreen({ ...drawn, pots: null }, { ...links, fixture: null, extra: null, album: true, saved: null }));
 
       for (const t of teams) if (t.id !== US) t.name = longest[0];
       const name = longest[0];
@@ -115,6 +117,14 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
           const competitions = /^round/.test(stage) ? ['league'] : rounds.includes(stage) ? (stage === 'last16' ? ['cup', 'plate', 'shield'] : ['cup', 'plate', 'shield', 'bluestepCup']) : [];
           for (const competition of competitions) hub(s, { stage, competition, slot: 0, game: 0, teams: [US, teams.find((t: any) => t.id !== US).id] });
         }
+      }
+      // The draw, in a first season and in later ones, for every line about an opponent
+      let past: any;
+      for (let n = 1; n <= 12; n++) {
+        const s: any = S.newSeason(n * 31, n, US, past);
+        look('draw', seasonScreens.drawScreen(s, { calm: true, onBack: nothing, onDone: nothing }));
+        for (; !S.isOver(s); S.nextWeek(s)) for (const f of S.toPlay(s)) S.record(s, f, (f.teams[0].length * n * 7 + f.slot + f.game) % 5 > 2 ? [38, 36] : [36, 38]);
+        past = S.pastOf(s);
       }
       // The old faces, before and after the match
       const pre = S.newSeason(2);

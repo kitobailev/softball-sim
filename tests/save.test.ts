@@ -3,13 +3,14 @@ import version4 from './saves/version4.json';
 import version5 from './saves/version5.json';
 import version6 from './saves/version6.json';
 import version7 from './saves/version7.json';
+import version8 from './saves/version8.json';
 import { matchFacts } from '../src/sim/facts';
 import { Match, type MatchState } from '../src/sim/match';
-import { isOver, nextWeek, ourFixture, record, scoreFor, simulateFixture, toPlay, type SeasonState } from '../src/sim/season';
+import { isOver, newSeason, nextWeek, pastOf, ourFixture, record, scoreFor, simulateFixture, toPlay, type SeasonState } from '../src/sim/season';
 import { read, VERSION } from '../src/state/save';
 
 /** Seasons really saved by each earlier version of the game. Add one whenever the format changes, and never edit an old one. */
-const SAVES: Record<string, Record<string, unknown>> = { version4, version5, version6, version7 };
+const SAVES: Record<string, Record<string, unknown>> = { version4, version5, version6, version7, version8 };
 describe.each(Object.entries(SAVES))('a season saved by %s', (_, saved) => {
   const load = <T,>(key: string) => {
     const lost: string[] = [];
@@ -18,6 +19,21 @@ describe.each(Object.entries(SAVES))('a season saved by %s', (_, saved) => {
     return data!;
   };
   it('was saved before now', () => expect((saved.season as { version: number }).version).toBeLessThan(VERSION));
+  it('keeps the leagues it has, and draws the next season from pots', () => {
+    const s = load<SeasonState>('season');
+    const was = (saved.season as unknown as { data: SeasonState }).data;
+    expect(s.leagues.map((l) => [...l].sort())).toEqual(was.leagues.map((l) => [...l].sort()));
+    expect(s.pots).toBeNull();
+    // Nobody we have already played comes round again.
+    const met = s.results.filter((r) => r.competition === 'league' && r.teams.includes(s.us)).map((r) => r.teams.find((t) => t !== s.us));
+    const now = ourFixture(s)!;
+    expect(met).not.toContain(now.teams.find((t) => t !== s.us));
+    while (!isOver(s)) {
+      for (const f of toPlay(s)) record(s, f, f.teams[0] < f.teams[1] ? [9, 4] : [4, 9]);
+      nextWeek(s);
+    }
+    expect(newSeason(1, s.number + 1, s.us, pastOf(s)).pots).toHaveLength(6);
+  });
   it('still has its reports', () => {
     const album = load<{ match: MatchState; fixture: Parameters<typeof matchFacts>[1] }[]>('season.album');
     expect(album.length).toBeGreaterThan(0);

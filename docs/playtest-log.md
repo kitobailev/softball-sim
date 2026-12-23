@@ -33,6 +33,16 @@ Each has a neutral default in the game for now.
 - **Veterans:** who should be on the list?
 - **Players' looks:** descriptions from each person, when they are ready.
 
+## 23 December 2026: a seeded draw
+
+- Every season, the first included, now has a draw: 48 teams in 6 pots of 8, and every league gets one team from each pot.
+- Later seasons go mostly on how teams did last season, with a smaller share for how strong they have been for longer.
+- Teams get a little better or worse with their results. Our own squad's skills do not change.
+- At most one of last season's league opponents can come round again. Opponents, fixture order and the warm-up match are all drawn.
+- "See the draw" shows our group one team at a time, with a line on each from the game itself, such as "Won the Plate last season". A tap skips it.
+- A season already begun keeps its leagues and fixtures. The new draw starts with the next one.
+- 60 seasons, played one after another in full: 14.8 runs a side, 6 Cups for us, and the rest shared by many teams.
+
 ## 23 December 2026: seasons that do not belong to a year
 
 - The hub, the album and the photo now say "Mid-May" or "Early August", with no year, weekday or date.

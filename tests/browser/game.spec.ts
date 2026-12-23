@@ -112,6 +112,8 @@ for (const what of ['Batting', 'Catching']) test(`getting ready: choices are kep
   await page.setViewportSize({ width: 640, height: 360 });
   await open(page);
   await button(page, 'Season').tap();
+  await button(page, 'See the draw').tap();
+  await button(page, 'Skip').tap();
   await button(page, 'Start the season').tap();
   await button(page, 'Play').tap();
   if (await page.locator('.event').count()) for (const _ of [1, 2]) await page.locator('.event .go').tap();
@@ -300,6 +302,8 @@ test('any team can be ours, from the title to the match report', async ({ page }
   const look = async () => seen.push(await page.locator('#ui').innerText());
   await button(page, 'Season').tap();
   await look();
+  await button(page, 'See the draw').tap();
+  await button(page, 'Skip').tap();
   await button(page, 'Start the season').tap();
   await look();
   await button(page, 'Play').tap();
@@ -375,6 +379,8 @@ test('one thumb can aim while the other holds the button', async ({ page }) => {
 test('a season match can be played, left and carried on, and counts in the table', async ({ page }) => {
   await open(page);
   await button(page, 'Season').tap();
+  await button(page, 'See the draw').tap();
+  await button(page, 'Skip').tap();
   await button(page, 'Start the season').tap();
   await button(page, 'Simulate').tap();
   await button(page, 'Carry on').tap();
@@ -412,6 +418,8 @@ test('a season can be ended early: the album stays, nothing counts, and another 
   await page.setViewportSize({ width: 640, height: 360 });
   await open(page);
   await button(page, 'Season').tap();
+  await button(page, 'See the draw').tap();
+  await button(page, 'Skip').tap();
   await button(page, 'Start the season').tap();
   await button(page, 'Simulate').tap();
   await button(page, 'Carry on').tap();
@@ -437,7 +445,7 @@ test('a season can be ended early: the album stays, nothing counts, and another 
 
   await open(page);
   await button(page, 'Season').tap();
-  await expect(button(page, 'Start the season')).toBeVisible();
+  await expect(button(page, 'See the draw')).toBeVisible();
   // It was never finished, so this is still the first.
   expect((await store(page, 'season')).number).toBe(1);
   await button(page, 'Album').tap();
@@ -451,6 +459,8 @@ test('after a match: the photo, a tip, the quiz and chicken all count towards th
   await page.setViewportSize({ width: 640, height: 360 });
   await open(page);
   await button(page, 'Season').tap();
+  await button(page, 'See the draw').tap();
+  await button(page, 'Skip').tap();
   await button(page, 'Start the season').tap();
   await button(page, 'Play').tap();
   await settle(page);
@@ -592,6 +602,8 @@ test('a career starts on the bench, is saved, grows, and can be started again', 
   await expect(page.locator('.problem')).toContainText('already have one');
   await page.locator('input').fill('Robin');
   await button(page, 'Join the team').tap();
+  await button(page, 'See the draw').tap();
+  await button(page, 'Skip').tap();
   await button(page, 'Start the season').tap();
   await button(page, 'Play').tap();
   // Something may happen on the way.
@@ -638,14 +650,14 @@ test('a career starts on the bench, is saved, grows, and can be started again', 
   await expect(page.locator('.quit')).toContainText('Robin, skills and all');
   await button(page, 'End season').tap();
   await button(page, 'Career').tap();
-  await expect(button(page, 'Start the season')).toBeVisible();
+  await expect(button(page, 'See the draw')).toBeVisible();
   await button(page, 'Robin').tap();
   await expect(page.locator('.you')).toContainText('Matches: 1');
   await button(page, 'Start again').tap();
   await button(page, 'Start again').tap();
   await page.locator('input').fill('Sam');
   await button(page, 'Join the team').tap();
-  await expect(button(page, 'Start the season')).toBeVisible();
+  await expect(button(page, 'See the draw')).toBeVisible();
   expect((await store(page, 'career')).played).toBe(0);
 });
 
@@ -653,6 +665,8 @@ test('the old faces can be played before the season starts, and it counts for no
   test.slow();
   await open(page);
   await button(page, 'Season').tap();
+  await button(page, 'See the draw').tap();
+  await button(page, 'Skip').tap();
   await button(page, 'Start the season').tap();
   await expect(button(page, 'Old faces match')).toHaveCount(0);
   const version = await page.evaluate(() => JSON.parse(localStorage.getItem('softball.season')!).version);

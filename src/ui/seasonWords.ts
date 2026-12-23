@@ -1,6 +1,6 @@
 import calendar from '../../data/calendar.json';
 import { rules } from '../sim/config';
-import { COMPETITIONS, table, weekOf, type Fixture, type SeasonState } from '../sim/season';
+import { COMPETITIONS, LEAGUES, table, weekOf, type Fixture, type SeasonState } from '../sim/season';
 import { text } from './words';
 
 /** What a match is for, and what its result means. */
@@ -26,6 +26,24 @@ export function standing(s: SeasonState) {
   const rows = table(s, league);
   const at = rows.findIndex((r) => r.team === s.us);
   return { league: `${league + 1}`, place: words.places[at], goes: goesTo(at + 1), row: rows[at] };
+}
+/** One thing about a team we have been drawn with, from what has happened in the game and nothing else. */
+export function aboutOpponent(s: SeasonState, team: string): string {
+  const say = words.drawShow;
+  const pot = s.pots!.findIndex((p) => p.includes(team));
+  const before = s.last?.finishes[team];
+  if (!before) return pot ? put(say.seeds[1], { from: `${pot * LEAGUES + 1}`, to: `${(pot + 1) * LEAGUES}` }) : say.seeds[0];
+  const cup = (id: Fixture['competition']) => (id === 'league' ? 'league' : words.competitions[id]);
+  // The biggest match we had with them says more than anything they did without us.
+  const met = s.last!.met.filter((m) => m.team === team && m.competition !== 'friendly').at(-1);
+  if (met) {
+    const [us, them] = met.score;
+    return put(us > them ? say.beat : us < them ? say.lostTo : say.drewWith, { score: `${Math.max(us, them)} to ${Math.min(us, them)}`, cup: cup(met.competition) });
+  }
+  if (before.won) return put(say.won, { cup: cup(before.competition) });
+  if (before.stage === 'final') return put(say.final, { cup: cup(before.competition) });
+  if (before.stage === 'semiFinal') return put(say.semi, { cup: cup(before.competition) });
+  return put(say.place, { place: words.places[before.place - 1] });
 }
 /** What this match is for. */
 export function stakes(s: SeasonState, f: Fixture): string {

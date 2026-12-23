@@ -141,6 +141,14 @@
     "groundArrives": { "patchy": "Hyde Park is going brown. The ball will run a bit.", "tundra": "The Tundra has arrived. Everything runs, nothing is soft." },
     "rest": "Feet up this week.",
     "draw": "You are in League {league}, with {teams}.",
+    "drawTonight": "{teams} teams, {pots} pots. Every league gets one team from each pot, so nobody has it easy.",
+    "drawShow": {
+      "title": "The draw", "pot": "Pot {n}", "league": "League {league}", "us": "That's you", "see": "See the draw", "start": "Start the season", "skip": "Skip",
+      "seeds": ["One of the top seeds", "Seeded {from} to {to}"],
+      "beat": "You beat them {score} in the {cup}", "lostTo": "They beat you {score} in the {cup}", "drewWith": "You drew {score} last season",
+      "won": "Won the {cup} last season", "final": "Lost the {cup} final last season", "semi": "Reached the {cup} semi-finals",
+      "place": "Came {place} in their league"
+    },
     "drawNote": "Top two go to the Cup, the next two to the Plate, the last two to the Shield.",
     "stakes": {
       "friendly": "A warm-up. The result does not count.",

@@ -1,9 +1,11 @@
 import { Match } from '../sim/match';
 import { choicesFor } from '../sim/events';
-import { askOnceMore, chooseBefore, claimWin, eveningOf, finishChicken, finishQuiz, passOn, quizTonight, tipsTonight, createMatch, createRivalMatch, eventBefore, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, readyFor, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
+import { askOnceMore, chooseBefore, claimWin, eveningOf, finishChicken, finishQuiz, passOn, quizTonight, tipsTonight, createMatch, createRivalMatch, eventBefore, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, pastOf, readyFor, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
+import type { Past } from '../sim/draw';
+import { isCalm } from '../state/settings';
 import { careerMatchSave, read, remove, seasonMatchSave, write, type MatchSave } from '../state/save';
 import { eventScreen, summaryScreen } from '../ui/screens';
-import { aroundScreen, endSeasonScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Extra, type Honour } from '../ui/seasonScreens';
+import { aroundScreen, drawScreen, endSeasonScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Extra, type Honour } from '../ui/seasonScreens';
 import history from '../../data/history.json';
 import { text } from '../ui/words';
 import calendar from '../../data/calendar.json';
@@ -58,7 +60,8 @@ export class SeasonFlow {
     private readonly career: Career | null,
     private readonly o: { home(): void; /** Starts a career again with someone new. */ restart(): void; play(match: Match, save: MatchSave, leave: ConstructorParameters<typeof MatchFlow>[3]): void },
   ) {
-    this.season = read<SeasonState>(this.at('season')) ?? this.begin(read<{ number: number }>(this.at('season.ended'))?.number ?? 1);
+    const ended = read<{ number: number; past?: Past }>(this.at('season.ended'));
+    this.season = read<SeasonState>(this.at('season')) ?? this.begin(ended?.number ?? 1, ended?.past);
   }
 
   private at = (key: string) => (this.career ? `career.${key}` : key);
@@ -75,8 +78,8 @@ export class SeasonFlow {
   private keepCareer() {
     if (this.career) write('career', this.career);
   }
-  private begin(number: number) {
-    const s = newSeason(seed(), number, us());
+  private begin(number: number, past?: Past) {
+    const s = newSeason(seed(), number, us(), past);
     write(this.at('season'), s);
     remove(this.at('season.ended'));
     write(this.at('season.album'), []);
@@ -107,8 +110,8 @@ export class SeasonFlow {
         onYes: () => {
           this.shelve(true);
           this.slot.clear();
-          // The next one takes its number.
-          write(this.at('season.ended'), { number: this.season.number });
+          // The next one takes its number, and is drawn on the same results as this one was.
+          write(this.at('season.ended'), { number: this.season.number, past: pastOf(this.season) });
           remove(this.at('season'));
           this.o.home();
         },
@@ -146,6 +149,7 @@ export class SeasonFlow {
         onNext: () => {
           if (toPlay(s).length) return void this.playOthers();
           if (fixtures(s).length) return this.results();
+          if (weekOf(s)!.stage === 'draw' && s.pots) return app.open(drawScreen(s, { calm: isCalm(), onBack: this.show, onDone: this.moveOn }));
           this.moveOn();
         },
       });
@@ -485,7 +489,7 @@ export class SeasonFlow {
         rival: this.rival(),
         onAgain: () => {
           this.shelve(false);
-          this.season = this.begin(this.season.number + 1);
+          this.season = this.begin(this.season.number + 1, pastOf(this.season));
           this.show();
         },
       }),
