@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:browser": "vite build && playwright test",
     "seasons": "node tools/seasons.mjs",
+    "played": "vite build --logLevel error && node tools/played.mjs",
     "validate": "node tools/validate-data.mjs"
   },
   "dependencies": {

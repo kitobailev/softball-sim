@@ -34,6 +34,12 @@ Each has a neutral default in the game for now.
 - **Veterans:** who should be on the list?
 - **Players' looks:** descriptions from each person, when they are ready.
 
+## 23 December 2026: feedback from Keith
+
+Passed on word for word by another Claude session, after Keith had looked at the game.
+
+> Looking really good. Few thoughts. We need to improve the way the batter looks at the plate, it's too chunky and weirdly rendered. Same goes for all players rendered (particularly when larger). The group photo looks v generic at the mon Would like something more elegant! You should be able to quit a season, at the mo that isn't an option. Id also like the fielding movement animation to be much more fluid. It can be v slow then quick which is frustrating when fielding and trying to select a base to throw to.
+
 ## 23 December 2026: decisions from Keith
 
 Answers to questions, passed on by another Claude session. These are decisions, not a play-test.

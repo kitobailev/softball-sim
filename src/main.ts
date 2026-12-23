@@ -154,5 +154,5 @@ const game = new Phaser.Game({
 if (import.meta.env.PROD && 'serviceWorker' in navigator) addEventListener('load', () => void navigator.serviceWorker.register('./offline.js').catch(() => {}));
 
 if (new URLSearchParams(location.search).has('debug')) {
-  Object.assign(window, { softball: { app, parts, game, scene, stage, debug, match: () => current?.match, audio: { playEffect, playStep } } });
+  Object.assign(window, { softball: { app, parts, game, scene, stage, debug, match: () => current?.match, play: quick, audio: { playEffect, playStep } } });
 }

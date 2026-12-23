@@ -3,13 +3,15 @@
 // match takes seconds and does not depend on how fast the computer is.
 (() => {
   const { game, scene, match } = window.softball;
+  // How good they are. timing is seconds and aim is feet, from one end of the spread to the other. chase is the share of bad pitches swung at.
+  const how = { timing: 0.3, aim: 0.7, chase: 0.3, catching: 0.5, sends: true, seed: 12345, paintEvery: 60, ...window.personIs };
   const seen = {};
   const count = (what) => (seen[what] = (seen[what] ?? 0) + 1);
   let now = performance.now();
   let pressed = false;
   let frame = 0;
   const rand = (() => {
-    let a = 12345;
+    let a = how.seed;
     return () => ((a = (a * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   })();
   const send = (el, type, x = 0, y = 0) => {
@@ -35,21 +37,21 @@
     if (scene.phase === 'flight' && scene.view.role === 'bat') {
       if (pitch !== scene.pitch) {
         pitch = scene.pitch;
-        tapAt = pitch.strike || rand() < 0.3 ? pitch.duration - 0.05 + (rand() - 0.5) * 0.3 : Infinity;
-        dragTo(pitch.x + (rand() - 0.5) * 0.7, pitch.h + (rand() - 0.5) * 0.7);
+        tapAt = pitch.strike || rand() < how.chase ? pitch.duration - 0.05 + (rand() - 0.5) * how.timing : Infinity;
+        dragTo(pitch.x + (rand() - 0.5) * how.aim, pitch.h + (rand() - 0.5) * how.aim);
       }
       if (scene.clock >= tapAt && !pressed) { count('swing'); press(); release(); tapAt = Infinity; }
     } else if (look === 'pitch') {
       if (!pressed) { count('pitch'); press(); letGoAt = scene.clock + 0.95 + rand() * 0.2; }
       else if (scene.clock >= letGoAt) release();
     } else if (scene.phase === 'play') {
-      if (play !== scene.play) { play = scene.play; catchAt = play.meetTime + (rand() - 0.5) * 0.5; sent = 0; }
+      if (play !== scene.play) { play = scene.play; catchAt = play.meetTime + (rand() - 0.5) * how.catching; sent = 0; }
       const buttons = [...document.querySelectorAll('.choices:not([hidden]) button')];
       if (look === 'catch' && play.t >= catchAt) { count('catch tap'); press(); release(); catchAt = Infinity; }
       else if (buttons.length && scene.view.role === 'pitch') {
         const target = buttons.find((b) => b.dataset.tone === 'target');
         if (target && !sent) { count('throw'); sent = 1; send(target, 'pointerdown'); }
-      } else if (buttons.length && sent < 1 && play.t > 1) {
+      } else if (how.sends && buttons.length && sent < 1 && play.t > 1) {
         const go = buttons.find((b) => b.dataset.tone !== 'risky');
         if (go) { count(`send: ${go.dataset.tone}`); sent++; send(go, 'pointerdown'); }
       }
@@ -67,7 +69,7 @@
       for (; t < seconds; t += 1 / 60) {
         now += 1000 / 60;
         // Every frame runs in full, but only some are painted. Painting is slow without a graphics card.
-        if (frame++ % 60 === 0) game.step(now, 1000 / 60);
+        if (frame++ % how.paintEvery === 0) game.step(now, 1000 / 60);
         else scene.update(now);
         // Checked before acting, so a new screen can be looked at before it is dismissed.
         if (until()) break;
