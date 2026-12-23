@@ -297,6 +297,8 @@ test('any team can be ours, from the title to the match report', async ({ page }
   await page.goto('/?debug');
   await expect(page.getByRole('heading', { name: 'LCSL 27/28' })).toBeVisible();
   await expect(page.getByText('Basemakers Edition')).toHaveCount(0);
+  // The secret code is the Basemakers' own.
+  await expect(page.locator('[data-base]')).toHaveCount(0);
   await page.addScriptTag({ path: 'tests/browser/person.js' });
   const seen: string[] = [];
   const look = async () => seen.push(await page.locator('#ui').innerText());
@@ -535,12 +537,38 @@ test('after a match: the photo, a tip, the quiz and chicken all count towards th
   await button(page, 'Done').tap();
   await expect(page.locator('.photo')).toBeVisible();
 });
+test('the way in to the secret code cannot be seen, and is easy to tap', async ({ page }) => {
+  for (const [width, height] of [[568, 320], [640, 360], [844, 390], [915, 412], [1024, 768]]) {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    const spots = page.locator('[data-base]');
+    await expect(spots).toHaveCount(4);
+    // Big enough for a thumb, and nothing over any part of them
+    const tight = await spots.evaluateAll((all) => all.flatMap((el) => {
+      const r = el.getBoundingClientRect();
+      const blocked = [0.05, 0.5, 0.95].flatMap((x) => [0.05, 0.5, 0.95].map((y) => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))).filter((e) => e !== el);
+      return Math.min(r.width, r.height) < 44 || blocked.length ? [`${(el as HTMLElement).dataset.base} ${Math.round(r.width)}x${Math.round(r.height)}, ${blocked.map((e) => e?.className)}`] : [];
+    }));
+    expect(tight, `${width}x${height}`).toEqual([]);
+    // Taking them away changes nothing in the picture.
+    const before = await page.screenshot({ animations: 'disabled' });
+    await spots.evaluateAll((all) => all.forEach((el) => ((el as HTMLElement).style.display = 'none')));
+    expect((await page.screenshot({ animations: 'disabled' })).equals(before), `${width}x${height}`).toBe(true);
+  }
+});
+
 test('the secret code brings someone back, who can play as a guest and take back a play', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 360 });
   await open(page);
   expect(await findMisfits(page)).toEqual([]);
   const tap = (base: string) => page.locator(`[data-base="${base}"]`).tap();
   const round = ['1B', '2B', '3B', 'home'];
+  // A wrong one does nothing at all, and a right one catches the light for a moment.
+  await tap('2B');
+  await expect(page.locator('[data-base] i')).toHaveCount(0);
+  await tap('1B');
+  await expect(page.locator('[data-base="1B"] i')).toHaveCount(2);
+  await expect(page.locator('[data-base] i')).toHaveCount(0);
   for (const b of [...round, '3B', ...round]) await tap(b);
   await expect(page.locator('.legend')).toHaveCount(0);
   for (const b of round) await tap(b);

@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 23 December 2026: the diamond on the title screen, Keith
+
+- **"Ghost softball diamond":** "Also realized there's a ghost softball diamond on the screen that shows greater London house, don't think that should be there!" Removed. It was the way in to the secret code, which now uses the cats, the doorway and Arty with nothing to mark them. A correct tap makes something glint for half a second. Not tried on a real phone.
+
 ## Questions for Keith
 
 Each has a neutral default in the game for now.

@@ -138,15 +138,23 @@ export function createOldFacesMatch(faces: OldFaces, seed: number, o: { us: Team
   return Match.create(o.batFirst ? o.us : them, o.batFirst ? them : o.us, seed, { user: o.batFirst ? 0 : 1, difficulty: o.difficulty, venue: faces.venue, ground: o.ground, field: o.field });
 }
 
-/** Listens for the secret code, one base at a time. Returns who it brings, once it is right. */
+/** Listens for a team's secret code, one base at a time, or null if they have none. */
 export function secretCode(team: string) {
   const code = rulesOf(team)?.secretCode;
+  if (!code) return null;
+  const { input, legend } = code;
   let sofar: string[] = [];
-  return (base: string): string | null => {
-    if (!code) return null;
-    sofar = [...sofar, base].slice(-code.input.length);
-    if (sofar.join() !== code.input.join()) return null;
-    sofar = [];
-    return code.legend;
+  return {
+    /** What in the picture stands for each base. */
+    bases: code.bases as Record<string, string>,
+    /** Whether that was the next one, or a fresh start, and who it brings once they are all in. */
+    tap(base: string): { right: boolean; who: string | null } {
+      sofar.push(base);
+      while (sofar.some((b, i) => b !== input[i])) sofar.shift();
+      const right = sofar.length > 0;
+      if (sofar.length < input.length) return { right, who: null };
+      sofar = [];
+      return { right, who: legend };
+    },
   };
 }

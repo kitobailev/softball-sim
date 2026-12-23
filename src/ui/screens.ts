@@ -7,7 +7,7 @@ import { positionOf, substitute, swapBatting, swapFielding, type Substitution, t
 import { vibesAtEnd, vibesData } from '../sim/vibes';
 import { editionName } from '../sim/edition';
 import { us } from '../state/team';
-import { backdrop, teamFace } from './art/places';
+import { backdrop, officeSpots, teamFace } from './art/places';
 import { h } from './dom';
 import type { TuneName } from './Sound';
 import { canFillScreen, fillScreen } from './turn';
@@ -24,17 +24,35 @@ export const col = (...children: Parameters<typeof h>[2][]) => h('div', { class:
 export const big = (label: string, onclick: () => void) => h('button', { class: 'go', onclick }, label);
 export const small = (label: string, onclick: () => void) => h('button', { class: 'choice', onclick }, label);
 
-export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onSeason(): void; onCareer(): void; onPractice(): void; onSettings(): void; onBase(base: string): void }) {
-  // A diamond chalked on the ground. Nothing says what it is for.
-  const chalk = h('div', { class: 'chalk', 'aria-hidden': 'true' }, ...['2B', '3B', '1B', 'home'].map((id) => {
-    const base = h('div', { 'data-base': id }, h('i'));
-    base.addEventListener('pointerdown', () => o.onBase(id));
-    return base;
-  }));
+function hiddenBases({ bases, onBase }: { bases: Record<string, string>; onBase(base: string): boolean }): HTMLElement[] {
+  type Name = keyof ReturnType<typeof officeSpots>;
+  const pc = (share: number) => `${(share * 100).toFixed(2)}%`;
+  return Object.entries(bases).map(([base, name]) => {
+    const el = h('div', { class: 'find', 'data-base': base, 'aria-hidden': 'true' });
+    const put = () => {
+      const { left, top, width, height } = officeSpots()[name as Name];
+      Object.assign(el.style, { left: pc(left), top: pc(top), width: pc(width), height: pc(height) });
+    };
+    put();
+    const again = () => (el.isConnected ? put() : removeEventListener('stagechange', again));
+    addEventListener('stagechange', again);
+    el.addEventListener('pointerdown', () => {
+      if (!onBase(base)) return;
+      el.replaceChildren(...officeSpots()[name as Name].glints.map(([x, y]) => {
+        const glint = h('i', { style: `left: ${pc(x)}; top: ${pc(y)}` });
+        glint.addEventListener('animationend', () => glint.remove());
+        return glint;
+      }));
+    });
+    return el;
+  });
+}
+
+export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onSeason(): void; onCareer(): void; onPractice(): void; onSettings(): void; /** Things in the picture that answer to a tap, by the base each stands for. There is nothing to see until one does. */ secret?: { bases: Record<string, string>; onBase(base: string): boolean } }) {
   return placed('office',
     'home split front',
     backdrop('home'),
-    chalk,
+    ...(o.secret ? hiddenBases(o.secret) : []),
     h('div', { class: 'title' }, h('h1', {}, text.title), editionName(us()) && h('p', {}, editionName(us()))),
     col(
       o.resume && h('div', { class: 'card' }, h('p', {}, o.resume), big('Carry on', o.onResume)),

@@ -61,7 +61,7 @@ Short dips from heat or a late night affect the whole team and wear off.
 Data is in `legends` and `legendRules` in `data/basemakers.json`.
 
 - **Legends** are former players. Each is unlocked by a team moment, such as a first double play, and arrives with a short "old face" scene.
-- **Rachel** is the top legend: MVP of the whole league in 2023, across all teams. She is brilliant at everything, so she is the one exception to the 35-point rule: 10 in every skill, any position, and one rewind of a play per match. Unlock her by reaching a final, or with the secret code on the title screen in `legendRules.secretCode`. She gets the grandest entrance.
+- **Rachel** is the top legend: MVP of the whole league in 2023, across all teams. She is brilliant at everything, so she is the one exception to the 35-point rule: 10 in every skill, any position, and one rewind of a play per match. Unlock her by reaching a final, or with the secret code on the title screen in `legendRules.secretCode`: the office picture is the diamond, with the right cat as first, the doorway as second, the left cat as third and Arty as home. Nothing marks them, and a correct tap only makes something glint. She gets the grandest entrance.
 - **Guest spot:** one legend can join a friendly or league match. Knockout matches are for the current squad.
 - **Veterans** are long-serving current players. They stay in the squad as normal and can also mentor.
 - **Mentoring:** a veteran or legend at the pub passes on one tip a week in one of their best skills.

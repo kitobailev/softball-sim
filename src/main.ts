@@ -78,16 +78,17 @@ function home() {
   const saved = state && new Match(state);
   const code = secretCode(us());
   const onBase = (base: string) => {
-    sound.play('tap');
-    const who = code(base);
-    if (!who) return;
+    const { who, right } = code!.tap(base);
+    if (right) sound.play('tap');
+    if (!who) return right;
     const book = legendBook();
     const legend = welcome(book, who);
     write('legends', book);
     app.open(legendScreen(legend, home));
+    return true;
   };
   const resume = saved && saved.state.teams.map((t, i) => `${t.name} ${saved.score[i]}`).join(', ');
-  app.open(homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home), onSeason: () => season(null), onCareer: career, onPractice: practice, onBase }));
+  app.open(homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home), onSeason: () => season(null), onCareer: career, onPractice: practice, secret: code ? { bases: code.bases, onBase } : undefined }));
 }
 const season = (who: Career | null) => new SeasonFlow(app, desk, who, { home, play, restart: newStarter }).show();
 function career() {

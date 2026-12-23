@@ -60,19 +60,46 @@ function cat(b: Brush, x: number, y: number, h: number, colour: string, sheen: s
   b.rect(fur[0], x - 0.012 * h, y - 0.765 * h, 0.024 * h, 0.012 * h);
 }
 
+/** Where the front of the office stands. The landing divides the steps, and everything is measured from the door. */
+function officeFront() {
+  const { width, height } = stage;
+  const ground = height - 25;
+  const [lower, landing, upper] = [15, 3, 16];
+  return { ground, lower, landing, upper, floor: ground - lower - landing - upper, door: Math.round(width * 0.27) };
+}
+const CAT = { x: 27, up: 10.6, tall: 46 };
+const MASCOT = { x: 58, down: 12, size: 5.6 };
+/** Part of a picture: a box that goes with it at any size, and the points in it that catch the light. Shares of the whole picture. */
+export interface Spot { left: number; top: number; width: number; height: number; glints: [number, number][] }
+/** The things in front of the office that can be found by name. */
+export function officeSpots(): Record<'leftCat' | 'rightCat' | 'door' | 'mascot', Spot> {
+  const { floor, ground, door, upper } = officeFront();
+  const { width: W, height: H } = stage;
+  const spot = (l: number, t: number, r: number, b: number, glints: [number, number][]): Spot => ({ left: l / W, top: t / H, width: (r - l) / W, height: (b - t) / H, glints: glints.map(([x, y]) => [(x - l) / (r - l), (y - t) / (b - t)]) });
+  const feet = floor - CAT.up;
+  const cat = (s: number) => {
+    const x = door + s * CAT.x;
+    const [near, far] = [door + s * 14, door + s * 44];
+    return spot(Math.min(near, far), feet - CAT.tall, Math.max(near, far), floor + 2, [-1, 1].map((e) => [x + e * 0.043 * CAT.tall, feet - 0.83 * CAT.tall]));
+  };
+  const [ax, ay] = [door + MASCOT.x, ground + MASCOT.down];
+  return {
+    leftCat: cat(-1),
+    rightCat: cat(1),
+    door: spot(door - 14, floor - 26, door + 14, floor + upper, [[door - 4.5, floor - 12], [door + 4.5, floor - 12]]),
+    mascot: spot(ax - 16, ay - 20, ax + 16, ay + 10, [-0.3, 0.32].map((e) => [ax + e * MASCOT.size, ay - 1.25 * MASCOT.size])),
+  };
+}
+
 /**
  * Greater London House from the pavement, drawn from public photos: white columns with blue heads and painted
  * leaves, and two flights of steps running up between the cats to a deep white doorway.
  */
 function office(b: Brush) {
   const a = artOf('office');
-  const { width: W, height: H } = stage;
-  const ground = H - 25;
-  // The front stands this far above the pavement
-  const [lower, landing, upper] = [15, 3, 16];
-  const floor = ground - lower - landing - upper;
+  const { width: W } = stage;
+  const { ground, lower, landing, upper, floor, door } = officeFront();
   const top = 38;
-  const door = Math.round(W * 0.27);
   sky({ b, art: a, W, hor: top + 14 });
   const stone = ramp(a.stone);
   const black = ramp('#2B2A33');
@@ -249,10 +276,10 @@ function office(b: Brush) {
     for (let v = y + 7; v < foot - 2; v += 7) b.rect(black[0], x - half, v, half * 2, 0.4);
   };
   for (const s of [-1, 1]) {
-    const x = door + s * 27;
+    const x = door + s * CAT.x;
     block(x, 7.6, floor - 9, floor + upper + 0.6, -s);
-    b.rect(black[3], x - 5.4, floor - 10.6, 10.8, 1.4);
-    cat(b, x, floor - 10.6, 46, a.cat, '#9FB4D8');
+    b.rect(black[3], x - 5.4, floor - CAT.up, 10.8, 1.4);
+    cat(b, x, floor - CAT.up, CAT.tall, a.cat, '#9FB4D8');
     // Handrail
     b.line(rgb('#C9CCD2'), door + s * 17, floor - 4.5, door + s * 19, floor + upper - 6, 0.8);
     for (const [px, py] of [[17, -4.5], [19, upper - 6]]) b.rect(rgb('#8B8F99'), door + s * px - 0.3, floor + py, 0.6, 6);
@@ -269,7 +296,7 @@ function office(b: Brush) {
   }
   // Someone is ready for softball, to one side so the steps stay clear
   drawPerson(b, door + 69, ground + 11, 4.7, POSES.stand, kitOf(us()), lookOf('anyone'));
-  mascot(b, door + 58, ground + 12, 5.6);
+  mascot(b, door + MASCOT.x, ground + MASCOT.down, MASCOT.size);
   // A plane tree at the kerb
   tree({ b, art: a, W }, W + 6, ground + 4, 128, 104, a.leaves.map(rgb), 77);
 }

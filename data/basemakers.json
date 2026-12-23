@@ -1462,6 +1462,12 @@
     "secretCode": {
       "legend": "rachel",
       "where": "title screen",
+      "bases": {
+        "home": "mascot",
+        "1B": "rightCat",
+        "2B": "door",
+        "3B": "leftCat"
+      },
       "input": [
         "1B",
         "2B",
@@ -1472,8 +1478,8 @@
         "3B",
         "home"
       ],
-      "hint": "Tap the bases in order, twice round",
-      "note": "An alternative to reaching a final. Do not mention it anywhere in the game."
+      "hint": "The things in front of the office are the bases: the right cat is first, the doorway is second, the left cat is third and Arty is home. Tap them in that order, twice round",
+      "note": "An alternative to reaching a final. Do not mention it anywhere in the game, and show nothing on the screen that gives it away."
     },
     "unlocks": {
       "winFirstMatch": "Win a match",

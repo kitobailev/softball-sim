@@ -59,11 +59,15 @@ describe('coming back', () => {
     expect(metBy(book).map((l) => l.id)).toEqual(['andy', 'kate']);
   });
   it('can be hurried along by the code, and only the whole code', () => {
-    const tap = secretCode(US);
+    const { tap } = secretCode(US)!;
     const { input } = squad.legendRules.secretCode;
-    expect(['home', ...input.slice(0, -1)].map(tap)).toEqual(Array(8).fill(null));
-    expect(tap(input.at(-1)!)).toBe('rachel');
-    expect(input.slice(0, 4).map(tap)).toEqual([null, null, null, null]);
+    expect(tap('home')).toEqual({ right: false, who: null });
+    expect(input.slice(0, -1).map(tap)).toEqual(Array(7).fill({ right: true, who: null }));
+    expect(tap(input.at(-1)!)).toEqual({ right: true, who: 'rachel' });
+    expect(input.slice(0, 4).map((b) => tap(b).who)).toEqual([null, null, null, null]);
+    // A wrong one starts it again, unless it is the first base
+    expect(tap('3B').right).toBe(false);
+    expect([tap('1B').right, tap('1B').right, tap('2B').right]).toEqual([true, true, true]);
     const book = newBook(US);
     book.earned.push('rachel');
     welcome(book, 'rachel');
@@ -73,8 +77,7 @@ describe('coming back', () => {
   it('is only for teams who have legends', () => {
     expect(legendsOf('the-crabs')).toEqual([]);
     expect(guestsAllowed('the-crabs', 'league')).toBe(false);
-    const tap = secretCode('the-crabs');
-    expect(squad.legendRules.secretCode.input.map(tap)).toEqual(Array(8).fill(null));
+    expect(secretCode('the-crabs')).toBeNull();
     const book = newBook('the-crabs');
     earn(book, [finished([9, 3])], newSeason(1, 1, 'the-crabs'));
     expect(nextArrival(book)).toBeNull();
