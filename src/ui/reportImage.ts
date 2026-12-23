@@ -142,7 +142,7 @@ function shout(c: CanvasRenderingContext2D, text: string, x: number, y: number, 
 
 /** Offers the picture to the phone's own share menu, or saves it where there isn't one. */
 export async function shareReport(report: Report): Promise<'shared' | 'saved' | 'cancelled'> {
-  const file = new File([await reportImage(report)], `basemakers-${report.format}.png`, { type: 'image/png' });
+  const file = new File([await reportImage(report)], `charity-softball-${report.format}.png`, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: report.title });

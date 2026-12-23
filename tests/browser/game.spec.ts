@@ -15,7 +15,8 @@ test.afterEach(() => expect(errors).toEqual([]));
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 async function open(page: Page) {
   await page.goto('/?debug');
-  await expect(page.getByRole('heading', { name: 'Basemakers Softball' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'London Charity Softball Sim' })).toBeVisible();
+  await expect(page.getByText('Basemakers Edition')).toBeVisible();
   await page.addScriptTag({ path: 'tests/browser/person.js' });
 }
 async function startMatch(page: Page) {

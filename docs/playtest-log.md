@@ -16,6 +16,7 @@ Each has a neutral default in the game for now.
 - **Final boss:** happy with the Mind Mavericks appearing after a Cup win, and with their note?
 - **Regent's Park:** is the pitch near the Hub? The direction it faces, roughly west-south-west with the sun low over right field, is estimated from one photo.
 - **Hyde Park:** where do the tower block and the Albert Memorial sit, seen from home plate? Neither is in the photo, so their positions are guesses. The direction the pitch faces, roughly north with the sunset far to the left, is estimated too.
+- **Sharing the game:** once it is shared beyond the team, are the real team names, and the real Basemakers players, fine to show?
 - **Hyde Park and Regent's Park:** both were redrawn on 23 December from one photo of each. Do they look right?
 - **Finsbury Park:** does it look right? It was redrawn on 23 December from team photos.
 - **2023 Plate final:** what was the score?

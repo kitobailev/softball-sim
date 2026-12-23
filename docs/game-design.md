@@ -2,7 +2,11 @@
 
 ## In one paragraph
 
-Take a charity softball team from April friendlies to finals night. Matches are quick, warm and slightly chaotic, and what happens around them matters as much as the score. It should make a Basemaker laugh in the first minute and still be on their phone in August.
+The London Charity Softball League on a phone: 48 charity teams, eight leagues, three parks and one long summer of evenings after work. Take a team from April friendlies to finals night at Finsbury Park. Matches are quick, warm and slightly chaotic, and what happens around them matters as much as the score.
+
+The league, parks, rules, events and seasons belong to everyone. A team can also have an **edition**: its own squad, kit, mascot, office, pub, legends, traits, history and report wording. The first is the **Basemakers Edition**, made for the real team. It should make a Basemaker laugh in the first minute and still be on their phone in August. A team with no edition still gets the whole game, with a made-up squad and general versions of everything else.
+
+In time, anyone should be able to play as any team. That is the last stage of the [build plan](build-plan.md).
 
 ## Principles
 
@@ -15,7 +19,7 @@ Take a charity softball team from April friendlies to finals night. Matches are 
 ## Modes
 
 - **Quick match:** any two teams, any park.
-- **Manager:** run the Basemakers for a season. Availability, line-ups, substitutions and Vibes. Matches can be played or simulated.
+- **Manager:** run your team for a season. In the Basemakers Edition, that is the Basemakers. Availability, line-ups, substitutions and Vibes. Matches can be played or simulated.
 - **Career:** create a new starter, train, earn a place, and one day be lifted as Catch of the Day.
 
 All three use the same match engine.

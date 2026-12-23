@@ -1,3 +1,4 @@
+import squad from '../../data/basemakers.json';
 import { matchTuning, PARKS, POSITIONS, rules, tuning, type Difficulty, type Player } from '../sim/config';
 import type { Match } from '../sim/match';
 import { positionOf, substitute, swapBatting, swapFielding, type Substitution, type TeamSheet } from '../sim/team';
@@ -22,7 +23,7 @@ export function homeScreen(o: { resume: string | null; onResume(): void; onMatch
   return placed('office',
     'home split front',
     backdrop('office'),
-    h('h1', {}, text.title),
+    h('div', { class: 'title' }, h('h1', {}, text.title), h('p', {}, squad.edition)),
     col(
       o.resume && h('div', { class: 'card' }, h('p', {}, o.resume), big('Carry on', o.onResume)),
       o.resume ? small('New match', o.onMatch) : big('Play a match', o.onMatch),

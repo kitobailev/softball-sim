@@ -61,7 +61,14 @@ Each part is published by itself, once every check passes. Tick it off when it i
 - [ ] **D. After the match.** Team photo with Arty and the MVP lift, the album, then the pub: mentoring, the quiz and the chicken game.
 - [ ] **E. Legends.** Unlocks, the "old face" arrival, guest spots, and Rachel's secret code and rewind, following `legendRules`.
 
+**Teams and editions.** On 23 December 2026 Keith said this is meant to be a London Charity Softball game with a Basemakers edition, and that in the end people should be able to play as any team. So, before part A is published:
+
+- [x] The title is "London Charity Softball Sim", with "Basemakers Edition" under it.
+- [ ] "Our team" is a value saved with the season and the line-up, not a constant. Everything that belongs only to the Basemakers comes from their edition.
+
 Rules for all of it:
+
+- Every feature works for a team with no edition: a generated squad with general traits, a plain meter face, a general clubhouse and pub, and reports with no Basemakers phrases. Arty, the black cats, the Sheephaven Bay, the legends and real names come from the edition, never from shared code or shared text.
 
 - A match stays at five to eight minutes. Everything in C and D can be skipped with one tap, and has a sensible default.
 - Run the 100 simulated seasons again after A, B, C and E. Teams average about 14.5 runs, and the Basemakers do not win the Cup most years.
@@ -101,3 +108,16 @@ Career mode, crowd pressure and the rest of Finsbury Park finals night, the Old 
 - Career mode: it is built on training, which is stage 4.
 - Old Faces match: needs legends to be unlocked (stage 4) and the list of veterans.
 - Medals, the cup lift and the banner photo: they belong with stage 4's team photo.
+
+## Stage 7: play as any team
+
+Keith's aim "ultimately", so not to be built yet, and not to be made harder.
+
+- A team picker.
+- Simple kit colours for all 48 teams.
+- Renaming your own players.
+- A general title background.
+
+**Needs from the team:** whether real team names, and the real Basemakers, can be shown once the game is shared more widely.
+
+**Done when:** someone from another team can play a season as their own.
