@@ -138,8 +138,15 @@
       },
       "look": {
         "notes": "High-fives on a home run",
-        "hair": null,
-        "accessories": []
+        "skin": "tan",
+        "hair": "black",
+        "style": "curly",
+        "accessories": [
+          "cap",
+          "trousers"
+        ],
+        "height": 1.05,
+        "cap": "second"
       },
       "bats": null,
       "walkUpTune": null,
@@ -181,8 +188,13 @@
       },
       "look": {
         "notes": "Doctor of plasma physics",
-        "hair": null,
-        "accessories": []
+        "skin": "light",
+        "hair": "black",
+        "style": "long",
+        "accessories": [
+          "beard"
+        ],
+        "height": 1.1
       },
       "bats": null,
       "walkUpTune": null,
@@ -225,7 +237,9 @@
       },
       "look": {
         "notes": "",
-        "hair": null,
+        "skin": "medium",
+        "hair": "blond",
+        "style": "long",
         "accessories": []
       },
       "bats": null,
@@ -268,8 +282,11 @@
       },
       "look": {
         "notes": "",
-        "hair": null,
-        "accessories": []
+        "skin": "light",
+        "hair": "black",
+        "style": "long",
+        "accessories": [],
+        "height": 0.9
       },
       "bats": null,
       "walkUpTune": null,
@@ -311,8 +328,11 @@
       },
       "look": {
         "notes": "Beamers",
-        "hair": null,
-        "accessories": []
+        "skin": "light",
+        "hair": "ginger",
+        "style": "long",
+        "accessories": [],
+        "height": 1.1
       },
       "bats": null,
       "walkUpTune": null,
@@ -355,8 +375,16 @@
       },
       "look": {
         "notes": "",
-        "hair": null,
-        "accessories": []
+        "skin": "medium",
+        "hair": "brown",
+        "style": "short",
+        "accessories": [
+          "cap",
+          "beard",
+          "trousers"
+        ],
+        "height": 1.1,
+        "cap": "sky"
       },
       "bats": null,
       "walkUpTune": null,
@@ -400,8 +428,11 @@
       },
       "look": {
         "notes": "",
-        "hair": null,
-        "accessories": []
+        "skin": "light",
+        "hair": "brown",
+        "style": "ponytail",
+        "accessories": [],
+        "height": 1.05
       },
       "bats": null,
       "walkUpTune": null,
@@ -443,8 +474,13 @@
       },
       "look": {
         "notes": "The chicken game",
-        "hair": null,
-        "accessories": []
+        "skin": "medium",
+        "hair": "brown",
+        "style": "long",
+        "accessories": [
+          "cap"
+        ],
+        "height": 0.95
       },
       "bats": null,
       "walkUpTune": null,
@@ -487,8 +523,13 @@
       },
       "look": {
         "notes": "Gangster out",
-        "hair": null,
-        "accessories": []
+        "skin": "medium",
+        "hair": "brown",
+        "style": "bald",
+        "accessories": [
+          "trousers"
+        ],
+        "height": 1.1
       },
       "bats": null,
       "walkUpTune": null,
@@ -531,7 +572,9 @@
       },
       "look": {
         "notes": "Zooming noises",
-        "hair": null,
+        "skin": "medium",
+        "hair": "brown",
+        "style": "long",
         "accessories": []
       },
       "bats": null,
@@ -574,8 +617,15 @@
       },
       "look": {
         "notes": "Runs the tunes",
-        "hair": null,
-        "accessories": []
+        "skin": "medium",
+        "hair": "brown",
+        "style": "short",
+        "accessories": [
+          "cap",
+          "beard"
+        ],
+        "height": 1.05,
+        "cap": "second"
       },
       "bats": null,
       "walkUpTune": null,
@@ -617,7 +667,9 @@
       },
       "look": {
         "notes": "",
-        "hair": null,
+        "skin": "medium",
+        "hair": "black",
+        "style": "ponytail",
         "accessories": []
       },
       "bats": null,
@@ -660,8 +712,13 @@
       },
       "look": {
         "notes": "",
-        "hair": null,
-        "accessories": []
+        "skin": "light",
+        "hair": "brown",
+        "style": "short",
+        "accessories": [
+          "beard",
+          "trousers"
+        ]
       },
       "bats": null,
       "walkUpTune": null,
@@ -704,8 +761,12 @@
       },
       "look": {
         "notes": "Always leave the first one",
-        "hair": null,
-        "accessories": []
+        "skin": "medium",
+        "hair": "blond",
+        "style": "curly",
+        "accessories": [
+          "cap"
+        ]
       },
       "bats": null,
       "walkUpTune": null,
@@ -747,8 +808,11 @@
       },
       "look": {
         "notes": "Gilet and loafers",
-        "hair": null,
-        "accessories": []
+        "skin": "medium",
+        "hair": "brown",
+        "style": "short",
+        "accessories": [],
+        "height": 0.9
       },
       "bats": null,
       "walkUpTune": null,
@@ -791,8 +855,12 @@
       },
       "look": {
         "notes": "",
-        "hair": null,
-        "accessories": []
+        "skin": "medium",
+        "hair": "black",
+        "style": "short",
+        "accessories": [
+          "beard"
+        ]
       },
       "bats": null,
       "walkUpTune": null,
@@ -835,8 +903,15 @@
       },
       "look": {
         "notes": "Weekly horoscopes",
-        "hair": null,
-        "accessories": []
+        "skin": "medium",
+        "hair": "brown",
+        "style": "short",
+        "accessories": [
+          "cap",
+          "beard"
+        ],
+        "height": 1.05,
+        "cap": "green"
       },
       "bats": null,
       "walkUpTune": null,
@@ -878,8 +953,13 @@
       },
       "look": {
         "notes": "",
-        "hair": null,
-        "accessories": []
+        "skin": "medium",
+        "hair": "brown",
+        "style": "short",
+        "accessories": [
+          "cap"
+        ],
+        "cap": "gold"
       },
       "bats": null,
       "walkUpTune": null,
@@ -921,7 +1001,9 @@
       },
       "look": {
         "notes": "Rhys With-a-bat",
-        "hair": null,
+        "skin": "medium",
+        "hair": "brown",
+        "style": "short",
         "accessories": []
       },
       "bats": null,
@@ -964,7 +1046,9 @@
       },
       "look": {
         "notes": "",
-        "hair": null,
+        "skin": "medium",
+        "hair": "brown",
+        "style": "long",
         "accessories": []
       },
       "bats": null,
@@ -1008,8 +1092,11 @@
       },
       "look": {
         "notes": "Salsa at third base",
-        "hair": null,
-        "accessories": []
+        "skin": "medium",
+        "hair": "brown",
+        "style": "short",
+        "accessories": [],
+        "height": 1.05
       },
       "bats": null,
       "walkUpTune": null,
@@ -1052,8 +1139,11 @@
       },
       "look": {
         "notes": "",
-        "hair": null,
-        "accessories": []
+        "skin": "medium",
+        "hair": "brown",
+        "style": "ponytail",
+        "accessories": [],
+        "height": 0.9
       },
       "bats": null,
       "walkUpTune": null,
@@ -1095,8 +1185,11 @@
       },
       "look": {
         "notes": "Maximum softball",
-        "hair": null,
-        "accessories": []
+        "skin": "medium",
+        "hair": "ginger",
+        "style": "bald",
+        "accessories": [],
+        "height": 1.05
       },
       "bats": null,
       "walkUpTune": null,
@@ -1138,8 +1231,12 @@
       },
       "look": {
         "notes": "",
-        "hair": null,
-        "accessories": []
+        "skin": "medium",
+        "hair": "brown",
+        "style": "short",
+        "accessories": [
+          "beard"
+        ]
       },
       "bats": null,
       "walkUpTune": null,
@@ -1182,7 +1279,9 @@
       },
       "look": {
         "notes": "Shins of steel",
-        "hair": null,
+        "skin": "light",
+        "hair": "brown",
+        "style": "ponytail",
         "accessories": []
       },
       "bats": null,
@@ -1225,8 +1324,11 @@
       },
       "look": {
         "notes": "Joey J",
-        "hair": null,
-        "accessories": []
+        "skin": "medium",
+        "hair": "brown",
+        "style": "long",
+        "accessories": [],
+        "height": 1.1
       },
       "bats": null,
       "walkUpTune": null,
