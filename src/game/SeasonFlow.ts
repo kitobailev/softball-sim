@@ -3,7 +3,7 @@ import { choicesFor } from '../sim/events';
 import { askOnceMore, chooseBefore, claimWin, eveningOf, finishChicken, finishQuiz, passOn, quizTonight, tipsTonight, createMatch, createRivalMatch, eventBefore, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, readyFor, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
 import { careerMatchSave, read, remove, seasonMatchSave, write, type MatchSave } from '../state/save';
 import { eventScreen, summaryScreen } from '../ui/screens';
-import { aroundScreen, endSeasonScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Extra, type Honour } from '../ui/seasonScreens';
+import { aroundScreen, dayOf, endSeasonScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Extra, type Honour } from '../ui/seasonScreens';
 import history from '../../data/history.json';
 import { text } from '../ui/words';
 import calendar from '../../data/calendar.json';
@@ -292,7 +292,7 @@ export class SeasonFlow {
   private celebrate(f: Fixture, m: Match, buttons: { label: string; run(): void }[]) {
     const match = m.snapshot();
     const ceremony = this.ceremony(f, match);
-    const photo = () => this.app.open(photoScreen(match, buttons, ceremony));
+    const photo = () => this.app.open(photoScreen(match, buttons, ceremony, dayOf(f.stage)));
     if (ceremony?.won) this.openHere(cupScreen(match, ceremony, { onDone: photo, onSkip: buttons[0].run }));
     else photo();
   }
@@ -388,7 +388,7 @@ export class SeasonFlow {
   private page(fixture: Fixture, at: number): void {
     const album = this.albums()[at];
     const { match } = album.matches.find((x) => x.fixture.stage === fixture.stage)!;
-    this.app.open(photoScreen(match, [{ label: 'Back', run: () => this.showAlbum(at) }, { label: 'Match report', run: () => this.report(fixture, () => this.page(fixture, at), album) }], this.ceremony(fixture, match)));
+    this.app.open(photoScreen(match, [{ label: 'Back', run: () => this.showAlbum(at) }, { label: 'Match report', run: () => this.report(fixture, () => this.page(fixture, at), album) }], this.ceremony(fixture, match), dayOf(fixture.stage)));
   }
   private showAlbum(at = 0): void {
     const albums = this.albums();

@@ -29,6 +29,10 @@ export interface Pose {
   bat?: Spot;
   glove?: boolean;
   smile?: boolean;
+  /** The head alone, tipped to their right. */
+  cock?: number;
+  /** The hand with a bat in it, if it is not both. */
+  one?: 0 | 1;
 }
 /** Bones, in feet, for someone 5 feet 10. The head goes into that a little over seven times. */
 export const BONE = { thigh: 1.5, shin: 1.38, spine: 1.86, upper: 1.0, fore: 0.86, shoulder: 0.63, hip: 0.31, head: 0.84 };
@@ -82,17 +86,18 @@ export interface Skeleton {
 }
 /** Works out every joint, so that no bone is ever longer or shorter than it should be. */
 /** wide spreads the shoulders and hips, and frame the shoulders alone. */
-export function skeleton(p: Pose, wide = 1, frame = 1): Skeleton {
+export function skeleton(p: Pose, wide = 1, frame = 1, stand?: Frame): Skeleton {
   const O: Vec = [0, 0, 0];
   const [c, s] = [Math.cos(p.face), Math.sin(p.face)];
-  const root: Frame = { f: [s, -c, 0], r: [-c, -s, 0], u: [0, 0, 1] };
+  // Usually upright. A person being carried is not.
+  const root: Frame = stand ? turned(stand, p.face) : { f: [s, -c, 0], r: [-c, -s, 0], u: [0, 0, 1] };
   const way = (v: Spot) => from(O, root, v);
   const hipK = turned(root, p.hips);
   const pelvis = { at: way(p.hip), k: bent(hipK, p.lean * 0.35, p.tilt * 0.3) };
   const spine = bent(turned(root, (p.hips + p.chest) / 2), p.lean, p.tilt);
   const chestK = bent(turned(root, p.chest), p.lean, p.tilt);
   const chest = { at: add(pelvis.at, spine.u, BONE.spine), k: chestK };
-  const headK = bent(turned(root, p.look), p.nod, p.tilt * 0.3);
+  const headK = bent(turned(root, p.look), p.nod, p.tilt * 0.3 + (p.cock ?? 0));
   const head = { at: add(add(chest.at, chestK.u, 0.1), add(headK.u, headK.f, 0.25), 0.05), k: headK };
   const arms = [0, 1].map((i) => {
     const side = i ? -1 : 1;

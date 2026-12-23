@@ -7,7 +7,8 @@ import { Brush } from '../src/ui/art/paint';
 import { paintPark } from '../src/ui/art/parks';
 import { long, sub } from '../src/ui/art/body';
 import { faced, facing } from '../src/ui/art/figure';
-import { BONE, skeleton } from '../src/ui/art/pose';
+import { arrange, MOST, STANDING } from '../src/ui/art/group';
+import { BONE, skeleton, turned } from '../src/ui/art/pose';
 import { BATTER_BOX, BATTER_POSES, drawPerson, FILM, lookOf, PERSON_BOX, POSES } from '../src/ui/art/people';
 import { BATTING, CLOSE, FIELDING, follow, project, stage } from '../src/ui/view';
 
@@ -81,6 +82,28 @@ describe('figures', () => {
   it('made-up players vary, but always look like themselves', () => {
     expect(new Set(Array.from({ length: 10 }, (_, i) => JSON.stringify(lookOf(`dt-${i}`)))).size).toBeGreaterThan(7);
     expect(lookOf('dt-3')).toEqual(lookOf('dt-3'));
+  });
+});
+
+describe('the team photo', () => {
+  const everyone = Array.from({ length: MOST + 1 }, (_, n) => n);
+  it.each(['sideways', 'shoulders', null] as const)('has room for every number of people, lifted %s', (lift) => {
+    for (const n of everyone) for (let way = 0; way < 4; way++) {
+      const { back, front, lifted } = arrange(n, lift, way);
+      expect(back.length + front.length, `${n} people`).toBe(n);
+      const heads = [...back, ...front, ...(lift ? [lifted] : [])].map((p) => {
+        const { head, chest } = skeleton(p.pose, 1, 1, p.stand ?? turned(STANDING, p.turn ?? 0));
+        expect(chest.at[2] + (p.z ?? 0)).toBeGreaterThan(1.5);
+        return [head.at[0] + p.x, head.at[1] + p.y, head.at[2] + (p.z ?? 0)] as const;
+      });
+      heads.forEach((a, i) => heads.slice(i + 1).forEach((b) => expect(long(sub(a, b)), `two heads together, ${n} people, way ${way}`).toBeGreaterThan(0.75)));
+      // Nobody's face is behind someone else's
+      heads.forEach((a, i) => heads.slice(i + 1).forEach((b) => expect(Math.hypot(a[0] - b[0], a[2] - b[2]), `one face hides another, ${n} people, way ${way}`).toBeGreaterThan(0.55)));
+      for (const [x] of heads) expect(Math.abs(x)).toBeLessThan(6.3);
+    }
+  });
+  it('is not the same every time', () => {
+    expect(new Set([0, 1, 2, 3].map((way) => JSON.stringify(arrange(10, 'shoulders', way)))).size).toBe(4);
   });
 });
 

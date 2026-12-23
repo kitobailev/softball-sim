@@ -144,24 +144,19 @@ function shout(c: CanvasRenderingContext2D, text: string, x: number, y: number, 
 export async function shareReport(report: Report) {
   return share(await reportImage(report), `charity-softball-${report.format}.png`, report.title);
 }
-/** Shares a picture with a line of writing under it. */
-export async function sharePicture(picture: HTMLCanvasElement, words: string) {
-  await document.fonts.load(heading(20));
+/** Shares a print on a plain mount, a whole number of times bigger so its pixels stay square. words go with it, for apps that show them. */
+export async function sharePicture(print: HTMLCanvasElement, words: string) {
   const canvas = document.createElement('canvas');
   const c = canvas.getContext('2d')!;
-  const scale = W / picture.width;
-  const top = Math.round(picture.height * scale);
-  c.font = heading(26);
-  const lines = wrap(c, words, W - M * 2);
-  [canvas.width, canvas.height] = [W, top + M + lines.length * 44 + M / 2];
+  const k = Math.max(1, Math.round((W * 1.4) / print.width));
+  const mount = Math.round(print.width * k * 0.035);
+  [canvas.width, canvas.height] = [print.width * k + mount * 2, print.height * k + mount * 2];
   c.fillStyle = '#2B3041';
-  c.fillRect(0, 0, W, canvas.height);
+  c.fillRect(0, 0, canvas.width, canvas.height);
+  c.fillStyle = '#1D2030';
+  c.fillRect(mount * 1.25, mount * 1.35, print.width * k, print.height * k);
   c.imageSmoothingEnabled = false;
-  c.drawImage(picture, 0, 0, W, top);
-  c.font = heading(26);
-  c.textBaseline = 'top';
-  c.fillStyle = '#FFFFFF';
-  lines.forEach((l, n) => c.fillText(l, M, top + M / 1.4 + n * 44));
+  c.drawImage(print, mount, mount, print.width * k, print.height * k);
   const blob = await new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('Could not make the picture'))), 'image/png'));
   return share(blob, 'charity-softball-team-photo.png', words);
 }

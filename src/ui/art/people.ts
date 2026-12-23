@@ -102,14 +102,26 @@ const TRUNK = [
 
 /** Draws someone with their feet at x, y. s is game pixels to the foot. */
 export function drawPerson(b: Brush, x: number, y: number, s: number, pose: Pose, kit: Kit, look: Look, { light = DAYLIGHT, tip = TIP }: Lighting = {}) {
-  const fine = s * b.d;
-  const body = new Body(fine);
+  const body = new Body(s * b.d);
+  personInto(body, pose, kit, look);
+  body.paint(b, x, y, s, light, tip);
+}
+/** Adds someone to a picture, for people who overlap or carry each other. Upright unless told otherwise. */
+export function personInto(body: Body, pose: Pose, kit: Kit, look: Look, { at = [0, 0, 0], stand, medal }: { at?: Vec; stand?: Frame; medal?: string } = {}) {
+  const { fine } = body;
+  body.place = { at, size: look.height };
   // Far away, a slightly bigger head and thicker limbs keep people readable.
   const far = clamp((14 - fine) / 8, 0, 1);
   const wide = look.build * (1 + far * 0.24);
-  const bone = skeleton(pose, 0.5 + look.build * 0.5, look.frame);
+  const bone = skeleton(pose, 0.5 + look.build * 0.5, look.frame, stand);
   dress(body, bone, pose, kit, look, { fine, wide, far });
-  body.paint(b, x, y, s * look.height, light, tip);
+  if (medal) medalInto(body, bone, medal);
+  body.place = { at: [0, 0, 0], size: 1 };
+}
+function medalInto(body: Body, { chest: { at, k } }: ReturnType<typeof skeleton>, metal: string) {
+  const spot = (r: number, f: number, u: number) => add(add(add(at, k.r, r), k.f, f), k.u, u);
+  for (const side of [-1, 1]) body.tube([{ at: spot(side * 0.2, 0.02, 0.06), r: 0.05 }, { at: spot(side * 0.21, 0.27, -0.16), r: 0.045 }, { at: spot(side * 0.12, 0.4, -0.6), r: 0.04 }, { at: spot(0, 0.43, -0.95), r: 0.03 }], k.r, rgb('#2F5FA8'), { round: 8, along: 4 });
+  body.egg(spot(0, 0.45, -1.08), scale(k.r, 0.17), scale(k.f, 0.045), scale(k.u, 0.17), rgb(metal), 0.8);
 }
 
 type Size = { fine: number; wide: number; far: number };
@@ -179,10 +191,11 @@ function dress(body: Body, bone: ReturnType<typeof skeleton>, pose: Pose, kit: K
     body.tube([
       { at: add(add(arm.shoulder, out, -0.2), chest.k.u, 0.03), r: 0.2 * w }, { at: add(add(arm.shoulder, upper, 0.1), out, -0.02), r: 0.226 * w }, { at: add(arm.shoulder, upper, 0.4), r: 0.212 * w }, { at: add(arm.shoulder, upper, 0.7), r: 0.225 * w },
     ], out, (_, v) => (fine > 14 && v > 0.87 && v < 0.95 ? cuff : cloth), { ends: [true, false], round: 18, along: 5, folds: (a, v) => 0.05 * v * v * Math.sin(a * 4 + side) + 0.022 * Math.sin(v * 12 + a * 1.5) });
-    if (!pose.bat && !(pose.glove && side < 0)) openHand(body, arm.hand, unit(fore), chest.k, side, skin, fine, w);
-    else if (!pose.bat) mitt(body, arm.hand, unit(fore), chest.k, fine);
+    if (pose.one === i) grasp(body, arm, bone.bat!, skin, fine);
+    else if ((!pose.bat || pose.one !== undefined) && !(pose.glove && side < 0)) openHand(body, arm.hand, unit(fore), chest.k, side, skin, fine, w);
+    else if (pose.glove) mitt(body, arm.hand, unit(fore), chest.k, fine);
   });
-  if (bone.bat) bat(body, bone, skin, fine);
+  if (bone.bat) bat(body, bone, skin, fine, pose.one);
 }
 
 function shoe(body: Body, ankle: Vec, k: Frame, kit: Kit, fine: number, w: number) {
@@ -380,27 +393,57 @@ function mitt(body: Body, wrist: Vec, way: Vec, k: Frame, fine: number) {
   }, (u, v) => (fine > 16 && (Math.abs(v - 0.3) < 0.025 || (v > 0.55 && Math.floor(u * 16) % 4 === 0)) ? lace : u < 0.5 && v > 0.3 ? palm : leather));
 }
 /** A slim bat, with both hands wrapped round the handle. */
-function bat(body: Body, bone: ReturnType<typeof skeleton>, skin: Rgb, fine: number) {
+function bat(body: Body, bone: ReturnType<typeof skeleton>, skin: Rgb, fine: number, one?: 0 | 1) {
   const way = bone.bat!;
-  const [low, high] = [bone.arms[1].hand, bone.arms[0].hand];
-  const grip = lerp(low, high, 0.5);
-  const start = add(grip, way, -0.3);
+  const grip = one === undefined ? lerp(bone.arms[1].hand, bone.arms[0].hand, 0.5) : bone.arms[one].hand;
+  const start = add(grip, way, one === undefined ? -0.3 : -0.22);
   const facing: Vec = square([0.3, -1, 0.2], way);
   const [wood, tape, ring] = [rgb(ASH), rgb(GRIP), rgb('#8E5A2A')];
   const at = (d: number) => add(start, way, d);
   const w = fine < 12 ? 1.7 : 1.12;
   body.tube([{ at: at(0), r: 0.075 * w }, { at: at(0.07), r: 0.05 * w }, { at: at(0.5), r: 0.042 * w }, { at: at(1.0), r: 0.05 * w }, { at: at(1.55), r: 0.08 * w }, { at: at(2.1), r: 0.098 * w }, { at: at(2.78), r: 0.098 * w }], facing,
     (_, v) => (v < 0.34 ? tape : fine > 18 && (Math.abs(v - 0.72) < 0.012 || Math.abs(v - 0.69) < 0.006) ? ring : wood), { round: 14, along: 4, gloss: 0.3 });
+  if (one === undefined) for (const [i, d] of [[1, 0.17], [0, 0.45]] as const) grasp(body, { ...bone.arms[i], hand: at(d) }, way, skin, fine);
+}
+/** A hand closed round something: four fingers, and the back of the hand behind them. */
+function grasp(body: Body, { elbow, hand }: { elbow: Vec; hand: Vec }, way: Vec, skin: Rgb, fine: number) {
   const line = mix(skin, rgb('#5A2A2A'), 0.4);
-  for (const [i, d] of [[1, 0.17], [0, 0.45]] as const) {
-    const arm = bone.arms[i];
-    const middle = at(d);
-    const inward = square(sub(middle, arm.elbow), way);
-    // Four fingers round the handle, and the back of the hand behind them
-    body.tube([{ at: add(middle, way, -0.14), r: 0.105 }, { at: add(middle, way, -0.05), r: 0.122 }, { at: add(middle, way, 0.06), r: 0.122 }, { at: add(middle, way, 0.14), r: 0.1 }], inward,
-      (_, v) => (fine > 20 && v > 0.12 && v < 0.9 && Math.abs(((v * 4) % 1) - 0.5) > 0.4 ? line : skin), { round: 14, along: 4 });
-    body.tube([{ at: add(arm.elbow, sub(middle, arm.elbow), 0.74), r: 0.078 }, { at: add(arm.elbow, sub(middle, arm.elbow), 0.93), r: 0.1, flat: 1.1 }, { at: middle, r: 0.1 }], way, skin, { round: 12, along: 4 });
+  const inward = square(sub(hand, elbow), way);
+  body.tube([{ at: add(hand, way, -0.14), r: 0.105 }, { at: add(hand, way, -0.05), r: 0.122 }, { at: add(hand, way, 0.06), r: 0.122 }, { at: add(hand, way, 0.14), r: 0.1 }], inward,
+    (_, v) => (fine > 20 && v > 0.12 && v < 0.9 && Math.abs(((v * 4) % 1) - 0.5) > 0.4 ? line : skin), { round: 14, along: 4 });
+  body.tube([{ at: add(elbow, sub(hand, elbow), 0.74), r: 0.078 }, { at: add(elbow, sub(hand, elbow), 0.93), r: 0.1, flat: 1.1 }, { at: hand, r: 0.1 }], way, skin, { round: 12, along: 4 });
+}
+
+/** A cup with two handles, standing at a spot. About two feet tall. */
+export function cupInto(body: Body, at: Vec, metal: string, size = 1) {
+  body.place = { at, size };
+  const shine = rgb(metal);
+  const turned = [[0, 0.42], [0.16, 0.42], [0.2, 0.3], [0.32, 0.1], [0.62, 0.09], [0.74, 0.16], [0.9, 0.42], [1.2, 0.56], [1.6, 0.6], [1.92, 0.66], [1.98, 0.66], [1.92, 0.58], [1.3, 0.45]] as const;
+  body.surface(28, 24, (u, v) => {
+    const n = v * (turned.length - 1);
+    const i = Math.min(turned.length - 2, Math.floor(n));
+    const [z, r] = [0, 1].map((k) => turned[i][k] + (turned[i + 1][k] - turned[i][k]) * (n - i));
+    return [Math.cos(u * Math.PI * 2) * r, Math.sin(u * Math.PI * 2) * r, z];
+  }, (_, v) => (v < 0.1 ? rgb('#4A2F20') : shine), 0.9);
+  for (const side of [-1, 1]) body.tube([{ at: [side * 0.56, 0, 1.7], r: 0.055 }, { at: [side * 0.9, 0, 1.72], r: 0.06 }, { at: [side * 0.92, 0, 1.35], r: 0.06 }, { at: [side * 0.48, 0, 1.0], r: 0.055 }], [0, -1, 0], shine, { round: 9, along: 5, gloss: 0.9 });
+  body.place = { at: [0, 0, 0], size: 1 };
+}
+/** Arty the knitted heart in three dimensions, sitting with its point at a spot. */
+export function artyInto(body: Body, at: Vec, size = 1) {
+  body.place = { at, size };
+  const [red, dark] = [rgb('#C52F2F'), rgb('#8E1F28')];
+  const heart = (t: number): [number, number] => [Math.sin(t) ** 3, (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16];
+  body.surface(40, 22, (u, v) => {
+    const [x, z] = heart(u * Math.PI * 2);
+    const r = Math.sin(v * Math.PI) ** 0.75;
+    return [x * r, -Math.cos(v * Math.PI) * 0.5, 1.06 + (z + 0.05) * r];
+  }, (u, v) => (body.fine * size > 11 && (Math.floor(u * 44) + Math.floor(v * 24)) % 2 ? dark : red));
+  for (const [x, colour] of [[-0.34, '#58B8B0'], [0.32, '#EF9FB0']] as const) body.tube([{ at: [x, 0, 1.7], r: 0.15 }, { at: [x * 1.1, 0, 2.05], r: 0.16 }, { at: [x * 1.35, 0, 2.4], r: 0.14 }], [0, -1, 0], rgb(colour), { round: 12 });
+  for (const [x, look] of [[-0.3, 0.04], [0.32, -0.05]]) {
+    body.egg([x, -0.44, 1.3], [0.25, 0, 0], [0, 0.12, 0], [0, 0, 0.25], rgb('#F6F4EE'));
+    body.egg([x + look, -0.56, 1.24], [0.11, 0, 0], [0, 0.03, 0], [0, 0, 0.11], rgb('#1D1C26'));
   }
+  body.place = { at: [0, 0, 0], size: 1 };
 }
 
 /** Arty the knitted heart, sitting with its point at x, y. s is game pixels to the foot; Arty is about 2 feet tall. */

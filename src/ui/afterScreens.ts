@@ -31,8 +31,8 @@ function caption(s: MatchState) {
     mvp: mvp ? put(words.mvp, { name: s.teams[side].players[mvp].name }) : '',
   };
 }
-/** Everyone together at the park. The last button is the usual way on. */
-export function photoScreen(match: MatchState, buttons: { label: string; run(): void }[], ceremony?: Ceremony) {
+/** Everyone together at the park, as a print beside the buttons. The last button is the usual way on. day is such as '13 May'. */
+export function photoScreen(match: MatchState, buttons: { label: string; run(): void }[], ceremony?: Ceremony, day?: string) {
   const { score, mvp, title } = caption(match);
   const share = small('Share', () => {
     share.disabled = true;
@@ -42,10 +42,9 @@ export function photoScreen(match: MatchState, buttons: { label: string; run(): 
       .finally(() => (share.disabled = false));
   });
   share.disabled = true;
-  const photo = teamPhoto(match, () => (share.disabled = false), ceremony);
+  const photo = teamPhoto(match, { score, mvp, day }, () => (share.disabled = false), ceremony);
   const last = buttons.at(-1)!;
-  const el = placed('pub', 'home together', photo, h('div', { class: 'under' }, h('div', { class: 'card' }, h('p', {}, h('b', {}, `${title} ${mvp}`)), h('p', {}, score)), h('div', { class: 'row' }, share, ...buttons.slice(0, -1).map((b) => small(b.label, b.run)), big(last.label, last.run))));
-  return el;
+  return placed('pub', 'print', photo, h('div', { class: 'beside' }, h('h1', {}, title), share, ...buttons.slice(0, -1).map((b) => small(b.label, b.run)), big(last.label, last.run)));
 }
 
 /** Three things to do, each once a night, and a way home. */

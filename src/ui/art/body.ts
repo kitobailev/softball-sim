@@ -33,6 +33,8 @@ export type Paint = (u: number, v: number) => Rgb | null;
 /** Which way the sun is: across, away and up. */
 export interface Light {
   sun: Vec;
+  /** How bright the edge on the sunny side is. 1 is usual. */
+  rim?: number;
 }
 export const DAYLIGHT: Light = { sun: unit([0.72, -0.45, 0.85]) };
 
@@ -56,6 +58,8 @@ export class Body {
   private meshes: Mesh[] = [];
   /** fine is art pixels to the foot. Small figures are built from fewer pieces. */
   constructor(readonly fine: number) {}
+  /** Where the next surfaces go: everything is made this much bigger, then moved. */
+  place = { at: [0, 0, 0] as Vec, size: 1 };
 
   /** A curved sheet. f gives the place in feet for u and v from 0 to 1. */
   surface(nu: number, nv: number, f: (u: number, v: number) => Vec, paint: Paint | Rgb, gloss = 0, gaps = false) {
@@ -64,7 +68,7 @@ export class Body {
     nv = Math.max(2, Math.round(nv * k));
     const pos = new Float64Array((nu + 1) * (nv + 1) * 3);
     const nor = new Float64Array(pos.length);
-    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) pos.set(f(i / nu, j / nv), (j * (nu + 1) + i) * 3);
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) pos.set(add(this.place.at, f(i / nu, j / nv), this.place.size), (j * (nu + 1) + i) * 3);
     const at = (i: number, j: number): Vec => {
       const o = (j * (nu + 1) + i) * 3;
       return [pos[o], pos[o + 1], pos[o + 2]];
@@ -160,7 +164,7 @@ export class Body {
     const deep = new Float32Array(W * H).fill(Infinity);
     const colour = new Float32Array(W * H * 3);
     const lit = new Float32Array(W * H);
-    const which = new Uint8Array(W * H);
+    const which = new Uint16Array(W * H);
     const shadow = this.shadows(light.sun);
     const view: Vec = [0, -ct, st];
 
@@ -217,7 +221,7 @@ export class Body {
       colour[o * 3 + 1] = tint[1];
       colour[o * 3 + 2] = tint[2];
       const at: Vec = [pos[a] * wa + pos[c] * wb + pos[e] * wc, pos[a + 1] * wa + pos[c + 1] * wb + pos[e + 1] * wc, pos[a + 2] * wa + pos[c + 2] * wb + pos[e + 2] * wc];
-      lit[o] = glow(normal, view, light.sun, shadow(at, normal), mesh.gloss);
+      lit[o] = glow(normal, view, light.sun, shadow(at, normal), mesh.gloss, light.rim ?? 1);
     }
 
     const need = more * more * 0.45;
@@ -250,20 +254,55 @@ export class Body {
     }
   }
 
+  /** Lays everyone's shadow on flat ground, softer the further it falls. Call it before paint. */
+  ground(b: Brush, x: number, y: number, s: number, { sun }: Light, tip: number, dark = 0.5) {
+    const k = s * b.d;
+    const st = Math.sin(tip);
+    const mask = new Float32Array(b.w * b.h);
+    for (const { pos, nu, nv } of this.meshes) {
+      const flat: [number, number, number][] = [];
+      for (let i = 0; i < pos.length; i += 3) {
+        const drop = Math.max(0, pos[i + 2]) / sun[2];
+        flat.push([x * b.d + (pos[i] - sun[0] * drop) * k, y * b.d - (pos[i + 1] - sun[1] * drop) * st * k, pos[i + 2]]);
+      }
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+        const q = j * (nu + 1) + i;
+        const four = [flat[q], flat[q + 1], flat[q + nu + 1], flat[q + nu + 2]];
+        const [x0, x1] = [Math.floor(Math.min(...four.map((p) => p[0]))), Math.ceil(Math.max(...four.map((p) => p[0])))];
+        const [y0, y1] = [Math.floor(Math.min(...four.map((p) => p[1]))), Math.ceil(Math.max(...four.map((p) => p[1])))];
+        const deep = 1 - clamp(four[0][2] / 14, 0, 0.6);
+        for (let v = Math.max(0, y0); v <= Math.min(b.h - 1, y1); v++) for (let u = Math.max(0, x0); u <= Math.min(b.w - 1, x1); u++) if (mask[v * b.w + u] < deep) mask[v * b.w + u] = deep;
+      }
+    }
+    const r = Math.max(1, Math.round(k * 0.05));
+    for (let v = 0; v < b.h; v++) for (let u = 0; u < b.w; u++) {
+      let sum = 0;
+      for (const [i, j] of [[0, 0], [r, 0], [-r, 0], [0, 1], [0, -1], [2 * r, 0], [-2 * r, 0]]) sum += mask[clamp(v + j, 0, b.h - 1) * b.w + clamp(u + i, 0, b.w - 1)];
+      if (sum) b.dot(u, v, SHADE, (sum / 7) * dark);
+    }
+  }
   /** What the sun cannot reach, because something else is in the way. */
   private shadows(sun: Vec) {
-    const [CELL, N] = [0.055, 180];
     const across = unit(cross(sun, [0, 0, 1]));
     const up = cross(across, sun);
-    const near = new Float32Array(N * N).fill(-Infinity);
-    const cell = (p: Vec) => [Math.round(dot(p, across) / CELL) + N / 2, Math.round((dot(p, up)) / CELL) + N / 3];
+    const CELL = 0.055;
+    let [l, r, b, t] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const { pos } of this.meshes) for (let i = 0; i < pos.length; i += 3) {
+      const p: Vec = [pos[i], pos[i + 1], pos[i + 2]];
+      const [x, y] = [dot(p, across), dot(p, up)];
+      [l, r, b, t] = [Math.min(l, x), Math.max(r, x), Math.min(b, y), Math.max(t, y)];
+    }
+    const N = Math.ceil((r - l) / CELL) + 9;
+    const M = Math.ceil((t - b) / CELL) + 9;
+    const near = new Float32Array(N * M).fill(-Infinity);
+    const cell = (p: Vec) => [Math.round((dot(p, across) - l) / CELL) + 4, Math.round((dot(p, up) - b) / CELL) + 4];
     for (const { pos } of this.meshes) for (let i = 0; i < pos.length; i += 3) {
       const p: Vec = [pos[i], pos[i + 1], pos[i + 2]];
       const [a, c] = cell(p);
       const d = dot(p, sun);
       for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
         const o = (c + j) * N + a + k;
-        if (a + k >= 0 && a + k < N && c + j >= 0 && c + j < N && d > near[o]) near[o] = d;
+        if (a + k >= 0 && a + k < N && c + j >= 0 && c + j < M && d > near[o]) near[o] = d;
       }
     }
     return (p: Vec, n: Vec) => {
@@ -276,11 +315,11 @@ export class Body {
   }
 }
 /** How bright, from 0 in shade to 1 in full sun. */
-function glow(n: Vec, view: Vec, sun: Vec, hidden: number, gloss: number) {
+function glow(n: Vec, view: Vec, sun: Vec, hidden: number, gloss: number, edge: number) {
   const direct = Math.max(0, dot(n, sun)) * (1 - hidden * 0.8);
   const sky = 0.17 + 0.13 * n[2];
   // A thin edge of light on the sunny side
-  const rim = (1 - Math.max(0, dot(n, view))) ** 3 * Math.max(0, n[0] * Math.sign(sun[0]) + 0.2) * 0.35;
+  const rim = (1 - Math.max(0, dot(n, view))) ** 3 * Math.max(0, n[0] * Math.sign(sun[0]) + 0.2) * 0.35 * edge;
   const shine = gloss ? Math.max(0, dot(unit(add(sun, view)), n)) ** 24 * gloss * (1 - hidden) : 0;
   return sky + direct * 0.62 + rim + shine;
 }

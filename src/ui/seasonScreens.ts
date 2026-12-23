@@ -11,6 +11,11 @@ import { text } from './words';
 const words = text.season;
 const ROUNDS = rules.knockouts.rounds;
 export const teamName = (id: string) => teamData.teams.find((t) => t.id === id)!.name;
+/** Such as '13 May', for the day a stage of the season is played. */
+export const dayOf = (stage: string) => {
+  const week = calendar.weeks.find((w) => w.stage === stage);
+  return week && new Date(week.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+};
 const day = (date: string) => new Date(date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const roundName = (stage: string) => words.rounds[stage as keyof typeof words.rounds];
 const against = (s: SeasonState, f: Fixture) => teamName(f.teams.find((t) => t !== s.us)!);

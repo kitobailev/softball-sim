@@ -337,10 +337,14 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .cell:disabled { opacity: 1; background: #2b3041e6; }
 .break .choice small { display: block; margin-top: calc(1.5 * var(--u)); color: #ffd75e; }
 .tip { font-size: calc(5 * var(--u)); color: #fff; text-shadow: var(--u) var(--u) 0 #20242f; }
-.photo { object-fit: cover; }
-.together { justify-content: flex-end; }
-.under { display: grid; gap: calc(3 * var(--u)); }
-.under .card { justify-self: center; background: #2b3041e0; padding: calc(3 * var(--u)) calc(6 * var(--u)); gap: calc(2 * var(--u)); text-align: center; font-size: calc(6 * var(--u)); }
+/* The team photo: a print on the left, and what to do next beside it. */
+.print { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(7 * var(--u)); align-items: center; padding-top: calc(5 * var(--u)); padding-bottom: calc(5 * var(--u)); }
+.photo { image-rendering: pixelated; box-shadow: calc(1.5 * var(--u)) calc(2 * var(--u)) 0 #181b28; }
+.photo[data-ready] { animation: develop 0.5s ease-out; }
+@keyframes develop { from { filter: brightness(1.5) saturate(0.3); } }
+.beside { display: grid; gap: calc(4 * var(--u)); }
+.beside h1 { font-size: calc(9 * var(--u)); text-align: center; }
+.beside .go { padding: calc(9 * var(--u)) calc(4 * var(--u)); font-size: calc(8 * var(--u)); }
 .row { display: flex; gap: calc(4 * var(--u)); justify-content: center; }
 .row > * { flex: 1; }
 .row .go, .evening .top .go { padding: calc(6 * var(--u)) calc(8 * var(--u)); font-size: calc(7.5 * var(--u)); }
@@ -398,14 +402,9 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 @keyframes fall { from { transform: translateY(-10%) rotate(0); } to { transform: translateY(calc(200 * var(--u))) rotate(540deg); } }
 .home > .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .confetti i { position: absolute; top: 0; width: calc(3 * var(--u)); height: calc(5 * var(--u)); animation: fall linear infinite; }
-.plinth { position: relative; height: calc(148 * var(--u)); justify-self: center; width: calc(110 * var(--u)); align-self: end; }
-.plinth canvas { position: absolute; image-rendering: pixelated; }
-.lifter { height: calc(130 * var(--u)); left: calc(10 * var(--u)); bottom: 0; }
-.lifter.reach { visibility: hidden; }
-.up .lifter.reach { visibility: visible; }
-.up .lifter.stand { visibility: hidden; }
-.trophy { height: calc(50 * var(--u)); left: calc(32 * var(--u)); bottom: calc(28 * var(--u)); transition: bottom 0.5s cubic-bezier(0.3, 1.6, 0.6, 1); }
-.up .trophy { bottom: calc(94 * var(--u)); }
+.lift { transition: opacity 0.25s; }
+.lift:not([data-ready]), .lift.up { opacity: 0; }
+.cup.up .lift.up[data-ready] { opacity: 1; }
 .cup .card { background: #2b3041f2; }
 .medals .cell { background: #383c4e; min-height: calc(40 * var(--u)); padding: calc(4 * var(--u)); gap: calc(2.5 * var(--u)); }
 .cup h1 { font-size: calc(10 * var(--u)); }

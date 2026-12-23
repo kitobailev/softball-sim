@@ -2,16 +2,6 @@
 
 Newest first.
 
-## 23 December 2026: redrawn players
-
-Keith said the batter was "too chunky and weirdly rendered", and the same for all players "particularly when larger". Built, not yet seen by Keith.
-
-- **How people are drawn now:** `pose.ts` holds the skeleton and the poses, `people.ts` puts the body and the kit on it, and `body.ts` lights it with one sun that matches the park. About seven and a half heads tall, with real hands, a slim bat, shaped shoes, a curved brim and pinstripes that never break.
-- **The swing:** 29 pictures instead of 7. Weight goes back as the ball comes down, then hips, chest, hands and bat come through in turn.
-- **Running:** people face eight ways instead of two, so runners turn at the bases and fielders look at the ball or at their throw.
-- **Speed:** people are drawn in the background, two at a time. On this PC, played at normal speed, it held 60 frames a second and about 2 pictures in 100 were a moment late. The person's last picture stands in until then. Not yet tried on a real phone.
-- **Made-up players** also vary in shoulders, and a few wear the cap backwards. Real players stay neutral until described.
-
 ## Questions for Keith
 
 Each has a neutral default in the game for now.
@@ -43,6 +33,26 @@ Each has a neutral default in the game for now.
 - **Legends:** are the reasons they come back right, and about as hard as they should be? Winning without a fielding error may take a while.
 - **Veterans:** who should be on the list?
 - **Players' looks:** descriptions from each person, when they are ready.
+
+## 23 December 2026: team photo and cup lift
+
+Keith said the group photo looked "v generic" and asked for "something more elegant". Built, not yet seen by Keith.
+
+- **The group:** people stand with arms round each other, kneel, squat and sit, with heads at different heights. Up to four of them carry the MVP. The Basemakers' sideways lift and everyone else's shoulder lift are both there. The arrangements are made by hand in `src/ui/art/group.ts`, for any number of people, and each match picks its own.
+- **The light:** a low sun on the side the park's sun is on, with long shadows on the ground.
+- **The print:** a cream border with the score, park, date and MVP underneath. The buttons are beside it. The shared picture is the same print on a plain mount.
+- **Finals:** a banner along the front, medals, and someone holding the cup up. The cup lift now shows the whole team round the MVP, before and after.
+- Real players look alike in it until their looks are described.
+
+## 23 December 2026: redrawn players
+
+Keith said the batter was "too chunky and weirdly rendered", and the same for all players "particularly when larger". Built, not yet seen by Keith.
+
+- **How people are drawn now:** `pose.ts` holds the skeleton and the poses, `people.ts` puts the body and the kit on it, and `body.ts` lights it with one sun that matches the park. About seven and a half heads tall, with real hands, a slim bat, shaped shoes, a curved brim and pinstripes that never break.
+- **The swing:** 29 pictures instead of 7. Weight goes back as the ball comes down, then hips, chest, hands and bat come through in turn.
+- **Running:** people face eight ways instead of two, so runners turn at the bases and fielders look at the ball or at their throw.
+- **Speed:** people are drawn in the background, two at a time. On this PC, played at normal speed, it held 60 frames a second and about 2 pictures in 100 were a moment late. The person's last picture stands in until then. Not yet tried on a real phone.
+- **Made-up players** also vary in shoulders, and a few wear the cap backwards. Real players stay neutral until described.
 
 ## 23 December 2026: feedback from Keith
 
