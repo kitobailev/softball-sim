@@ -733,7 +733,13 @@ test('the way in to the secret code cannot be seen, and is easy to tap', async (
     }));
     expect(tight, `${width}x${height}`).toEqual([]);
     // Taking them away changes nothing in the picture.
-    const before = await page.screenshot({ animations: 'disabled' });
+    let before = await page.screenshot({ animations: 'disabled' });
+    // Once it has stopped changing by itself
+    await expect.poll(async () => {
+      const last = before;
+      before = await page.screenshot({ animations: 'disabled' });
+      return before.equals(last);
+    }).toBe(true);
     await spots.evaluateAll((all) => all.forEach((el) => ((el as HTMLElement).style.display = 'none')));
     expect((await page.screenshot({ animations: 'disabled' })).equals(before), `${width}x${height}`).toBe(true);
   }
