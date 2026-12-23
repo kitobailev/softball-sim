@@ -34,6 +34,20 @@ Each has a neutral default in the game for now.
 - **Veterans:** who should be on the list?
 - **Players' looks:** descriptions from each person, when they are ready.
 
+## 23 December 2026: new requests from Keith
+
+Relayed by the overseeing session, in Keith's words: "Few things I'm thinking. It'd be good to do player height as part of the player design settings. It'd also be good to spin the player 360 on the spot when designing to see what impact design choices have. Colour choice on the cap would be good too if not too messy. In terms of timeline and seasons, it'd be good to not ground it in real events too much. E.g. the world cup was purely a 2026 thing so it'll date the game quickly. On the name for it, could we call it "LCSL 27/28" and then "Basemakers edition" as a subtitle. Match reports are good but probably could do with a bit of a spruce up and more effort- ie less AI language and some pics from the game included."
+
+Order: name, timeless seasons, player design, then match reports with pictures. Each is published by itself.
+
+## 23 December 2026: polish on the photo, the cup and speed
+
+From the overseeing session's look at the pictures, not from Keith.
+
+- **Photo:** three kinds of smile, heads turned and tipped, rounded hands that rest on shoulders, raised arms that end in a fist or a wave, and four different arrangements, each of which can be flipped. Caps, gloves and a bat are held up. Heads differ in height because of the pose, never because of the person.
+- **Cup lift:** painted while the summary is being read. "Lift it!" waits for the pictures.
+- **Speed:** measured on this PC at normal and at one fifth speed, with the background painting slowed as well. At one fifth, most frames still arrive on time, with a few late ones, and nobody was missing or in the wrong batting pose in a pitch, at contact or in play. The very first batter of a match can take under half a second to appear. The pitcher waits up to two seconds for a batter who is not drawn yet. Still not tried on a real phone.
+
 ## 23 December 2026: setting how people look
 
 Suggested by the overseeing session, not by Keith. Settings now has "How we look": skin, hair, style, cap, beard, glasses and trousers for each of the squad. It is saved on that phone only and shows everywhere straight away, including old photos in the album.

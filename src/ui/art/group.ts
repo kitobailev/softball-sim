@@ -224,7 +224,10 @@ export function arrange(n: number, how: Lift | null, way: number): Layout {
     const x = at * gap + middle;
     // Nobody kneels up in front of whoever is being lifted, or the two underneath.
     const low = lift && Math.abs(x - face) < (lift === 'sideways' ? 1 : 1.5);
-    row.push({ pose: low ? (i + way) % 3 ? squat() : sit() : plan.fronts[(i + (way >> 3)) % plan.fronts.length](), x, y: -0.9 + Math.abs(at) * 0.35 - (i % 2) * 0.2, turn: x * -0.09 });
+    let pose = low ? ((i + way) % 3 ? squat() : sit()) : plan.fronts[(i + (way >> 3)) % plan.fronts.length]();
+    // Nor waves anything in front of their face.
+    if (lift === 'sideways' && Math.abs(x - face) < 2.6 && pose.hands.some((h) => h[2] > 4)) pose = kneel();
+    row.push({ pose, x, y: -0.9 + Math.abs(at) * 0.35 - (i % 2) * 0.2, turn: x * -0.09 });
   }
   if (kneeling < front) {
     row.forEach((p) => (p.y += 0.5));
