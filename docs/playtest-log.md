@@ -40,6 +40,7 @@ From a check by another Claude session, not from Keith.
 Each has a neutral default in the game for now.
 
 - **Fielding every batter:** a match takes about 12 minutes that way. Is that right for a big game, or should the time between batters be shorter?
+- **Who other teams meet:** anyone playing as another team faces the same ten Basemakers from your usual line-up. Would you rather all 26 took turns?
 - **Kit colours:** every other team's colours are made up. Does any team need changing, and is anyone's by chance too close to their real kit?
 - **Knockout ties:** the pattern for the Plate and Shield is worked out from the Cup's. Is it right?
 - **Losers of the Cup last 16:** their competition is called "Second chance" in the game, so that no sponsor is named. What should it be called?

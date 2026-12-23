@@ -124,7 +124,7 @@ So the game opens as the Basemakers Edition for everyone, and says nothing about
 
 - **A. Changing team.** Done. A picker with the Basemakers first, by letter or by league. Every team keeps its own season, career, line-up, looks, album and medals (`src/state/save.ts`), and the Basemakers' saves have not moved. Made-up kit colours for all 48 (`data/kits.json`), with a change of shirt whenever two sides are too alike.
 - **B. A team that feels like theirs.** Done. Every team has a made-up squad, always the same one. Under Settings, "Your players" sets names, looks and kit colours, all kept on the phone. The home screen is a park on a summer evening with their players and bunting in their colours. The Basemakers' own names and kit cannot be changed, because they are real.
-- **C. Playing against the Basemakers.** To do. Their real first names, looks and kit, told warmly.
+- **C. Playing against the Basemakers.** Done. Everyone else meets the real Basemakers' usual ten, with their first names, looks and kit, and skills in the same proportion to one another. Their traits, the legends and the code stay in the Basemakers Edition. A report names a real Basemaker for something they did well, and says "their batter" when they are out.
 - **D. Balance.** To do. Each team starts from its own record.
 
 **Needs from the team:** nothing more. Keith has said yes both to teammates' first names being seen outside the team, and to the league's name and the real team names being used.

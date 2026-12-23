@@ -405,7 +405,8 @@ test('a whole season with another team never shows anything that belongs to the 
   const names = [...people.players, ...people.legends].map((p: { name: string }) => p.name).filter((n: string) => n !== 'Will').join('|');
   for (const text of said) {
     expect(text).not.toMatch(/\bArty\b|\bcats?\b|Basemakers Edition|A Basemaker\b|Up the Basemakers|Dear Basemakers|Sheephaven|Mornington|sideways|the office/i);
-    expect(text).not.toMatch(new RegExp(`\\b(${names})\\b`));
+    // Unless it is the Basemakers they are playing
+    if (!text.includes('Basemakers')) expect(text).not.toMatch(new RegExp(`\\b(${names})\\b`));
   }
 });
 
