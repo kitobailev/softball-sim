@@ -30,6 +30,10 @@
     }
   },
   "fairPlay": "Fair play",
+  "medals": {
+    "title": "Season {n} medals", "season": "Season {n}", "list": "Medals", "winners": "{cup} winners", "finalists": "{cup} finalists",
+    "ready": "{name} was the best of the lot today, so {name} gets to lift it.", "lift": "Lift it!", "cheers": "Up it goes!", "photo": "Banner photo"
+  },
   "legends": {
     "welcome": "Look who's here!", "back": "{name} is back", "mvp": "MVP of the whole league, {season}",
     "offer": "Ready for a guest spot in friendlies and the league, and for tips at the pub.",
@@ -38,7 +42,7 @@
   },
   "after": {
     "toPub": "To the pub", "home": "Head home", "how": "How it went",
-    "results": ["You win!", "Beaten this time", "A draw"],
+    "results": ["You win!", "Beaten this time.", "A draw."],
     "mvp": "MVP: {name}",
     "tip": "Pass on a tip", "tipAbout": "{name} has some advice", "tipDone": "Advice given", "noTip": "That will keep until next season",
     "tipAsk": "{name} is happy to pass something on. What should it be?", "skill": "Which skill?", "pupil": "Who for? They will be better at it in their next match.", "pass": "Pass it on",

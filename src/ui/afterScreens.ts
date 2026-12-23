@@ -8,7 +8,7 @@ import { Chicken, chickenVibes, pub, type Evening, type Question } from '../sim/
 import { createRng } from '../sim/rng';
 import { us } from '../state/team';
 import { backdrop } from './art/places';
-import { teamPhoto } from './art/teamPhoto';
+import { teamPhoto, type Ceremony } from './art/teamPhoto';
 import { h } from './dom';
 import { sharePicture } from './reportImage';
 import { big, placed, radios, small, vibesRow } from './screens';
@@ -32,7 +32,7 @@ function caption(s: MatchState) {
   };
 }
 /** Everyone together at the park. The last button is the usual way on. */
-export function photoScreen(match: MatchState, buttons: { label: string; run(): void }[]) {
+export function photoScreen(match: MatchState, buttons: { label: string; run(): void }[], ceremony?: Ceremony) {
   const { score, mvp, title } = caption(match);
   const share = small('Share', () => {
     share.disabled = true;
@@ -42,9 +42,9 @@ export function photoScreen(match: MatchState, buttons: { label: string; run(): 
       .finally(() => (share.disabled = false));
   });
   share.disabled = true;
-  const photo = teamPhoto(match, () => (share.disabled = false));
+  const photo = teamPhoto(match, () => (share.disabled = false), ceremony);
   const last = buttons.at(-1)!;
-  const el = placed('pub', 'home together', photo, h('div', { class: 'under' }, h('div', { class: 'card' }, h('p', {}, h('b', {}, `${title}. ${mvp}`)), h('p', {}, score)), h('div', { class: 'row' }, share, ...buttons.slice(0, -1).map((b) => small(b.label, b.run)), big(last.label, last.run))));
+  const el = placed('pub', 'home together', photo, h('div', { class: 'under' }, h('div', { class: 'card' }, h('p', {}, h('b', {}, `${title} ${mvp}`)), h('p', {}, score)), h('div', { class: 'row' }, share, ...buttons.slice(0, -1).map((b) => small(b.label, b.run)), big(last.label, last.run))));
   return el;
 }
 

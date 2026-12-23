@@ -1,0 +1,11 @@
+{
+  "note": "Handed out at the end of a season, to anyone on our side. of is what is counted. Everyone level at the top shares it, and nobody gets one for less than atLeast.",
+  "awards": [
+    { "id": "season-mvp", "name": "Player of the season", "of": "mvp", "said": "MVP {n}", "atLeast": 2 },
+    { "id": "beamers", "name": "Most beamers", "of": "beamers", "said": "{n} beamers", "atLeast": 2 },
+    { "id": "runs", "name": "Runs batted in", "of": "batted", "said": "{n} runs", "atLeast": 3 },
+    { "id": "catches", "name": "Safest hands", "of": "catches", "said": "{n} catches", "atLeast": 2 },
+    { "id": "strikeouts", "name": "Top pitcher", "of": "strikeouts", "said": "{n} strikeouts", "atLeast": 2 },
+    { "id": "round", "name": "Most trips home", "of": "scored", "said": "{n} times round", "atLeast": 3 }
+  ]
+}

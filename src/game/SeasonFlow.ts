@@ -13,6 +13,10 @@ import type { MatchFlow } from './MatchFlow';
 import type { ReportDesk, Story } from './ReportDesk';
 import { legendBook, ourTeam, us } from '../state/team';
 import { earn, legendsOf, metBy, nextArrival } from '../sim/legends';
+import { seasonMedals, type MedalList } from '../sim/medals';
+import type { MatchState } from '../sim/match';
+import type { Ceremony } from '../ui/art/teamPhoto';
+import { cupScreen, medalsScreen } from '../ui/medalScreens';
 import { legendScreen, oldFacesScreen } from '../ui/legendScreens';
 import { matchTuning } from '../sim/config';
 import { whoIsHere } from '../sim/prep';
@@ -68,7 +72,7 @@ export class SeasonFlow {
         onSimulate: () => {
           const played = simulateFixture(s, ours!, { us: ourTeam(), difficulty: chosenLevel().id });
           this.remember(ours!, played);
-          const summary = (): void => app.open(summaryScreen({ match: played, next: { label: 'Carry on', run: () => this.arrivals(this.show) }, onReport: () => this.report(ours!, summary) }));
+          const summary = (): void => app.open(summaryScreen({ match: played, next: { label: 'Carry on', run: () => (this.ceremony(ours!, played.state) ? this.celebrate(ours!, played, [{ label: text.after.home, run: () => this.arrivals(this.show) }]) : this.arrivals(this.show)) }, onReport: () => this.report(ours!, summary) }));
           summary();
         },
         onNext: () => {
@@ -96,10 +100,18 @@ export class SeasonFlow {
     if (isOver(this.season)) {
       const finish = ourFinish(this.season);
       if (finish) write('season.honours', [...this.honours(), { number: this.season.number, ...finish }]);
+      const medals = seasonMedals(this.album().map((x) => x.match));
+      if (medals.length) write('season.medals', [...this.medals(), { number: this.season.number, medals }]);
+      this.save();
+      if (medals.length) return this.showMedals('Carry on', this.show);
     }
     this.save();
     this.show();
   };
+  private medals = () => read<MedalList[]>('season.medals') ?? [];
+  private showMedals(label: string, onDone: () => void) {
+    this.app.open(medalsScreen(this.medals().at(-1)!, this.honours(), { label, onDone }));
+  }
   private honours = () => read<Honour[]>('season.honours') ?? [];
 
   /** Anything that happens before the match, then the line-up. */
@@ -178,7 +190,7 @@ export class SeasonFlow {
       home: this.o.home,
       next: { label: text.after.toPub, run: () => this.arrivals(() => this.pub(f)) },
       skip: { label: text.after.home, run: () => this.arrivals(this.show) },
-      first: (m, summary) => this.app.open(photoScreen(m.snapshot(), [{ label: text.after.home, run: () => this.arrivals(this.show) }, { label: text.after.how, run: summary }])),
+      first: (m, summary) => this.celebrate(f, m, [{ label: text.after.home, run: () => this.arrivals(this.show) }, { label: text.after.how, run: summary }]),
       report: (_, back) => this.report(f, back),
       finished: (m) => {
         record(this.season, f, scoreFor(f, m));
@@ -186,6 +198,21 @@ export class SeasonFlow {
         this.remember(f, m);
       },
     });
+  }
+  /** What a final means for us, or nothing if it was any other match. */
+  private ceremony(f: Fixture, match: MatchState): Ceremony | undefined {
+    if (f.stage !== 'final') return undefined;
+    const [ours, theirs] = [0, 1].map((i) => match.line[i ? 1 - match.user! : match.user!].reduce((a, b) => a + b, 0));
+    const won = ours > theirs;
+    return { won, banner: put(won ? text.medals.winners : text.medals.finalists, { cup: text.season.competitions[f.competition] }) };
+  }
+  /** The photo, after lifting the cup if there is one to lift. */
+  private celebrate(f: Fixture, m: Match, buttons: { label: string; run(): void }[]) {
+    const match = m.snapshot();
+    const ceremony = this.ceremony(f, match);
+    const photo = () => this.app.open(photoScreen(match, buttons, ceremony));
+    if (ceremony?.won) this.openHere(cupScreen(match, ceremony, { onDone: photo, onSkip: buttons[0].run }));
+    else photo();
   }
   /** If anyone has a reason to come back, they walk in now. */
   private arrivals(then: () => void) {
@@ -258,7 +285,7 @@ export class SeasonFlow {
   /** One page of the album: the photo, with the report behind it. */
   private page = (fixture: Fixture): void => {
     const { match } = this.album().find((x) => x.fixture.stage === fixture.stage)!;
-    this.app.open(photoScreen(match, [{ label: 'Back', run: this.showAlbum }, { label: 'Match report', run: () => this.report(fixture, () => this.page(fixture)) }]));
+    this.app.open(photoScreen(match, [{ label: 'Back', run: this.showAlbum }, { label: 'Match report', run: () => this.report(fixture, () => this.page(fixture)) }], this.ceremony(fixture, match)));
   };
   private showAlbum = (): void =>
     this.app.open(
@@ -269,6 +296,7 @@ export class SeasonFlow {
           title: (shown && reports?.[shown]?.title) || 'Not written up yet',
           run: () => this.page(fixture),
         })),
+        onMedals: this.medals().length ? () => this.showMedals('Back', this.showAlbum) : null,
         onOldFaces: legendsOf(us()).length ? () => this.app.open(oldFacesScreen(us(), legendBook(), this.showAlbum)) : null,
         onBack: this.show,
       }),

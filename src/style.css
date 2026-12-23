@@ -391,3 +391,17 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .faces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(4 * var(--u)); }
 .faces .cell { min-height: calc(58 * var(--u)); background: #383c4e; }
 .faces .cell.away b { color: #aeb4c8; }
+@keyframes fall { from { transform: translateY(-10%) rotate(0); } to { transform: translateY(calc(200 * var(--u))) rotate(540deg); } }
+.home > .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: 0; width: calc(3 * var(--u)); height: calc(5 * var(--u)); animation: fall linear infinite; }
+.plinth { height: calc(160 * var(--u)); justify-self: center; width: calc(110 * var(--u)); align-self: end; }
+.plinth canvas { position: absolute; image-rendering: pixelated; }
+.lifter { height: calc(135 * var(--u)); left: calc(10 * var(--u)); bottom: calc(-14 * var(--u)); }
+.lifter.reach { visibility: hidden; }
+.up .lifter.reach { visibility: visible; }
+.up .lifter.stand { visibility: hidden; }
+.trophy { height: calc(50 * var(--u)); left: calc(32 * var(--u)); bottom: calc(14 * var(--u)); transition: bottom 0.5s cubic-bezier(0.3, 1.6, 0.6, 1); }
+.up .trophy { bottom: calc(83 * var(--u)); }
+.cup .card { background: #2b3041f2; }
+.medals .cell { background: #383c4e; min-height: calc(50 * var(--u)); }
+.cabinet { text-align: center; color: #ffd75e; }

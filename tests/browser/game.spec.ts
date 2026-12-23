@@ -509,6 +509,21 @@ test('clucking out of turn puts you out of chicken', async ({ page }) => {
   await expect(page.locator('.seat[data-seat="0"]')).toContainText('Out');
 });
 
+test('the cup is lifted, then everyone gets behind the banner', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const { parts: P, app } = window.softball as any;
+    const m = P.Match.create(P.team.ourSquad('basemakers'), P.team.opposition('the-crabs'), 1, { user: 0, stage: 'cupFinal', venue: 'finsbury-park' });
+    m.simulate();
+    const ceremony = { won: true, banner: 'Cup winners' };
+    app.open(P.medalScreens.cupScreen(m.snapshot(), ceremony, { onDone: () => app.open(P.afterScreens.photoScreen(m.snapshot(), [{ label: 'Head home', run() {} }], ceremony)), onSkip() {} }));
+  });
+  await button(page, 'Lift it!').tap();
+  await expect(page.locator('.cup.up')).toBeVisible();
+  await button(page, 'Banner photo').tap();
+  await expect(page.locator('.photo[data-ready]')).toHaveAttribute('aria-label', /behind a banner that says Cup winners/);
+});
+
 for (const [width, height] of [[640, 360], [667, 331]]) {
   test(`a whole season can be simulated at ${width} x ${height}`, async ({ page }) => {
     test.slow();

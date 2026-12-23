@@ -45,7 +45,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         [...el.querySelectorAll('button')].find((b) => b.textContent === c.label)!.click();
         look(`event ${e.id} ${c.id}`, el);
       }
-      const { prep } = parts;
+      const { prep, medals, medalScreens } = parts;
       const names = Object.fromEntries(squad.players.map((p: any) => [p.id, p.name]));
       const long = squad.players.filter((p: any) => p.agreedToAppear).sort((a: any, b: any) => b.name.length - a.name.length).slice(0, 3).map((p: any) => p.id);
       const { fields } = parts;
@@ -116,6 +116,18 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
           for (const competition of competitions) hub(s, { stage, competition, slot: 0, game: 0, teams: [US, teams.find((t: any) => t.id !== US).id] });
         }
       }
+      // Finals night and the medals
+      const longNames = [...squad.players].map((p: any) => p.name).sort((a: string, b: string) => b.length - a.length);
+      const allMedals = medals.awardIds().map((id: string, i: number) => ({ id, n: 12, names: longNames.slice(0, 1 + (i % 4)) }));
+      look('medals', medalScreens.medalsScreen({ number: 12, medals: allMedals }, [11, 12].map((number) => ({ number, competition: 'bluestepCup', stage: 'quarterFinal', won: false })), { label: 'Carry on', onDone: nothing }));
+      const final = Match.create(team.ourSquad(US), team.opposition(teams.find((t: any) => t.id !== US).id), 5, { user: 0, stage: 'bluestepCupFinal' });
+      final.simulate();
+      const cup = (words: string) => medalScreens.cupScreen(final.snapshot(), { won: true, banner: words }, { onDone: nothing, onSkip: nothing });
+      look('cup', cup('Second chance winners'));
+      const lifted = cup('Second chance winners');
+      lifted.querySelector('.go').click();
+      look('cup lifted', lifted);
+      for (const won of [true, false]) look('banner photo', afterScreens.photoScreen(final.snapshot(), ['Head home', 'How it went'].map((label) => ({ label, run: nothing })), { won, banner: won ? 'Second chance winners' : 'Second chance finalists' }));
       // Around a match
       for (const el of [null, 'park']) {
         const screen = screens.tossScreen({ opponent: name, difficulty: { id: 'league' }, onDifficulty: nothing, park: el ? undefined : { id: '', name: 'Finsbury Park' }, onPark: el ? nothing : undefined, onDone: nothing, ...(el && { park: { id: 'finsbury-park' } }) });
