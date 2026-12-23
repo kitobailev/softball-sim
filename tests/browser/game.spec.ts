@@ -509,6 +509,37 @@ test('clucking out of turn puts you out of chicken', async ({ page }) => {
   await expect(page.locator('.seat[data-seat="0"]')).toContainText('Out');
 });
 
+test('the old faces can be played before the season starts, and it counts for nothing', async ({ page }) => {
+  test.slow();
+  await open(page);
+  await button(page, 'Season').tap();
+  await button(page, 'Start the season').tap();
+  await expect(button(page, 'Old faces match')).toHaveCount(0);
+  const version = await page.evaluate(() => JSON.parse(localStorage.getItem('softball.season')!).version);
+  await page.evaluate((v) => localStorage.setItem('softball.legends', JSON.stringify({ version: v, data: { team: 'basemakers', earned: [], met: ['andy', 'harry', 'helen', 'jules', 'kate', 'rachel'] } })), version);
+  await open(page);
+  await button(page, 'Season').tap();
+  await button(page, 'Old faces match').tap();
+  await button(page, 'To the toss').tap();
+  await button(page, 'Heads').tap();
+  await page.locator('.toss .go').first().tap();
+  await atThePark(page);
+  const match = await state(page);
+  expect([match.venue, match.teams.map((t: { name: string }) => t.name).sort()]).toEqual(['regents-park', ['Basemakers', 'Old Faces']]);
+  // Left part way, then carried on
+  await open(page);
+  await button(page, 'Season').tap();
+  await button(page, 'Carry on v old faces').tap();
+  await atThePark(page);
+  await page.evaluate(() => window.person.playFor(3000, window.person.finished));
+  await button(page, 'Carry on').tap();
+  await expect(button(page, 'Play the old faces again')).toBeVisible();
+  expect(await findMisfits(page)).toEqual([]);
+  expect((await store(page, 'season')).results).toHaveLength(0);
+  // The friendly is still there to be played.
+  await expect(button(page, 'Simulate')).toBeVisible();
+});
+
 test('the cup is lifted, then everyone gets behind the banner', async ({ page }) => {
   await open(page);
   await page.evaluate(() => {

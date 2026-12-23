@@ -81,6 +81,10 @@ function madeUpSquad(id: string): TeamSheet {
   };
 }
 
+/** The same skills, all a little better or worse to suit the level. */
+export const boosted = (skills: Skills, boost: { batting: number; fielding: number }) =>
+  Object.fromEntries((Object.keys(skills) as (keyof Skills)[]).map((k) => [k, Math.min(skillData.max, Math.max(1, skills[k] + boost[FIELDING_SKILLS.includes(k) ? 'fielding' : 'batting']))])) as unknown as Skills;
+
 /** A made-up team as good as the real one's record. The same team always gets the same players. boost raises or lowers every skill, and extra is points to share between them. */
 export function opposition(id: string, boost = { batting: 0, fielding: 0 }, extra = 0): TeamSheet {
   const team = [...teams.teams, history.rival].find((t) => t.id === id)!;
@@ -90,11 +94,9 @@ export function opposition(id: string, boost = { batting: 0, fielding: 0 }, extr
   const list = POSITIONS.map((pos, i): Player => {
     const name = pool.splice(Math.floor(rng.next() * pool.length), 1)[0];
     const skills = lowest();
-    const keys = Object.keys(skills) as (keyof Skills)[];
     if (pos === 'P') skills.pitching = 6;
     shareOut(skills, total, rng);
-    for (const k of keys) skills[k] = Math.min(skillData.max, Math.max(1, skills[k] + boost[FIELDING_SKILLS.includes(k) ? 'fielding' : 'batting']));
-    return { id: `${id}-${i + 1}`, name, skills };
+    return { id: `${id}-${i + 1}`, name, skills: boosted(skills, boost) };
   });
   return {
     id,

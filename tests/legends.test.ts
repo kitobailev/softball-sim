@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import squad from '../data/basemakers.json';
-import { earn, guestsAllowed, invite, legendsOf, metBy, newBook, nextArrival, reasonFor, REASONS, secretCode, welcome } from '../src/sim/legends';
+import { createOldFacesMatch, earn, oldFaces, oldFacesSheet, guestsAllowed, invite, legendsOf, metBy, newBook, nextArrival, reasonFor, REASONS, secretCode, welcome } from '../src/sim/legends';
 import { Match, type LogEntry, type MatchState } from '../src/sim/match';
 import { mentoring } from '../src/sim/pub';
+import { whoIsHere } from '../src/sim/prep';
 import { newSeason, type SeasonState } from '../src/sim/season';
-import { opposition, ourSquad, swapFielding, substitute } from '../src/sim/team';
+import { opposition, ourSquad, positionOf, swapFielding, substitute } from '../src/sim/team';
 
 const US = 'basemakers';
 const find = (id: string) => legendsOf(US).find((l) => l.id === id)!;
@@ -168,4 +169,56 @@ it('legends pass on tips once they are back', () => {
   const from = (legends: ReturnType<typeof legendsOf>) => new Set(Array.from({ length: 200 }, (_, seed) => mentoring(team, [], seed, legends)!.mentor.id));
   expect(from([]).has('rachel')).toBe(false);
   expect(from(legendsOf(US)).size).toBe(10);
+});
+
+describe('the Old Faces match', () => {
+  const all = legendsOf(US).map((l) => l.id);
+  const book = (met: string[]) => ({ ...newBook(US), met });
+  const level = { batting: 0, fielding: 0 };
+  it('waits until enough of them are back, and is only for a team that has some', () => {
+    expect(oldFaces(ourSquad(US), book(all.slice(0, 2)))).toBeNull();
+    expect(oldFaces(ourSquad(US), book(all.slice(0, 3)))).not.toBeNull();
+    expect(oldFaces(ourSquad('the-crabs'), { ...newBook('the-crabs'), met: all })).toBeNull();
+  });
+  it('is six legends and the veterans in the data, once everyone is back', () => {
+    const faces = oldFaces(ourSquad(US), book(all))!;
+    const veterans = squad.players.filter((p) => p.veteran).map((p) => p.id);
+    expect(faces.side.map((x) => x.player.id).sort()).toEqual([...all, ...veterans].sort());
+    expect([faces.venue, faces.stage]).toEqual(['regents-park', 'preseason']);
+  });
+  it('gives both sides ten different people, each where they can play', () => {
+    for (let n = 3; n <= 6; n++) {
+      const faces = oldFaces(ourSquad(US), book(all.slice(0, n)))!;
+      const them = oldFacesSheet(faces, level, n);
+      const us = whoIsHere(ourSquad(US), faces.side.map((x) => x.player.id));
+      expect(new Set(them.batting).size).toBe(10);
+      expect(new Set(us.batting).size).toBe(10);
+      expect(us.batting.filter((id) => them.players[id])).toEqual([]);
+      expect(Object.values(them.fielding).sort()).toEqual([...them.batting].sort());
+      if (them.players.helen) expect(positionOf(them, 'helen')).toBe('2B');
+      if (them.players.jules) expect(positionOf(them, 'jules')).toBe('1B');
+      // Someone who can pitch steps in when both usual pitchers are on the other side.
+      const spares = [...us.batting, ...us.bench].map((id) => us.players[id].skills.pitching);
+      expect(us.players[us.fielding.P].skills.pitching).toBeGreaterThanOrEqual([...spares].sort((a, b) => b - a)[4]);
+    }
+  });
+  it('can be played to the end, and is a fair match', () => {
+    const faces = oldFaces(ourSquad(US), book(all))!;
+    const us = whoIsHere(ourSquad(US), faces.side.map((x) => x.player.id));
+    let won = 0;
+    const runs = [0, 0];
+    for (let seed = 1; seed <= 60; seed++) {
+      const batFirst = seed % 2 === 0;
+      const m = createOldFacesMatch(faces, seed, { us: structuredClone(us), difficulty: 'league', batFirst });
+      m.simulate();
+      const user = m.state.user!;
+      runs[0] += m.score[user];
+      runs[1] += m.score[1 - user];
+      won += +(m.score[user] > m.score[1 - user]);
+      expect(m.state.venue).toBe('regents-park');
+    }
+    console.log(`old faces: won ${won} of 60, ${runs.map((r) => (r / 60).toFixed(1))}`);
+    expect(won).toBeGreaterThan(12);
+    expect(won).toBeLessThan(48);
+  });
 });

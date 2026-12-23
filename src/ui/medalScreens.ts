@@ -45,10 +45,10 @@ function confetti(colours: string[]) {
     h('i', { style: `left: ${Math.round(hash(i, 1) * 100)}%; background: ${colours[i % colours.length]}; animation-delay: ${(-hash(i, 2) * 3).toFixed(2)}s; animation-duration: ${(2.4 + hash(i, 3) * 1.8).toFixed(2)}s` })));
 }
 
-const shared = (names: string[]) => (names.length < 3 ? names.join(' and ') : `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`);
+const shared = (names: string[]) => (names.length < 3 ? names.join(' and ') : `${names[0]} and ${names.length - 1} more`);
 /** One season's medals, and everything the team has won. */
 export function medalsScreen(list: MedalList, honours: Honour[], o: { label: string; onDone(): void }) {
-  const won = [...honours].reverse().slice(0, 2);
+  const won = honours.slice(-1);
   return screen(
     'board medals',
     h('div', { class: 'top' }, h('h1', {}, put(words.title, { n: `${list.number}` })), big(o.label, o.onDone)),

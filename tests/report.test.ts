@@ -11,9 +11,15 @@ import { DEFAULT_TEAM as US } from '../src/sim/edition';
 
 /** Our matches from several seasons. Everyone else's scores are made up, which is quicker. */
 const played: { match: MatchState; fixture: Fixture }[] = [];
+const total = (m: MatchState, side: 0 | 1) => m.line[side].reduce((a, b) => a + b, 0);
+const drawn = ({ match }: (typeof played)[number]) => total(match, 0) === total(match, 1);
 // Slow when everything else is running too, so it has a minute.
 beforeAll(() => {
-  for (const difficulty of ['friendly', 'league', 'finals']) for (let seed = 1; seed <= 6; seed++) {
+  const plan = ['friendly', 'league', 'finals'].flatMap((difficulty) => [1, 2, 3, 4, 5, 6].map((seed) => ({ difficulty, seed })));
+  // Draws are rare, so carry on until there is one to write about.
+  for (let seed = 7; seed <= 30; seed++) plan.push({ difficulty: 'league', seed });
+  for (const [i, { difficulty, seed }] of plan.entries()) {
+    if (i >= 18 && played.some(drawn)) break;
     const s = newSeason(seed, seed);
     while (!isOver(s)) {
       const ours = ourFixture(s);
@@ -145,6 +151,8 @@ describe('reports', () => {
   it('can use every line we have written', () => {
     const recent: Recent = {};
     for (let n = 0; n < 3; n++) for (const { match, fixture } of [...played, ...played.slice(0, 20).map(patient), ...played.slice(0, 20).map(early), ...EVENTS.map(eventful)]) for (const { id } of FORMATS) writeReport(match, id, { fixture, recent });
+    const level = played.filter(drawn);
+    for (let n = 0; n < 12; n++) for (const { match, fixture } of level) for (const { id } of FORMATS) writeReport(match, id, { fixture, recent });
     // The letters are answered in order, so the replies are not picked for themselves.
     const unused = lineNames(US).filter(({ id }) => !(id in recent) && !id.startsWith('magazine.reply')).map((x) => `${x.id} ${x.line}`);
     expect(unused).toEqual([]);

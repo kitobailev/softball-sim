@@ -32,7 +32,7 @@
   "fairPlay": "Fair play",
   "medals": {
     "title": "Season {n} medals", "season": "Season {n}", "list": "Medals", "winners": "{cup} winners", "finalists": "{cup} finalists",
-    "ready": "{name} was the best of the lot today, so {name} gets to lift it.", "lift": "Lift it!", "cheers": "Up it goes!", "photo": "Banner photo"
+    "ready": "MVP {name} gets to lift it.", "lift": "Lift it!", "cheers": "Up it goes!", "photo": "Banner photo"
   },
   "legends": {
     "welcome": "Look who's here!", "back": "{name} is back", "mvp": "MVP of the whole league, {season}",
@@ -162,6 +162,10 @@
   "rival": {
     "message": "A note on the cool box: 'Finsbury Park. Five innings. Bring everyone.' Signed, the Mind Mavericks.",
     "play": "Accept", "again": "Play them again", "beaten": "Mind Mavericks beaten", "lost": "Mind Mavericks won"
+  },
+  "oldFaces": {
+    "message": "The old faces want a match first.",
+    "play": "Old faces match", "again": "Play the old faces again", "resume": "Carry on v old faces", "beaten": "Old faces beaten", "lost": "The old faces won", "drawn": "A draw with the old faces"
   },
   "form": { "good": "In form", "bad": "Due a hit" },
   "vibes": { "name": "Vibes", "full": ["Full Vibes!", "The next high ball is yours"], "spent": ["Full Vibes", "Slow-motion catch"], "end": "Vibes after the match" },

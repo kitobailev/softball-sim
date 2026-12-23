@@ -1,9 +1,10 @@
 import history from '../../data/history.json';
-import type { Player, Position } from './config';
+import { difficulty, POSITIONS, type Player, type Position } from './config';
 import { editionOf } from './edition';
-import type { MatchState } from './match';
+import { Match, type MatchState } from './match';
+import { createRng } from './rng';
 import { ROUND_BEFORE_FINAL, type SeasonState } from './season';
-import { substitute, type TeamSheet } from './team';
+import { boosted, substitute, type TeamSheet } from './team';
 import type { Trait } from './traits';
 
 /** Who has come back so far. Kept for good, whichever season it was in. */
@@ -85,6 +86,56 @@ function sendHome(team: TeamSheet, id: string) {
   team.bench = team.bench.filter((x) => x !== id);
   team.planned = team.planned.filter((p) => p.on !== id && p.off !== id);
   delete team.players[id];
+}
+
+/** The Old Faces match: everyone who has come back and our veterans, against the rest of the squad. */
+export interface OldFaces {
+  name: string;
+  venue: string;
+  stage: string;
+  /** Everyone on their side, with where they can play. Empty means anywhere. */
+  side: { player: Player; positions: Position[] }[];
+}
+/** Null until enough legends are back, and for a team that has none. */
+export function oldFaces(us: TeamSheet, book: LegendBook): OldFaces | null {
+  const about = rulesOf(book.team)?.oldFacesMatch;
+  const back = metBy(book);
+  if (!about || back.length < about.needsLegends) return null;
+  const veterans = editionOf(book.team)!.squad.players.filter((p) => p.veteran && us.players[p.id]);
+  const side = [...back.map((l) => ({ player: l as Player, positions: l.positions })), ...veterans.map((p) => ({ player: us.players[p.id], positions: p.positions as Position[] }))].slice(0, POSITIONS.length);
+  // Until everyone is back, some of our bench play for them.
+  const spare = us.bench.filter((id) => !side.some((x) => x.player.id === id));
+  const lent = side.length < POSITIONS.length ? spare.slice(side.length - POSITIONS.length) : [];
+  side.push(...lent.map((id) => ({ player: us.players[id], positions: [] })));
+  return { name: about.name, venue: about.venue, stage: about.stage, side };
+}
+export const OLD_FACES = 'old-faces';
+export function oldFacesSheet({ name, side }: OldFaces, boost: { batting: number; fielding: number }, seed: number): TeamSheet {
+  const free = [...POSITIONS];
+  const fielding = {} as Record<Position, string>;
+  // Whoever has the least choice goes first.
+  const choices = (x: OldFaces['side'][number]) => x.positions.length || POSITIONS.length;
+  for (const x of [...side].sort((a, b) => choices(a) - choices(b))) {
+    const pos = x.positions.find((p) => free.includes(p)) ?? free[0];
+    fielding[pos] = x.player.id;
+    free.splice(free.indexOf(pos), 1);
+  }
+  const rng = createRng(seed);
+  const order = side.map((x) => ({ id: x.player.id, at: rng.next() })).sort((a, b) => a.at - b.at);
+  return {
+    id: OLD_FACES,
+    name,
+    players: Object.fromEntries(side.map(({ player: { id, name: called, skills } }) => [id, { id, name: called, skills: boosted(skills, boost) }])),
+    batting: order.map((x) => x.id),
+    fielding,
+    bench: [],
+    planned: [],
+  };
+}
+export function createOldFacesMatch(faces: OldFaces, seed: number, o: { us: TeamSheet; difficulty: string; batFirst: boolean; ground?: string; field?: string }) {
+  // A team this good needs no help to be a match for us.
+  const them = oldFacesSheet(faces, difficulty(o.difficulty).simulatedBoost, seed);
+  return Match.create(o.batFirst ? o.us : them, o.batFirst ? them : o.us, seed, { user: o.batFirst ? 0 : 1, difficulty: o.difficulty, venue: faces.venue, ground: o.ground, field: o.field });
 }
 
 /** Listens for the secret code, one base at a time. Returns who it brings, once it is right. */

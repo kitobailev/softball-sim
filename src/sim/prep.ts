@@ -55,7 +55,10 @@ export function whoIsHere(team: TeamSheet, away: string[]): TeamSheet {
   const here = structuredClone(team);
   here.bench = here.bench.filter((id) => !away.includes(id));
   for (const id of away) {
-    const spare = here.bench.find((x) => !away.includes(x));
+    const spares = here.bench.filter((x) => !away.includes(x));
+    // Not just anyone can pitch.
+    if (here.fielding.P === id) spares.sort((a, b) => here.players[b].skills.pitching - here.players[a].skills.pitching);
+    const spare = spares[0];
     if (spare && here.batting.includes(id)) substitute(here, spare, id);
   }
   here.bench = here.bench.filter((id) => !away.includes(id));

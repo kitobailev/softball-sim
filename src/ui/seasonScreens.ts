@@ -15,9 +15,11 @@ const day = (date: string) => new Date(date).toLocaleDateString('en-GB', { weekd
 const roundName = (stage: string) => words.rounds[stage as keyof typeof words.rounds];
 const against = (s: SeasonState, f: Fixture) => teamName(f.teams.find((t) => t !== s.us)!);
 
+/** A match on the side, with a word about it. */
+export type Extra = { note: string; label: string; run(): void };
 type Hub = { onAlbum(): void; onTables(): void; onKnockouts(): void; onHome(): void };
 /** The week ahead: at the park when there is a match, or at the office. */
-export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; album: boolean; saved: string | null; onPlay(): void; onSimulate(): void; onNext(): void }) {
+export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; extra: Extra | null; album: boolean; saved: string | null; onPlay(): void; onSimulate(): void; onNext(): void }) {
   const week = weekOf(s)!;
   const { fixture: f } = o;
   const about: HTMLElement[] = [];
@@ -31,7 +33,7 @@ export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; al
     const arrives = !o.saved && before && groundFor(s, before.stage) !== ground && words.groundArrives[ground as keyof typeof words.groundArrives];
     const where = league ? park : `${words.competitions[f.competition]} at ${park}`;
     about.push(h('p', {}, h('b', {}, `v ${against(s, f)}`)), h('p', {}, arrives ? `${where}.` : `${where}. ${words.ground[ground]}.`));
-    if (!o.saved) about.push(h('p', {}, stakes(s, f)));
+    if (!o.saved) about.push(h('p', {}, o.extra?.note ?? stakes(s, f)));
     if (arrives) about.push(h('p', { class: 'news' }, arrives));
     if (o.saved) about.push(h('p', {}, `In progress: ${o.saved}`));
     buttons = o.saved ? big('Carry on', o.onPlay) : h('div', { class: 'pair' }, small('Simulate', o.onSimulate), big('Play', o.onPlay));
@@ -48,7 +50,7 @@ export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; al
     'home split hub',
     !f && backdrop('home'),
     h('div', { class: 'card' }, h('h1', { class: week.label.length > 20 ? 'long' : undefined }, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${day(week.date)}`), o.album && small('Album', o.onAlbum)),
-    col(h('div', { class: 'card' }, ...about), buttons, h('div', { class: 'pair three' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), small('Home', o.onHome))),
+    col(h('div', { class: 'card' }, ...about), buttons, o.extra && small(o.extra.label, o.extra.run), h('div', { class: 'pair three' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), small('Home', o.onHome))),
   );
 }
 
@@ -140,7 +142,7 @@ export const honourText = (x: Honour) => {
   const name = words.competitions[x.competition];
   return x.won ? `${name} winners` : `${name}: out in ${words.outIn[x.stage as keyof typeof words.outIn]}`;
 };
-export function seasonEndScreen(s: SeasonState, honours: Honour[], o: Hub & { rival: { note: string; label: string; run(): void } | null; onAgain(): void }) {
+export function seasonEndScreen(s: SeasonState, honours: Honour[], o: Hub & { rival: Extra | null; onAgain(): void }) {
   const last = honours.at(-1);
   const { league, place, row } = standing(s);
   const finish = ourFinish(s);

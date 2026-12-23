@@ -34,7 +34,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       // The draw names a whole league, so there it is the five longest together.
       const drawn = S.newSeason(1);
       drawn.leagues = [[US, ...[...teams].sort((a: any, b: any) => b.name.length - a.name.length).slice(0, 5).map((t: any) => t.id)], ...drawn.leagues.slice(1)];
-      look('draw', seasonScreens.hubScreen(drawn, { ...links, fixture: null, album: true, saved: null }));
+      look('draw', seasonScreens.hubScreen(drawn, { ...links, fixture: null, extra: null, album: true, saved: null }));
 
       for (const t of teams) if (t.id !== US) t.name = longest[0];
       const name = longest[0];
@@ -78,7 +78,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       look('chicken', afterScreens.chickenScreen({ names: ['', ...long, ...long].slice(0, 6), onDone: nothing, onBack: nothing }));
       const saved = `${name} 38, Basemakers 36`;
       const hub = (s: any, fixture: any) => {
-        for (const carry of fixture ? [null, saved] : [null]) look(`hub ${S.weekOf(s).label}`, seasonScreens.hubScreen(s, { ...links, fixture, album: true, saved: carry }));
+        for (const carry of fixture ? [null, saved] : [null]) look(`hub ${S.weekOf(s).label}`, seasonScreens.hubScreen(s, { ...links, fixture, extra: null, album: true, saved: carry }));
       };
       // Whole seasons: how many league matches we win, then the round we go out in.
       const rounds = ['last16', 'quarterFinal', 'semiFinal', 'final', 'never'];
@@ -116,6 +116,10 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
           for (const competition of competitions) hub(s, { stage, competition, slot: 0, game: 0, teams: [US, teams.find((t: any) => t.id !== US).id] });
         }
       }
+      // The old faces, before and after the match
+      const pre = S.newSeason(2);
+      while (S.weekOf(pre).stage !== 'preseason') pre.week++;
+      for (const note of [text.oldFaces.message, `${text.oldFaces.drawn}, 24 to 24.`]) for (const label of [text.oldFaces.play, text.oldFaces.again, text.oldFaces.resume]) look('old faces', seasonScreens.hubScreen(pre, { ...links, fixture: S.ourFixture(pre), extra: { note, label, run: nothing }, album: true, saved: null }));
       // Finals night and the medals
       const longNames = [...squad.players].map((p: any) => p.name).sort((a: string, b: string) => b.length - a.length);
       const allMedals = medals.awardIds().map((id: string, i: number) => ({ id, n: 12, names: longNames.slice(0, 1 + (i % 4)) }));

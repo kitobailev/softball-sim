@@ -3,7 +3,7 @@ import { choicesFor } from '../sim/events';
 import { askOnceMore, chooseBefore, claimWin, eveningOf, finishChicken, finishQuiz, passOn, quizTonight, tipsTonight, createMatch, createRivalMatch, eventBefore, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, readyFor, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
 import { read, seasonMatchSave, write } from '../state/save';
 import { eventScreen, summaryScreen } from '../ui/screens';
-import { aroundScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Honour } from '../ui/seasonScreens';
+import { aroundScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Extra, type Honour } from '../ui/seasonScreens';
 import history from '../../data/history.json';
 import { text } from '../ui/words';
 import calendar from '../../data/calendar.json';
@@ -12,7 +12,7 @@ import type { App } from './App';
 import type { MatchFlow } from './MatchFlow';
 import type { ReportDesk, Story } from './ReportDesk';
 import { legendBook, ourTeam, us } from '../state/team';
-import { earn, legendsOf, metBy, nextArrival } from '../sim/legends';
+import { createOldFacesMatch, earn, legendsOf, metBy, nextArrival, OLD_FACES, oldFaces } from '../sim/legends';
 import { seasonMedals, type MedalList } from '../sim/medals';
 import type { MatchState } from '../sim/match';
 import type { Ceremony } from '../ui/art/teamPhoto';
@@ -47,6 +47,7 @@ export class SeasonFlow {
     write('season', s);
     write('season.album', []);
     write('season.rival', null);
+    write('season.oldFaces', null);
     seasonMatchSave.clear();
     return s;
   }
@@ -61,11 +62,15 @@ export class SeasonFlow {
     if (isOver(s)) return this.end();
     const ours = ourFixture(s);
     if (ours && isDone(s, ours)) return toPlay(s).length ? void this.playOthers() : this.results();
-    const saved = ours && seasonMatchSave.load();
+    const kept = seasonMatchSave.load();
+    // A match with the old faces can be waiting alongside this week's own.
+    const aside = !!kept?.teams.some((t) => t.id === OLD_FACES);
+    const saved = ours && !aside && kept;
     const match = saved ? new Match(saved) : null;
     const hub = hubScreen(s, {
         ...this.links,
         fixture: ours,
+        extra: saved ? null : this.oldFaces(),
         album: this.album().length > 0,
         saved: match && match.state.teams.map((t, i) => `${t.name} ${match.score[i]}`).join(', '),
         onPlay: () => (match ? this.play(ours!, match) : this.prepare(ours!)),
@@ -96,6 +101,8 @@ export class SeasonFlow {
     onHome: () => this.o.home(),
   };
   private moveOn = () => {
+    // Anything left half played was not part of the season.
+    seasonMatchSave.clear();
     nextWeek(this.season);
     if (isOver(this.season)) {
       const finish = ourFinish(this.season);
@@ -322,8 +329,33 @@ export class SeasonFlow {
   /** Once the Cup is won, someone wants a word. */
   private rival() {
     if (!this.honours().some((x) => x.competition === 'cup' && x.won)) return null;
-    const words = text.rival;
-    const last = read<{ us: number; them: number }>('season.rival');
+    return this.extra('season.rival', text.rival, (start) =>
+      prepare(this.app, {
+        opponent: history.rival.name,
+        kind: 'rival',
+        at: { venue: venueFor('final'), ground: groundFor(this.season, 'final') },
+        onReady: ({ team, level, batFirst }) => start(createRivalMatch(seed(), { field: chosenField(), us: team, difficulty: level.id, batFirst })),
+      }),
+    );
+  }
+  /** Before the season starts, the old faces fancy a game. */
+  private oldFaces() {
+    const faces = oldFaces(ourTeam(), legendBook());
+    if (!faces || weekOf(this.season)?.stage !== faces.stage) return null;
+    const ground = groundFor(this.season, faces.stage);
+    return this.extra('season.oldFaces', text.oldFaces, (start) =>
+      prepare(this.app, {
+        opponent: faces.name,
+        kind: 'oldFaces',
+        away: faces.side.map((x) => x.player.id),
+        at: { venue: faces.venue, ground },
+        onReady: ({ team, level, batFirst }) => start(createOldFacesMatch(faces, seed(), { field: chosenField(), us: team, difficulty: level.id, batFirst, ground })),
+      }),
+    );
+  }
+  /** A match that counts for nothing but pride. It can be left, carried on and played again. */
+  private extra(key: 'season.rival' | 'season.oldFaces', words: typeof text.rival & { drawn?: string; resume?: string }, ready: (start: (match: Match) => void) => void): Extra {
+    const last = read<{ us: number; them: number }>(key);
     const saved = seasonMatchSave.load();
     const start = (match: Match) => {
       let story: Story | null = null;
@@ -331,20 +363,14 @@ export class SeasonFlow {
         home: this.o.home,
         next: { label: 'Carry on', run: this.show },
         report: (m, back) => this.desk.show((story ??= { match: m.snapshot() }), back),
-        finished: (m) => write('season.rival', { us: m.score[m.state.user!], them: m.score[1 - m.state.user!] }),
+        finished: (m) => write(key, { us: m.score[m.state.user!], them: m.score[1 - m.state.user!] }),
       });
     };
-    const ready = () =>
-      prepare(this.app, {
-        opponent: history.rival.name,
-        kind: 'rival',
-        at: { venue: venueFor('final'), ground: groundFor(this.season, 'final') },
-        onReady: ({ team, level, batFirst }) => start(createRivalMatch(seed(), { field: chosenField(), us: team, difficulty: level.id, batFirst })),
-      });
+    const ended = last && (last.us > last.them ? words.beaten : last.us === last.them && words.drawn ? words.drawn : words.lost);
     return {
-      note: last ? `${last.us > last.them ? words.beaten : words.lost}, ${Math.max(last.us, last.them)} to ${Math.min(last.us, last.them)}.` : words.message,
-      label: saved ? 'Carry on' : last ? words.again : words.play,
-      run: () => (saved ? start(new Match(saved)) : ready()),
+      note: last ? `${ended}, ${Math.max(last.us, last.them)} to ${Math.min(last.us, last.them)}.` : words.message,
+      label: saved ? (words.resume ?? 'Carry on') : last ? words.again : words.play,
+      run: () => (saved ? start(new Match(saved)) : ready(start)),
     };
   }
   private end() {

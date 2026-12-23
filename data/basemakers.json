@@ -1490,7 +1490,8 @@
         "current squad",
         "legends and veterans"
       ],
-      "note": "Six legends and four veterans make ten. The current squad fields everyone else."
+      "needsLegends": 3,
+      "note": "Six legends and four veterans make ten. The current squad fields everyone else. needsLegends is how many must have come back first, and is a first guess. Until all six have, the bench makes up the numbers."
     }
   }
 }

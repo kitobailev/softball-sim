@@ -95,6 +95,12 @@ After stage 4, in this order: medals, the cup lift and the banner photo, then th
 
 Career mode, crowd pressure and the rest of Finsbury Park finals night, the Old Faces match, the Mind Mavericks final boss, sound and accessibility.
 
+**Built after stage 4, waiting for a play-test:**
+
+- Medals at the end of a season, counted from the match logs. The awards are in `data/medals.json`.
+- Win a final and the MVP lifts the cup, then the team photo has medals and a banner. Lose it and they still get silver and a banner.
+- The Old Faces match, in the preseason week next to the friendly, once three legends are back.
+
 **Built ahead of stage 4, waiting for a play-test:**
 
 - Sounds and two original tunes, made in code from `data/sound.json`. Off switches in Settings.
@@ -106,8 +112,6 @@ Career mode, crowd pressure and the rest of Finsbury Park finals night, the Old 
 **Not started, and why:**
 
 - Career mode: it is built on training, which is stage 4.
-- Old Faces match: needs legends to be unlocked (stage 4) and the list of veterans.
-- Medals, the cup lift and the banner photo: they belong with stage 4's team photo.
 
 ## Stage 7: play as any team
 

@@ -27,6 +27,8 @@ Each has a neutral default in the game for now.
 - **Quiz:** 39 questions, all general knowledge or league rules. Would the team like to write some of their own?
 - **2023 Plate final:** what was the score?
 - **Andy, Harry and Kate:** which positions do they play?
+- **Old Faces match:** is three legends back the right time for it to turn up? The veterans are Dan, Keith, Paul and Will, as in the data. Until all six legends are back, some of our bench play for them.
+- **Medals:** are these the right six, and what would you call them?
 - **Legends:** are the reasons they come back right, and about as hard as they should be? Winning without a fielding error may take a while.
 - **Veterans:** who should be on the list?
 - **Players' looks:** descriptions from each person, when they are ready.
