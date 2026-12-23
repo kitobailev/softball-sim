@@ -13,12 +13,14 @@ import { SeasonFlow } from './game/SeasonFlow';
 import { matchTuning, tuning } from './sim/config';
 import { Match } from './sim/match';
 import { opposition } from './sim/team';
-import { ourTeam, us } from './state/team';
+import { secretCode, welcome } from './sim/legends';
+import { legendBook, ourTeam, us } from './state/team';
 import { matchSave, read, write, type MatchSave } from './state/save';
 import './style.css';
 import { FieldScene } from './ui/FieldScene';
 import { homeScreen, practiceScreen } from './ui/screens';
-import { playEffect, playStep } from './ui/Sound';
+import { legendScreen } from './ui/legendScreens';
+import { playEffect, playStep, sound } from './ui/Sound';
 import { turnScreen } from './ui/turn';
 import { MIN, stage } from './ui/view';
 
@@ -68,14 +70,25 @@ function home() {
   app.playing(null);
   const state = matchSave.load();
   const saved = state && new Match(state);
+  const code = secretCode(us());
+  const onBase = (base: string) => {
+    sound.play('tap');
+    const who = code(base);
+    if (!who) return;
+    const book = legendBook();
+    const legend = welcome(book, who);
+    write('legends', book);
+    app.open(legendScreen(legend, home));
+  };
   const resume = saved && saved.state.teams.map((t, i) => `${t.name} ${saved.score[i]}`).join(', ');
-  app.open(homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home), onSeason: () => new SeasonFlow(app, desk, { home, play }).show(), onPractice: practice }));
+  app.open(homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home), onSeason: () => new SeasonFlow(app, desk, { home, play }).show(), onPractice: practice, onBase }));
 }
 /** Who a one-off match is against. */
 const rivals = () => matchTuning.opponents.find((id) => id !== us())!;
 function newMatch() {
   prepare(app, {
     opponent: opposition(rivals()).name,
+    kind: 'friendly',
     onReady: ({ team, level, venue, batFirst }) => {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0];
       const them = opposition(rivals(), level.opponentBoost);

@@ -10,10 +10,12 @@ import * as events from './sim/events';
 import * as prep from './sim/prep';
 import * as readyScreens from './ui/readyScreen';
 import * as afterScreens from './ui/afterScreens';
+import * as legends from './sim/legends';
+import * as legendScreens from './ui/legendScreens';
 import * as pub from './sim/pub';
 import * as team from './sim/team';
 import * as screens from './ui/screens';
 import * as seasonScreens from './ui/seasonScreens';
 
 /** For tests only: enough to build any screen on purpose, instead of waiting for a season that happens to reach it. */
-export const parts = { teams: teamData.teams, history, text, squad, Match, season, team, edition, events, prep, pub, afterScreens, readyScreens, fields: matchTuning.alignments, screens, seasonScreens };
+export const parts = { teams: teamData.teams, history, text, squad, Match, season, team, edition, events, prep, pub, legends, legendScreens, afterScreens, readyScreens, fields: matchTuning.alignments, screens, seasonScreens };

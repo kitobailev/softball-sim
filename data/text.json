@@ -30,9 +30,16 @@
     }
   },
   "fairPlay": "Fair play",
+  "legends": {
+    "welcome": "Look who's here!", "back": "{name} is back", "mvp": "MVP of the whole league, {season}",
+    "offer": "Ready for a guest spot in friendlies and the league, and for tips at the pub.",
+    "carry": "Carry on", "list": "Old faces", "locked": "Someone you know", "met": "Has come back",
+    "guest": "Guest", "nobody": "Nobody", "place": "Tap who makes way", "rewind": "Rewind"
+  },
   "after": {
-    "toPhoto": "Team photo", "toPub": "To the pub", "home": "Head home", "skip": "Home",
-    "mvp": "Their MVP pick: {name}",
+    "toPub": "To the pub", "home": "Head home", "how": "How it went",
+    "results": ["You win!", "Beaten this time", "A draw"],
+    "mvp": "MVP: {name}",
     "tip": "Pass on a tip", "tipAbout": "{name} has some advice", "tipDone": "Advice given", "noTip": "That will keep until next season",
     "tipAsk": "{name} is happy to pass something on. What should it be?", "skill": "Which skill?", "pupil": "Who for? They will be better at it in their next match.", "pass": "Pass it on",
     "waiting": "{name} has a {skill} tip to try",

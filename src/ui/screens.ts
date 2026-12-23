@@ -2,6 +2,7 @@ import { matchTuning, PARKS, POSITIONS, rules, tuning, type Difficulty, type Pla
 import type { Rating } from '../sim/contact';
 import type { Choice, GameEvent, Outcome } from '../sim/events';
 import type { Match } from '../sim/match';
+import { invite, type Legend } from '../sim/legends';
 import { positionOf, substitute, swapBatting, swapFielding, type Substitution, type TeamSheet } from '../sim/team';
 import { vibesAtEnd, vibesData } from '../sim/vibes';
 import { editionName } from '../sim/edition';
@@ -23,10 +24,17 @@ export const col = (...children: Parameters<typeof h>[2][]) => h('div', { class:
 export const big = (label: string, onclick: () => void) => h('button', { class: 'go', onclick }, label);
 export const small = (label: string, onclick: () => void) => h('button', { class: 'choice', onclick }, label);
 
-export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onSeason(): void; onPractice(): void; onSettings(): void }) {
+export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onSeason(): void; onPractice(): void; onSettings(): void; onBase(base: string): void }) {
+  // A diamond chalked on the ground. Nothing says what it is for.
+  const chalk = h('div', { class: 'chalk', 'aria-hidden': 'true' }, ...['2B', '3B', '1B', 'home'].map((id) => {
+    const base = h('div', { 'data-base': id }, h('i'));
+    base.addEventListener('pointerdown', () => o.onBase(id));
+    return base;
+  }));
   return placed('office',
     'home split front',
     backdrop('home'),
+    chalk,
     h('div', { class: 'title' }, h('h1', {}, text.title), editionName(us()) && h('p', {}, editionName(us()))),
     col(
       o.resume && h('div', { class: 'card' }, h('p', {}, o.resume), big('Carry on', o.onResume)),
@@ -81,13 +89,22 @@ export function practiceScreen(o: { players: Player[]; player: Player; pitcher: 
  * Tap one player, then another. Before a match that swaps their batting slots or positions.
  * Between innings the batting order is fixed, so it swaps positions or brings someone on.
  */
-export function lineupScreen(o: { team: TeamSheet; during: boolean; onDone(): void }) {
+export function lineupScreen(o: { team: TeamSheet; during: boolean; /** Legends who could join in for this match. */ guests?: Legend[]; onDone(): void }) {
   const { team, during } = o;
   let mode: 'batting' | 'fielding' = during ? 'fielding' : 'batting';
   let picked: string | null = null;
   const body = h('div', { class: 'lineup' });
   const about = h('div', { class: 'card' });
-  const tabs = h('div', { class: 'pair' });
+  const guests = o.guests ?? [];
+  const tabs = h('div', { class: guests.length ? 'pair three' : 'pair' });
+  let guest = 0;
+  const spot = !guests.length ? null : h('button', { class: 'choice spot', onclick: () => {
+    guest = (guest + 1) % (guests.length + 1);
+    const who = guests[guest - 1] ?? null;
+    invite(team, who);
+    picked = who?.id ?? null;
+    draw();
+  } });
 
   const tap = (id: string) => {
     if (picked === null || picked === id) picked = picked === id ? null : id;
@@ -116,13 +133,15 @@ export function lineupScreen(o: { team: TeamSheet; during: boolean; onDone(): vo
         ...(['batting', 'fielding'] as const).map((m) =>
           h('button', { class: 'choice', 'aria-pressed': String(m === mode), onclick: () => { mode = m; draw(); } }, m === 'batting' ? 'Batting' : 'Fielding'),
         ),
+        ...(spot ? [spot] : []),
       );
     }
+    if (spot) spot.replaceChildren(text.legends.guest, h('small', {}, guests[guest - 1]?.name ?? text.legends.nobody));
     if (picked) {
       const p = team.players[picked];
       const where = positionOf(team, picked);
       about.replaceChildren(
-        h('p', {}, h('b', {}, p.name), where ? ` ${rules.positions[where]}` : ' On the bench'),
+        h('p', {}, h('b', {}, p.name), ` ${where ? rules.positions[where] : guests[guest - 1]?.id === picked ? text.legends.place : 'On the bench'}`),
         skillList(p, ['power', 'contact', 'discipline', 'speed', 'catching', 'throwing', 'pitching'], false),
       );
     } else about.replaceChildren(h('p', {}, 'Tap a player to see their skills. Tap another to swap them.'));
@@ -246,10 +265,10 @@ export function pubScreen(o: { match: Match; onDone(): void }) {
   const { teams } = match.state;
   return placed('pub', 'pub', backdrop('pub'), h('div', { class: 'card' }, h('h1', {}, outcome(match)), ...teams.map((t, i) => h('p', {}, `${t.name} ${match.score[i]}`)), match.ours !== null && vibesRow(vibesAtEnd(match)), big('How it went', o.onDone)));
 }
-const outcome = (match: Match) => (match.winner === null ? 'A draw' : match.winner === match.state.user ? 'You win!' : 'Beaten this time');
+export const outcome = (match: Match) => (match.winner === null ? 'A draw' : match.winner === match.state.user ? 'You win!' : 'Beaten this time');
 
 const HITS = ['single', 'double', 'triple', 'homeRun'];
-export function summaryScreen(o: { match: Match; next: { label: string; run(): void }; onReport(): void; onHome?(): void }) {
+export function summaryScreen(o: { match: Match; next: { label: string; run(): void }; onReport(): void; onHome?: { label: string; run(): void } }) {
   const { match } = o;
   const s = match.state;
   const user = s.user!;
@@ -271,7 +290,7 @@ export function summaryScreen(o: { match: Match; next: { label: string; run(): v
     'pub',
     'summary split',
     backdrop('pub'),
-    col(h('h1', {}, outcome(match)), lineScore(match), h('div', { class: 'pair' }, small('Match report', o.onReport), o.onHome ? small('Home', o.onHome) : null)),
+    col(h('h1', {}, outcome(match)), lineScore(match), h('div', { class: 'pair' }, small('Match report', o.onReport), o.onHome ? small(o.onHome.label, o.onHome.run) : null)),
     col(h('ul', { class: 'facts card' },
       hits && fact('Most hits', `${name(hits[0])}, ${hits[1]}`),
       beamers.length > 0 && fact('Beamers', beamers.slice(0, 2).map(([id, n]) => (n > 1 ? `${name(id)} x${n}` : name(id))).join(', ') + (beamers.length > 2 ? ` and ${beamers.length - 2} more` : '')),

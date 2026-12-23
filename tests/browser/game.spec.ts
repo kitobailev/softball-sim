@@ -283,8 +283,6 @@ test('any team can be ours, from the title to the match report', async ({ page }
   await button(page, 'Match report').tap();
   await look();
   await button(page, 'Done').tap();
-  await button(page, 'Carry on').tap();
-  await look();
   await button(page, 'To the pub').tap();
   await expect(page.getByRole('heading', { name: 'The Home Plate' })).toBeVisible();
   await look();
@@ -346,6 +344,8 @@ test('a season match can be played, left and carried on, and counts in the table
   await button(page, 'Start the season').tap();
   await button(page, 'Simulate').tap();
   await button(page, 'Carry on').tap();
+  // Someone may walk in after a win.
+  if (await page.locator('.legend').count()) await button(page, 'Carry on').tap();
   await button(page, 'Next').tap();
   await expect(page.getByRole('heading', { name: 'Round 1' })).toBeVisible();
   await button(page, 'Play').tap();
@@ -365,9 +365,8 @@ test('a season match can be played, left and carried on, and counts in the table
   await carriesOn(page, 'season.match', before);
   await page.evaluate(() => window.person.playFor(2400, window.person.finished));
   const score = await page.evaluate(() => window.person.score());
-  await button(page, 'Carry on').tap();
-  // The photo can be left with one tap.
-  await button(page, 'Home').tap();
+  await button(page, 'Head home').tap();
+  if (await page.locator('.legend').count()) await button(page, 'Carry on').tap();
   await expect(page.locator('.results .league .us')).toContainText('Basemakers');
   const ours = (await store(page, 'season')).results.find((r: { stage: string; teams: string[] }) => r.stage === 'round1' && r.teams.includes('basemakers'));
   expect([...ours.score].sort()).toEqual([...score].sort());
@@ -386,15 +385,24 @@ test('after a match: the photo, a tip, the quiz and chicken all count towards th
   await button(page, 'Heads').tap();
   await page.locator('.toss .go').first().tap();
   await atThePark(page);
-  await page.evaluate(() => window.person.playFor(2400, window.person.finished));
-  await button(page, 'Carry on').tap();
+  await page.evaluate(() => window.person.playFor(2400, () => !!document.querySelector('.photo')));
   await expect(page.locator('.photo[data-ready]')).toBeVisible({ timeout: 20_000 });
   expect(await findMisfits(page)).toEqual([]);
   await page.evaluate(() => Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true }));
   const picture = page.waitForEvent('download');
   await button(page, 'Share').tap();
   expect((await picture).suggestedFilename()).toBe('charity-softball-team-photo.png');
+  await button(page, 'How it went').tap();
   await button(page, 'To the pub').tap();
+  // Winning the first match brings someone back.
+  const won = (await store(page, 'season')).results[0];
+  const ours = won.teams.indexOf('basemakers');
+  await expect(page.locator('.legend')).toHaveCount(won.score[ours] > won.score[1 - ours] ? 1 : 0);
+  if (await page.locator('.legend').count()) {
+    await expect(page.locator('.legend')).toContainText('is back');
+    expect(await findMisfits(page)).toEqual([]);
+    await button(page, 'Carry on').tap();
+  }
   const before = (await store(page, 'season')).vibes;
   const cell = (name: string) => page.locator('.cell', { hasText: name });
 
@@ -443,6 +451,51 @@ test('after a match: the photo, a tip, the quiz and chicken all count towards th
   await button(page, 'Match report').tap();
   await button(page, 'Done').tap();
   await expect(page.locator('.photo')).toBeVisible();
+});
+test('the secret code brings someone back, who can play as a guest and take back a play', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  await open(page);
+  expect(await findMisfits(page)).toEqual([]);
+  const tap = (base: string) => page.locator(`[data-base="${base}"]`).tap();
+  const round = ['1B', '2B', '3B', 'home'];
+  for (const b of [...round, '3B', ...round]) await tap(b);
+  await expect(page.locator('.legend')).toHaveCount(0);
+  for (const b of round) await tap(b);
+  await expect(page.locator('.legend.grand')).toContainText('MVP of the whole league, 2023');
+  await button(page, 'Carry on').tap();
+  expect((await store(page, 'legends')).met).toEqual(['rachel']);
+
+  await button(page, 'Play a match').tap();
+  await page.locator('.spot').tap();
+  expect(await findMisfits(page)).toEqual([]);
+  await page.locator('.person').first().tap();
+  await expect(page.locator('.person').first()).toContainText('Rachel');
+  await button(page, 'To the toss').tap();
+  // Nobody loses their place in the team for good.
+  expect(await store(page, 'lineup')).toBeUndefined();
+  await button(page, 'Heads').tap();
+  const bat = button(page, 'Bat');
+  if (await bat.count()) await bat.tap();
+  else await button(page, 'Play ball').tap();
+  await atThePark(page);
+  const rewind = button(page, 'Rewind');
+  await expect(rewind).toBeHidden();
+  const played = () => state(page).then((s) => s.log.length);
+  await page.evaluate(() => window.person.playFor(200, () => window.softball.match().state.log.length === 3 && window.softball.scene.timers.length > 0));
+  const { log } = await state(page);
+  await expect(rewind).toBeVisible();
+  expect(await findMisfits(page)).toEqual([]);
+  await rewind.tap();
+  // The third play is gone. If the other side are batting it may already have been played again.
+  const after = await state(page);
+  expect(after.log.slice(0, 2)).toEqual(log.slice(0, 2));
+  expect(after.asides).toContainEqual({ who: 'rachel', at: 2 });
+  expect(after.log.length).toBeLessThanOrEqual(3);
+  await expect(rewind).toBeHidden();
+  await page.evaluate(() => window.person.playFor(200, () => window.softball.match().state.log.length === 5));
+  expect(await played()).toBeGreaterThanOrEqual(4);
+  await expect(rewind).toBeHidden();
+  await page.evaluate(() => window.person.playFor(2400, window.person.finished));
 });
 test('clucking out of turn puts you out of chicken', async ({ page }) => {
   await open(page);

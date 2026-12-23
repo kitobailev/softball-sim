@@ -1,4 +1,5 @@
 import { DEFAULT_TEAM } from '../sim/edition';
+import { newBook, type LegendBook } from '../sim/legends';
 import { ourSquad, type TeamSheet } from '../sim/team';
 import { read, write } from './save';
 
@@ -13,4 +14,9 @@ export function chooseTeam(id: string) {
 export function ourTeam(): TeamSheet {
   const saved = read<TeamSheet>('lineup');
   return saved?.id === us() ? saved : ourSquad(us());
+}
+/** Which former players have come back. Write it to 'legends' after changing it. */
+export function legendBook(): LegendBook {
+  const saved = read<LegendBook>('legends');
+  return saved?.team === us() ? saved : newBook(us());
 }

@@ -1,7 +1,7 @@
 import data from '../../data/pub.json';
 import quiz from '../../data/quiz.json';
 import skillData from '../../data/skills.json';
-import type { Skills } from './config';
+import type { Player, Skills } from './config';
 import { editionOf } from './edition';
 import { createRng } from './rng';
 import type { TeamSheet } from './team';
@@ -43,13 +43,13 @@ export function mentorsOf(team: TeamSheet): string[] {
 export function bestSkills(skills: Skills): (keyof Skills)[] {
   return skillData.skills.map((s) => s.id as keyof Skills).sort((a, b) => skills[b] - skills[a]).slice(0, 2);
 }
-/** Who has a tip tonight, and who is listening. */
-export function mentoring(team: TeamSheet, away: string[], seed: number) {
-  const here = mentorsOf(team).filter((id) => !away.includes(id));
+/** Who has a tip tonight, and who is listening. Legends who have come back pass them on as well. */
+export function mentoring(team: TeamSheet, away: string[], seed: number, legends: Player[] = []) {
+  const here = [...mentorsOf(team).filter((id) => !away.includes(id)).map((id) => team.players[id]), ...legends];
   if (!here.length) return null;
   const [mentor] = mix(here, seed);
-  const pupils = mix(Object.keys(team.players).filter((id) => id !== mentor && !away.includes(id)).sort(), seed ^ 0x71).slice(0, data.tip.pupils);
-  return { mentor, skills: bestSkills(team.players[mentor].skills), pupils };
+  const pupils = mix(Object.keys(team.players).filter((id) => id !== mentor.id && !away.includes(id)).sort(), seed ^ 0x71).slice(0, data.tip.pupils);
+  return { mentor, skills: bestSkills(mentor.skills), pupils };
 }
 
 export interface Question {

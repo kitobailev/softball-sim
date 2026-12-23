@@ -25,6 +25,7 @@ export class Hud {
   private middle = h('div', { class: 'middle' }, this.inning, h('div', { class: 'diamond' }, ...this.bases));
   private outRow = h('div', { class: 'row outs' }, 'O', ...this.outs);
   private end = h('button', { class: 'end-innings', hidden: true, onclick: () => this.onEndInnings() });
+  private back = h('button', { class: 'rewind', hidden: true, onclick: () => this.onRewind() }, text.legends.rewind);
   /** Names of everyone who might have a trait. */
   private known: Record<string, string> = {};
   private level = h('i');
@@ -32,6 +33,7 @@ export class Hud {
   private notes = h('div', { class: 'notes', role: 'status' });
   /** What the small button for ending an innings early does. */
   onEndInnings = () => {};
+  onRewind = () => {};
   readonly el: HTMLElement;
 
   constructor(onPause: () => void) {
@@ -43,6 +45,7 @@ export class Hud {
       this.vibes,
       h('button', { class: 'pause', 'aria-label': 'Pause', onclick: onPause }, h('i'), h('i')),
       this.end,
+      this.back,
       this.now,
       this.notes,
       this.spoken,
@@ -114,7 +117,11 @@ export class Hud {
     this.end.hidden = !state;
     if (state) setText(this.end, text.endInnings[state]);
   }
+  showRewind(on: boolean) {
+    this.back.hidden = !on;
+  }
   hide() {
+    this.showRewind(false);
     this.notes.replaceChildren();
     this.showEndInnings(null);
     this.el.hidden = true;

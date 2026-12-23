@@ -11,7 +11,9 @@ import { albumScreen } from '../ui/reportScreens';
 import type { App } from './App';
 import type { MatchFlow } from './MatchFlow';
 import type { ReportDesk, Story } from './ReportDesk';
-import { ourTeam, us } from '../state/team';
+import { legendBook, ourTeam, us } from '../state/team';
+import { earn, legendsOf, metBy, nextArrival } from '../sim/legends';
+import { legendScreen, oldFacesScreen } from '../ui/legendScreens';
 import { matchTuning } from '../sim/config';
 import { whoIsHere } from '../sim/prep';
 import { pub } from '../sim/pub';
@@ -66,7 +68,7 @@ export class SeasonFlow {
         onSimulate: () => {
           const played = simulateFixture(s, ours!, { us: ourTeam(), difficulty: chosenLevel().id });
           this.remember(ours!, played);
-          const summary = (): void => app.open(summaryScreen({ match: played, next: { label: 'Carry on', run: this.show }, onReport: () => this.report(ours!, summary) }));
+          const summary = (): void => app.open(summaryScreen({ match: played, next: { label: 'Carry on', run: () => this.arrivals(this.show) }, onReport: () => this.report(ours!, summary) }));
           summary();
         },
         onNext: () => {
@@ -163,6 +165,7 @@ export class SeasonFlow {
     prepare(this.app, {
       opponent: teamName(f.teams.find((t) => t !== this.season.us)!),
       at,
+      kind: f.competition,
       away: readyFor(this.season, f).away,
       onReady: ({ team, level, batFirst }) => {
         const us = f.teams.indexOf(this.season.us) as 0 | 1;
@@ -173,7 +176,9 @@ export class SeasonFlow {
   private play(f: Fixture, match: Match) {
     this.o.play(match, seasonMatchSave, {
       home: this.o.home,
-      next: { label: 'Carry on', run: () => this.photo(f) },
+      next: { label: text.after.toPub, run: () => this.arrivals(() => this.pub(f)) },
+      skip: { label: text.after.home, run: () => this.arrivals(this.show) },
+      first: (m, summary) => this.app.open(photoScreen(m.snapshot(), [{ label: text.after.home, run: () => this.arrivals(this.show) }, { label: text.after.how, run: summary }])),
       report: (_, back) => this.report(f, back),
       finished: (m) => {
         record(this.season, f, scoreFor(f, m));
@@ -182,12 +187,13 @@ export class SeasonFlow {
       },
     });
   }
-  /** The team photo, then the pub. Either can be left with one tap. */
-  private photo(f: Fixture) {
-    const entry = this.album().find((x) => x.fixture.stage === f.stage);
-    if (!entry) return this.show();
-    this.app.playing(null);
-    this.app.open(photoScreen(entry.match, [{ label: text.after.skip, run: this.show }, { label: text.after.toPub, run: () => this.pub(f) }]));
+  /** If anyone has a reason to come back, they walk in now. */
+  private arrivals(then: () => void) {
+    const book = legendBook();
+    const legend = nextArrival(book);
+    write('legends', book);
+    if (legend) this.app.open(legendScreen(legend, then));
+    else then();
   }
   private pub = (f: Fixture): void => {
     const { season: s, app } = this;
@@ -195,7 +201,7 @@ export class SeasonFlow {
     const name = (id: string) => team.players[id].name;
     const back = () => this.pub(f);
     // Nothing to get ready for once the season is over.
-    const tips = ourFinish(s) ? null : tipsTonight(s, f, team);
+    const tips = ourFinish(s) ? null : tipsTonight(s, f, team, metBy(legendBook()));
     const done = () => {
       this.save();
       back();
@@ -203,15 +209,16 @@ export class SeasonFlow {
     app.open(
       pubScreen({
         evening: eveningOf(s, f),
-        mentor: tips && name(tips.mentor),
+        mentor: tips && tips.mentor.name,
+        vibes: s.vibes,
         onDone: this.show,
         onTip: () =>
           app.open(tipScreen({
-            mentor: name(tips!.mentor),
+            mentor: tips!.mentor.name,
             skills: tips!.skills,
             pupils: tips!.pupils.map((id) => ({ id, name: name(id) })),
             onDone: (who, skill) => {
-              passOn(s, f, { who, skill, from: tips!.mentor });
+              passOn(s, f, { who, skill, from: tips!.mentor.id });
               done();
             },
             onBack: back,
@@ -237,6 +244,9 @@ export class SeasonFlow {
     album.push(entry);
     this.desk.file(entry, album.length, album.map((x) => x.fixture.stage));
     write('season.album', album);
+    const book = legendBook();
+    earn(book, album.map((x) => x.match), this.season);
+    write('legends', book);
     this.save();
   }
   private album = () => read<AlbumEntry[]>('season.album') ?? [];
@@ -259,6 +269,7 @@ export class SeasonFlow {
           title: (shown && reports?.[shown]?.title) || 'Not written up yet',
           run: () => this.page(fixture),
         })),
+        onOldFaces: legendsOf(us()).length ? () => this.app.open(oldFacesScreen(us(), legendBook(), this.showAlbum)) : null,
         onBack: this.show,
       }),
     );
@@ -298,6 +309,7 @@ export class SeasonFlow {
     const ready = () =>
       prepare(this.app, {
         opponent: history.rival.name,
+        kind: 'rival',
         at: { venue: venueFor('final'), ground: groundFor(this.season, 'final') },
         onReady: ({ team, level, batFirst }) => start(createRivalMatch(seed(), { field: chosenField(), us: team, difficulty: level.id, batFirst })),
       });

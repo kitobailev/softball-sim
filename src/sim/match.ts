@@ -84,7 +84,7 @@ export interface MatchState {
 }
 
 export class Match {
-  readonly rng: Rng;
+  rng: Rng;
   constructor(readonly state: MatchState) {
     this.rng = createRng(state.rng);
   }
@@ -262,6 +262,10 @@ export class Match {
     for (const team of s.teams) for (const id of team.batting) if (this.hasAlterEgo(id) && s.half === 0) note(id);
     if (this.ours === null) return;
     const team = s.teams[this.ours];
+    for (const id of team.batting) if (has(id, 'vibesBoost') && s.inning > 1 && !this.used.includes(id)) {
+      note(id);
+      s.vibes = changeVibes(s.vibes, has(id, 'vibesBoost'));
+    }
     const talker = team.batting.find((id) => has(id, 'resetFormAndBoostVibes'));
     const behind = this.score[1 - this.ours] - this.score[this.ours] >= traitTuning.teamTalkBehind;
     if (talker && behind && s.half === this.ours && !this.used.includes(talker)) {
@@ -433,6 +437,21 @@ export class Match {
     s.keyMomentsUsed = 0;
     s.phase = 'atBat';
     this.betweenHalves();
+  }
+
+  /** Whoever on our side can take back the last play, if they have not yet. */
+  get rewinder(): string | null {
+    const { ours, state } = this;
+    return (ours !== null && state.teams[ours].batting.find((id) => has(id, 'rewindPlay') && !this.used.includes(id))) || null;
+  }
+  /** Goes back to how things were, for another go. It will not play out the same way twice. */
+  rewind(to: MatchState) {
+    const who = this.rewinder;
+    if (!who) throw new Error('Nobody here can do that');
+    Object.assign(this.state, structuredClone(to));
+    this.rng = createRng(to.rng ^ 0x2e317);
+    this.atBat = null;
+    this.state.asides.push({ who, at: this.state.log.length });
   }
 
   /** Substitutions the captain planned for the end of this innings. Returns those made. */

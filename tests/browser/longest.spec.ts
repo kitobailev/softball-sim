@@ -56,7 +56,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       for (const level of [0, 1, 2]) look('trained', parts.readyScreens.trainedScreen({ level, skill: 'Catching', onDone: nothing }));
       const { pub, afterScreens } = parts;
       const evening = (tip: boolean, quiz: number | null, chicken: number | null) => ({ stage: 'round1', tip, quiz, chicken });
-      for (const e of [evening(false, null, null), evening(true, 3, 4)]) for (const mentor of [names[long[0]], null]) look('pub', afterScreens.pubScreen({ evening: e, mentor, onTip: nothing, onQuiz: nothing, onChicken: nothing, onDone: nothing }));
+      for (const e of [evening(false, null, null), evening(true, 3, 4)]) for (const mentor of [names[long[0]], null]) look('pub', afterScreens.pubScreen({ evening: e, vibes: 70, mentor, onTip: nothing, onQuiz: nothing, onChicken: nothing, onDone: nothing }));
       look('tip', afterScreens.tipScreen({ mentor: names[long[0]], skills: ['discipline', 'throwing'], pupils: long.map((id: string) => ({ id, name: names[id] })), onDone: nothing, onBack: nothing }));
       for (let i = 0; i < 13; i++) for (const q of pub.questionsFor(1, i)) {
         const el = look('quiz', afterScreens.quizScreen([q], nothing));
@@ -65,6 +65,15 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
           look('quiz answer', el);
           break;
         }
+      }
+      const { legends, legendScreens } = parts;
+      const all = legends.legendsOf(US);
+      for (const l of all) look('legend', legendScreens.legendScreen(l, nothing));
+      for (const met of [[], all.map((l: any) => l.id)]) look('old faces', legendScreens.oldFacesScreen(US, { team: US, earned: [], met }, nothing));
+      for (let i = 0; i <= all.length; i++) {
+        const el = look('guest', screens.lineupScreen({ team: team.ourSquad(US), during: false, guests: all, onDone: nothing }));
+        for (let j = 0; j < i; j++) (el.querySelector('.spot') as HTMLElement).click();
+        look(`guest ${i}`, el);
       }
       look('chicken', afterScreens.chickenScreen({ names: ['', ...long, ...long].slice(0, 6), onDone: nothing, onBack: nothing }));
       const saved = `${name} 38, Basemakers 36`;
@@ -142,8 +151,8 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         for (const e of m.state.log) if (e.half === m.state.user) Object.assign(e, { result: 'homeRun', feet: 212, rating: 'perfect' });
         look('pub', screens.pubScreen({ match: m, onDone: nothing }));
         // Each photo paints a park, so a dozen are enough.
-        if (photos++ < 12) for (const buttons of [['Home', 'To the pub'], ['Back', 'Match report']]) look('photo', afterScreens.photoScreen(m.state, buttons.map((label) => ({ label, run: nothing }))));
-        look('summary', screens.summaryScreen({ match: m, next: { label: 'Play again', run: nothing }, onReport: nothing, onHome: nothing }));
+        if (photos++ < 12) for (const buttons of [['Head home', 'How it went'], ['Back', 'Match report']]) look('photo', afterScreens.photoScreen(m.state, buttons.map((label) => ({ label, run: nothing }))));
+        look('summary', screens.summaryScreen({ match: m, next: { label: 'Play again', run: nothing }, onReport: nothing, onHome: { label: 'Head home', run: nothing } }));
       }
       return { bad: [...new Set(bad)], seen: [...seen] };
     });

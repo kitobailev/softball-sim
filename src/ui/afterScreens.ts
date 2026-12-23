@@ -11,7 +11,7 @@ import { backdrop } from './art/places';
 import { teamPhoto } from './art/teamPhoto';
 import { h } from './dom';
 import { sharePicture } from './reportImage';
-import { big, placed, radios, small } from './screens';
+import { big, placed, radios, small, vibesRow } from './screens';
 import { put } from './seasonWords';
 import { sound } from './Sound';
 import { text } from './words';
@@ -24,14 +24,16 @@ function caption(s: MatchState) {
   const side = ourSide(s);
   const runs = s.line.map((l) => l.reduce((a, b) => a + b, 0));
   const mvp = mvpOf(s, side);
+  const [ours, theirs] = [runs[side], runs[1 - side]];
   return {
+    title: words.results[ours > theirs ? 0 : ours < theirs ? 1 : 2],
     score: `${s.teams[side].name} ${runs[side]}, ${s.teams[1 - side].name} ${runs[1 - side]}`,
     mvp: mvp ? put(words.mvp, { name: s.teams[side].players[mvp].name }) : '',
   };
 }
 /** Everyone together at the park. The last button is the usual way on. */
 export function photoScreen(match: MatchState, buttons: { label: string; run(): void }[]) {
-  const { score, mvp } = caption(match);
+  const { score, mvp, title } = caption(match);
   const share = small('Share', () => {
     share.disabled = true;
     sharePicture(photo, `${score}. ${mvp}`)
@@ -42,12 +44,12 @@ export function photoScreen(match: MatchState, buttons: { label: string; run(): 
   share.disabled = true;
   const photo = teamPhoto(match, () => (share.disabled = false));
   const last = buttons.at(-1)!;
-  const el = placed('pub', 'home together', photo, h('div', { class: 'under' }, h('div', { class: 'card' }, h('p', {}, h('b', {}, mvp)), h('p', {}, score)), h('div', { class: 'row' }, share, ...buttons.slice(0, -1).map((b) => small(b.label, b.run)), big(last.label, last.run))));
+  const el = placed('pub', 'home together', photo, h('div', { class: 'under' }, h('div', { class: 'card' }, h('p', {}, h('b', {}, `${title}. ${mvp}`)), h('p', {}, score)), h('div', { class: 'row' }, share, ...buttons.slice(0, -1).map((b) => small(b.label, b.run)), big(last.label, last.run))));
   return el;
 }
 
 /** Three things to do, each once a night, and a way home. */
-export function pubScreen(o: { evening: Evening; mentor: string | null; onTip(): void; onQuiz(): void; onChicken(): void; onDone(): void }) {
+export function pubScreen(o: { evening: Evening; vibes: number; mentor: string | null; onTip(): void; onQuiz(): void; onChicken(): void; onDone(): void }) {
   const { evening: e } = o;
   const cell = (name: string, about: string, run: (() => void) | null) => h('button', { class: 'choice cell', disabled: !run, onclick: run ?? undefined }, h('b', {}, name), h('span', {}, about));
   const place = venues.venues.find((v) => v.id === placesOf(us()).pub)!.name;
@@ -56,6 +58,7 @@ export function pubScreen(o: { evening: Evening; mentor: string | null; onTip():
     'home evening',
     backdrop('pub'),
     h('div', { class: 'top' }, h('h1', {}, place), big(words.home, o.onDone)),
+    h('div', { class: 'mood' }, vibesRow(o.vibes)),
     h('div', { class: 'cells' },
       o.mentor ? cell(words.tip, e.tip ? words.tipDone : put(words.tipAbout, { name: o.mentor }), e.tip ? null : o.onTip) : cell(words.tip, words.noTip, null),
       cell(words.quiz, e.quiz === null ? put(words.quizAbout, { n: `${pub.quiz.questions}` }) : put(words.quizDone, { n: `${e.quiz}`, of: `${pub.quiz.questions}` }), e.quiz === null ? o.onQuiz : null),

@@ -5,6 +5,7 @@ import { us } from '../state/team';
 import { h } from './dom';
 import { faceOf, shareReport, styleOf } from './reportImage';
 import { big, screen, small } from './screens';
+import { text } from './words';
 
 const words = reports.adventureWords;
 const formatName = (id: string) => FORMATS.find((f) => f.id === id)!.name;
@@ -84,10 +85,10 @@ export function stylesScreen(o: { open: string[]; onPick(format: string): void; 
   );
 }
 
-export function albumScreen(o: { matches: { name: string; score: string; title: string; run(): void }[]; onBack(): void }) {
+export function albumScreen(o: { matches: { name: string; score: string; title: string; run(): void }[]; onOldFaces: (() => void) | null; onBack(): void }) {
   return screen(
     'board albums',
-    h('div', { class: 'top' }, h('h1', {}, 'Season album'), small('Back', o.onBack)),
+    h('div', { class: 'top' }, h('h1', {}, 'Season album'), o.onOldFaces && small(text.legends.list, o.onOldFaces), small('Back', o.onBack)),
     o.matches.length ? h('div', { class: 'album' }, ...o.matches.map((m) => h('button', { class: 'choice', type: 'button', onclick: m.run }, h('span', {}, m.name), h('b', {}, m.score), h('span', { class: 'when' }, m.title)))) : h('p', {}, 'Nothing here yet. Play a match and the report goes in the album.'),
   );
 }

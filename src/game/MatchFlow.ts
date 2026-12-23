@@ -1,7 +1,7 @@
 import { matchTuning } from '../sim/config';
 import { playOut } from '../sim/computer';
 import { usualChoice, type GameEvent } from '../sim/events';
-import type { LogEntry, Match } from '../sim/match';
+import type { LogEntry, Match, MatchState } from '../sim/match';
 import type { LivePlay } from '../sim/play';
 import { isFull } from '../sim/vibes';
 import { write, type MatchSave } from '../state/save';
@@ -19,13 +19,16 @@ export class MatchFlow {
   auto = false;
   /** The captain wants to stop batting once this batter is done. */
   private asked = false;
+  /** How things stood before this batter, and before the one before. */
+  private now: MatchState | null = null;
+  private last: MatchState | null = null;
 
   constructor(
     private readonly app: App,
     readonly match: Match,
     private readonly save: MatchSave,
     /** finished is called as soon as the last ball is dead. next is what to do after the summary. */
-    private readonly leave: { home(): void; next: { label: string; run(): void }; finished?(match: Match): void; report(match: Match, back: () => void): void },
+    private readonly leave: { home(): void; next: { label: string; run(): void }; finished?(match: Match): void; /** What to show before the summary, in place of the usual. */ first?(match: Match, summary: () => void): void; /** A way past whatever next leads to. */ skip?: { label: string; run(): void }; report(match: Match, back: () => void): void },
   ) {}
 
   start() {
@@ -34,6 +37,7 @@ export class MatchFlow {
     this.wasFull = isFull(this.match.state.vibes);
     this.app.scene.costume = this.match.state.costume;
     this.app.hud.onEndInnings = () => this.askToEnd();
+    this.app.hud.onRewind = () => this.rewind();
     this.app.playing({ label: 'Save and quit', run: this.leave.home });
     this.next();
   }
@@ -50,6 +54,8 @@ export class MatchFlow {
     if (match.state.phase === 'break') return this.takeBreak();
     const { event } = match;
     if (event) return this.happen(event);
+    this.now = match.snapshot();
+    this.offerRewind();
     const form = match.userIsBatting ? match.form(match.batter.id) : 0;
     const also = match.underPressure ? text.pressure : form > 0 ? text.form.good : form < 0 ? text.form.bad : '';
     app.hud.showNow(`${match.batter.name} to bat${also && `. ${also}`}`);
@@ -62,6 +68,21 @@ export class MatchFlow {
     }
     if (match.isKeyMoment()) return this.takeTheField();
     this.watch();
+  }
+  private offerRewind() {
+    this.app.hud.showRewind(!!this.last && !!this.match.rewinder);
+  }
+  /** Takes back the last play that finished, even in the middle of the next one. */
+  private rewind() {
+    if (!this.last || !this.match.rewinder || this.app.scene.paused) return;
+    this.match.rewind(this.last);
+    this.last = this.now = null;
+    this.wasFull = isFull(this.match.state.vibes);
+    this.app.scene.stop();
+    this.app.say('');
+    this.app.clearTicker();
+    sound.play('miss');
+    this.next();
   }
   /** Something stops play, and wants an answer. */
   private happen(event: GameEvent): void {
@@ -144,6 +165,7 @@ export class MatchFlow {
     };
   }
   private show(entry: LogEntry, role: Role) {
+    this.played();
     this.app.say(...resultText(entry, role));
     this.app.hud.showMatch(this.match);
     if (this.wasFull !== isFull(this.match.state.vibes)) this.fullVibes();
@@ -155,6 +177,12 @@ export class MatchFlow {
     this.app.scene.after(flow.afterPlay, () => this.next());
   }
 
+  /** The play is over, so from now on it is the one a rewind would take back. */
+  private played() {
+    this.last = this.now;
+    this.now = null;
+    this.offerRewind();
+  }
   /** Says so the moment the meter fills. */
   private wasFull = false;
   private fullVibes() {
@@ -200,6 +228,7 @@ export class MatchFlow {
     }
     const entry =
       outcome.result === 'walk' ? match.finishWalk() : outcome.result === 'strikeout' ? match.finishStrikeout() : match.finishPlay(match.startPlay(outcome.ball!).finish());
+    this.played();
     app.tick(tickerText(match, entry));
     app.hud.showMatch(match);
     if (this.wasFull !== isFull(match.state.vibes)) this.fullVibes();
@@ -256,7 +285,8 @@ export class MatchFlow {
     this.save.clear();
     this.app.playing(null);
     if (this.match.winner !== null) sound.play(this.match.winner === this.match.state.user ? 'win' : 'lose');
-    const summary = (): void => this.app.open(summaryScreen({ match: this.match, next: this.leave.next, onReport: () => this.leave.report(this.match, summary), onHome: this.leave.home }));
+    const summary = (): void => this.app.open(summaryScreen({ match: this.match, next: this.leave.next, onReport: () => this.leave.report(this.match, summary), onHome: this.leave.skip ?? { label: 'Home', run: this.leave.home } }));
+    if (this.leave.first) return this.leave.first(this.match, summary);
     this.app.open(pubScreen({ match: this.match, onDone: summary }));
   }
 }

@@ -13,9 +13,9 @@ describe('tips', () => {
     for (const id of ['basemakers', 'the-crabs']) for (let seed = 0; seed < 50; seed++) {
       const team = ourSquad(id);
       const t = mentoring(team, [], seed)!;
-      expect(new Set([t.mentor, ...t.pupils]).size).toBe(4);
-      const all = Object.values(team.players[t.mentor].skills).sort((a, b) => b - a);
-      expect(t.skills.map((k) => team.players[t.mentor].skills[k])).toEqual(all.slice(0, 2));
+      expect(new Set([t.mentor.id, ...t.pupils]).size).toBe(4);
+      const all = Object.values(t.mentor.skills).sort((a, b) => b - a);
+      expect(t.skills.map((k) => t.mentor.skills[k])).toEqual(all.slice(0, 2));
     }
   });
   it('make one person better for one match, and wait if they are away', () => {
@@ -32,7 +32,7 @@ describe('tips', () => {
     };
     const { f } = play();
     const t = tipsTonight(s, f, ourSquad(s.us))!;
-    passOn(s, f, { who: t.pupils[0], skill: t.skills[0], from: t.mentor });
+    passOn(s, f, { who: t.pupils[0], skill: t.skills[0], from: t.mentor.id });
     nextWeek(s);
     readyFor(s, ourFixture(s)!).away = [t.pupils[0]];
     expect(play().m.state.boosts.some((b) => b.who)).toBe(false);

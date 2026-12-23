@@ -1,7 +1,7 @@
 import calendar from '../../data/calendar.json';
 import history from '../../data/history.json';
 import teamData from '../../data/teams.json';
-import { difficulty, matchTuning, PARKS, rules } from './config';
+import { difficulty, matchTuning, PARKS, rules, type Player } from './config';
 import { beforeMatch, decide, outcomeOf, usualChoice, type GameEvent, type Happening } from './events';
 import { Match, type Stage } from './match';
 import { askAgain, usualReady, whoIsHere, type Ready } from './prep';
@@ -64,6 +64,8 @@ export interface Row {
 export const LEAGUES = rules.season.leagues;
 const SIZE = rules.season.teamsPerLeague;
 const ROUNDS = rules.knockouts.rounds;
+/** Winning in this one means playing in a final. */
+export const ROUND_BEFORE_FINAL = ROUNDS[ROUNDS.length - 2];
 const real2026 = () => Array.from({ length: LEAGUES }, (_, l) => teamData.teams.filter((t) => t.league === l + 1).map((t) => t.id));
 
 const shuffled = <T,>(list: T[], seed: number) => {
@@ -310,7 +312,7 @@ export function eveningOf(s: SeasonState, f: Fixture) {
   if (s.evening?.stage !== f.stage) s.evening = newEvening(f.stage);
   return s.evening!;
 }
-export const tipsTonight = (s: SeasonState, f: Fixture, team: TeamSheet) => mentoring(team, readyFor(s, f).away, seedFor(s, 'mentor', f.stage));
+export const tipsTonight = (s: SeasonState, f: Fixture, team: TeamSheet, legends: Player[] = []) => mentoring(team, readyFor(s, f).away, seedFor(s, 'mentor', f.stage), legends);
 export const quizTonight = (s: SeasonState) => questionsFor(seedFor(s, 'quiz'), s.fairPlay.length - 1);
 export function passOn(s: SeasonState, f: Fixture, tip: Tip) {
   eveningOf(s, f).tip = true;

@@ -268,7 +268,7 @@ describe('Vibes', () => {
 });
 
 it('every trait in the squad does something in a match, or waits for the pub', () => {
-  const later = ['jamie', 'andy', 'rachel', 'finn', 'aarnav', 'mitch'];
+  const later = ['jamie', 'finn', 'aarnav', 'mitch'];
   const seen = new Set<string>();
   const people = squad.players.filter((p) => p.agreedToAppear).map((p) => p.id);
   for (let seed = 0; seed < 240; seed++) {

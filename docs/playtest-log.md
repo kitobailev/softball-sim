@@ -27,6 +27,7 @@ Each has a neutral default in the game for now.
 - **Quiz:** 39 questions, all general knowledge or league rules. Would the team like to write some of their own?
 - **2023 Plate final:** what was the score?
 - **Andy, Harry and Kate:** which positions do they play?
+- **Legends:** are the reasons they come back right, and about as hard as they should be? Winning without a fielding error may take a while.
 - **Veterans:** who should be on the list?
 - **Players' looks:** descriptions from each person, when they are ready.
 
