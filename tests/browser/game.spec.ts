@@ -115,7 +115,7 @@ const findMisfits = (page: Page) => page.evaluate(() => {
     const r = el.getBoundingClientRect();
     if (!r.width || el.closest('.spoken') || el.closest('.squad, .bench, .around, .paper, .album')) continue;
     if (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1) bad.push(`outside: ${el.className} ${el.innerText}`);
-    if (el.matches('button, .screen, .card, .col') && (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2)) bad.push(`too full: ${el.className} ${el.innerText}`);
+    if (el.matches('button, .screen, .card, .col') && (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2)) bad.push(`too full by ${el.scrollHeight - el.clientHeight}, ${el.scrollWidth - el.clientWidth}: ${el.className} ${el.innerText}`);
   }
   return bad;
 });
@@ -215,7 +215,7 @@ test('one thumb can aim while the other holds the button', async ({ page }) => {
 test('a season match can be played, left and carried on, and counts in the table', async ({ page }) => {
   await open(page);
   await button(page, 'Season').tap();
-  await button(page, 'Next week').tap();
+  await button(page, 'Start the season').tap();
   await button(page, 'Simulate').tap();
   await button(page, 'Carry on').tap();
   await button(page, 'Next').tap();
@@ -256,6 +256,8 @@ for (const [width, height] of [[640, 360], [667, 331]]) {
       await expect(page.locator('.around')).toHaveCount(0, { timeout: 30_000 });
       found.push(...(await findMisfits(page)));
       if (i % 9 === 0 && (await button(page, 'Home').isVisible())) for (const board of ['Tables', 'Knockouts', 'Album']) {
+        // There is no album until there is a match to put in it.
+        if (!(await button(page, board).isVisible())) continue;
         await button(page, board).tap();
         found.push(...(await findMisfits(page)));
         await button(page, 'Back').tap();

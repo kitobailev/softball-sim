@@ -13,27 +13,27 @@ export function prepare(app: App, o: { opponent: string; at?: { venue: string; g
   let level = chosenLevel();
   const find = (id: string | null) => PARKS.find((p) => p.id === id);
   let park: Park = find(o.at?.venue ?? read('venue')) ?? find(tuning.venue)!;
-  const paint = () => void app.scene.setPark(park.id, o.at?.ground);
-  const toss = () =>
-    app.open(
-      tossScreen({
-        opponent: o.opponent,
-        difficulty: level,
-        onDifficulty: (d) => {
-          level = d;
-          write('difficulty', d.id);
-        },
-        park,
-        onPark: o.at
-          ? undefined
-          : (p) => {
-              park = p;
-              write('venue', p.id);
-              paint();
-            },
-        onDone: (batFirst) => o.onReady({ team: structuredClone(team), level, venue: park.id, batFirst }),
-      }),
-    );
+  const toss = () => {
+    const screen = tossScreen({
+      opponent: o.opponent,
+      difficulty: level,
+      onDifficulty: (d) => {
+        level = d;
+        write('difficulty', d.id);
+      },
+      park,
+      onPark: o.at
+        ? undefined
+        : (p) => {
+            park = p;
+            write('venue', p.id);
+            show();
+          },
+      onDone: (batFirst) => o.onReady({ team: structuredClone(team), level, venue: park.id, batFirst }),
+    });
+    const show = () => app.openAt(park.id, o.at?.ground, screen);
+    show();
+  };
   app.playing(null);
   app.open(
     lineupScreen({
@@ -41,7 +41,6 @@ export function prepare(app: App, o: { opponent: string; at?: { venue: string; g
       during: false,
       onDone: () => {
         write('lineup', team);
-        paint();
         toss();
       },
     }),

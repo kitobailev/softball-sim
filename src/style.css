@@ -160,6 +160,8 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .hub h1 { font-size: calc(12 * var(--u)); }
 .hub .when { margin-top: calc(4 * var(--u)); }
 .hub .card { background: #2b3041f2; }
+.hub.screen { padding-block: calc(5 * var(--u)); }
+.hub .col { gap: calc(5 * var(--u)); }
 .news { color: #ffd75e; }
 .pair.three { grid-template-columns: repeat(3, 1fr); }
 .pair.three .choice { font-size: calc(5 * var(--u)); }
@@ -189,6 +191,29 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 
 .hub .card .choice { padding: calc(4 * var(--u)); }
 
+/* Once it is painted, the park itself is behind these. */
+.scenic.screen { background: none; }
+.scenic .league, .scenic.board .top, .scenic .blurb, .scenic .body > p { background: #2b3041f2; }
+.scenic.board .top, .scenic .blurb, .scenic .body > p { padding: calc(3 * var(--u)) calc(4 * var(--u)); }
+.scenic.board .choice, .scenic .ties li { box-shadow: 0 0 0 calc(0.5 * var(--u)) #20242f; }
+.scenic .choice[aria-checked='true'] { box-shadow: 0 0 0 var(--u) #fff; }
+.results .top h1 { font-size: calc(9 * var(--u)); }
+.toss .card, .toss .col { background: #2b3041f2; padding: calc(7 * var(--u)); }
+.toss .split { align-items: stretch; }
+.said { flex: 1; min-width: 0; }
+.said p { color: #fff; font-size: calc(6 * var(--u)); }
+.results .ties:only-child { font-size: calc(6 * var(--u)); }
+.results .ties:only-child li { padding: calc(4 * var(--u)); }
+.ending > :not(.backdrop) { position: relative; }
+.ending > .card, .ending .col .card { background: #2b3041f2; }
+.ending .choice { box-shadow: 0 0 0 calc(0.5 * var(--u)) #20242f; }
+.ending .facts { grid-template-columns: 1fr 1fr; display: grid; gap: calc(4 * var(--u)); padding: 0; }
+.ending .col .facts { grid-template-columns: 1fr; padding: calc(5 * var(--u)); }
+
+.hub .fine { font-size: calc(5.5 * var(--u)); line-height: 1.4; }
+.results.board, .results .body { gap: calc(4 * var(--u)); }
+.ending.screen { font-size: calc(6 * var(--u)); padding-block: calc(5 * var(--u)); }
+.ending .go { padding-block: calc(7 * var(--u)); }
 .card.note { font-size: calc(6 * var(--u)); }
 .pair.one { grid-template-columns: 1fr; }
 .settings .switch { display: flex; justify-content: space-between; align-items: center; text-align: left; padding: calc(6 * var(--u)) calc(8 * var(--u)); font-size: calc(7 * var(--u)); }
@@ -240,3 +265,11 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 
 .after.screen { top: auto; background: none; display: grid; grid-template-columns: 1fr 1.3fr 1.3fr; gap: calc(4 * var(--u)); }
 [hidden] { display: none !important; }
+.results .league th, .results .league td { padding-block: calc(1.4 * var(--u)); }
+.hub .pair.three .choice { padding-block: calc(5 * var(--u)); }
+.hub .col .card { gap: calc(3 * var(--u)); padding-block: calc(4 * var(--u)); }
+.hub .col .card p { line-height: 1.4; }
+.ending .card { gap: calc(3 * var(--u)); line-height: 1.4; }
+.ending .card .facts { gap: calc(2.5 * var(--u)) calc(4 * var(--u)); }
+.ending .card .facts li { font-size: calc(5 * var(--u)); }
+.ending h1 { font-size: calc(10 * var(--u)); }

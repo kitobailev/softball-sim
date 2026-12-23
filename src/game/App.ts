@@ -49,6 +49,11 @@ export class App {
     this.close();
     then();
   }
+  /** Opens a screen with a park behind it, as soon as the park is ready. */
+  openAt(venue: string, ground: string | undefined, screen: HTMLElement) {
+    this.open(screen);
+    void this.scene.setPark(venue, ground).then(() => screen.classList.add('scenic'));
+  }
   close() {
     this.screens.replaceChildren();
   }

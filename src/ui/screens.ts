@@ -138,10 +138,10 @@ export function tossScreen(o: { opponent: string; difficulty: Difficulty; onDiff
     const won = landed === heads;
     const side = landed ? 'Heads' : 'Tails';
     if (won) {
-      el.replaceChildren(h('h1', {}, `${side}! You win the toss`), h('p', {}, 'Bat or field first?'), h('div', { class: 'pair' }, big('Bat', () => o.onDone(true)), big('Field', () => o.onDone(false))));
+      el.replaceChildren(h('div', { class: 'card' }, h('h1', {}, `${side}! You win the toss`), h('p', {}, 'Bat or field first?'), h('div', { class: 'pair' }, big('Bat', () => o.onDone(true)), big('Field', () => o.onDone(false)))));
     } else {
       const theyBat = Math.random() < 0.5;
-      el.replaceChildren(h('h1', {}, `${side}. They win the toss`), h('p', {}, `${o.opponent} will ${theyBat ? 'bat' : 'field'} first.`), big('Play ball', () => o.onDone(!theyBat)));
+      el.replaceChildren(h('div', { class: 'card' }, h('h1', {}, `${side}. They win the toss`), h('p', {}, `${o.opponent} will ${theyBat ? 'bat' : 'field'} first.`), big('Play ball', () => o.onDone(!theyBat))));
     }
   };
   el.append(

@@ -18,8 +18,8 @@ Each has a neutral default in the game for now.
 - **Final boss:** happy with the Mind Mavericks appearing after a Cup win, and with their note?
 - **Pub:** your notes say bright green, and a July 2025 photo shows dark green. Drawn dark. Which is it?
 - **Regent's Park:** is the pitch near the Hub, and which way does it face?
-- **Hyde Park and Regent's Park:** there were no team photos of either that could be opened, so both are drawn from public ones. Do they look right?
-- **Office and Finsbury Park:** do they look right?
+- **Hyde Park and Regent's Park:** every team photo looked at so far is from a finals day or the pub, so there is nothing to check these two against. The red-brick skyline at Regent's Park has no source behind it. Do you have a photo of either pitch?
+- **Office and Finsbury Park:** do they look right? Finsbury was redrawn on 23 December from team photos.
 - **2023 Plate final:** what was the score?
 - **Andy, Harry and Kate:** which positions do they play?
 - **Veterans:** who should be on the list?

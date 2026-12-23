@@ -1,5 +1,5 @@
 import { Match } from '../sim/match';
-import { createMatch, createRivalMatch, groundFor, isDone, isOver, newSeason, nextWeek, ourFinish, ourFixture, record, scoreFor, simulateFixture, toPlay, fixtures, US, venueFor, type Fixture, type SeasonState } from '../sim/season';
+import { createMatch, createRivalMatch, groundFor, isDone, isOver, newSeason, nextWeek, ourFinish, ourFixture, record, scoreFor, simulateFixture, toPlay, fixtures, US, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
 import { read, seasonMatchSave, write } from '../state/save';
 import { summaryScreen } from '../ui/screens';
 import { aroundScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Honour } from '../ui/seasonScreens';
@@ -48,10 +48,10 @@ export class SeasonFlow {
     if (ours && isDone(s, ours)) return toPlay(s).length ? void this.playOthers() : this.results();
     const saved = ours && seasonMatchSave.load();
     const match = saved ? new Match(saved) : null;
-    app.open(
-      hubScreen(s, {
+    const hub = hubScreen(s, {
         ...this.links,
         fixture: ours,
+        album: this.album().length > 0,
         saved: match && match.state.teams.map((t, i) => `${t.name} ${match.score[i]}`).join(', '),
         onPlay: () => (match ? this.play(ours!, match) : this.prepare(ours!)),
         onSimulate: () => {
@@ -65,13 +65,19 @@ export class SeasonFlow {
           if (fixtures(s).length) return this.results();
           this.moveOn();
         },
-      }),
-    );
+      });
+    this.openHere(hub, !!ours);
   };
+  /** Puts this week's park behind a screen. In a week with no match for us, there is none unless asked. */
+  private openHere(screen: HTMLElement, park = true) {
+    const stage = weekOf(this.season)?.stage ?? '';
+    if (park && fixtures(this.season).length) this.app.openAt(venueFor(stage), groundFor(this.season, stage), screen);
+    else this.app.open(screen);
+  }
   private links = {
     onAlbum: () => this.showAlbum(),
-    onTables: () => this.app.open(tablesScreen(this.season, this.show)),
-    onKnockouts: () => this.app.open(knockoutsScreen(this.season, this.show)),
+    onTables: () => this.openHere(tablesScreen(this.season, this.show)),
+    onKnockouts: () => this.openHere(knockoutsScreen(this.season, this.show)),
     onHome: () => this.o.home(),
   };
   private moveOn = () => {
@@ -149,7 +155,7 @@ export class SeasonFlow {
     this.results();
   }
   private results() {
-    this.app.open(resultsScreen(this.season, { ...this.links, onNext: this.moveOn }));
+    this.openHere(resultsScreen(this.season, { ...this.links, onNext: this.moveOn }));
   }
   /** Once the Cup is won, someone wants a word. */
   private rival() {

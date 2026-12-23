@@ -7,6 +7,8 @@ export interface Kit {
   pinstripe: string;
   sleeves: string;
   shoulders: string;
+  /** Broad stripes, as umpires wear. */
+  stripes?: boolean;
 }
 export interface Look {
   skin: keyof typeof looks.skin;
@@ -28,7 +30,7 @@ const has = (d: Described, what: string) => d.accessories.includes(what);
 function fromDescription(d: Described): Look {
   const { skin, style, build, height } = { ...usual, ...d } as Look;
   // Until someone describes their hair, a cap keeps it neutral.
-  return { skin, style, build, height, hair: (d.hair ?? usual.hair) as Look['hair'], cap: d.hair === null || has(d, 'cap'), beard: has(d, 'beard'), glasses: has(d, 'glasses'), shorts: has(d, 'shorts') };
+  return { skin, style, build, height, hair: (d.hair ?? usual.hair) as Look['hair'], cap: d.hair === null || has(d, 'cap'), beard: has(d, 'beard'), glasses: has(d, 'glasses'), shorts: !has(d, 'trousers') };
 }
 
 /** Real players look the way they have described themselves, or neutral until they do. Made-up ones are varied. */
@@ -46,7 +48,7 @@ export function lookOf(id: string): Look {
     cap: hash(n, 6) > 0.45,
     beard: hash(n, 7) > 0.8,
     glasses: hash(n, 8) > 0.85,
-    shorts: hash(n, 9) > 0.7,
+    shorts: hash(n, 9) > 0.18,
   };
 }
 export const lookKey = (l: Look) => [l.skin, l.hair, l.style, l.build.toFixed(2), l.height.toFixed(2), +!!l.cap, +!!l.beard, +!!l.glasses, +!!l.shorts].join('.');
@@ -101,6 +103,7 @@ const running = (far: [Pt, Pt], near: [Pt, Pt], swing: number, bob = 0): Pose =>
 /** Everyone else. Side views face right and are flipped to face left. */
 export const POSES = {
   stand: front(0.1, [[[1.15, 3.6], [0.95, 2.7]], [[-1.15, 3.6], [-0.95, 2.7]]]),
+  umpire: front(0.25, [[[1.2, 3.4], [0.5, 2.75]], [[-1.2, 3.4], [-0.5, 2.75]]], false),
   crouch: front(0.7, [[[1.1, 2.9], [0.75, 1.9]], [[-1.1, 2.9], [-0.7, 1.9]]]),
   reach: front(0, [[[1.05, 5.1], [0.7, 6.5]], [[-1.05, 5.0], [-0.45, 6.3]]]),
   cheer: front(-0.15, [[[1.3, 5.2], [1.5, 6.5]], [[-1.3, 5.2], [-1.5, 6.5]]], false),
@@ -141,20 +144,26 @@ export function drawPerson(b: Brush, x: number, y: number, s: number, pose: Pose
   const leg = ([knee, foot]: [Pt, Pt], off: number) => {
     const top: Pt = [hip[0] + off, hip[1]];
     const ankle: Pt = [foot[0], foot[1] + 0.15];
-    limb(TROUSERS, top, 0.47 * wide, knee, 0.36 * wide);
     if (look.shorts) {
-      limb(skin, knee, 0.27, ankle, 0.17);
-      limb(SHOES, part(knee, ankle, 0.75), 0.2, ankle, 0.18);
-    } else limb(TROUSERS, knee, 0.36 * wide, ankle, 0.25);
+      limb(skin, part(top, knee, 0.7), 0.31 * wide, knee, 0.25);
+      limb(skin, knee, 0.26, part(knee, ankle, 0.45), 0.25);
+      limb(skin, part(knee, ankle, 0.45), 0.25, ankle, 0.15);
+      limb(SHOES, part(knee, ankle, 0.9), 0.18, ankle, 0.18);
+      limb(TROUSERS, top, 0.47 * wide, part(top, knee, 0.74), 0.43 * wide);
+    } else {
+      limb(TROUSERS, top, 0.47 * wide, knee, 0.36 * wide);
+      limb(TROUSERS, knee, 0.36 * wide, ankle, 0.25);
+    }
     const toe = side ? 0.5 : off * 0.5;
     limb(SHOES, [foot[0] - 0.08, foot[1]], 0.21, [foot[0] + toe, foot[1] - 0.05], 0.19);
     if (fine > 14) limb(kit.sleeves, [foot[0] - 0.14, foot[1] - 0.2], 0.06, [foot[0] + toe + 0.06, foot[1] - 0.21], 0.06);
   };
   const arm = ([elbow, hand]: [Pt, Pt], off: number) => {
     const shoulder: Pt = [neck[0] + off, neck[1] - 0.38];
-    limb(skin, elbow, 0.21, hand, 0.15);
-    limb(kit.sleeves, shoulder, 0.36 * wide, part(shoulder, elbow, 0.95), 0.28);
-    if (fine > 11) for (const t of [0.72, 0.88]) limb(kit.shoulders, part(shoulder, elbow, t), 0.3, part(shoulder, elbow, t + 0.03), 0.295);
+    limb(skin, part(shoulder, elbow, 0.6), 0.22, elbow, 0.2);
+    limb(skin, elbow, 0.2, hand, 0.15);
+    const band = ramp(kit.shoulders);
+    limb(kit.sleeves, shoulder, 0.36 * wide, part(shoulder, elbow, 0.72), 0.29, (_, v, tone) => (fine > 11 && v > 0.76 && v < 0.88 ? band[tone] : null));
   };
   const w = side ? 0.12 : 0.78 * wide;
   leg(pose.legs[0], side ? 0.05 : 0.36);
@@ -166,6 +175,7 @@ export function drawPerson(b: Brush, x: number, y: number, s: number, pose: Pose
   const stripe = mix(rgb(kit.pinstripe), rgb(kit.body), 0.35);
   const yoke = ramp(kit.shoulders);
   const shirt: Pattern = (u, v, tone) => {
+    if (kit.stripes) return Math.floor((Math.asin(u) + 1.6) * 2.9) % 2 ? yoke[tone] : null;
     if (v < 0.17 + (1 - Math.abs(u)) * 0.05) return yoke[tone];
     // Navy sides, and stripes round the hem
     if (fine >= 11 && v > 0.8) return v > 0.93 ? ramp(kit.sleeves)[tone] : v > 0.87 ? null : yoke[tone];
