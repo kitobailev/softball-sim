@@ -10,14 +10,15 @@ import { costumeKit } from '../sim/prep';
 import { kitOf, mascotOf } from '../sim/edition';
 import { us } from '../state/team';
 import { isCalm } from '../state/settings';
-import { Brush } from './art/paint';
+import { faced, facing, lightFrom, WAYS } from './art/figure';
 import { parkArt } from './art/parks';
 import type { ParkOrder, ParkPicture } from './art/parkWorker';
 import ParkWorker from './art/parkWorker?worker';
-import { BATTER_BOX, BATTER_POSES, drawPerson, lookKey, lookOf, PERSON_BOX, POSES, type BatterPose, type Kit, type PersonPose, type Pose, RUN_FRAMES } from './art/people';
+import { BATTER_BOX, BATTER_POSES, FILM, lookKey, lookOf, PERSON_BOX, POSES, RUN_FRAMES, type BatterPose, type Kit, type PersonPose } from './art/people';
 import { BURST, drawBurst } from './contactBurst';
 import { CATCH, type Choice, type ControlMode } from './Controls';
 import { Effects } from './Effects';
+import { Figures, When } from './Figures';
 import { Motion, Pace, type Mover } from './motion';
 import { sound } from './Sound';
 import { BATTING, CLOSE, feetPerPixel, FIELDING, follow, project, stage, type Camera } from './view';
@@ -71,9 +72,13 @@ const MIDDLE: Aim = { x: 0, h: (tuning.strikeZone.knee + tuning.strikeZone.shoul
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const INFIELD: Position[] = ['P', 'C', '1B', '2B', '3B', 'SS'];
 /** Each size of figure is drawn once. Sizes go up in steps this big. */
-const SIZE_STEP = 1.07;
+const SIZE_STEP = 1.08;
 /** Outfielders are drawn a little larger than life, so they can be seen on a phone. */
-const SMALLEST = 2;
+const SMALLEST = 2.35;
+/** Seconds the batter takes to get ready to swing, to finish one, and to drop into a bunt. */
+const SWING = { load: 0.3, before: 0.12, through: 0.62, bunt: 0.16, sway: 2.2 };
+/** How far down each view looks on people. */
+const TIP = { bat: 0.1, field: 0.4 };
 const hex = (colour: string) => parseInt(colour.slice(1), 16);
 
 /** Draws the match and runs the clock. Rules live in src/sim; this only asks them what happened. */
@@ -131,9 +136,11 @@ export class FieldScene extends Phaser.Scene {
   private trail: { x: number; y: number; z: number }[] = [];
   private landed = false;
   private stepTimer = 0;
-  private batterLooks: string[] = [];
-  /** Swing frames still to be drawn. */
-  private toPaint: (() => void)[] = [];
+  private people!: Figures;
+  /** How far down into a bunt, from 0 to 1. */
+  private squared = 0;
+  /** Which way each person was last seen facing, so nobody flickers between two. */
+  private ways = new Map<Phaser.GameObjects.Image, number>();
 
   private venue = tuning.venue;
   private ground?: string;
@@ -146,6 +153,7 @@ export class FieldScene extends Phaser.Scene {
   }
 
   create() {
+    this.people = new Figures(this.textures, () => new Set([this.batter, ...this.runners, ...Object.values(this.fielders)].map((i) => i.texture.key)));
     this.park = this.add.image(0, 0, '__DEFAULT').setOrigin(0).setVisible(false);
     this.shade = this.add.graphics().setDepth(1);
     for (const pos of POSITIONS) this.fielders[pos] = this.add.image(0, 0, '__DEFAULT').setVisible(false);
@@ -201,43 +209,75 @@ export class FieldScene extends Phaser.Scene {
     for (const image of [this.park, this.batter]) if (image.texture.key === key) image.setTexture(key);
   }
 
-  // Figures. Each pose is drawn the first time it is needed, then kept.
+  // Figures. Each picture is asked for the first time it is needed, or a little before, then kept.
 
-  private figure(key: string, size: number, box: typeof PERSON_BOX, pose: Pose, kit: Kit, id: string) {
-    if (this.textures.exists(key)) return;
-    const b = new Brush(Math.ceil((box.left + box.right) * size), Math.ceil((box.up + box.down) * size));
-    drawPerson(b, box.left * size, box.up * size, size, pose, kit, lookOf(id));
-    if (size > 6) b.outline();
-    this.addTexture(key, b.w, b.h, (c) => b.to(c));
+  private look(id: string) {
+    const look = lookOf(id);
+    return { look, key: lookKey(look) };
   }
-  private showPerson(image: Phaser.GameObjects.Image, x: number, y: number, pose: PersonPose, side: Side, id: string, flip = false, lean = 0) {
+  private person(pose: PersonPose, way: number, step: number, side: Side, id: string, when: When, rehearsing = false) {
+    const { look, key: like } = this.look(id);
+    const sun = parkArt(this.venue).sun.x;
+    const tip = rehearsing || this.cam !== BATTING ? TIP.field : TIP.bat;
+    const key = `${this.wears(side)}:${like}:${sun}:${tip}:${pose}:${way}:${step}`;
+    const ready = this.people.want(key, when, () => ({ key, size: SIZE_STEP ** step, box: PERSON_BOX, pose: faced(POSES[pose], way), kit: this.kitFor(side), look, light: lightFrom(sun), tip }));
+    return ready ? key : null;
+  }
+  private stepAt = (scale: number) => Math.round(Math.log(Math.max(scale, SMALLEST) * stage.detail) / Math.log(SIZE_STEP));
+  private showPerson(image: Phaser.GameObjects.Image, x: number, y: number, pose: PersonPose, way: number, side: Side, id: string) {
     const p = project(x, y, 0, this.cam);
     // While the camera is moving, one picture is stretched instead of drawing a new one for every frame.
     const zoomed = this.cam === CLOSE ? CLOSE.zoom / CLOSEST : 1;
-    const step = Math.round(Math.log(Math.max(p.scale / zoomed, SMALLEST) * stage.detail) / Math.log(SIZE_STEP));
-    const size = SIZE_STEP ** step;
-    const key = `${this.wears(side)}:${lookKey(lookOf(id))}:${pose}:${step}`;
-    this.figure(key, size, PERSON_BOX, POSES[pose], this.kitFor(side), id);
-    const d = stage.detail;
-    image.setTexture(key).setDisplayOrigin(Math.round(PERSON_BOX.left * size), Math.round(PERSON_BOX.up * size)).setFlipX(flip).setScale(zoomed).setRotation(lean);
-    image.setPosition(Math.round(p.x * d), Math.round(p.y * d)).setDepth(p.y + 2).setVisible(true);
+    const step = this.stepAt(p.scale / zoomed);
+    this.ways.set(image, way);
     this.shadow(x, y, 5.5);
-  }
-  private batterSize = () => project(0, 0.2, 0).scale * stage.detail;
-  private batterKey = (id: string, pose: BatterPose) => `bat:${this.wears(this.side)}:${lookKey(lookOf(id))}:${this.batterSize().toFixed(2)}:${pose}`;
-  /** Draws the stance now and the rest of the swing over the next few frames, well before the pitch arrives. */
-  private paintBatter(id: string) {
-    const set = this.batterKey(id, 'ready').replace(/ready$/, '');
-    this.batterLooks = [...this.batterLooks.filter((k) => k !== set), set];
-    const [size, kit] = [this.batterSize(), this.kitFor(this.side)];
-    const [first, ...rest] = (Object.keys(BATTER_POSES) as BatterPose[]).map((pose) => () => this.figure(set + pose, size, BATTER_BOX, BATTER_POSES[pose], kit, id));
-    first();
-    this.toPaint = rest;
-    // These are large, so only the last few batters are kept.
-    while (this.batterLooks.length > 5) {
-      const old = this.batterLooks.shift()!;
-      for (const pose of Object.keys(BATTER_POSES)) this.textures.remove(old + pose);
+    let key = this.person(pose, way, step, side, id, When.Now);
+    let size = SIZE_STEP ** step;
+    if (!key) {
+      // Until it is drawn, whatever they were last seen doing will do, or anything else they have done.
+      const like = `${this.wears(side)}:${this.look(id).key}:`;
+      const last = image.texture.key;
+      key = image.visible && last.startsWith(like) && this.people.has(last) ? last : this.people.like(like);
+      if (!key) return void image.setVisible(false);
+      size = SIZE_STEP ** Number(key.split(':').at(-1));
     }
+    const now = SIZE_STEP ** step;
+    const d = stage.detail;
+    image.setTexture(key).setDisplayOrigin(Math.round(PERSON_BOX.left * size), Math.round(PERSON_BOX.up * size)).setScale((zoomed * now) / size);
+    image.setPosition(Math.round(p.x * d), Math.round(p.y * d)).setDepth(p.y + 2).setVisible(true);
+  }
+  /** Has a run drawn before it is needed. */
+  private rehearseRun([x, y]: readonly [number, number], [tx, ty]: readonly [number, number], side: Side, id: string, when: When) {
+    if (Math.hypot(tx - x, ty - y) < 4) return;
+    const way = facing(tx - x, ty - y);
+    const steps = new Set([0, 0.5, 1].map((t) => this.stepAt(project(0, y + (ty - y) * t, 0, FIELDING).scale)));
+    for (const step of steps) for (let i = 0; i < RUN_FRAMES; i++) this.person(`run${i}` as PersonPose, way, step, side, id, when, true);
+  }
+  /** Has everyone's next few steps drawn while the ball is still on the bat. */
+  private rehearse(play: LivePlay) {
+    const spot = play.path.at(play.meetTime);
+    const { chaser } = play;
+    const from = play.spots[chaser];
+    this.rehearseRun([from.x, from.y], [spot.x, spot.y], this.fieldingSide, this.names[chaser], When.Soon);
+    for (const r of play.runners) this.rehearseRun(baseSpot(r.at), baseSpot(Math.min(4, r.at + 1)), this.side, r.player.id, When.Soon);
+    const way = facing(-spot.x, -spot.y);
+    const step = this.stepAt(project(0, spot.y, 0, FIELDING).scale);
+    for (const pose of ['reach', 'gather', 'rise', 'cock', 'throw', 'follow'] as const) this.person(pose, way, step, this.fieldingSide, this.names[chaser], When.Later, true);
+  }
+
+  private batterSize = () => project(0, 0.2, 0).scale * stage.detail;
+  private swing(id: string, pose: BatterPose, when: When) {
+    const { look, key: like } = this.look(id);
+    const size = this.batterSize();
+    const sun = parkArt(this.venue).sun.x;
+    const [side] = [this.side];
+    const key = `bat:${this.wears(side)}:${like}:${sun}:${size.toFixed(2)}:${pose}`;
+    return this.people.want(key, when, () => ({ key, size, box: BATTER_BOX, pose: BATTER_POSES[pose], kit: this.kitFor(side), look, light: lightFrom(sun), tip: TIP.bat })) ? key : null;
+  }
+  /** Asks for the stance first, then the rest of the swing, well before the pitch arrives. */
+  private paintBatter(id: string) {
+    (Object.keys(BATTER_POSES) as BatterPose[]).forEach((pose, i) => this.swing(id, pose, i ? When.Soon : When.Now));
+    this.rehearseRun(baseSpot(0), baseSpot(1), this.side, id, When.Later);
   }
   /** Long evening shadows, falling away from the sun. */
   private shadow(x: number, y: number, tall: number) {
@@ -249,10 +289,11 @@ export class FieldScene extends Phaser.Scene {
     this.shade.fillStyle(0x181a2c, 0.38).fillPoints([{ x: a.x + w, y: a.y }, { x: a.x - w, y: a.y }, { x: e.x - v * 2, y: e.y }, { x: e.x + v * 2, y: e.y }] as Phaser.Math.Vector2[], true);
   }
 
-  // Called by the game flow  // Called by the game flow
+  // Called by the game flow
 
   playAtBat(view: AtBatView) {
     this.meet(view);
+    this.squared = 0;
     this.paintBatter(view.batter.id);
     this.nextPitch();
   }
@@ -365,6 +406,7 @@ export class FieldScene extends Phaser.Scene {
     // One pitch that hangs in the air
     this.clock += dt * (this.phase === 'flight' && this.view?.atBat.slow ? traitTuning.slowMotion.pitchPace : 1);
     this.effects.advance(dt);
+    this.squared = clamp(this.squared + (this.bunting ? dt : -dt) / SWING.bunt, 0, 1);
     if (this.phase === 'ready') this.waitForPitch();
     else if (this.phase === 'flight') this.judge(this.pitch!);
     else if (this.phase === 'play') this.runPlay(dt);
@@ -473,6 +515,9 @@ export class FieldScene extends Phaser.Scene {
     this.landed = false;
     this.trail = [];
     this.motion = new Motion(play);
+    // Nobody needs the poses from before the hit any more.
+    this.people.forget(When.Later);
+    this.rehearse(play);
     const { role, auto } = this.view!;
     this.pace = new Pace(role === 'pitch' && !auto ? flow.pace.fielding : flow.pace.running);
     this.output.clearCall();
@@ -597,7 +642,6 @@ export class FieldScene extends Phaser.Scene {
   private draw() {
     const g = this.shapes.clear();
     this.shade.clear();
-    this.toPaint.shift()?.();
     const { cam } = this;
     // Stretched only for the moment between turning the phone and the new picture arriving
     const full = [this.scale.width * cam.zoom, this.scale.height * cam.zoom];
@@ -613,6 +657,8 @@ export class FieldScene extends Phaser.Scene {
     } else this.drawAtBat(g);
     this.effects.draw(g, cam);
   }
+  /** Facing the plate, or the pitcher for anyone at it. */
+  private toPlate = (x: number, y: number) => (y < 3 ? WAYS / 2 : facing(-x, -y));
   private get fieldingSide(): Side {
     return this.side === 'us' ? 'them' : 'us';
   }
@@ -622,7 +668,7 @@ export class FieldScene extends Phaser.Scene {
       const [x, y] = (this.view?.positions ?? matchTuning.alignments[0].positions)[pos];
       // In the batting view the catcher would be standing on the camera.
       if (this.cam === BATTING && pos === 'C') this.fielders.C.setVisible(false);
-      else this.showPerson(this.fielders[pos], x, y, this.phase !== 'idle' && INFIELD.includes(pos) && pos !== 'P' ? 'crouch' : 'stand', this.fieldingSide, this.names[pos]);
+      else this.showPerson(this.fielders[pos], x, y, this.phase !== 'idle' && INFIELD.includes(pos) && pos !== 'P' ? 'crouch' : 'stand', this.toPlate(x, y), this.fieldingSide, this.names[pos]);
     }
   }
   private drawAtBat(g: Graphics) {
@@ -632,7 +678,7 @@ export class FieldScene extends Phaser.Scene {
     this.posePitcher();
     if (!this.play) this.view.on.forEach((who, i) => {
       const [x, y] = baseSpot(i + 1);
-      if (who) this.showPerson(this.runners[i], x, y, 'stand', this.side, who.id);
+      if (who) this.showPerson(this.runners[i], x, y, 'stand', this.toPlate(x, y), this.side, who.id);
     });
     const { role, auto } = this.view;
     const live = this.phase === 'ready' || this.phase === 'flight';
@@ -658,28 +704,35 @@ export class FieldScene extends Phaser.Scene {
       g.lineStyle(i % 2 ? 1 : 2, i % 2 ? 0xffd75e : 0xffffff, 1).lineBetween(p.x + Math.cos(a) * r * 0.4, p.y + Math.sin(a) * r * 0.4, p.x + Math.cos(a) * r, p.y + Math.sin(a) * r);
     }
   }
-  private poseBatter() {
+  /** Which picture of the batter goes with this moment. */
+  private batterPose(): BatterPose {
     const { delay } = tuning.swing;
-    const since = this.tapTime === null ? 0 : (this.phase === 'flight' ? this.clock - this.tapTime : this.clock + delay) / delay;
-    let pose: BatterPose = this.phase === 'flight' ? 'load' : Math.floor(this.clock * 2.4) % 2 && !this.toPaint.length ? 'waggle' : 'ready';
-    if (this.bunting) pose = 'bunt';
-    else if (this.tapTime !== null) pose = since < 0.4 ? 'load' : since < 0.85 ? 'start' : since < 1.5 ? 'contact' : since < 2.2 ? 'through' : 'follow';
-    const key = this.batterKey(this.view!.batter.id, pose);
-    if (!this.textures.exists(key)) {
-      // Needed sooner than expected, such as just after the phone was turned
-      if (!this.toPaint.length) this.paintBatter(this.view!.batter.id);
-      while (this.toPaint.length) this.toPaint.shift()!();
+    const at = <F extends keyof typeof FILM>(film: F, share: number) => `${film as string}${Math.round(clamp(share, 0, 1) * (FILM[film] - 1))}` as BatterPose;
+    if (this.squared > 0) return at('bunt', this.squared);
+    if (this.tapTime !== null) {
+      const since = this.phase === 'flight' ? this.clock - this.tapTime - delay : this.clock;
+      return since < 0 ? at('hit', 1 + since / delay) : at('through', since / SWING.through);
     }
+    // Weight goes back as the ball comes down.
+    const left = this.phase === 'flight' && this.pitch ? this.pitch.duration - this.clock : Infinity;
+    if (left < SWING.load + SWING.before) return at('load', (SWING.load + SWING.before - left) / SWING.load);
+    if (this.phase === 'afterPitch') return at('load', 1 - this.clock / SWING.load);
+    return at('ready', isCalm() ? 0 : 0.5 - 0.5 * Math.cos((this.clock / SWING.sway) * Math.PI * 2));
+  }
+  private poseBatter() {
+    const { id } = this.view!.batter;
+    const key = this.swing(id, this.batterPose(), When.Now) ?? this.swing(id, 'ready0', When.Now);
+    this.shadow(-3.1, 0.2, 5.8);
+    if (!key) return void this.batter.setVisible(false);
     const size = this.batterSize();
     const foot = project(-3.1, 0.2, 0);
     this.batter.setTexture(key).setDisplayOrigin(Math.round(BATTER_BOX.left * size), Math.round(BATTER_BOX.up * size)).setVisible(true);
     this.batter.setPosition(Math.round(foot.x * stage.detail), Math.round(foot.y * stage.detail));
-    this.shadow(-3.1, 0.2, 5.8);
   }
   private posePitcher() {
     const winding = this.phase === 'ready' && (this.meterStart !== null || (this.view?.role === 'bat' && this.clock > flow.readyTime - WIND_UP));
     const [x, y] = matchTuning.alignments[0].positions.P;
-    if (winding || (this.phase === 'flight' && this.clock < 0.4)) this.showPerson(this.fielders.P, x, y, winding ? 'windup' : 'release', this.fieldingSide, this.names.P);
+    if (winding || (this.phase === 'flight' && this.clock < 0.4)) this.showPerson(this.fielders.P, x, y, winding ? 'windup' : 'release', 0, this.fieldingSide, this.names.P);
   }
 
   private drawZone(g: Graphics) {
@@ -770,25 +823,43 @@ export class FieldScene extends Phaser.Scene {
     // Down to it as it arrives
     return ball.mode === 'hit' && pos === play.chaser && !play.catchable && play.meetTime - play.t < 0.16 ? 'gather' : null;
   }
-  private drawPlay(g: Graphics, play: LivePlay) {
+  /** The nearest of the eight ways to face, staying with the last one until it is clearly wrong. */
+  private turning(image: Phaser.GameObjects.Image, dx: number, dy: number) {
+    const last = this.ways.get(image);
+    const way = facing(dx, dy);
+    if (last === undefined || last === way) return way;
+    const turn = (Math.atan2(dx, -dy) / (Math.PI * 2)) * WAYS - last;
+    return Math.abs(turn - Math.round(turn / WAYS) * WAYS) < 0.65 ? last : way;
+  }
+  /** Where a fielder is looking: at their throw, along their run, or at the ball. */
+  private wayOf(play: LivePlay, pos: Position, m: Mover, doing: PersonPose | null, running: boolean) {
     const { ball } = play;
+    const image = this.fielders[pos];
+    const to = ball.mode === 'moving' && !ball.carried && ball.from === pos ? ball.to : ball.mode === 'held' && ball.by === pos ? play.chosen : null;
+    if (doing && to !== null) {
+      const [x, y] = baseSpot(to);
+      if (Math.hypot(x - m.x, y - m.y) > 2) return this.turning(image, x - m.x, y - m.y);
+    }
+    if (running && !doing) return this.turning(image, m.vx, m.vy);
+    const at = play.between().ball;
+    if (ball.mode === 'held' && ball.by === pos) return this.ways.get(image) ?? 0;
+    return Math.hypot(at.x - m.x, at.y - m.y) > 3 ? this.turning(image, at.x - m.x, at.y - m.y) : (this.ways.get(image) ?? 0);
+  }
+  private drawPlay(g: Graphics, play: LivePlay) {
     const motion = this.motion!;
     for (const pos of POSITIONS) {
       const m = motion.fielders[pos];
       const doing = this.handling(play, pos);
       const stride = this.stride(m);
       const pose = doing ?? stride ?? (play.t < 0.5 && INFIELD.includes(pos) ? 'crouch' : 'stand');
-      const to = ball.mode === 'moving' && !ball.carried && ball.from === pos ? ball.to : ball.mode === 'held' && ball.by === pos ? play.chosen : null;
-      const left = to !== null && baseSpot(to)[0] !== m.x ? baseSpot(to)[0] < m.x : m.left;
-      const turned = POSES[pose].view === 'side';
-      this.showPerson(this.fielders[pos], m.x, m.y, pose, this.fieldingSide, this.names[pos], left && turned, stride && !doing ? m.lean : 0);
+      this.showPerson(this.fielders[pos], m.x, m.y, pose, this.wayOf(play, pos, m, doing, !!stride), this.fieldingSide, this.names[pos]);
     }
     this.runners.forEach((image, i) => {
       const r = play.runners[i];
       if (!r || r.out || r.home) return void image.setVisible(false);
       const m = motion.runners[i];
       const stride = this.stride(m);
-      this.showPerson(image, m.x, m.y, stride ?? 'stand', this.side, r.player.id, !!stride && m.left, stride ? m.lean : 0);
+      this.showPerson(image, m.x, m.y, stride ?? 'stand', stride ? this.turning(image, m.vx, m.vy) : this.toPlate(m.x, m.y), this.side, r.player.id);
     });
     if (play.chosen !== null && play.undecided) this.markBase(g, play.chosen);
     this.drawBall(g, play.between().ball);

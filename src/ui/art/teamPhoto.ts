@@ -8,6 +8,7 @@ import { Brush, hash, ramp, rgb } from './paint';
 import type { ParkOrder, ParkPicture } from './parkWorker';
 import ParkWorker from './parkWorker?worker';
 import { drawArty, drawPerson, lookOf, PERSON_BOX, POSES, type Kit, type PersonPose } from './people';
+import { skeleton } from './pose';
 
 /** The end of a final: what everyone is wearing round their neck, and what the banner says. */
 export interface Ceremony {
@@ -62,7 +63,7 @@ export function teamPhoto(s: MatchState, onReady: () => void = () => {}, ceremon
     const p = project(x, y, 0, BATTING);
     drawPerson(people, p.x, p.y, p.scale, { ...POSES[pose], glove: false }, kit, lookOf(id));
     if (!ceremony) return;
-    const chest = POSES[pose].neck[1] * p.scale;
+    const chest = skeleton(POSES[pose]).chest.at[2] * p.scale;
     const [cx, cy] = [p.x, p.y - chest + 1.35 * p.scale];
     for (const side of [-1, 1]) people.line(rgb('#2F5FA8'), p.x + side * 0.34 * p.scale, p.y - chest + 0.05 * p.scale, cx, cy, 0.16 * p.scale);
     people.limb(ramp(ceremony.won ? METAL.gold : METAL.silver), cx, cy, 0.27 * p.scale, cx, cy, 0.27 * p.scale);

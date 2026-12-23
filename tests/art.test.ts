@@ -5,7 +5,10 @@ import { groundAt, PARKS } from '../src/sim/config';
 import { read } from '../src/state/save';
 import { Brush } from '../src/ui/art/paint';
 import { paintPark } from '../src/ui/art/parks';
-import { BATTER_BOX, BATTER_POSES, drawPerson, lookOf, PERSON_BOX, POSES } from '../src/ui/art/people';
+import { long, sub } from '../src/ui/art/body';
+import { faced, facing } from '../src/ui/art/figure';
+import { BONE, skeleton } from '../src/ui/art/pose';
+import { BATTER_BOX, BATTER_POSES, drawPerson, FILM, lookOf, PERSON_BOX, POSES } from '../src/ui/art/people';
 import { BATTING, CLOSE, FIELDING, follow, project, stage } from '../src/ui/view';
 
 const drawn = (b: Brush, x: number, y: number) => b.data[(y * b.w + x) * 4 + 3] > 0;
@@ -13,18 +16,64 @@ const drawn = (b: Brush, x: number, y: number) => b.data[(y * b.w + x) * 4 + 3] 
 describe('figures', () => {
   // A pose that spills out of its box would be cut off on screen.
   for (const [set, box] of [[BATTER_POSES, BATTER_BOX], [POSES, PERSON_BOX]] as const) {
-    it.each(Object.entries(set))('%s fits inside its box', (_, pose) => {
-      const s = 14;
-      const b = new Brush((box.left + box.right) * s, (box.up + box.down) * s);
-      drawPerson(b, box.left * s, box.up * s, s, pose, squad.kit.home, { ...lookOf('keith'), height: 1.06, build: 1.12, style: 'curly' });
-      let count = 0;
-      for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (drawn(b, x, y)) {
-        count++;
-        expect(x > 0 && y > 0 && x < b.w - 1 && y < b.h - 1, `edge at ${x}, ${y}`).toBe(true);
+    const ways = box === PERSON_BOX ? [0, 1, 2, 3, 4, 5, 6, 7] : [0];
+    it.each(Object.entries(set))('%s fits inside its box, whichever way they face', (_, pose) => {
+      const s = 7;
+      for (const way of ways) {
+        const b = new Brush((box.left + box.right) * s, (box.up + box.down) * s);
+        drawPerson(b, box.left * s, box.up * s, s, faced(pose, way), squad.kit.home, { ...lookOf('keith'), height: 1.06, build: 1.12, style: 'curly' }, { tip: way % 2 ? 0.4 : 0.1 });
+        let count = 0;
+        let edge = '';
+        for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (drawn(b, x, y)) {
+          count++;
+          if (x < 1 || y < 1 || x >= b.w - 1 || y >= b.h - 1) edge = `${x}, ${y}, facing ${way}`;
+        }
+        expect(edge).toBe('');
+        expect(count).toBeGreaterThan(200);
       }
-      expect(count).toBeGreaterThan(1000);
+    });
+    it.each(Object.entries(set))('%s keeps every bone its own length and both feet off the inside of the ground', (_, pose) => {
+      const { arms, legs, head } = skeleton(pose);
+      for (const { shoulder, elbow, hand } of arms) {
+        expect(long(sub(elbow, shoulder))).toBeCloseTo(BONE.upper, 1);
+        expect(long(sub(hand, elbow))).toBeCloseTo(BONE.fore, 1);
+      }
+      for (const { hip, knee, ankle } of legs) {
+        expect(long(sub(knee, hip))).toBeCloseTo(BONE.thigh, 1);
+        expect(long(sub(ankle, knee))).toBeCloseTo(BONE.shin, 1);
+        expect(ankle[2]).toBeGreaterThan(0.2);
+      }
+      expect(head.at[2]).toBeGreaterThan(2);
     });
   }
+  it('both hands stay on the bat all the way through a swing', () => {
+    for (const [name, pose] of Object.entries(BATTER_POSES)) {
+      const { arms } = skeleton(pose);
+      const apart = long(sub(arms[0].hand, arms[1].hand));
+      if (!name.startsWith('bunt')) expect(apart, name).toBeLessThan(0.45);
+    }
+  });
+  it('a swing never jumps from one picture to the next', () => {
+    for (const film of ['ready', 'load', 'hit', 'through', 'bunt'] as const)
+      for (let i = 1; i < FILM[film]; i++) {
+        const [a, b] = [skeleton(BATTER_POSES[`${film}${i - 1}`]), skeleton(BATTER_POSES[`${film}${i}`])];
+        expect(long(sub(a.arms[0].hand, b.arms[0].hand)), `${film}${i}`).toBeLessThan(1.5);
+        expect(long(sub(a.head.at, b.head.at)), `${film}${i}`).toBeLessThan(0.35);
+      }
+  });
+  it('someone going each way faces that way', () => {
+    // Straight at the viewer, right across, away, and left across
+    expect([facing(0, -1), facing(1, 0), facing(0, 1), facing(-1, 0)]).toEqual([0, 2, 4, 6]);
+    const { root } = skeleton(faced(POSES.stand, facing(1, 0)));
+    expect(root.f[0]).toBeCloseTo(1);
+  });
+  it('any team can wear their own colours', () => {
+    const b = new Brush(80, 130);
+    drawPerson(b, 40, 118, 14, POSES.stand, { body: '#00FF00', pinstripe: '#00FF00', sleeves: '#00FF00', shoulders: '#00FF00' }, lookOf('anyone'));
+    let green = 0;
+    for (let i = 0; i < b.data.length; i += 4) if (b.data[i + 3] && b.data[i + 1] > 90 && b.data[i + 1] > b.data[i] * 1.5 && b.data[i + 1] > b.data[i + 2] * 1.5) green++;
+    expect(green).toBeGreaterThan(400);
+  });
   it('real players who have not described themselves all look the same', () => {
     const blank = squad.players.filter((p) => p.look.hair === null && !p.look.accessories.length);
     expect(new Set(blank.map((p) => JSON.stringify(lookOf(p.id)))).size).toBeLessThanOrEqual(1);
@@ -45,7 +94,7 @@ describe('parks', () => {
   it.each(PARKS.map((p) => p.id))('the ball stands out everywhere at %s, even across the sun', (id) => {
     const light = (r: number, g: number, b: number) => [r, g, b].map((c) => ((c / 255 + 0.055) / 1.055) ** 2.4).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
     const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    const [yellow, ring] = [light(0xd3, 0xd6, 0x3e), light(0x3b, 0x3d, 0x1a)];
+    const [yellow, ring] = [light(0xdd, 0xe0, 0x3a), light(0x23, 0x24, 0x0f)];
     for (const cam of [BATTING, FIELDING]) {
       const b = paintPark(cam, 1, id, groundAt(id));
       const zone = [project(-1.2, 0, 4, cam), project(1.2, 0, 1, cam)];

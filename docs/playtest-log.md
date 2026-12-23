@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 23 December 2026: redrawn players
+
+Keith said the batter was "too chunky and weirdly rendered", and the same for all players "particularly when larger". Built, not yet seen by Keith.
+
+- **How people are drawn now:** `pose.ts` holds the skeleton and the poses, `people.ts` puts the body and the kit on it, and `body.ts` lights it with one sun that matches the park. About seven and a half heads tall, with real hands, a slim bat, shaped shoes, a curved brim and pinstripes that never break.
+- **The swing:** 29 pictures instead of 7. Weight goes back as the ball comes down, then hips, chest, hands and bat come through in turn.
+- **Running:** people face eight ways instead of two, so runners turn at the bases and fielders look at the ball or at their throw.
+- **Speed:** people are drawn in the background, two at a time. On this PC, played at normal speed, it held 60 frames a second and about 2 pictures in 100 were a moment late. The person's last picture stands in until then. Not yet tried on a real phone.
+- **Made-up players** also vary in shoulders, and a few wear the cap backwards. Real players stay neutral until described.
+
 ## Questions for Keith
 
 Each has a neutral default in the game for now.

@@ -38,7 +38,7 @@ export function comicPanel(kind: PanelArt, team: string, who?: string): HTMLCanv
     b.line(rgb('#C52F2F'), x - r * 0.5, y - r * 0.6, x - r * 0.2, y + r * 0.6, 0.5);
   };
   if (kind === 'slam' || kind === 'beamer') {
-    stand(BATTER_POSES.through, 42);
+    stand(BATTER_POSES.through2, 42);
     ball(103, 13, 4, [60, 38]);
   } else if (kind === 'catch') {
     stand(POSES.reach, 58);

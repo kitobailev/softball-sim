@@ -134,9 +134,6 @@
       "easePerSecond": 2,
       "follow": 0.09,
       "runEnds": 0.2,
-      "mostLean": 0.13,
-      "leanPerPush": 0.0012,
-      "leanPerSpeed": 0.002,
       "strideFeet": 11,
       "zoomSeconds": 0.65
     },

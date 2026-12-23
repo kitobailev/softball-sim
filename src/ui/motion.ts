@@ -30,9 +30,6 @@ export class Mover {
   vy = 0;
   /** Feet covered, which is what turns the legs over. */
   run = 0;
-  /** Radians, towards wherever they are pushing. */
-  lean = 0;
-  left = false;
   constructor(public x: number, public y: number) {}
   get speed() {
     return Math.hypot(this.vx, this.vy);
@@ -44,11 +41,7 @@ export class Mover {
     this.x += dx;
     this.y += dy;
     this.run += Math.hypot(dx, dy);
-    const push = (dx / dt - this.vx) / dt;
     [this.vx, this.vy] = [dx / dt, dy / dt];
-    const lean = Math.max(-motion.mostLean, Math.min(motion.mostLean, push * motion.leanPerPush + this.vx * motion.leanPerSpeed));
-    this.lean += (lean - this.lean) * (1 - Math.exp(-dt / 0.08));
-    if (Math.abs(this.vx) > 2) this.left = this.vx < 0;
   }
 }
 
