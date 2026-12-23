@@ -51,11 +51,22 @@ Three parks, the office, the pub, animated players, a camera that follows high b
 
 ## Stage 4: team life
 
-Includes tactical fields: choose where the fielders stand, before and during an innings.
+On 23 December 2026 Keith asked to move on to stages that do not need his input, after a lot of work on the visuals. That message was passed on by another Claude session. Stage 4 therefore starts without the usual pause for a play-test. **Stages 3, 5 and 6 are still not play-tested.**
 
-Office, training, snacks, tunes, pub, Vibes, traits, events, photo and album. Legends as guests and pub mentors.
+Each part is published by itself, once every check passes. Tick it off when it is live.
 
-**Needs from the team:** each player's choices. Everyone has agreed to appear.
+- [ ] **A. Vibes and traits.** The Vibes meter with Arty's face (`data/vibes.json`), and the slow-motion catch when it is full. Every trait in `data/basemakers.json` works in the match engine, for simulated and hand-played matches alike, and the game says when one does something.
+- [ ] **B. Events.** The events in `data/events.json`, each a short choice or moment with a real effect. They are logged, so match reports can mention them.
+- [ ] **C. Before the match.** Availability, training drills of about 20 seconds, snacks, tunes, optional costume, and tactical fields (`alignments` in `data/match.json`). Every choice changes something in the match.
+- [ ] **D. After the match.** Team photo with Arty and the MVP lift, the album, then the pub: mentoring, the quiz and the chicken game.
+- [ ] **E. Legends.** Unlocks, the "old face" arrival, guest spots, and Rachel's secret code and rewind, following `legendRules`.
+
+Rules for all of it:
+
+- A match stays at five to eight minutes. Everything in C and D can be skipped with one tap, and has a sensible default.
+- Run the 100 simulated seasons again after A, B, C and E. Teams average about 14.5 runs, and the Basemakers do not win the Cup most years.
+- When the save format changes, raise the version, add a migration, and test that an older season still loads.
+- Where something needs the team, use a neutral default and add it to "Questions for Keith" in `docs/playtest-log.md`. Never give a snack, drink, tune or look to a named person. Quiz questions are general knowledge or the rules of softball, never about team members.
 
 **Done when:** every choice around a match changes something in it.
 
@@ -72,6 +83,8 @@ Event log, then report formats in the order they unlock, with image export.
 **Left for later:** weather, snacks, costumes and other events, which the reports can only mention once stage 4 logs them. The "full team talk" setting also needs Keith.
 
 ## Stage 6: career, remaining parks and polish
+
+After stage 4, in this order: medals, the cup lift and the banner photo, then the Old Faces match, then career mode.
 
 Career mode, crowd pressure and the rest of Finsbury Park finals night, the Old Faces match, the Mind Mavericks final boss, sound and accessibility.
 
