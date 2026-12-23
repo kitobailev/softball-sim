@@ -390,19 +390,23 @@ function head(body: Body, bone: ReturnType<typeof skeleton>, kit: Kit, look: Loo
   if (look.style !== 'bald') {
     const curly = look.style === 'curly';
     const flowing = look.style === 'long';
-    const thick = curly ? 1.24 : look.style === 'short' ? 1.075 : 1.11;
-    const [strand, curl] = [mix(hair, [0, 0, 0], 0.22), mix(hair, [0, 0, 0], 0.13)];
+    const tied = look.style === 'ponytail';
+    const thick = curly ? 1.26 : look.style === 'short' ? 1.075 : tied ? 1.06 : 1.11;
+    const [strand, curl] = [mix(hair, [0, 0, 0], 0.22), mix(hair, [0, 0, 0], 0.08)];
     body.surface(30, 20, (u, v) => {
       const a = u * Math.PI * 2;
-      const bump = curly ? 0.06 * Math.sin(a * 7 + v * 9) * Math.sin(v * 21 + a * 2) : 0.008 * Math.sin(a * 13 + v * 6);
+      // Curls stand out most over the ears, where a cap does not hold them down.
+      const bump = curly ? 0.07 * Math.sin(a * 7 + v * 9) * Math.sin(v * 21 + a * 2) + 0.22 * Math.sin(a) ** 2 * smooth(v / 0.25) * smooth((0.75 - v) / 0.3) : 0.008 * Math.sin(a * 13 + v * 6);
       // It goes in under the edge of a cap.
       const tuck = look.cap ? smooth((v - capLine(a) + 0.1) / 0.1) : 0;
       const full = thick + bump;
       return spot(a, 0.02 + v * 0.98, full + (Math.min(full, curly ? 1.1 : 1.05) - full) * tuck, v * (curly ? 0.07 : 0.028) * (1 - tuck));
     }, (u, v) => {
       const a = Math.abs(((u + 0.5) % 1) * Math.PI * 2 - Math.PI);
-      const low = look.style === 'short' || look.style === 'ponytail' ? 0.24 : curly ? 0.13 + 0.035 * Math.sin(a * 11) : 0.08;
-      const line = a < 0.95 ? 0.77 - a * 0.03 : a < 1.35 ? 0.74 - (a - 0.95) * 0.75 : a < 1.75 ? (curly ? 0.44 - (a - 1.35) * 0.7 : flowing ? 0.14 : 0.44) : low;
+      // Tied back, it is swept up off the forehead and the ears.
+      if (tied && v < (a < 0.5 ? 0.8 : a < 1.35 ? 0.8 - (a - 0.5) * 0.21 : a < 1.75 ? 0.62 - (a - 1.35) * 0.5 : 0.42 - (a - 1.75) * 0.1)) return null;
+      const low = look.style === 'short' || tied ? 0.24 : curly ? 0.13 + 0.035 * Math.sin(a * 11) : 0.08;
+      const line = curly && a > 0.95 && a < 1.35 ? 0.74 - (a - 0.95) * 1.1 + 0.03 * Math.sin(a * 23) : a < 0.95 ? 0.77 - a * 0.03 : a < 1.35 ? 0.74 - (a - 0.95) * 0.75 : a < 1.75 ? (curly ? 0.3 - (a - 1.35) * 0.4 : flowing ? 0.14 : 0.44) : low;
       if (v < line || (look.cap && v > capLine(a) + 0.04)) return null;
       if (curly) return fine > 14 && Math.sin(a * 13 + v * 14) * Math.sin(v * 30 - a * 5) > 0.55 ? curl : hair;
       return fine > 17 && Math.floor(u * 46 + Math.sin(v * 7) * 1.4) % 4 === 0 ? strand : hair;
@@ -419,9 +423,14 @@ function head(body: Body, bone: ReturnType<typeof skeleton>, kit: Kit, look: Loo
         return rest(add(spot(a, 0.53, 1.09 + 0.06 * smooth(v * 5) - 0.1 * v * v + wave), k.u, -drop));
       }, (u) => (fine > 17 && Math.floor(((FROM + u * (Math.PI - FROM) * 2) / (Math.PI * 2)) * 46 - 0.76) % 4 === 0 ? strand : hair));
     } else if (look.style === 'ponytail') {
-      const root = add(spot(Math.PI, 0.6, 1.05), k.f, 0.02);
-      const tail = (f: number, up: number) => rest(add(add(root, k.f, f), k.u, up));
-      body.tube([{ at: root, r: 0.07 }, { at: tail(-0.16, -0.04), r: 0.105 }, { at: tail(-0.2, -0.42), r: 0.095 }, { at: tail(-0.12, -0.82), r: 0.025 }], scale(k.f, -1), (u) => (fine > 17 && Math.floor(u * 14) % 4 === 0 ? strand : hair));
+      // High on the head, or out from under the back of a cap. It falls to one side, so that it can be seen from in front.
+      const root = spot(Math.PI, look.cap ? 0.54 : 0.86, 1);
+      const w = 1 + far * 0.35;
+      const tail = (f: number, side: number, up: number) => rest(add(add(add(root, k.f, f * big), k.r, side * big), k.u, up * big));
+      const falls = look.cap
+        ? [{ at: tail(-0.1, 0.05, 0), r: 0.085 * w }, { at: tail(-0.09, 0.23, -0.26), r: 0.105 * w }, { at: tail(-0.01, 0.3, -0.52), r: 0.085 * w }, { at: tail(0, 0.29, -0.78), r: 0.025 }]
+        : [{ at: tail(-0.07, 0.04, 0.12), r: 0.09 * w }, { at: tail(-0.15, 0.14, 0.05), r: 0.105 * w }, { at: tail(-0.1, 0.27, -0.33), r: 0.11 * w }, { at: tail(0, 0.31, -0.68), r: 0.085 * w }, { at: tail(0.02, 0.3, -0.95), r: 0.025 }];
+      body.tube([{ at: root, r: 0.07 * w }, ...falls], scale(k.f, -1), (u) => (fine > 17 && Math.floor(u * 14) % 4 === 0 ? strand : hair));
     }
   }
   if (look.cap) cap(body, spot, k, capCloth(look, kit), fine, big, look.style === 'curly', !!look.backwards);

@@ -122,6 +122,24 @@ describe('figures', () => {
       expect(below(4, cap)).toBeGreaterThan(40);
     }
   });
+  it('every hair style can be told apart from in front, large and small', () => {
+    const [w, h] = [90, 90];
+    const picture = (style: string, cap: boolean, size: number, hair: 'black' | 'blond' = 'black') => {
+      const b = new Brush(w, h);
+      drawPerson(b, 45, 45 + size * 5.6, size, { ...POSES.stand, glove: false }, kitOf('basemakers'), { ...lookOf('emily'), height: 1, style, cap, hair });
+      return b.data;
+    };
+    for (const size of [28, 12]) {
+      const outside = (style: string, cap: boolean) => {
+        const [a, short] = [picture(style, cap, size), picture('short', cap, size)];
+        let n = 0;
+        for (let i = 3; i < a.length; i += 4) if (a[i] && !short[i]) n++;
+        return n / size ** 2;
+      };
+      // Part of the tail, and the curls over the ears, stick out past the outline of someone with short hair.
+      for (const cap of [false, true]) for (const style of ['ponytail', 'curly', 'long']) expect(outside(style, cap), `${style} at ${size}, ${cap ? 'cap' : 'no cap'}`).toBeGreaterThan(0.06);
+    }
+  });
   it('a cup is held up as high as whoever has it can reach', () => {
     const low = (height: number) => {
       const body = new Body(20);
