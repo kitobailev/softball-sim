@@ -415,7 +415,7 @@ export class FieldScene extends Phaser.Scene {
     let action: BatterAction | null = null;
     if (this.tapTime !== null) {
       const aim = this.plan?.type === 'swing' ? this.plan.aim : { ...this.aim };
-      if (this.clock >= Math.max(this.tapTime + tuning.swing.delay, pitch.duration)) action = { type: 'swing', tapTime: this.tapTime, aim };
+      if (this.clock >= Math.max(this.tapTime + tuning.swing.delay, pitch.duration)) action = { type: 'swing', tapTime: this.tapTime, aim, byHand: !this.plan };
     } else if (this.bunting) {
       if (this.clock >= pitch.duration) action = { type: 'bunt', aim: { ...this.aim } };
     } else if (this.clock >= last) action = { type: 'leave' };
@@ -819,11 +819,13 @@ export class FieldScene extends Phaser.Scene {
     if (!this.paused) this.trail = [...this.trail.slice(-6), at];
     this.trail.forEach((t, i) => {
       const q = project(t.x, t.y, t.z, this.cam);
-      g.fillStyle(0xfff6b0, 0.05 + i * 0.035).fillCircle(q.x, q.y, r * (0.4 + i * 0.09));
+      g.fillStyle(0xfff6b0, 0.07 + i * 0.05).fillCircle(q.x, q.y, r * (0.4 + i * 0.09));
     });
-    g.fillStyle(0x181a2c, 0.4).fillEllipse(shadow.x, shadow.y, r * 2.4, Math.max(1, r * 0.8));
-    g.fillStyle(0x3b3d1a, 1).fillCircle(p.x, p.y, r + 0.7);
-    g.fillStyle(0xd3d63e, 1).fillCircle(p.x, p.y, r);
+    g.fillStyle(0x181a2c, 0.6).fillEllipse(shadow.x, shadow.y, r * 2.8, Math.max(1.6, r));
+    // A soft dark edge, then a hard one, so it stands out on pale clay as well as grass.
+    g.fillStyle(0x181a2c, 0.35).fillCircle(p.x, p.y, r + 2);
+    g.fillStyle(0x23240f, 1).fillCircle(p.x, p.y, r + 1);
+    g.fillStyle(0xdde03a, 1).fillCircle(p.x, p.y, r);
     g.fillStyle(0xfbf59a, 1).fillCircle(p.x + r * 0.25, p.y - r * 0.25, r * 0.6);
     if (r > 3) for (let i = -2; i <= 2; i++) g.fillStyle(0xc52f2f, 1).fillRect(p.x - r * 0.5 + Math.abs(i) * r * 0.12, p.y + i * r * 0.28, 0.6, 0.6);
   }

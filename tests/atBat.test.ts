@@ -179,3 +179,16 @@ describe('swing ratings', () => {
     expect(hintFor(swing(wide, wide.duration - tuning.swing.delay, { x: 1.25, h: 3 }, average, createRng(1))!)).toBe('reached');
   });
 });
+
+describe('difficulty', () => {
+  it('changes how hard your own hits come off the bat, and nothing else', () => {
+    const hit = (exitSpeed?: number, byHand = true) => {
+      const atBat = new AtBat(average, 5, createRng(5), undefined, 1, { who: '', exitSpeed });
+      const p = atBat.nextPitch();
+      return atBat.respond({ type: 'swing', tapTime: p.duration - 0.05, aim: { x: p.x, h: p.h }, byHand }).ball!;
+    };
+    const [full, less] = [hit(), hit(0.9)];
+    expect(less).toEqual({ ...full, speed: full.speed * 0.9 });
+    expect(hit(0.9, false)).toEqual(full);
+  });
+});

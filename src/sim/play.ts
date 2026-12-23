@@ -150,7 +150,9 @@ export class LivePlay {
     if (by) this.fired.add(by);
     for (const base of [1, 2, 3, 4] as const) {
       const options = field.covers[`${base}`] as Position[];
-      this.covers[base] = options.find((p) => p !== this.chaser)!;
+      // Nobody can cover two bases at once.
+      const free = options.filter((p) => p !== this.chaser);
+      this.covers[base] = free.find((p) => !Object.values(this.covers).includes(p)) ?? free[0];
     }
     const runner = (player: Player, start: number): Runner => ({
       player, start, at: start, target: start === 0 ? 1 : start, touched: start, out: false, home: false, returning: false,

@@ -44,6 +44,28 @@ Passed on word for word by another Claude session, after Keith had looked at the
 - **Choosing a base:** the four bases are always in the same place, for the left thumb, from the moment the ball is hit. You can choose early and change your mind until the ball is let go. The chosen base is marked on the button and on the field. CATCH stays on the right.
 - Match length, measured by a script and not play-tested, is about the same as before: typically 6.6 minutes for a middling player on League.
 
+## 23 December 2026: balance when played by hand
+
+Measured by a script (`npm run played`), not play-tested. It plays whole matches in a real browser through the same buttons a thumb uses. The three players differ in how far out their timing and aim are. Before is 12 matches a row, so it is rough. After is 40 a row.
+
+| Level | Player | Before: runs | Won | Minutes | After: runs | Won | Minutes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Friendly | weak | 18.1 to 6.3 | 100% | 7.6 | 12.9 to 5.7 | 88% | 5.8 |
+| Friendly | middling | 26.4 to 4.7 | 100% | 7.9 | 16.6 to 5.1 | 96% | 6.2 |
+| Friendly | strong | 35.5 to 7.3 | 100% | 9.0 | 22.9 to 5.0 | 100% | 6.7 |
+| League | weak | 11.9 to 12.5 | 50% | 6.4 | 9.7 to 15.3 | 30% | 5.6 |
+| League | middling | 19.6 to 16.2 | 71% | 7.4 | 14.8 to 13.3 | 59% | 6.3 |
+| League | strong | 26.0 to 12.8 | 71% | 7.8 | 20.3 to 13.4 | 84% | 6.3 |
+| Finals night | weak | 12.8 to 24.9 | 8% | 6.3 | 7.9 to 19.6 | 9% | 5.8 |
+| Finals night | middling | 15.2 to 24.2 | 17% | 7.0 | 13.3 to 19.2 | 28% | 6.2 |
+| Finals night | strong | 26.4 to 26.8 | 50% | 7.0 | 16.6 to 19.0 | 41% | 6.2 |
+
+- **What drove it:** how hard a person's hits come off the bat. Slower hits all round cut a middling player's League runs from 22 to 12. Never sending a runner, better fielding, fewer fumbles and a tighter swing each changed it by four runs or fewer. Walks were too rare to matter.
+- **What changed:** each level has an `exitSpeed` in `data/match.json`, which only affects hits a person makes. Opponents on Finals night also bat slightly less well. The setting never touches a simulated match.
+- **A bug found on the way:** when first base went for the ball, second base tried to cover two bases at once, so throws to second arrived two seconds late. Fixed. Computer batters time the ball slightly better to make up for the extra outs. A hundred simulated seasons average 14.55 runs a side, as before, and we won 22 of the 100 Cups.
+- **Ratings:** a middling player on League gets about OK 29%, Good 48%, Excellent 19% and Perfect 5%. Excellent now starts at 0.9 and Perfect at 0.965. This changes no hit.
+- **The ball at Finsbury Park:** it has a dark edge and a stronger shadow, checked at 640 x 360 in all three parks.
+
 ## 23 December 2026: decisions from Keith
 
 Answers to questions, passed on by another Claude session. These are decisions, not a play-test.

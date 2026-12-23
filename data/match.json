@@ -106,7 +106,7 @@
     }
   ],
   "computerBatter": {
-    "timingError": 0.11,
+    "timingError": 0.107,
     "aimError": 0.2,
     "lateReadError": 0.7,
     "highArcError": 0.05,
@@ -161,7 +161,8 @@
         "fielding": 0
       },
       "simulatedBoost": { "batting": -1, "fielding": -1 },
-      "timing": 1.15
+      "timing": 1.15,
+      "exitSpeed": 0.95
     },
     {
       "id": "league",
@@ -171,17 +172,19 @@
         "fielding": 2
       },
       "simulatedBoost": { "batting": 0, "fielding": 0 },
-      "timing": 1
+      "timing": 1,
+      "exitSpeed": 0.94
     },
     {
       "id": "finals",
       "name": "Finals night",
       "opponentBoost": {
-        "batting": 1,
+        "batting": 0.5,
         "fielding": 3
       },
       "simulatedBoost": { "batting": 1, "fielding": 1 },
-      "timing": 0.88
+      "timing": 0.88,
+      "exitSpeed": 0.95
     }
   ],
   "defaultDifficulty": "league"

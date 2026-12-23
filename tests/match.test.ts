@@ -88,6 +88,27 @@ describe('a ball in play', () => {
   });
 });
 
+describe('covering the bases', () => {
+  it('never moves anyone further than they could run, whoever goes for the ball', () => {
+    const chasers = new Set<string>();
+    for (let spray = -44; spray <= 44; spray += 4) for (const speed of [60, 80, 100]) for (const on of [[null, null, null], [a, b, c]]) {
+      const p = live(grounder(spray, speed), on);
+      chasers.add(p.chaser);
+      let was = structuredClone(p.spots);
+      let chasing = true;
+      while (!p.over) {
+        p.advance(1 / 30);
+        // Whoever is after the ball reaches out for the last bit of it.
+        const most = chasing && p.ball.mode !== 'hit' ? 3 : 1.2;
+        chasing = p.ball.mode === 'hit';
+        for (const [pos, s] of Object.entries(p.spots)) expect(Math.hypot(s.x - was[pos as 'P'].x, s.y - was[pos as 'P'].y), `${pos} at ${p.t}`).toBeLessThan(most);
+        was = structuredClone(p.spots);
+      }
+    }
+    expect(chasers.size).toBeGreaterThan(5);
+  });
+});
+
 describe('fielding by hand', () => {
   const until = (p: LivePlay, t: number) => {
     while (p.t < t) p.advance(1 / 60);

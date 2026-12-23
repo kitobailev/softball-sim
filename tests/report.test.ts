@@ -150,7 +150,7 @@ describe('reports', () => {
   });
   it('can use every line we have written', () => {
     const recent: Recent = {};
-    for (let n = 0; n < 3; n++) for (const { match, fixture } of [...played, ...played.slice(0, 20).map(patient), ...played.slice(0, 20).map(early), ...EVENTS.map(eventful)]) for (const { id } of FORMATS) writeReport(match, id, { fixture, recent });
+    for (let n = 0; n < 5; n++) for (const { match, fixture } of [...played, ...played.slice(0, 20).map(patient), ...played.slice(0, 20).map(early), ...EVENTS.map(eventful)]) for (const { id } of FORMATS) writeReport(match, id, { fixture, recent });
     const level = played.filter(drawn);
     for (let n = 0; n < 12; n++) for (const { match, fixture } of level) for (const { id } of FORMATS) writeReport(match, id, { fixture, recent });
     // The letters are answered in order, so the replies are not picked for themselves.

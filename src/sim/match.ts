@@ -334,6 +334,7 @@ export class Match {
       who: this.batter.id,
       used: this.used,
       fired: [...new Set([...fired, ...this.state.fired])],
+      exitSpeed: this.userIsBatting ? difficulty(this.state.difficulty).exitSpeed : 1,
     });
     return this.atBat;
   }

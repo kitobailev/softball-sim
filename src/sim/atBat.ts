@@ -8,7 +8,8 @@ import { Fired, has, traitOf, traitTuning } from './traits';
 
 export type BatterAction =
   | { type: 'leave' }
-  | { type: 'swing'; tapTime: number; aim: Aim }
+  /** byHand is set for a person's own swings, which the difficulty applies to. */
+  | { type: 'swing'; tapTime: number; aim: Aim; byHand?: boolean }
   | { type: 'bunt'; aim: Aim };
 
 export interface PitchOutcome {
@@ -28,6 +29,8 @@ export interface AtBatTraits {
   used?: string[];
   /** Traits already at work, such as a boost from the batter before. */
   fired?: string[];
+  /** How hard the ball comes off the bat when a person swings, on the chosen difficulty. 1 is as simulated. */
+  exitSpeed?: number;
 }
 
 /** One batter against one pitcher, up to the moment the ball is put in play. */
@@ -103,6 +106,7 @@ export class AtBat {
         action.type === 'swing'
           ? swing(pitch, action.tapTime, action.aim, this.batter, this.rng, this.timingScale)
           : bunt(pitch, action.aim, this.batter, this.rng);
+      if (ball && action.type === 'swing' && action.byHand) ball.speed *= this.traits.exitSpeed ?? 1;
       call = !ball ? 'swingingStrike' : isFairBall(ball) ? 'inPlay' : 'foul';
     }
     const { who } = this.traits;
