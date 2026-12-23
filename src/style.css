@@ -312,6 +312,9 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .comic h1 { grid-column: 1 / -1; }
 .comic figure { position: relative; font-weight: 700; font-size: calc(7 * var(--u)); }
 .paper figure { margin: 0; }
+/* Never taller than the part of the page that shows. */
+.print-in { max-width: calc((100dvh - 62 * var(--u)) * 16 / 9); }
+.paper:not(.comic) .print-in { margin-inline: auto; }
 .paper > * + figure { margin-top: calc(9 * var(--u)); }
 .moment { display: block; width: 100%; aspect-ratio: 16 / 9; background: color-mix(in srgb, var(--ink) 18%, var(--paper)); image-rendering: pixelated; }
 .moment[data-ready] { animation: develop 0.5s ease-out; }

@@ -153,6 +153,9 @@ function lay(c: CanvasRenderingContext2D, report: Report, prints: Prints, paint:
         const [x, top] = [M + column * (wide + gap), y];
         if (paint) {
           c.imageSmoothingEnabled = false;
+          // Smaller than it was painted, so it is blended down
+          c.imageSmoothingEnabled = !!print && print.width > wide;
+          c.imageSmoothingQuality = 'high';
           if (print) c.drawImage(print, x, top, wide, tall);
           c.lineWidth = 6;
           c.strokeStyle = ink;

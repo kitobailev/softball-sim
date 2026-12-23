@@ -109,7 +109,7 @@ export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
     const catches = field.filter(caught);
     if (catches.length) {
       const best = [...catches].sort(furthest)[0];
-      Object.assign(f, { catches: catches.length, catcher: name(best.fielder!), caught: name(best.batter), catchNth: ordinal(best.inning) });
+      Object.assign(f, { catches: catches.length, ...(catches.length === 1 && { oneCatch: true as const }), catcher: name(best.fielder!), caught: name(best.batter), catchNth: ordinal(best.inning) });
       if (best.feet) f.catchFeet = best.feet;
       const [[id, n]] = tally(catches.map((e) => e.fielder!));
       if (n > 1) Object.assign(f, { safeHands: name(id), safeCatches: n });

@@ -123,13 +123,16 @@ export function arcOf(s: MatchState): Arc {
   if (over >= 0 && halves[over].inning < innings) f.overNth = ordinal(halves[over].inning);
   Object.assign(f, { turnNth: ordinal(turn.inning), turnRuns: runsOf(turn.runs), turnFrom: standOf(turn.before), turnTo: standOf(turn.after), [turn.ours ? 'turnOurs' : 'turnTheirs']: true });
   if (turn === turned) f.turned = true;
+  if (least && low.inning === turn.inning) f.worstSame = true;
   if (settledLate) f.settledLate = true;
   if (turn.inning === 1) f.turnFirst = true;
   const first = halves.filter((h) => h.inning === 1).at(-1)!;
   f.openStand = standOf(first.after);
+  if (gap(first.after) > 0) f.openAhead = true;
   const beforeLast = [...halves].reverse().find((h) => h.inning === innings - 1);
   if (beforeLast) {
     f.lastStand = standOf(beforeLast.after);
+    if (beforeLast.after.join() === last.after.join()) f.lastQuiet = true;
     if (Math.abs(gap(beforeLast.after)) <= shapes.close + 1) f.lastNear = true;
   }
 

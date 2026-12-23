@@ -823,6 +823,11 @@ test('a report can be read, told another way, played through and saved as a pict
   await page.evaluate(() => window.person.playFor(2400, window.person.finished));
   await button(page, 'Match report').tap();
   const first = await page.locator('.paper').innerText();
+  // Pictures from the match arrive while it is being read, with the runs in each innings under the first.
+  await expect(page.locator('.paper .moment[data-ready]')).toHaveCount(await page.locator('.paper .moment').count(), { timeout: 30_000 });
+  expect(await page.locator('.paper .moment').count()).toBeGreaterThanOrEqual(2);
+  await expect(page.locator('.paper .line tbody tr')).toHaveCount(2);
+  expect(await page.locator('.paper .moment').first().evaluate((c: HTMLCanvasElement) => new Set(c.getContext('2d')!.getImageData(0, 0, c.width, 200).data).size)).toBeGreaterThan(40);
   for (const [name, ends] of [['Comic strip', 'comic'], ['Gossip magazine', 'magazine'], ["Captain's dispatch", 'dispatch']]) {
     await button(page, 'Style').tap();
     expect(await findMisfits(page)).toEqual([]);

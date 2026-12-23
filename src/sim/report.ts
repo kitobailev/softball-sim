@@ -83,9 +83,10 @@ export function fill(line: string, facts: Facts): string | null {
   const out = say.replace(/\{([\w-]+)(?:#([^#}]*)#([^}]*))?\}/g, (_, key: string, one?: string, many?: string) => {
     const value = facts[key];
     if (value === undefined || value === true) missing = true;
+    if (one === 'time' && (value === 1 || value === 2)) return value === 1 ? 'once' : 'twice';
     return one === undefined ? `${value}` : `${spelled(value as number)} ${value === 1 ? one : many}`;
   });
-  return missing ? null : out.replace(/(^|[.!?] |\n)([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase());
+  return missing ? null : out.replace(/\b([Aa]) (?=(?:8\d*|11|18)\b)/g, '$1n ').replace(/(^|[.!?] |\n)([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase());
 }
 
 export const sentencesOf = (text: string) => text.split(/(?<=[.!?])\s+/).filter(Boolean);
@@ -169,9 +170,12 @@ export function writeReport(s: MatchState, format: string, o: { fixture?: Fixtur
 function momentOf({ decider, turn }: Arc, s: MatchState): Facts {
   const { b, in: on, hit, feet, homeRun, single } = decider!.facts;
   const outs = s.log.slice(turn.from, decider!.at).reduce((n, e) => n + (e.result === 'strikeout' ? 1 : e.outs.length), 0);
-  const stand: [number, number] = [...turn.before];
-  stand[turn.ours ? 0 : 1] += turn.plays.filter((p) => p.at <= decider!.at).reduce((n, p) => n + (p.facts.runs as number), 0);
-  return { dBy: b, dOuts: ['nobody out', 'one out', 'two out'][outs] ?? 'two out', dStand: standOf(stand), ...(on && { dIn: on }), ...(hit && { dHit: hit, dHits: true }), ...(feet && !single && { dFeet: feet }), ...(homeRun && { dBeamer: true }), ...((decider!.facts.runs as number) > 1 && { dMany: true }) };
+  const standAfter = (plays: Play[]) => {
+    const stand: [number, number] = [...turn.before];
+    stand[turn.ours ? 0 : 1] += plays.reduce((n, p) => n + (p.facts.runs as number), 0);
+    return standOf(stand);
+  };
+  return { dBy: b, dOuts: ['nobody out', 'one out', 'two out'][outs] ?? 'two out', dFrom: standAfter(turn.plays.filter((p) => p.at < decider!.at)), dStand: standAfter(turn.plays.filter((p) => p.at <= decider!.at)), ...(on && { dIn: on }), ...(hit && { dHit: hit, dHits: true }), ...(feet && !single && { dFeet: feet }), ...(homeRun && { dBeamer: true }), ...((decider!.facts.runs as number) > 1 && { dMany: true }) };
 }
 
 /** Sums anyone can check: how far a ball went in buses, and how far we ran to score. */
@@ -220,7 +224,7 @@ function meaningOf({ competition, stage }: Fixture, { won, drew }: Facts, form?:
 }
 
 /** A block, and how far through the log it takes the story. */
-type Placed = Block & { upTo?: number };
+type Placed = Block & { from?: number; upTo?: number };
 const texts = (kind: 'text' | 'strap' | 'small' | 'verse', lines: string[]): Placed[] => lines.map((text) => ({ kind, text }));
 
 function write(part: Part, w: Writer, all: Known, s: MatchState): Placed[] {
@@ -229,11 +233,11 @@ function write(part: Part, w: Writer, all: Known, s: MatchState): Placed[] {
   if (part.moments) {
     const { arc } = all;
     const [turn, also, event] = part.moments;
-    const at = (pool: string, upTo: number) => w.say(pool, facts).map((text): Placed => ({ kind: 'text', text, upTo }));
+    const at = (pool: string, from: number, upTo: number) => w.say(pool, facts).map((text): Placed => ({ kind: 'text', text, from, upTo }));
     const events = event ? (s.events ?? []).filter((e) => e.inning) : [];
     // In order, so that nothing is said as if it came next when it did not
-    const list = [{ pool: turn, upTo: arc.turn.to }, ...(arc.also ? [{ pool: also, upTo: arc.also.to }] : []), ...events.map((e) => ({ pool: event, upTo: Math.max(e.at, ...arc.halves.filter((h) => h.inning === e.inning).map((h) => h.to)) }))];
-    return list.sort((a, b) => a.upTo - b.upTo).flatMap(({ pool, upTo }) => at(pool, upTo));
+    const list = [{ pool: turn, from: arc.turn.from, upTo: arc.turn.to }, ...(arc.also ? [{ pool: also, from: arc.also.from, upTo: arc.also.to }] : []), ...events.map((e) => ({ pool: event, from: 0, upTo: Math.max(e.at, ...arc.halves.filter((h) => h.inning === e.inning).map((h) => h.to)) }))];
+    return list.sort((a, b) => a.upTo - b.upTo).flatMap(({ pool, from, upTo }) => at(pool, from, upTo));
   }
   if (part.run) {
     const text = part.run.flatMap((p) => w.say(p, facts)).join(' ');
@@ -284,6 +288,7 @@ function tell(style: string, headed: boolean, w: Writer, all: Known, s: MatchSta
     const fresh = w.say(`${style}.spare`, f);
     return fresh.length ? fresh : w.say(`${style}.spare`, f, 1, true);
   };
+  let just = '';
   const said = innings.map((pair, i): { text: string; upTo: number; quiet: boolean; name?: string } => {
     const n = i + 1;
     const final = i === innings.length - 1;
@@ -291,17 +296,23 @@ function tell(style: string, headed: boolean, w: Writer, all: Known, s: MatchSta
     const [before, after] = [pair[0].before, pair.at(-1)!.after];
     const runs = pair.reduce((a, h) => a + h.runs, 0);
     const quiet = !!i && !final && runs <= data.tuning.quiet && !pair.includes(turn) && Math.sign(before[0] - before[1]) === Math.sign(after[0] - after[1]);
-    const inning: Facts = { nth: ordinal(n), both: runsOf(runs), stand: standOf(after), lead: leadOf(after), [runs ? 'some' : 'none']: true };
+    const inning: Facts = { nth: ordinal(n), both: runsOf(runs), stand: standOf(after), lead: leadOf(after), [runs ? 'some' : 'none']: true, ...(before[0] - before[1] === after[0] - after[1] && { unmoved: true }), ...(just.includes(` ${leadOf(after)}`) && { known: true }) };
     // Told where they came, between one side batting and the other
     const happenings = (half: number) => (s.events ?? []).filter((e) => e.inning === n && (e.at <= pair[0].to || pair.length === 1 ? 0 : 1) === half).flatMap((e) => w.say(`${style}.event`, { ...all.match, [`event-${eventBy(e.event).id}`]: true, eventNth: ordinal(n) }));
     const lines = quiet ? w.say(`${style}.quiet`, inning) : pair.flatMap((h) => {
       const f = halfFacts(h, w, form, all, s.log.length - 1);
+      // No need to give the score again when it was only just given
+      if (!h.runs && [f.lead, f.stand, f.score].some((x) => just.includes(` ${x}`))) f.known = true;
       const settled = h === turn && arc.turned && !arc.settledLate && n > 1 ? w.say(`${style}.turn`, all.match) : [];
-      const detail = h === turn && h.ours && h.runs >= 4 && w.lines[`${style}.detail`] ? w.say(`${style}.detail`, f) : [];
-      const told = w.say(`${style}.half`, f);
+      const line = w.say(`${style}.half`, f);
+      const told = line.length ? line : spare(f);
+      const counted = told.some((x) => f.batters && x.toLowerCase().includes(`${f.batters}`));
+      const detail = h === turn && h.ours && h.runs >= 4 && w.lines[`${style}.detail`] ? w.say(`${style}.detail`, f, 1, false, (x) => !counted || !x.toLowerCase().includes(`${f.batters}`)) : [];
+      just = told.join(' ');
       // Every half is told, if only plainly
-      return [...(told.length ? told : spare(f)), ...detail, ...(h.facts.called ? w.say(`${style}.called`, f) : []), ...settled, ...happenings(pair.indexOf(h))];
+      return [...told, ...detail, ...(h.facts.called ? w.say(`${style}.called`, f) : []), ...settled, ...happenings(pair.indexOf(h))];
     });
+    if (quiet) just = lines.join(' ');
     if (quiet) lines.push(...pair.flatMap((_, i) => happenings(i)));
     if (final) lines.push(...w.say(`${style}.end`, all.match));
     const name = headed ? w.say(`${style}.name`, { ...inning, ...nameFacts(pair, all) })[0] : undefined;
@@ -341,7 +352,7 @@ function illustrate(blocks: Placed[], format: string, w: Writer, all: Known, s: 
   const score: Block = { kind: 'score', teams: [s.teams[us].name, s.teams[1 - us].name], line: [line(us), line(1 - us)] };
   const picture = (shot: Shot): Block => ({ kind: 'picture', shot, caption: captionOf(shot, w, all) });
   const plain = (b: Placed): Block => {
-    const { upTo, ...rest } = b;
+    const { from, upTo, ...rest } = b;
     return rest as Block;
   };
   // A comic is all pictures already, and an adventure must not give the ending away.
@@ -355,7 +366,10 @@ function illustrate(blocks: Placed[], format: string, w: Writer, all: Known, s: 
   const under = new Map<number, Shot[]>();
   [...rest].sort((x, y) => x.at - y.at).forEach((shot, n) => {
     const spread = blocks.findIndex((b, i) => b.kind !== 'heading' && blocks[i + 1]?.kind !== 'list' && i >= Math.floor((blocks.length * (n + 1)) / (rest.length + 1)));
-    const at = parts.length ? parts.find((i) => blocks[i].upTo! >= shot.at) ?? parts.at(-1)! : spread < 0 ? blocks.length - 1 : spread;
+    const part = parts.find((i) => blocks[i].upTo! >= shot.at) ?? parts.at(-1)!;
+    // Before the part about a later innings, not after it
+    const early = shot.at < (blocks[part]?.from ?? 0) && part > 1 && blocks[part - 1].kind === 'text';
+    const at = parts.length ? (early ? part - 1 : part) : spread < 0 ? blocks.length - 1 : spread;
     under.set(at, [...(under.get(at) ?? []), shot]);
   });
   // The team photo belongs at the end.
@@ -372,7 +386,7 @@ export function illustrated(report: Report, s: MatchState): Report {
 /** What a picture shows, and nothing more. */
 export function captionOf(shot: Shot, w: Pick<Writer, 'say'>, { match, arc }: Pick<Known, 'match' | 'arc'>): string {
   const half = arc.halves.find((h) => shot.at >= h.from && shot.at <= h.to);
-  return w.say(`caption.${shot.type}`, { ...match, ...shot.facts, ...(half && { nth: ordinal(half.inning) }) }, 1, true)[0];
+  return w.say(`caption.${shot.type}`, { ...match, ...shot.facts, ...(Number(shot.facts.feet) >= data.tuning.farHit && { far: true as const }), ...(half && { nth: ordinal(half.inning) }) }, 1, true)[0];
 }
 
 const momentFacts = (m: Moment, { arc }: Known): Facts => {
@@ -388,7 +402,7 @@ function pickMoments(all: Known, count: number, line: (type: Moment['type']) => 
 }
 function comic(count: number, w: Writer, all: Known): Block[] {
   const best = pickMoments(all, count - 1, (type) => data.moments[type].caption);
-  const panels = best.map((m, i): Block => ({ kind: 'picture', shot: { type: m.type === 'slam' || m.type === 'beamer' ? 'hit' : m.type, at: m.at, frame: (['close', 'wide', 'low'] as const)[i % 3], facts: { who: m.who } }, caption: fill(data.moments[m.type].caption, momentFacts(m, all))! }));
+  const panels = best.map((m, i): Block => ({ kind: 'picture', shot: { type: m.type === 'slam' || m.type === 'beamer' ? 'hit' : m.type, at: m.at, frame: best.slice(0, i).some((x) => ['slam', 'beamer'].includes(x.type)) ? 'wide' : 'close', facts: { who: m.who } }, caption: fill(data.moments[m.type].caption, momentFacts(m, all))! }));
   const spare = w.say('comic.fill', all.match, count - 1 - best.length).map((caption, i): Block => ({ kind: 'picture', shot: { type: 'team', at: i, frame: 'wide', facts: {} }, caption }));
   return [...spare, ...panels, { kind: 'picture', shot: { type: all.match.champions ? 'cup' : 'team', at: AFTER, frame: 'wide', facts: {} }, caption: w.say('comic.last', all.match)[0] }];
 }

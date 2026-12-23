@@ -230,7 +230,7 @@
   ],
   "dispatch.title": [
    "[won] We beat {opponent} {final}",
-   "[won] {opponent}: a {final} win",
+   "[won] {opponent}: {final} to us",
    "[won shape-comeback] From {worst} runs down to a {final} win",
    "[won shape-late] Won in the last innings",
    "[won shape-landslide] {ourScore} runs against {opponent}",
@@ -298,7 +298,7 @@
    "[ours firstInnings same afterNothing ahead big] When we batted, everything came at once. {p1}, {p2}, and by the time they got us out we were {stand}.",
    "[ours firstInnings same still] We did no better, so it was nil-nil after an innings each.",
    "[ours new ahead !firstInnings some] We went in front in the {nth}. {main}, and that made it {stand}.",
-   "[ours new ahead !firstInnings some] The {nth} was where we got our noses in front: {r}, {mainN} among them, and we were {lead}.",
+   "[ours new ahead !firstInnings some] The {nth} put us in front: {r}, {mainN} among them, and we were {lead}.",
    "[ours new ahead big !firstInnings] Then came the {nth}, and {r}. {p1}, {p2}, and suddenly we were {stand}.",
    "[ours new ahead one !firstInnings] {main} in the {nth}, and that one run was enough to put us {stand}.",
    "[ours same ahead some !firstInnings] We took the lead with {r} in reply. {main}, which made it {stand}.",
@@ -308,7 +308,7 @@
    "[ours levels same] {main}, and that brought us {stand}.",
    "[ours closer new few] We got {rw} back in the {nth}, mostly through {mainN}, but we were still {stand}.",
    "[ours closer new few] We made {r} in the {nth}. {main}, and it was {score}.",
-   "[ours closer new one] In the {nth} {main}, and that was all we got, so it stayed {stand}.",
+   "[ours closer new one] In the {nth} {main}, and that was all we got, which made it {stand}.",
    "[ours closer same few] {main} as we got {rw} back, to leave it {stand}.",
    "[ours closer same one] All we had to show for our turn was {mainN}, so we were still {lead}.",
    "[ours closer same few far] We scored {rw}, {mainN} included, but with a gap that size it did not feel like many.",
@@ -322,12 +322,11 @@
    "[ours closer same big nightBest] Nobody had a better innings all night than our reply. {p1}, {p2}, and {r} went on the board, to leave us {lead}.",
    "[ours closer new big ourBest touch] The {nth} was our best innings. {p1}, then {p2}, and {r} got us back to {stand}.",
    "[ours stuck new !firstInnings] We did not score in the {nth}, and it stayed {stand}.",
-   "[ours stuck same !firstInnings] We could not score in reply, and being {lead} was starting to look like a lot.",
-   "[ours stuck same !firstInnings left] We left {left} on base in reply and got nothing, so we were still {lead}.",
+   "[ours stuck same !firstInnings !known] We could not score in reply, and being {lead} was starting to look like a lot.",
+   "[ours stuck same !firstInnings left !known] We left {left} on base in reply and got nothing, so we were still {lead}.",
    "[ours stuck new !firstInnings left] We got people on base in the {nth}, but not one of them came home.",
    "[ours waste new] We did not add anything in the {nth}.",
-   "[ours waste same] We did not add to it when we batted, but we were still {lead}.",
-   "[ours still !firstInnings new] Neither of us could move it on in the {nth}, at least not when we were batting.",
+   "[ours still !firstInnings new] We could not find a run in the {nth}, so it stayed {stand}.",
    "[ours still !firstInnings same] We could not break the tie either.",
    "[ours pull new few] We added {rw} in the {nth}, {mainN} the best of it, to go {lead}.",
    "[ours pull new one] {main} in the {nth}, and that nudged us along to {stand}.",
@@ -359,7 +358,7 @@
    "[theirs new ahead !firstInnings big] Then the {nth} got away from us. They made {r}, {mainN} the worst of it, and we were {stand}.",
    "[theirs same ahead !firstInnings] They came straight back at us with {rw}. {main}, and we were {stand}.",
    "[theirs same ahead !firstInnings big] It would have been nice to keep it that way, but they made {r}, helped by {mainN}, and we were {lead}.",
-   "[theirs same ahead !firstInnings !big] They replied at once. {main}, and we had to start again from {lead}.",
+   "[theirs same ahead !firstInnings !big !afterNothing !last] They replied at once. {main}, and we had to start again from {lead}.",
    "[theirs same ahead !firstInnings big] Then it all came undone. {main}, there were {r} in the end, and we were {stand}.",
    "[theirs same ahead !firstInnings big] We enjoyed that for about five minutes. They made {r}, {mainN} included, and we were {stand}.",
    "[theirs levels new] They drew level in the {nth}, when {main}.",
@@ -367,7 +366,7 @@
    "[theirs closer new] They got {rw} back in the {nth}, but we were still {lead}.",
    "[theirs closer same] They got {rw} back, but we were still {lead}.",
    "[theirs closer same few near] They would not go away, though. {main}, and suddenly it was only {stand}.",
-   "[theirs closer big same] They had a big one of their own, with {r} and {mainN} in among them, and our lead was down to {by}.",
+   "[theirs closer big same !far] They had a big one of their own, with {r} and {mainN} in among them, and our lead was down to {by}.",
    "[theirs closer same one] They only got one back.",
    "[theirs closer same few] {main} as they made {rw} in reply, but there was still daylight between us at {stand}.",
    "[theirs closer same few !near] It was not all one way. They took {rw} off us in reply, {mainN} among them.",
@@ -375,15 +374,13 @@
    "[theirs closer new few !near] {main} in the {nth}, and they made {r}, but we were still {lead}.",
    "[theirs closer same one] {main}, and that was all they got, so we were still {lead}.",
    "[theirs stuck new !firstInnings] We kept them out in the {nth}, helped by {stopN}.",
-   "[theirs stuck new !firstInnings] They got nothing in the {nth}, and we were still {lead}.",
+   "[theirs stuck new !firstInnings !known] They got nothing in the {nth}, and we were still {lead}.",
    "[theirs stuck same !firstInnings] They got nothing back, and {stop} to keep it that way.",
    "[theirs stuck same !firstInnings] We followed it up in the field and shut them out.",
    "[theirs stuck same !firstInnings] {stop} and they went back out to field with nothing to show for it.",
    "[theirs waste !firstInnings same] We did at least keep them to nothing after that. {stop}, which helped.",
    "[theirs waste new !firstInnings] We held them in the {nth}. {stop}, and they did not score.",
-   "[theirs waste !firstInnings same] They did not add to it, to be fair to our fielding, but we were still {lead}.",
    "[theirs still !firstInnings same] We kept them out as well, with {stopN}.",
-   "[theirs still !firstInnings same] They did no better, and it stayed {stand}.",
    "[theirs pull new few] They added {rw} more in the {nth}, and that left us {lead}.",
    "[theirs pull new one] They added one in the {nth}.",
    "[theirs pull new big theirBest] The {nth} was where it got away from us. {main}, they made {r}, and we were {stand}.",
@@ -401,11 +398,15 @@
    "[theirs levels new] The {nth} brought them {r}. {main}, and there was nothing in it any more.",
    "[ours levels same] We were level again soon enough, thanks to {mainN}.",
    "[ours pull same big] There was more where that came from. {main}, there were {r} in the end, and we were {lead}.",
-   "[ours pull new big] The {nth} went the same way. {main}, we got {r}, and that was {score}."
+   "[ours pull new big] The {nth} went the same way. {main}, we got {r}, and that was {score}.",
+   "[theirs closer big same far] They had some fun of their own, with {r} and {mainN} among them, but we were still {lead}.",
+   "[ours waste same] We did not add to it when we batted.",
+   "[ours stuck same !firstInnings known] Nothing came of our reply.",
+   "[theirs stuck new !firstInnings] They did not score in the {nth}."
   ],
   "dispatch.quiet": [
    "The {nth} was a quiet one, with {both} between the two sides, and we came out of it {lead}.",
-   "Not much happened in the {nth}, and we were still {lead}.",
+   "[unmoved some !known] Not much happened in the {nth}, and we were still {lead}.",
    "The {nth} came and went without changing much. We were {stand}.",
    "[none] Nobody scored in the {nth}."
   ],
@@ -422,7 +423,7 @@
    "[won] They did not get back in front after that.",
    "[won] From there we stayed ahead.",
    "[lost] We did not lead again.",
-   "[lost] That was the last time we were in front, or even level."
+   "[lost] After that we were never in front, or even level."
   ],
   "dispatch.end": [
    "[won end-theyBatted endCatch] {endBy} took the catch that finished it.",
@@ -549,11 +550,11 @@
    "[ours closer big touch] Now we get going. {p1}, {p2}, and {r} later the gap is only {by}.",
    "[ours closer big !touch] {p1}, {p2}, and we get {r}, but we are so far back that it still leaves us {lead}.",
    "[ours closer big] {r} for us, with {mainN} in there, and it is {score}.",
-   "[ours stuck new] We cannot find a run, and we stay {stand}.",
-   "[ours stuck same] Nothing comes of our turn. We are {stand}.",
-   "[ours stuck left] We get {left} on base and leave them there. Still {stand}.",
-   "[ours waste] Our turn comes and goes without a run, though we are still {stand}.",
-   "[ours waste left] We strand {left} on base and add nothing, but we are {lead}.",
+   "[ours stuck new !known] We cannot find a run, and we stay {stand}.",
+   "[ours stuck same !known] Nothing comes of our turn. We are {stand}.",
+   "[ours stuck left !known] We get {left} on base and leave them there. Still {stand}.",
+   "[ours waste !known] Our turn comes and goes without a run, though we are still {stand}.",
+   "[ours waste left !known] We strand {left} on base and add nothing, but we are {lead}.",
    "[ours still] Nothing for us, and it is {stand}.",
    "[ours pull few] {main}, we get {rw}, and the lead grows to {by}.",
    "[ours pull few] {rw} more for us, helped by {mainN}, and it is {stand}.",
@@ -569,7 +570,7 @@
    "[theirs opening big] They bat first and we chase it all over the park. {main}, and there are {rw} on the board.",
    "[theirs ahead same big] They come back hard. {main}, they make {r}, and we are {stand}.",
    "[theirs ahead same !big] They need an answer and they have one: {main}. That makes it {stand}.",
-   "[theirs ahead same !big] {main}, they get {rw}, and we have gone from in front to behind.",
+   "[theirs ahead same !big passed] {main}, they get {rw}, and we have gone from in front to behind.",
    "[theirs ahead new] {main}, they get {rw}, and we are {stand}.",
    "[theirs levels] {main}, which makes it {stand}.",
    "[theirs closer few] They get {rw} back when {main}, and our lead is down to {by}.",
@@ -578,11 +579,11 @@
    "[theirs closer big] They have a big one too, {r} of it, with {mainN} in the middle. Our lead is {by}.",
    "[theirs closer few] {main}, they make {rw}, and the gap comes down to {by}.",
    "[theirs closer few] A little trouble. {main}, and it is {rw} before we stop them.",
-   "[theirs stuck] {stop}, they get nothing, and we are still {stand}.",
+   "[theirs stuck !known] {stop}, they get nothing, and we are still {stand}.",
    "[theirs stuck] They go down without scoring, thanks in part to {stopN}.",
    "[theirs stuck same] Three outs, no runs against us, and {stopN} is the pick of the fielding.",
-   "[theirs waste] {stop}, and they add nothing. We are {stand}.",
-   "[theirs waste] We get them out for no runs, but we are {stand} all the same.",
+   "[theirs waste !known] {stop}, and they add nothing. We are {stand}.",
+   "[theirs waste !known] We get them out for no runs, but we are {stand} all the same.",
    "[theirs still] {stop}, and it stays {stand}.",
    "[theirs still] They cannot score either.",
    "[theirs pull few] {rw} more to them, and it is {stand}.",
@@ -599,8 +600,10 @@
    "[theirs closer big] {main}, they get {r} in all, and our lead shrinks to {by}.",
    "[theirs pull few same] They add {rw}, with {mainN} in there, and we are {lead}.",
    "[ours closer few] {main}, we get {rw}, and it is {score}.",
-   "[theirs levels] {r} for them, with {mainN}, and nobody is ahead any more.",
-   "[ours levels] {main}, and now there is nothing in it."
+   "[theirs levels !one] {r} for them, with {mainN}, and nobody is ahead any more.",
+   "[ours levels] {main}, and now there is nothing in it.",
+   "[ours blank known !still] Nothing comes of our turn.",
+   "[theirs blank known !still] They get nothing."
   ],
   "innings.called": [
    "[called] We stop there by choice and pick up our gloves."
@@ -715,9 +718,10 @@
    "Reach: {longHitter}, who hit one {longFeet} feet."
   ],
   "review.well.3": [
-   "Catching: {catches#catch#catches} taken, the longest by {catcher} in the {catchNth}.",
+   "[!oneCatch] Catching: {catches#catch#catches} taken, the longest by {catcher} in the {catchNth}.",
    "Fielding: {doubles#double play#double plays}, started by {doubleBy} in the {doubleNth}.",
-   "Pitching: {strikeouts#strikeout#strikeouts} for {pitcher}."
+   "Pitching: {strikeouts#strikeout#strikeouts} for {pitcher}.",
+   "[oneCatch] Catching: one catch taken, by {catcher} in the {catchNth}."
   ],
   "review.called": [
    "Fair play: we closed our {calledNth} innings early so that both sides got a game."
@@ -829,15 +833,15 @@
    "[event-calling-by-committee] In the {eventNth} six of us shouted six different things at one runner, and I would like to apologise to whoever it was."
   ],
   "email.moment": [
-   "[turned turnOurs dHit dIn dHits dMany !settledLate !turnFirst] So, the {turnNth}. We were {turnFrom}, with {dIn} on base, {dOuts}, and {dBy} batting. What came next was a {dHit} of {dFeet} feet, and when everyone had stopped running we were {dStand}.",
-   "[turned turnOurs dHits dIn settledLate] Which takes us to the {turnNth} and last innings. We were {turnFrom}, with {dOuts}, {dIn} on base and {dBy} at the plate, and I would like you to picture all of that before I tell you that it was a {dHit}, that everybody on base came home, and that it put us {dStand}.",
+   "[turned turnOurs dHit dIn dHits dMany !settledLate !turnFirst] So, the {turnNth}. We were {dFrom}, with {dIn} on base, {dOuts}, and {dBy} batting. What came next was a {dHit} of {dFeet} feet, and when everyone had stopped running we were {dStand}.",
+   "[turned turnOurs dHits dIn settledLate] Which takes us to the {turnNth} and last innings. We were {dFrom}, with {dOuts}, {dIn} on base and {dBy} at the plate, and I would like you to picture all of that before I tell you that it was a {dHit}, that everybody on base came home, and that it put us {dStand}.",
    "[!turned turnOurs dHits dIn] The part to tell you about is the {turnNth}. We were {turnFrom} when it started. Then, with {dOuts} and {dIn} on base, {dBy} hit a {dHit} of {dFeet} feet, and it kept going from there. We made {turnRuns} in that innings alone.",
    "[turnOurs decided !dIn] The innings that mattered was the {turnNth}. We went into it {turnFrom}, and then, with {dOuts}, {decided}, and we came out of it {turnTo}.",
-   "[turnOurs decided !dHits] It was the {turnNth} that did it, and I cannot claim it was pretty. We were {turnFrom} when {decided}, and once that had happened a few more things went our way. By the end of it we were {turnTo}.",
+   "[turnOurs decided !dHits] It was the {turnNth} that did it, and I cannot claim it was pretty. We were {dFrom} when {decided}, and once that had happened a few more things went our way. By the end of it we were {turnTo}.",
    "[turnTheirs decided lost turnFirst] I have been putting off the first innings. {decided}, they went on to make {turnRuns}, and before most of us had got warm we were {turnTo}.",
    "[turnTheirs decided lost !turnFirst] I have been putting off the {turnNth}. We were {turnFrom} at the start of it. Then {decided}, and they went on to make {turnRuns}, and by the time we came in from the field we were {turnTo}.",
    "[turnTheirs decided lost turned !turnFirst] The trouble came in the {turnNth}. Until then we were {turnFrom}, and I thought we had the measure of them. But {decided}, they made {turnRuns} in all, and we were {turnTo} by the end of it.",
-   "[turnTheirs decided drew] It was the {turnNth} that spoiled it, or made it, depending on who you support. We were {turnFrom} until {decided}, and that put us {turnTo}.",
+   "[turnTheirs decided drew] It was the {turnNth} that spoiled it, or made it, depending on who you support. We were {dFrom} until {decided}, and that put us {dStand}.",
    "[turnOurs decided turnFirst] The first innings was the one that did it. {decided}, and by the time they got three of us out we had made {turnRuns} and were {turnTo}.",
    "[turnOurs decided turnFirst] If you only read one paragraph, make it this one. In the first {decided}, we ended up with {turnRuns}, and after that we were always going to be hard to catch.",
    "[turnOurs decided !turnFirst !settledLate] Then came the {turnNth}. {decided}, we made {turnRuns}, and we went from {turnFrom} to {turnTo} in one go.",
@@ -846,7 +850,7 @@
   ],
   "email.finish": [
    "[won shape-landslide] After that it was only a question of how many, and the answer was {ourScore}.",
-   "[won lastStand lastNear !settledLate !shape-landslide] We went into the last innings {lastStand}, and I would love to say I was calm about it. It finished {final}.",
+   "[won lastStand lastNear !lastQuiet !settledLate !shape-landslide] We went into the last innings {lastStand}, and I would love to say I was calm about it. It finished {final}.",
    "[won settledLate] And that was enough. {final}, with nothing left to play.",
    "[lost shape-heavy] It never really came back to us after that, and {final} was the end of it.",
    "[won lastStand !lastNear !settledLate !shape-landslide] From {lastStand} with an innings to go it was a matter of not doing anything silly, and we did not. {final}.",
@@ -857,7 +861,9 @@
    "[drew !settledLate] It finished {final}, which I have decided is fair.",
    "[lost !settledLate !shape-heavy] We kept at it, but we had left ourselves too much to do, and it finished {final}.",
    "[lost shape-heavy] We carried on to the end, because you do, and it finished {final}.",
-   "[won lastStand !settledLate !shape-landslide] We were {lastStand} going into the last innings, and it finished {final}."
+   "[won lastStand !lastQuiet !settledLate !shape-landslide] We were {lastStand} going into the last innings, and it finished {final}.",
+   "[won lastQuiet !settledLate !shape-landslide] Nobody scored in the last innings, so {final} was how it stayed.",
+   "[lost lastQuiet !settledLate] Nobody scored in the last innings, and {final} was how it stayed."
   ],
   "email.mvp": [
    "MVP was {mvp}, with {mvpDid}. If I had tried to write all of it into the story above you would still be reading.",
@@ -910,17 +916,19 @@
   ],
   "magazine.story": [
    "[won shape-comeback] We gasped! {opponent} were {worst} runs clear in the {worstNth} innings and must have thought it was in the bag. It was not in the bag.",
-   "[won shape-landslide] It was over almost before our reporter had found a pen. {team} were {openStand} after a single innings, and it only got worse for {opponent}.",
+   "[won shape-landslide openAhead !worst] It was over almost before our reporter had found a pen. {team} were {openStand} after a single innings, and it only got worse for {opponent}.",
    "[won !shape-comeback !shape-landslide !turnFirst] It was an evening of drama {where}. After one innings {team} were {openStand}, and nobody watching would have put money on how it would end.",
    "[lost shape-blown] It was all going so well! {team} were {bestLead} runs up in the {bestLeadNth} innings, and then {opponent} remembered they had come to play.",
    "[lost shape-heavy] Look away now if you are of a nervous disposition. {opponent} were on it from the start {where}, and {team} never got close.",
    "[lost !shape-blown !shape-heavy] There were long faces {where} after {opponent} came out on top. {team} were {openStand} after an innings each, with everything still to play for.",
    "[drew] Will they, won't they? They did not. {team} and {opponent} spent a whole evening together {where} and could not be separated.",
    "[won turnFirst !shape-comeback !shape-landslide] Some teams like to make an entrance. {team} had only just arrived {where}, and already nobody could take their eyes off them.",
-   "[won !shape-comeback !shape-landslide !turnFirst] {team} and {opponent} were seen together {where}, and things got serious quickly. {team} were {openStand} after an innings each."
+   "[won !shape-comeback !shape-landslide !turnFirst] {team} and {opponent} were seen together {where}, and things got serious quickly. {team} were {openStand} after an innings each.",
+   "[won shape-landslide !openAhead] {opponent} thought they were in for a close one {where}. {team} were {openStand} after an innings each, and then somebody left the gate open.",
+   "[won shape-landslide openAhead worst] {opponent} had the lead for a while {where}, and we hope they took a picture of it. It did not last."
   ],
   "magazine.turn": [
-   "[won !turnFirst turned turnOurs decided] Then came the {turnNth}. {decided}, {team} were in front, and this time they stayed there.",
+   "[won !turnFirst turned turnOurs decided !worstSame] Then came the {turnNth}. {decided}, {team} were in front, and this time they stayed there.",
    "[won !turned decided] The {turnNth} innings is the one everybody will be talking about. {decided}, {turnRuns} went on the board, and that was more or less that.",
    "[lost turned decided] The {turnNth} innings was where it soured. {decided}, and just like that {opponent} had the lead and were not giving it back.",
    "[lost !turned decided] The {turnNth} innings was the cruellest. {decided}, it was {turnRuns} by the end, and there was no way back from there.",
@@ -948,7 +956,7 @@
    "[alsoOurs alsoAfter also lost] What I would like to be remembered is the {alsoNth}, because that is when we came back at them. {also}, we made {alsoRuns}, and we had got it to {alsoTo}.",
    "[alsoTheirs alsoBefore also !alsoFirst won] It had not all been going our way, I should say. {opponent} made {alsoRuns} in the {alsoNth}, when {also}, and we were {alsoTo} at that point.",
    "[alsoTheirs alsoBefore also alsoFirst won] A good part of that first innings belonged to {opponent}. {also}, they made {alsoRuns}, and I remember looking at the scorebook and hoping I had added it up wrong.",
-   "[alsoTheirs alsoAfter also won] {opponent} are not the sort of team to leave it at that. In the {alsoNth} {also}, they got {alsoRuns} back, and it was {alsoTo}.",
+   "[alsoTheirs alsoAfter also won] {opponent} are not the sort of team to leave it at that. In the {alsoNth} {also}, they got {alsoRuns} back, and we were {alsoTo}.",
    "[alsoTheirs alsoBefore also lost !alsoFirst] They had already had one good innings by then. In the {alsoNth} {also}, they made {alsoRuns}, and we were {alsoTo}.",
    "[alsoTheirs alsoBefore also lost alsoFirst] They had been good from the start, to be fair to them. {also} in the first, and they made {alsoRuns}.",
    "[alsoTheirs alsoAfter also lost] And then they did it again. In the {alsoNth} {also}, {alsoRuns} came of it, and we were {alsoTo}.",
@@ -989,7 +997,7 @@
   ],
   "magazine.not.1": [
    "The {quietNth} innings, when nobody came home",
-   "The {theirBestNth} innings, and we would rather not discuss it",
+   "{opponent} at bat in the {theirBestNth}, which we would rather not discuss",
    "[!quietNth !theirBestNth] Going home early. Nobody did"
   ],
   "magazine.not.2": [
@@ -1095,7 +1103,7 @@
    "{who} starts the double play in the {nth}."
   ],
   "caption.theirHit": [
-   "{who} of {opponent} sends one {feet} feet in the {nth}.",
+   "[far] {who} of {opponent} sends one {feet} feet in the {nth}.",
    "{who} hits it, and we go after it, in the {nth}."
   ],
   "caption.strikeout": [

@@ -74,6 +74,7 @@ describe('filling in a line', () => {
     expect(fill('[won !close] {mvp} and {catches#catch#catches}.', { won: true, mvp: 'Tom', catches: 1 })).toBe('Tom and one catch.');
     expect(fill('{catches#catch#catches}', { catches: 12 })).toBe('12 catches');
   });
+  it('says once and twice', () => expect(fill('{n#time#times}, {m#time#times}, {k#time#times}', { n: 1, m: 2, k: 3 })).toBe('Once, twice, three times'));
   it('starts sentences with a capital', () => expect(fill('{n#hit#hits}. {n#run#runs}.', { n: 2 })).toBe('Two hits. Two runs.'));
 });
 
@@ -207,6 +208,23 @@ describe('the story of a match', () => {
       expect(shots).toEqual([...shots].sort((a, b) => a - b));
     }
   });
+  it('never gives a score that one hit could not have led to', () => {
+    for (const { report } of told('epic-email')) for (const text of prose(report)) {
+      const m = text.match(/We were ([^,.]+), with (?:(?!Then).)*?we were ([^,.]+)\./);
+      if (!m) continue;
+      const gap = (x: string) => { const [, a, b, way] = x.match(/(\d+)-(\d+)(?: (up|down))?/)!; return way === 'down' ? Number(b) - Number(a) : Number(a) - Number(b); };
+      expect(gap(m[2]) - gap(m[1]), text).toBeLessThanOrEqual(4);
+    }
+  });
+  it('does not give the same score twice running', () => {
+    for (const { report, arc } of told('dispatch')) for (const text of prose(report)) {
+      const sentences = sentencesOf(text);
+      for (const lead of new Set(arc.halves.map((h) => `${h.facts.lead}`))) sentences.forEach((x, i) => {
+        if (i && x.includes(`still ${lead}`)) expect(sentences[i - 1].includes(` ${lead}`), text).toBe(false);
+      });
+    }
+  });
+  it('says a or an as it should', () => expect([fill('A {n}-4 win', { n: 8 }), fill('a {n}-9 loss', { n: 11 }), fill('a {n}-1 win', { n: 10 })]).toEqual(['An 8-4 win', 'An 11-9 loss', 'A 10-1 win']));
   it('does not keep starting the same way', () => {
     for (const format of ['dispatch', 'epic-email', 'innings']) {
       let runs = 0, all = 0;
