@@ -322,3 +322,13 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .event .answers .go:only-child { justify-self: center; width: 50%; }
 .summary .facts { grid-template-columns: repeat(3, auto); justify-content: space-between; }
 .summary .facts li:not(.short) { grid-column: 1 / -1; }
+.ready .top { display: grid; grid-template-columns: 1fr auto auto; gap: calc(4 * var(--u)); align-items: center; }
+.ready .top .choice, .ready .top .go { padding: calc(5 * var(--u)) calc(8 * var(--u)); }
+.ready h1 { text-shadow: var(--u) var(--u) 0 #20242f; }
+.cells { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: calc(4 * var(--u)); }
+.cells.two { grid-template-columns: 1fr 1fr; flex: none; }
+.cell { display: grid; align-content: center; justify-items: center; gap: calc(3 * var(--u)); padding: calc(3 * var(--u)); line-height: 1.35; font-size: calc(5 * var(--u)); background: #383c4ef2; }
+.cell small { color: #aeb4c8; }
+.cell b { font-weight: 400; font-size: calc(6.5 * var(--u)); color: #ffd75e; }
+.cell:disabled { opacity: 1; background: #2b3041e6; }
+.break .choice small { display: block; margin-top: calc(1.5 * var(--u)); color: #ffd75e; }

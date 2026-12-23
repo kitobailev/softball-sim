@@ -6,7 +6,7 @@ import Phaser from 'phaser';
 import { App } from './game/App';
 import { MatchFlow } from './game/MatchFlow';
 import { practise } from './game/Practice';
-import { prepare } from './game/prepare';
+import { chosenField, prepare } from './game/prepare';
 import { parts } from './debug';
 import { ReportDesk, type Story } from './game/ReportDesk';
 import { SeasonFlow } from './game/SeasonFlow';
@@ -79,7 +79,7 @@ function newMatch() {
     onReady: ({ team, level, venue, batFirst }) => {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0];
       const them = opposition(rivals(), level.opponentBoost);
-      quick(Match.create(batFirst ? team : them, batFirst ? them : team, seed, { user: batFirst ? 0 : 1, difficulty: level.id, venue }));
+      quick(Match.create(batFirst ? team : them, batFirst ? them : team, seed, { user: batFirst ? 0 : 1, difficulty: level.id, venue, field: chosenField() }));
     },
   });
 }

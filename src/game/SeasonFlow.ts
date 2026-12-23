@@ -1,6 +1,6 @@
 import { Match } from '../sim/match';
 import { choicesFor } from '../sim/events';
-import { chooseBefore, claimWin, createMatch, createRivalMatch, eventBefore, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
+import { askOnceMore, chooseBefore, claimWin, createMatch, createRivalMatch, eventBefore, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, readyFor, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
 import { read, seasonMatchSave, write } from '../state/save';
 import { eventScreen, summaryScreen } from '../ui/screens';
 import { aroundScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Honour } from '../ui/seasonScreens';
@@ -12,7 +12,11 @@ import type { App } from './App';
 import type { MatchFlow } from './MatchFlow';
 import type { ReportDesk, Story } from './ReportDesk';
 import { ourTeam, us } from '../state/team';
-import { chosenLevel, prepare } from './prepare';
+import { matchTuning } from '../sim/config';
+import { whoIsHere } from '../sim/prep';
+import { readyScreen, trainScreen } from '../ui/readyScreen';
+import { drill } from './Drill';
+import { chosenField, chosenLevel, prepare } from './prepare';
 
 /** A match we have finished this season, kept whole with its reports. */
 type AlbumEntry = Story & { fixture: Fixture };
@@ -97,7 +101,7 @@ export class SeasonFlow {
   private prepare(f: Fixture) {
     const s = this.season;
     const event = eventBefore(s, f);
-    if (!event) return this.lineUp(f);
+    if (!event) return this.getReady(f);
     let claimed = false;
     this.openHere(
       eventScreen({
@@ -111,18 +115,54 @@ export class SeasonFlow {
           this.save();
           return outcome;
         },
-        onDone: () => (claimed ? this.show() : this.lineUp(f)),
+        onDone: () => (claimed ? this.show() : this.getReady(f)),
       }),
     );
+  }
+  /** Snacks, tunes and the rest. Everything has an answer already, so it can be skipped with one tap. */
+  private getReady(f: Fixture, back = false) {
+    const s = this.season;
+    const ready = readyFor(s, f);
+    if (!back) this.save();
+    this.openHere(
+      readyScreen({
+        ready,
+        names: Object.fromEntries(Object.values(ourTeam().players).map((p) => [p.id, p.name])),
+        fields: matchTuning.alignments,
+        field: chosenField(),
+        onAsk: () => {
+          const who = askOnceMore(s, f);
+          this.save();
+          return who;
+        },
+        onField: (id) => write('field', id),
+        onChange: () => this.save(),
+        onTrain: () => this.openHere(trainScreen({ onDrill: (id) => this.train(f, id), onBack: () => this.getReady(f, true) })),
+        onBack: this.show,
+        onDone: () => this.lineUp(f),
+      }),
+    );
+  }
+  private train(f: Fixture, id: string) {
+    const ready = readyFor(this.season, f);
+    drill(this.app, whoIsHere(ourTeam(), ready.away), id, { venue: venueFor(f.stage), ground: groundFor(this.season, f.stage) }, (level) => {
+      ready.drill = { id, level };
+      this.save();
+      this.getReady(f, true);
+    }, () => {
+      this.app.playing(null);
+      this.getReady(f, true);
+    });
   }
   private lineUp(f: Fixture) {
     const at = { venue: venueFor(f.stage), ground: groundFor(this.season, f.stage) };
     prepare(this.app, {
       opponent: teamName(f.teams.find((t) => t !== this.season.us)!),
       at,
+      away: readyFor(this.season, f).away,
       onReady: ({ team, level, batFirst }) => {
         const us = f.teams.indexOf(this.season.us) as 0 | 1;
-        this.play(f, createMatch(this.season, f, { us: team, difficulty: level.id, watched: true, batFirst: batFirst ? us : us === 0 ? 1 : 0 }));
+        this.play(f, createMatch(this.season, f, { us: team, difficulty: level.id, watched: true, field: chosenField(), batFirst: batFirst ? us : us === 0 ? 1 : 0 }));
       },
     });
   }
@@ -201,7 +241,7 @@ export class SeasonFlow {
       prepare(this.app, {
         opponent: history.rival.name,
         at: { venue: venueFor('final'), ground: groundFor(this.season, 'final') },
-        onReady: ({ team, level, batFirst }) => start(createRivalMatch(seed(), { us: team, difficulty: level.id, batFirst })),
+        onReady: ({ team, level, batFirst }) => start(createRivalMatch(seed(), { field: chosenField(), us: team, difficulty: level.id, batFirst })),
       });
     return {
       note: last ? `${last.us > last.them ? words.beaten : words.lost}, ${Math.max(last.us, last.them)} to ${Math.min(last.us, last.them)}.` : words.message,

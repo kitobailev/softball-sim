@@ -27,11 +27,13 @@ async function startMatch(page: Page) {
   await page.locator('.toss .go').first().tap();
   await atThePark(page);
 }
-/** Takes the usual answer to anything that happens before a match. */
+/** Takes the usual answer to everything before a match. */
 async function settle(page: Page) {
-  if (!(await page.locator('.event').count())) return;
-  await page.locator('.event .go').tap();
-  await page.locator('.event .go').tap();
+  if (await page.locator('.event').count()) {
+    await page.locator('.event .go').tap();
+    await page.locator('.event .go').tap();
+  }
+  await button(page, 'Line-up').tap();
 }
 /** The park is painted in the background, so wait for it. */
 const atThePark = (page: Page) => expect(page.locator('.hud')).toBeVisible();
@@ -101,6 +103,43 @@ test('the line-up can be changed, and is remembered', async ({ page }) => {
   await open(page);
   await button(page, 'Play a match').tap();
   await expect(page.locator('.bench')).toContainText('Keith');
+});
+
+for (const what of ['Batting', 'Catching']) test(`getting ready: choices are kept, and ${what.toLowerCase()} training takes about 20 seconds`, async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  await open(page);
+  await button(page, 'Season').tap();
+  await button(page, 'Start the season').tap();
+  await button(page, 'Play').tap();
+  if (await page.locator('.event').count()) for (const _ of [1, 2]) await page.locator('.event .go').tap();
+  const cell = (name: string) => page.locator('.cell', { hasText: name });
+  await cell('Snacks').tap();
+  await cell('Costume').tap();
+  await cell('In the field').tap();
+  await expect(cell('Costume')).toContainText('Loud shirts');
+  expect(await findMisfits(page)).toEqual([]);
+  await cell('Training').tap();
+  expect(await findMisfits(page)).toEqual([]);
+  await cell(what).tap();
+  await atThePark(page);
+  const { seconds } = await page.evaluate(() => {
+    const seconds = window.person.playFor(60, () => !!document.querySelector('.screen'));
+    return { seconds };
+  });
+  expect(seconds).toBeGreaterThan(8);
+  expect(seconds).toBeLessThan(32);
+  await expect(page.locator('.event')).toContainText(/training|session/);
+  expect(await findMisfits(page)).toEqual([]);
+  await button(page, 'Carry on').tap();
+  await expect(cell('Training')).toContainText(what);
+  await button(page, 'Line-up').tap();
+  await button(page, 'To the toss').tap();
+  await button(page, 'Heads').tap();
+  await page.locator('.toss .go').first().tap();
+  await atThePark(page);
+  expect(await page.evaluate(() => window.softball.match().state)).toMatchObject({ costume: 'loud', field: 'deep' });
+  // The line-up kept for next time still has everyone in it.
+  expect(await store(page, 'lineup')).toBeUndefined();
 });
 
 test('batting practice runs in real time with real touches', async ({ page }) => {

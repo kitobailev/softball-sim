@@ -211,17 +211,26 @@ export function eventScreen(o: { event: GameEvent; choices: Choice[]; words: Rec
   return screen('paused ask event scenic', h('div', { class: 'card' }, h('h1', {}, event.name), line), buttons);
 }
 
-export function breakScreen(o: { match: Match; changes: Substitution[]; onLineup(): void; onDone(): void }) {
+export function breakScreen(o: { match: Match; changes: Substitution[]; onField(id: string): void; onLineup(): void; onDone(): void }) {
   const { match, changes } = o;
   const s = match.state;
   const next = s.half === 0 ? s.teams[1] : s.teams[0];
   const team = s.teams[s.user!];
+  const fields = matchTuning.alignments;
+  // Only worth asking when we are about to go out there
+  const field = next === team ? null : h('button', { class: 'choice', onclick: () => {
+    const to = fields[(fields.findIndex((f) => f.id === s.field) + 1) % fields.length];
+    o.onField(to.id);
+    name();
+  } });
+  const name = () => field?.replaceChildren(text.ready.parts.field, h('small', {}, fields.find((f) => f.id === s.field)!.name));
+  name();
   return screen(
     'break split',
     col(h('h1', {}, `${s.half === 0 ? 'Middle' : 'End'} of ${ordinal(s.inning)}`), lineScore(match)),
     col(...changes.map((c) => h('p', { class: 'card' }, `As planned, ${team.players[c.on].name} comes on for ${team.players[c.off].name}.`)),
     h('p', {}, `${next.name} to bat.`),
-    h('div', { class: 'pair' }, small('Line-up', o.onLineup), big('Play on', o.onDone))),
+    h('div', { class: field ? 'pair' : 'pair one' }, field, small('Line-up', o.onLineup)), big('Play on', o.onDone)),
   );
 }
 

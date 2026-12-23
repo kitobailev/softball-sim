@@ -1,15 +1,20 @@
-import { difficulty, PARKS, tuning, type Difficulty } from '../sim/config';
+import { difficulty, matchTuning, PARKS, tuning, type Difficulty } from '../sim/config';
+import { whoIsHere } from '../sim/prep';
 import type { TeamSheet } from '../sim/team';
 import { read, write } from '../state/save';
 import { ourTeam } from '../state/team';
 import { lineupScreen, tossScreen, type Park } from '../ui/screens';
 import type { App } from './App';
 
+/** How our fielders last stood. */
+export const chosenField = () => matchTuning.alignments.find((a) => a.id === read('field'))?.id ?? 'standard';
 export const chosenLevel = () => difficulty(read('difficulty'));
 
 /** Line-up, then the toss. Without a fixed place, the person chooses the park as well. */
-export function prepare(app: App, o: { opponent: string; at?: { venue: string; ground: string }; onReady(choice: { team: TeamSheet; level: Difficulty; venue: string; batFirst: boolean }): void }) {
-  const team = ourTeam();
+export function prepare(app: App, o: { opponent: string; at?: { venue: string; ground: string }; /** Who cannot make it. */ away?: string[]; onReady(choice: { team: TeamSheet; level: Difficulty; venue: string; batFirst: boolean }): void }) {
+  const usual = ourTeam();
+  const team = whoIsHere(usual, o.away ?? []);
+  const before = JSON.stringify(team);
   let level = chosenLevel();
   const find = (id: string | null) => PARKS.find((p) => p.id === id);
   let park: Park = find(o.at?.venue ?? read('venue')) ?? find(tuning.venue)!;
@@ -42,7 +47,8 @@ export function prepare(app: App, o: { opponent: string; at?: { venue: string; g
       team,
       during: false,
       onDone: () => {
-        write('lineup', team);
+        // Someone missing this week keeps their usual place, unless the line-up was changed by hand.
+        if (JSON.stringify(team) !== before) write('lineup', { ...team, bench: [...team.bench, ...(o.away ?? []).filter((id) => usual.players[id])] });
         toss();
       },
     }),

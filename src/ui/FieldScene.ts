@@ -6,6 +6,7 @@ import { aimRadius, hintFor, rate, timingWindow, type Aim, type BattedBall, type
 import { pitchPosition, type Pitch } from '../sim/pitch';
 import { baseSpot, type Fielders, type LivePlay, type Runner } from '../sim/play';
 import { traitTuning } from '../sim/traits';
+import { costumeKit } from '../sim/prep';
 import { kitOf, mascotOf } from '../sim/edition';
 import { us } from '../state/team';
 import { isCalm } from '../state/settings';
@@ -34,6 +35,8 @@ export interface AtBatView {
   on: (Player | null)[];
   /** Where the fielders stand. The usual places if this is left out. */
   positions?: Alignment;
+  /** Training: nobody runs, and each ball is over once it has been hit or caught. */
+  nets?: boolean;
   /** The computer plays both sides. Used for testing. */
   auto?: boolean;
   startPlay(ball: BattedBall): LivePlay;
@@ -63,7 +66,6 @@ const WIND_UP = 0.45;
 const CUT = 0.22;
 const MIDDLE: Aim = { x: 0, h: (tuning.strikeZone.knee + tuning.strikeZone.shoulder) / 2 };
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const kitFor = (side: Side): Kit => (side === 'us' ? kitOf(us()) : matchTuning.opponentKit);
 const INFIELD: Position[] = ['P', 'C', '1B', '2B', '3B', 'SS'];
 /** Each size of figure is drawn once. Sizes go up in steps this big. */
 const SIZE_STEP = 1.07;
@@ -113,6 +115,10 @@ export class FieldScene extends Phaser.Scene {
   private effects = new Effects();
   private cam: Camera = BATTING;
   private side: Side = 'us';
+  /** What the person's team came as, or null for the usual kit. */
+  costume: string | null = null;
+  private kitFor = (side: Side): Kit => (side === 'us' ? (costumeKit(this.costume) ?? kitOf(us())) : matchTuning.opponentKit);
+  private wears = (side: Side) => (side === 'us' ? `us-${this.costume}` : side);
   private names = Object.fromEntries(POSITIONS.map((p) => [p, `fielder-${p}`])) as Record<Position, string>;
   private last = {} as Record<Position, { x: number; y: number }>;
   private trail: { x: number; y: number; z: number }[] = [];
@@ -201,20 +207,20 @@ export class FieldScene extends Phaser.Scene {
     const p = project(x, y, 0, this.cam);
     const step = Math.round(Math.log(Math.max(p.scale, SMALLEST) * stage.detail) / Math.log(SIZE_STEP));
     const size = SIZE_STEP ** step;
-    const key = `${side}:${lookKey(lookOf(id))}:${pose}:${step}`;
-    this.figure(key, size, PERSON_BOX, POSES[pose], kitFor(side), id);
+    const key = `${this.wears(side)}:${lookKey(lookOf(id))}:${pose}:${step}`;
+    this.figure(key, size, PERSON_BOX, POSES[pose], this.kitFor(side), id);
     const d = stage.detail;
     image.setTexture(key).setDisplayOrigin(Math.round(PERSON_BOX.left * size), Math.round(PERSON_BOX.up * size)).setFlipX(flip);
     image.setPosition(Math.round(p.x * d), Math.round(p.y * d)).setDepth(p.y + 2).setVisible(true);
     this.shadow(x, y, 5.5);
   }
   private batterSize = () => project(0, 0.2, 0).scale * stage.detail;
-  private batterKey = (id: string, pose: BatterPose) => `bat:${this.side}:${lookKey(lookOf(id))}:${this.batterSize().toFixed(2)}:${pose}`;
+  private batterKey = (id: string, pose: BatterPose) => `bat:${this.wears(this.side)}:${lookKey(lookOf(id))}:${this.batterSize().toFixed(2)}:${pose}`;
   /** Draws the stance now and the rest of the swing over the next few frames, well before the pitch arrives. */
   private paintBatter(id: string) {
     const set = this.batterKey(id, 'ready').replace(/ready$/, '');
     this.batterLooks = [...this.batterLooks.filter((k) => k !== set), set];
-    const [size, kit] = [this.batterSize(), kitFor(this.side)];
+    const [size, kit] = [this.batterSize(), this.kitFor(this.side)];
     const [first, ...rest] = (Object.keys(BATTER_POSES) as BatterPose[]).map((pose) => () => this.figure(set + pose, size, BATTER_BOX, BATTER_POSES[pose], kit, id));
     first();
     this.toPaint = rest;
@@ -413,12 +419,13 @@ export class FieldScene extends Phaser.Scene {
     else if (!this.showRating(o, action)) sound.play(o.ball.bunted ? 'bunt' : 'bat', clamp(o.ball.speed / 80, 0.5, 1.2));
     this.phase = 'afterPitch';
     this.clock = 0;
-    if (o.result === 'inPlay') {
+    if (o.result === 'inPlay' && !v.nets) {
       if (o.ball!.speed > 82 && this.struck?.rating !== 'perfect' && !isCalm()) this.cameras.main.shake(110, 0.004);
       return this.startPlay(v.startPlay(o.ball!));
     }
     this.after(o.path ? 0.5 : 0, () => {
       v.onPitch(o, this.explain(o, action, pitch));
+      if (v.nets) return;
       if (o.result) v.onEnd({ result: o.result as 'walk' | 'strikeout' });
       else this.after(flow.afterPitch, () => this.nextPitch());
     });
@@ -471,7 +478,9 @@ export class FieldScene extends Phaser.Scene {
     if (play.outs.length > outs) sound.play(play.outs.at(-1)!.how === 'caught' ? 'catch' : 'out');
     if (play.dropped && !dropped) sound.play('drop');
     this.kickUpDust(play, dt);
-    if (play.over) this.view!.onEnd({ result: 'play', play, rating: this.struck?.rating });
+    const settled = this.view!.nets && (play.caught || play.dropped || play.t > play.meetTime + 0.35);
+    if (settled) this.phase = 'idle';
+    if (play.over || settled) this.view!.onEnd({ result: 'play', play, rating: this.struck?.rating });
   }
   /** Goes in close to follow a high ball someone has to catch, then back out for the running. */
   private chooseCamera(play: LivePlay) {

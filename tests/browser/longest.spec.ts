@@ -43,6 +43,15 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         [...el.querySelectorAll('button')].find((b) => b.textContent === c.label)!.click();
         look(`event ${e.id} ${c.id}`, el);
       }
+      const { prep } = parts;
+      const names = Object.fromEntries(squad.players.map((p: any) => [p.id, p.name]));
+      const long = squad.players.filter((p: any) => p.agreedToAppear).sort((a: any, b: any) => b.name.length - a.name.length).slice(0, 3).map((p: any) => p.id);
+      const { fields } = parts;
+      for (let i = 0; i < 4; i++) for (const drill of [null, { id: 'catching', level: 1 }]) {
+        const pick = (part: string) => prep.optionsFor(part)[i % 3].id;
+        look('ready', parts.readyScreens.readyScreen({ ready: { snacks: pick('snacks'), tunes: pick('tunes'), costume: pick('costume'), drill, away: long.slice(0, i), asked: i > 2 }, names, fields, field: fields[i].id, onAsk: nothing, onField: nothing, onChange: nothing, onTrain: nothing, onBack: nothing, onDone: nothing }));
+      }
+      for (const level of [0, 1, 2]) look('trained', parts.readyScreens.trainedScreen({ level, skill: 'Catching', onDone: nothing }));
       const saved = `${name} 38, Basemakers 36`;
       const hub = (s: any, fixture: any) => {
         for (const carry of fixture ? [null, saved] : [null]) look(`hub ${S.weekOf(s).label}`, seasonScreens.hubScreen(s, { ...links, fixture, album: true, saved: carry }));
@@ -111,7 +120,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         }
         for (const x of window.misfits()) bad.push(`scoreboard: ${x}`);
         app.hud.hide();
-        look('break', screens.breakScreen({ match: m, changes: [], onLineup: nothing, onDone: nothing }));
+        look('break', screens.breakScreen({ match: m, changes: [], onField: nothing, onLineup: nothing, onDone: nothing }));
         look('end innings', screens.endInningsScreen({ match: m, onYes: nothing, onNo: nothing }));
         m.simulate();
         // A match with everything there is to say about it

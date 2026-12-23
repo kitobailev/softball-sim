@@ -1,0 +1,31 @@
+{
+  "note": "Getting ready for a season match. Effects work exactly as they do in events.json, and 'usual' is what happens if nobody chooses. Snacks, tunes and costumes are for the whole team and are never given to one person. All of these are ours, not the team's own habits.",
+  "availability": { "away": [1, 3], "spare": 12, "askAgain": 0.6, "note": "How many cannot make a match, never leaving fewer than 'spare'. Asking once more brings one of them back this often." },
+  "options": {
+    "snacks": [
+      { "id": "crisps", "name": "Sharing crisps", "about": "Good for Vibes", "usual": true, "effects": { "vibes": "goodSnacks" } },
+      { "id": "oranges", "name": "Orange wedges", "about": "Quicker late on", "effects": { "vibes": 2, "boosts": [{ "who": "us", "skill": "speed", "by": 1, "when": "late" }] } },
+      { "id": "flapjacks", "name": "Flapjacks", "about": "Power to start", "effects": { "vibes": 2, "boosts": [{ "who": "us", "skill": "power", "by": 1, "when": "first" }] } }
+    ],
+    "tunes": [
+      { "id": "singalong", "name": "Singalong", "about": "Good for Vibes", "usual": true, "effects": { "vibes": "rightTunes" } },
+      { "id": "slowburner", "name": "Slow burner", "about": "Better eye", "effects": { "boosts": [{ "who": "us", "skill": "discipline", "by": 1, "when": "all" }] } },
+      { "id": "entrance", "name": "Big entrance", "about": "Contact to start", "effects": { "boosts": [{ "who": "us", "skill": "contact", "by": 1, "when": "first" }] } }
+    ],
+    "costume": [
+      { "id": "none", "name": "Usual kit", "about": "No surprises", "usual": true, "effects": {} },
+      { "id": "loud", "name": "Loud shirts", "about": "Vibes, but hard to see past", "kit": { "body": "#F08A3C", "pinstripe": "#FFE08A", "sleeves": "#2FA39A", "shoulders": "#E0457E" }, "effects": { "vibes": "costume", "boosts": [{ "who": "us", "skill": "catching", "by": -1, "when": "first" }] } },
+      { "id": "jackets", "name": "Dinner jackets", "about": "Vibes, but slow at first", "kit": { "body": "#2B2D3A", "pinstripe": "#2B2D3A", "sleeves": "#2B2D3A", "shoulders": "#F2EDE2" }, "effects": { "vibes": "costume", "boosts": [{ "who": "us", "skill": "speed", "by": -1, "when": "first" }] } }
+    ]
+  },
+  "drills": {
+    "note": "score is worth out of 1. good earns the boost for the first half of the match, and great for all of it.",
+    "good": 0.4,
+    "great": 0.75,
+    "worth": { "perfect": 1, "excellent": 1, "good": 0.7, "ok": 0.4, "miss": 0 },
+    "list": [
+      { "id": "batting", "name": "Batting", "about": "Five pitches. Hit them well.", "skill": "contact", "goes": 5 },
+      { "id": "catching", "name": "Catching", "about": "Four high balls. Tap as the ring closes.", "skill": "catching", "goes": 4 }
+    ]
+  }
+}

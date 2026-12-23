@@ -69,6 +69,13 @@ const friendlies = history.results2026.filter((r) => r.stage === 'friendly');
 check(friendlies.length > 0, 'There is no friendly for the season to start with');
 check(rules.season.tieBreakers.at(-1) === 'lots', 'The last tie-breaker must always give an answer');
 check(calendar.groundShiftDays.min <= calendar.groundShiftDays.max, 'The weather range is the wrong way round');
+const prep = load('prep');
+for (const [part, list] of Object.entries(prep.options)) {
+  unique(list.map((x) => x.id), `${part} id`);
+  check(list.filter((x) => x.usual).length === 1, `${part} needs one usual choice`);
+  check(list.every((x) => part === 'costume' || Object.keys(x.effects).length), `Every choice of ${part} must change something`);
+}
+for (const t of prep.options.tunes) check(load('sound').tunes[t.id], `There is no tune called ${t.id}`);
 unique(events.events.map((e) => e.id), 'event id');
 for (const e of events.events) {
   check(e.choices.filter((c) => c.usual).length === 1, `${e.name} needs one usual choice`);

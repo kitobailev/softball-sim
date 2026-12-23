@@ -3,8 +3,9 @@ import { alignment, difficulty, groundAt, matchTuning, PARKS, POSITIONS, rules, 
 import { playOut } from './computer';
 import type { BattedBall, Rating } from './contact';
 import type { Count } from './count';
-import { arriveLate, boost, decide, duringMatch, eventBy, eventTuning, outcomeOf, usualChoice, type Boost, type GameEvent, type Happening } from './events';
+import { arriveLate, boost, decide, duringMatch, eventBy, eventTuning, outcomeOf, usualChoice, type Boost, type Effects, type GameEvent, type Happening } from './events';
 import { LivePlay, type BatterResult, type Fielders, type Out, type PlaySummary } from './play';
+import { effectsOf, type Ready } from './prep';
 import { createRng, type Rng } from './rng';
 import { substitute, type TeamSheet } from './team';
 import { has, traitOf, traitTuning, VIBES } from './traits';
@@ -74,6 +75,10 @@ export interface MatchState {
   fairPlay: number;
   /** Innings fewer than the rules say, if both captains agreed. */
   fewer: number;
+  /** How our fielders stand, from the alignments in data/match.json. */
+  field: string;
+  /** What we came as, or null for the usual kit. */
+  costume: string | null;
   rng: number;
 }
 
@@ -83,7 +88,7 @@ export class Match {
     this.rng = createRng(state.rng);
   }
 
-  static create(first: TeamSheet, second: TeamSheet, seed: number, options: { user?: 0 | 1; stage?: Stage; difficulty?: string; venue?: string; ground?: string; vibes?: number; before?: Happening[]; events?: boolean } = {}) {
+  static create(first: TeamSheet, second: TeamSheet, seed: number, options: { user?: 0 | 1; stage?: Stage; difficulty?: string; venue?: string; ground?: string; vibes?: number; before?: Happening[]; ready?: Ready; field?: string; events?: boolean } = {}) {
     const stage = options.stage ?? 'league';
     const match = new Match({
       stage,
@@ -113,11 +118,14 @@ export class Match {
       boosts: [],
       fairPlay: 0,
       fewer: 0,
+      field: options.field ?? 'standard',
+      costume: options.ready?.costume ?? null,
       rng: seed,
     });
     if (options.user !== undefined) {
       const before = options.before ?? [];
       for (const h of before) match.apply(h, seed);
+      for (const e of options.ready ? effectsOf(options.ready) : []) match.applyEffects(e, seed);
       if (options.events !== false) match.state.due = duringMatch(seed, before.some((h) => outcomeOf(h).effects.wet));
     }
     match.betweenHalves();
@@ -234,7 +242,7 @@ export class Match {
   }
   /** Where the fielders stand for this batter. */
   get positions(): Alignment {
-    const usual = alignment();
+    const usual = alignment(this.state.user !== null && this.state.user !== this.state.half ? this.state.field : undefined);
     const deeper = this.boostsFor(this.state.half === 0 ? 1 : 0).reduce((sum, b) => sum + (b.skill === 'depth' ? b.by : 0), 0);
     if (!deeper && !has(this.batter.id, 'infieldDepthBonus')) return usual;
     const back = has(this.batter.id, 'infieldDepthBonus') * traitTuning.infieldDepth;
@@ -267,10 +275,12 @@ export class Match {
   // Events
 
   private apply(h: Happening, seed: number) {
+    this.state.events.push(h);
+    this.applyEffects(outcomeOf(h).effects, seed);
+  }
+  private applyEffects(e: Effects, seed: number) {
     const s = this.state;
     const us = s.user!;
-    const { effects: e } = outcomeOf(h);
-    s.events.push(h);
     if (e.vibes) s.vibes = changeVibes(s.vibes, e.vibes);
     s.fairPlay += e.fairPlay ?? 0;
     s.fewer += e.fewer ?? 0;

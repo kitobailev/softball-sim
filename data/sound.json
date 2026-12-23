@@ -32,6 +32,30 @@
     "murmur": [{ "wave": "noise", "from": 420, "to": 520, "time": 1.8, "gain": 0.16, "rise": 0.7 }]
   },
   "tunes": {
+    "singalong": {
+      "stepsPerMinute": 264,
+      "parts": [
+        { "wave": "square", "gain": 0.28, "notes": "G4 . C5 . C5 D5 E5 .  C5 . E5 . G5 . . .  A5 . G5 . E5 . C5 .  D5 . . . G4 . . .  G4 . C5 . C5 D5 E5 .  C5 . E5 . A5 . . .  G5 . E5 . D5 . B4 .  C5 . . . C5 . . ." },
+        { "wave": "triangle", "gain": 0.9, "notes": "C3 . G3 . C3 . G3 .  C3 . G3 . E3 . G3 .  F3 . C3 . F3 . C3 .  G2 . D3 . G2 . D3 .  C3 . G3 . C3 . G3 .  A2 . E3 . F3 . C3 .  G2 . D3 . G2 . D3 .  C3 . G2 . C3 . . ." },
+        { "wave": "noise", "gain": 0.28, "notes": "K . S . K . S H" }
+      ]
+    },
+    "slowburner": {
+      "stepsPerMinute": 176,
+      "parts": [
+        { "wave": "square", "gain": 0.24, "notes": "A4 . . C5 . . E5 .  D5 . . C5 . . A4 .  G4 . . B4 . . D5 .  C5 . . . . . . .  A4 . . C5 . . F5 .  E5 . . D5 . . C5 .  B4 . . D5 . . G#4 .  A4 . . . . . . ." },
+        { "wave": "triangle", "gain": 0.9, "notes": "A2 . . . E3 . . .  F2 . . . C3 . . .  G2 . . . D3 . . .  C3 . . . G2 . . .  F2 . . . C3 . . .  C3 . . . G2 . . .  E2 . . . B2 . . .  A2 . . . E2 . . ." },
+        { "wave": "noise", "gain": 0.2, "notes": "K . . H S . . H" }
+      ]
+    },
+    "entrance": {
+      "stepsPerMinute": 300,
+      "parts": [
+        { "wave": "square", "gain": 0.26, "notes": "E4 . E4 E4 G4 . A4 .  B4 . . . A4 . G4 .  E4 . E4 E4 G4 . A4 .  D5 . . . B4 . . .  E5 . D5 . B4 . A4 .  G4 . A4 . B4 . . .  A4 . G4 . F#4 . D4 .  E4 . . . E4 . . ." },
+        { "wave": "triangle", "gain": 0.95, "notes": "E2 . E3 . E2 . E3 .  E2 . E3 . D3 . B2 .  E2 . E3 . E2 . E3 .  G2 . G3 . G2 . D3 .  C3 . G3 . C3 . G3 .  G2 . D3 . G2 . D3 .  D3 . A3 . D3 . A2 .  E2 . B2 . E2 . . ." },
+        { "wave": "noise", "gain": 0.32, "notes": "K . S . K K S ." }
+      ]
+    },
     "office": {
       "stepsPerMinute": 236,
       "parts": [

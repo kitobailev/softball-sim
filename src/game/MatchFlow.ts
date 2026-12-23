@@ -4,7 +4,7 @@ import { usualChoice, type GameEvent } from '../sim/events';
 import type { LogEntry, Match } from '../sim/match';
 import type { LivePlay } from '../sim/play';
 import { isFull } from '../sim/vibes';
-import type { MatchSave } from '../state/save';
+import { write, type MatchSave } from '../state/save';
 import type { AtBatView } from '../ui/FieldScene';
 import { sound } from '../ui/Sound';
 import { breakScreen, endInningsScreen, eventScreen, lineupScreen, pubScreen, summaryScreen } from '../ui/screens';
@@ -32,6 +32,7 @@ export class MatchFlow {
     this.app.close();
     this.app.scene.stop();
     this.wasFull = isFull(this.match.state.vibes);
+    this.app.scene.costume = this.match.state.costume;
     this.app.hud.onEndInnings = () => this.askToEnd();
     this.app.playing({ label: 'Save and quit', run: this.leave.home });
     this.next();
@@ -228,6 +229,11 @@ export class MatchFlow {
           match,
           changes,
           onDone: carryOn,
+          onField: (id) => {
+            match.state.field = id;
+            write('field', id);
+            this.store();
+          },
           onLineup: () =>
             app.open(
               lineupScreen({

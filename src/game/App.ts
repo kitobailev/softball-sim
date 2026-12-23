@@ -90,6 +90,7 @@ export class App {
     this.quit = quit;
     if (!quit) {
       this.scene.stop();
+      this.scene.costume = null;
       this.hud.hide();
       this.clearTicker();
       this.say('');

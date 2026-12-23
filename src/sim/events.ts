@@ -14,7 +14,7 @@ export interface Boost {
   from: number;
   to: number;
 }
-type When = 'all' | 'first' | 'last' | 'late' | 'now' | 'rest';
+type When = 'all' | 'first' | 'early' | 'last' | 'late' | 'now' | 'rest';
 export interface BoostPlan {
   who: 'us' | 'them' | 'both';
   skill: Boost['skill'];
@@ -113,7 +113,7 @@ export function decide(event: GameEvent, choice: string, seed: number, inning = 
 }
 /** Turns "the last innings" and so on into innings numbers. */
 export function boost({ who, skill, by, when }: BoostPlan, us: 0 | 1, inning: number, innings: number): Boost {
-  const spans: Record<When, [number, number]> = { all: [1, 99], first: [1, 1], last: [innings, 99], late: [Math.ceil(innings / 2) + 1, 99], now: [inning, inning], rest: [inning, 99] };
+  const spans: Record<When, [number, number]> = { all: [1, 99], first: [1, 1], early: [1, Math.ceil(innings / 2)], last: [innings, 99], late: [Math.ceil(innings / 2) + 1, 99], now: [inning, inning], rest: [inning, 99] };
   const [from, to] = spans[when];
   return { side: who === 'both' ? null : who === 'us' ? us : us === 0 ? 1 : 0, skill, by, from, to };
 }

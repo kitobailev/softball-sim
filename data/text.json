@@ -30,6 +30,16 @@
     }
   },
   "fairPlay": "Fair play",
+  "ready": {
+    "title": "Getting ready",
+    "parts": { "away": "Who is here", "drill": "Training", "snacks": "Snacks", "tunes": "Tunes", "costume": "Costume", "field": "In the field" },
+    "away": "No {names}", "allHere": "Everyone", "ask": "Tap to ask once more", "settled": "All settled", "back": "{name} can make it", "noLuck": "No luck this time",
+    "noDrill": "None yet", "train": "Tap for a quick drill", "levels": ["Turned up", "Going well", "Flying"],
+    "trainTitle": "A quick drill", "go": "{n} of {of}", "drillAgainst": "Training",
+    "held": "Caught", "dropped": "Dropped",
+    "done": ["That is training done", "Good session", "Best session yet"],
+    "earned": ["No boost this time, but nobody lost a ball.", "Everyone gets better {skill} for the first half of the match.", "Everyone gets better {skill} for the whole match."]
+  },
   "perfectSwings": "Perfect swings",
   "rating": { "ok": "OK", "good": "Good", "excellent": "Excellent", "perfect": "Perfect!", "miss": "Missed" },
   "hint": { "early": "A bit early", "late": "A bit late", "higher": "Aim higher", "lower": "Aim lower", "left": "Aim left", "right": "Aim right", "reached": "Not a strike" },
