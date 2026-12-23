@@ -20,6 +20,9 @@ Each has a neutral default in the game for now.
 - **Finsbury Park:** does it look right? It was redrawn on 23 December from team photos.
 - **Events:** about half of matches start with one and about half have one during play. Is that the right amount? They are in `data/events.json`, and the wording is ours.
 - **Swing ratings:** does Perfect come up about as often as it should, and do the hints help?
+- **Getting ready:** the snacks, tunes and costumes are general ones we made up for the whole team. What would yours really be? They are in `data/prep.json`.
+- **Who is here:** one to three people miss each season match, picked at random. Is that about right?
+- **Training:** are the two drills, batting and catching, worth the 20 seconds?
 - **2023 Plate final:** what was the score?
 - **Andy, Harry and Kate:** which positions do they play?
 - **Veterans:** who should be on the list?
