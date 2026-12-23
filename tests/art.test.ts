@@ -42,6 +42,28 @@ describe('parks', () => {
       expect(b.data.every((v, i) => i % 4 !== 3 || v === 255)).toBe(true);
     }
   });
+  it.each(PARKS.map((p) => p.id))('the ball stands out everywhere at %s, even across the sun', (id) => {
+    const light = (r: number, g: number, b: number) => [r, g, b].map((c) => ((c / 255 + 0.055) / 1.055) ** 2.4).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+    const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const [yellow, ring] = [light(0xd3, 0xd6, 0x3e), light(0x3b, 0x3d, 0x1a)];
+    for (const cam of [BATTING, FIELDING]) {
+      const b = paintPark(cam, 1, id, groundAt(id));
+      const zone = [project(-1.2, 0, 4, cam), project(1.2, 0, 1, cam)];
+      let faint = 0;
+      const arrives: number[] = [];
+      for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
+        const i = (y * b.w + x) * 4;
+        const back = light(b.data[i], b.data[i + 1], b.data[i + 2]);
+        if (Math.max(contrast(yellow, back), contrast(ring, back)) < 2.4) faint++;
+        if (cam === BATTING && x > zone[0].x && x < zone[1].x && y > zone[0].y && y < zone[1].y) arrives.push(contrast(yellow, back));
+      }
+      expect(faint).toBe(0);
+      // Where the pitch arrives, the yellow itself has to show against the ground, bar the odd bright speck.
+      // Finsbury's pale clay is the hardest, so there the dark ring round the ball does most of the work.
+      const usual = arrives.sort((m, n) => m - n)[Math.floor(arrives.length * 0.05)];
+      if (cam === BATTING) expect(usual).toBeGreaterThan(id === 'finsbury-park' ? 1.4 : 2.5);
+    }
+  });
   it('the close camera never shows past the edge of the picture', () => {
     for (const [x, y, z] of [[0, 0, 0], [-200, 200, 60], [200, 200, 0], [0, 300, 90]]) {
       follow(CLOSE, x, y, z);

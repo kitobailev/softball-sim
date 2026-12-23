@@ -17,8 +17,10 @@
       "surface": "grass",
       "features": [
         "wide flat outfield",
-        "dark treeline",
-        "large shady trees",
+        "long low dark treeline",
+        "low sun over right field",
+        "golden trees against the sun",
+        "very long shadows",
         "bags and bikes as base camp",
         "white home plate with orange safety plate"
       ],
@@ -47,26 +49,27 @@
       ],
       "art": {
         "sky": [
-          "#6E95C9",
-          "#83A9D8",
-          "#96BBE1",
-          "#B4CBE0",
-          "#DCCBA9",
-          "#F0D9A2",
-          "#FCE9B8"
+          "#7590BE",
+          "#87A0C9",
+          "#9BB0CF",
+          "#AFBFCE",
+          "#C6C8B8",
+          "#E4D6A6",
+          "#FFEFBC"
         ],
         "sun": {
-          "x": 0.3,
-          "up": 12
+          "x": 0.92,
+          "up": 36,
+          "flare": 1
         },
         "grass": [
-          "#222F2E",
-          "#33432B",
-          "#48562B",
-          "#57622D",
-          "#6F7A36",
-          "#96944A",
-          "#D2BF68"
+          "#2F3113",
+          "#454718",
+          "#625F20",
+          "#857C2B",
+          "#A3953A",
+          "#C0AB50",
+          "#EAD48A"
         ],
         "dirt": [
           "#493F1D",
@@ -75,162 +78,80 @@
           "#B79F66"
         ],
         "treesFar": [
-          "#222F2E",
-          "#2B3A33",
-          "#3A4A38",
-          "#6F6D32"
+          "#22363F",
+          "#2B3F4D",
+          "#3F4952",
+          "#5B636A"
         ],
         "treesMid": [
-          "#1B2725",
-          "#26352B",
-          "#3C4B2C",
-          "#6F6D32"
-        ],
-        "treesNear": [
-          "#16211F",
-          "#223025",
-          "#3A4A2A",
-          "#8A8540"
+          "#0F1E28",
+          "#152B38",
+          "#20394A",
+          "#32495A"
         ],
         "diamond": "worn",
         "safetyPlate": "#E8762C",
         "features": [
           {
-            "type": "slab",
-            "at": 0.44
+            "type": "otherMatches",
+            "side": "right"
           },
           {
-            "type": "galleryTower",
-            "at": 0.545
-          },
-          {
-            "type": "pavilion",
-            "at": 0.655
+            "type": "bench",
+            "x": -172,
+            "y": 238
           },
           {
             "type": "shadeTree",
-            "x": -150,
-            "y": 215,
-            "height": 78
-          },
-          {
-            "type": "shadeTree",
-            "x": 205,
-            "y": 235,
-            "height": 70
-          },
-          {
-            "type": "picnics"
+            "x": 236,
+            "y": 268,
+            "height": 66
           },
           {
             "type": "bikes"
           },
           {
-            "type": "frame",
-            "side": "right"
+            "type": "overhang",
+            "side": "right",
+            "colors": [
+              "#26290F",
+              "#434516",
+              "#716A20",
+              "#AC9331",
+              "#EBCB62"
+            ]
           }
         ],
         "trees": [
           {
-            "at": 0.02,
-            "height": 46,
-            "width": 52
-          },
-          {
-            "at": 0.13,
-            "height": 34,
-            "width": 40
-          },
-          {
-            "at": 0.37,
-            "height": 28,
-            "width": 32
-          },
-          {
-            "at": 0.405,
-            "height": 36,
-            "width": 12,
-            "poplar": true,
-            "stems": 3
-          },
-          {
-            "at": 0.49,
-            "height": 24,
-            "width": 26
-          },
-          {
             "at": 0.8,
-            "height": 33,
-            "width": 38
+            "height": 36,
+            "width": 36
           },
           {
-            "at": 0.845,
-            "height": 38,
-            "width": 11,
-            "poplar": true,
-            "stems": 2
+            "at": 0.885,
+            "height": 46,
+            "width": 48
           },
           {
-            "at": 0.89,
-            "height": 42,
-            "width": 46
-          },
-          {
-            "at": 0.99,
-            "height": 50,
-            "width": 54
+            "at": 0.985,
+            "height": 56,
+            "width": 60
           }
         ],
-        "belt": 21,
-        "cloud": [
-          "#A9A6A8",
-          "#C6BFB8",
-          "#DCD3C6",
-          "#F2E7D2",
-          "#FFF8E6"
+        "belt": 22,
+        "haze": "#B8B9BB",
+        "cover": 0,
+        "rays": 0.6,
+        "treesLit": [
+          "#383224",
+          "#50462E",
+          "#716040",
+          "#967D54",
+          "#C2A673"
         ],
-        "heaps": [
-          {
-            "at": 0.5,
-            "up": 0.7,
-            "size": 46
-          },
-          {
-            "at": 0.62,
-            "up": 0.78,
-            "size": 30
-          },
-          {
-            "at": 0.4,
-            "up": 0.5,
-            "size": 34
-          },
-          {
-            "at": 0.72,
-            "up": 0.55,
-            "size": 52
-          },
-          {
-            "at": 0.55,
-            "up": 0.38,
-            "size": 26
-          },
-          {
-            "at": 0.27,
-            "up": 0.72,
-            "size": 40
-          },
-          {
-            "at": 0.85,
-            "up": 0.8,
-            "size": 36
-          },
-          {
-            "at": 0.1,
-            "up": 0.86,
-            "size": 30
-          }
-        ]
+        "litFrom": 0.62,
+        "wood": true
       }
     },
     {
@@ -247,9 +168,10 @@
       "features": [
         "old football pitches",
         "team bags and a cool box off the pitch, where Arty sits",
-        "avenues of tall trees",
-        "Albert Memorial on the skyline",
-        "tower block above the trees",
+        "a wall of tall old plane trees behind the outfield",
+        "plane branches overhead",
+        "tower block well above the trees",
+        "Albert Memorial, only just visible",
         "other matches alongside",
         "clipboard on the grass as line-up screen"
       ],
@@ -299,19 +221,123 @@
       },
       "art": {
         "sky": [
-          "#5B6F9E",
-          "#7788AD",
-          "#9A9FB8",
-          "#C4B2B4",
-          "#E8C4A0",
-          "#F7D796",
-          "#FFE9AD"
+          "#A0AEE0",
+          "#B2BEEA",
+          "#C4CDF3",
+          "#CFCFE9",
+          "#D8CDE0",
+          "#EDB684",
+          "#FBEBD6"
         ],
         "sun": {
-          "x": 0.74,
-          "up": 17
+          "x": -0.06,
+          "up": 7
         },
         "grass": [
+          "#2E4017",
+          "#41571B",
+          "#557028",
+          "#6B8B33",
+          "#80A345",
+          "#9DB552",
+          "#CBD27A"
+        ],
+        "dirt": [
+          "#463B20",
+          "#7D6140",
+          "#A08154",
+          "#C8A56C"
+        ],
+        "treesFar": [
+          "#525154",
+          "#686E68",
+          "#7A8476",
+          "#AAA58E"
+        ],
+        "treesMid": [
+          "#3F4C40",
+          "#56634E",
+          "#717C5F",
+          "#94966F"
+        ],
+        "diamond": "worn",
+        "features": [
+          {
+            "type": "tower",
+            "at": 0.6,
+            "size": 0.95
+          },
+          {
+            "type": "memorial",
+            "at": 0.147,
+            "size": 0.42
+          },
+          {
+            "type": "otherMatches",
+            "side": "left"
+          },
+          {
+            "type": "planes",
+            "colors": [
+              "#28401F",
+              "#41682F",
+              "#5A8D48",
+              "#80AC64",
+              "#AFC898"
+            ],
+            "at": 0.61
+          },
+          {
+            "type": "overhang",
+            "side": "both",
+            "colors": [
+              "#1D2C14",
+              "#33501E",
+              "#507636",
+              "#7BA04A",
+              "#B4CD78"
+            ]
+          }
+        ],
+        "trees": [
+          {
+            "at": 0.02,
+            "height": 13,
+            "width": 18,
+            "colors": [
+              "#77756A",
+              "#9A9886",
+              "#C3BFA9",
+              "#E6E0CB"
+            ]
+          },
+          {
+            "at": 0.075,
+            "height": 11,
+            "width": 16,
+            "colors": [
+              "#77756A",
+              "#9A9886",
+              "#C3BFA9",
+              "#E6E0CB"
+            ]
+          },
+          {
+            "at": 0.165,
+            "height": 14,
+            "width": 19,
+            "colors": [
+              "#77756A",
+              "#9A9886",
+              "#C3BFA9",
+              "#E6E0CB"
+            ]
+          }
+        ],
+        "belt": 11,
+        "haze": "#CBC8D6",
+        "cover": 0.5,
+        "dry": [
           "#2C3A26",
           "#3D4A28",
           "#53602E",
@@ -320,91 +346,14 @@
           "#B3A552",
           "#D9C46A"
         ],
-        "dirt": [
-          "#5B4630",
-          "#7D6140",
-          "#A08154",
-          "#C8A56C"
+        "treesLit": [
+          "#26402A",
+          "#345534",
+          "#4A7046",
+          "#6E9260"
         ],
-        "treesFar": [
-          "#6B6A5C",
-          "#80795F",
-          "#9B8D63",
-          "#C9AB6C"
-        ],
-        "treesMid": [
-          "#2C3A35",
-          "#41503A",
-          "#647043",
-          "#B59D50"
-        ],
-        "treesNear": [
-          "#1A2526",
-          "#293A2C",
-          "#44562F",
-          "#9B8C3F"
-        ],
-        "diamond": "worn",
-        "features": [
-          {
-            "type": "tower",
-            "at": 0.84
-          },
-          {
-            "type": "memorial",
-            "at": 0.62
-          },
-          {
-            "type": "otherMatches"
-          },
-          {
-            "type": "frame",
-            "side": "both"
-          }
-        ],
-        "trees": [
-          {
-            "at": 0,
-            "height": 48,
-            "width": 56
-          },
-          {
-            "at": 0.09,
-            "height": 38,
-            "width": 44
-          },
-          {
-            "at": 0.2,
-            "height": 42,
-            "width": 50
-          },
-          {
-            "at": 0.265,
-            "height": 33,
-            "width": 36
-          },
-          {
-            "at": 0.41,
-            "height": 37,
-            "width": 44
-          },
-          {
-            "at": 0.47,
-            "height": 30,
-            "width": 34
-          },
-          {
-            "at": 0.93,
-            "height": 34,
-            "width": 40
-          },
-          {
-            "at": 1.01,
-            "height": 48,
-            "width": 54
-          }
-        ],
-        "belt": 21
+        "wood": true,
+        "litFrom": 0.2
       }
     },
     {
@@ -494,12 +443,6 @@
           "#1B2A26",
           "#29392C",
           "#52603A"
-        ],
-        "treesNear": [
-          "#1A2526",
-          "#293A2C",
-          "#44562F",
-          "#9B8C3F"
         ],
         "diamond": "clay",
         "features": [

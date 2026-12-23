@@ -14,8 +14,9 @@ Each has a neutral default in the game for now.
 - **Full team talk:** how strong should the language get when that setting is on? It is not built.
 - **Sound:** do the tunes and effects sound right? They have been measured but nobody has listened to them.
 - **Final boss:** happy with the Mind Mavericks appearing after a Cup win, and with their note?
-- **Regent's Park:** is the pitch near the Hub, and which way does it face?
-- **Hyde Park and Regent's Park:** every team photo looked at so far is from a finals day or the pub, so there is nothing to check these two against. The Regent's Park skyline now follows public photos of the park's pitches (Geograph, on Wikimedia Commons): trees with a few poplars, and the tall round tower and an office block to the south. The red-brick buildings, which had no source, are gone. Which way our pitch faces is still a guess. Do you have a photo of either pitch?
+- **Regent's Park:** is the pitch near the Hub? The direction it faces, roughly west-south-west with the sun low over right field, is estimated from one photo.
+- **Hyde Park:** where do the tower block and the Albert Memorial sit, seen from home plate? Neither is in the photo, so their positions are guesses. The direction the pitch faces, roughly north with the sunset far to the left, is estimated too.
+- **Hyde Park and Regent's Park:** both were redrawn on 23 December from one photo of each. Do they look right?
 - **Finsbury Park:** does it look right? It was redrawn on 23 December from team photos.
 - **2023 Plate final:** what was the score?
 - **Andy, Harry and Kate:** which positions do they play?
@@ -32,6 +33,8 @@ Answers to questions, passed on by another Claude session. These are decisions, 
 - **Front of Greater London House:** the new drawing looks right, from a screenshot of the home screen.
 - **Ending an innings early:** 12 runs ahead is the right time to offer it.
 - **Match length:** five-innings finals of about 12 minutes are fine.
+- **Hyde Park skyline:** you can just see the Albert Memorial, and the tower block is more prominent.
+- **Photos:** one of the view at Regent's Park and one at Hyde Park, received on 23 December. They are not in this repo.
 
 Match length, measured with the scripted player on League difficulty over 12 league matches. It ends an innings the moment it can, which a person may not:
 
