@@ -234,9 +234,10 @@ function write(part: Part, w: Writer, all: Known, s: MatchState): Placed[] {
     const { arc } = all;
     const [turn, also, event] = part.moments;
     const at = (pool: string, from: number, upTo: number) => w.say(pool, facts).map((text): Placed => ({ kind: 'text', text, from, upTo }));
+    const start = (inning: number) => arc.halves.find((h) => h.inning === inning)!.from;
     const events = event ? (s.events ?? []).filter((e) => e.inning) : [];
     // In order, so that nothing is said as if it came next when it did not
-    const list = [{ pool: turn, from: arc.turn.from, upTo: arc.turn.to }, ...(arc.also ? [{ pool: also, from: arc.also.from, upTo: arc.also.to }] : []), ...events.map((e) => ({ pool: event, from: 0, upTo: Math.max(e.at, ...arc.halves.filter((h) => h.inning === e.inning).map((h) => h.to)) }))];
+    const list = [{ pool: turn, from: start(arc.turn.inning), upTo: arc.turn.to }, ...(arc.also ? [{ pool: also, from: start(arc.also.inning), upTo: arc.also.to }] : []), ...events.map((e) => ({ pool: event, from: 0, upTo: Math.max(e.at, ...arc.halves.filter((h) => h.inning === e.inning).map((h) => h.to)) }))];
     return list.sort((a, b) => a.upTo - b.upTo).flatMap(({ pool, from, upTo }) => at(pool, from, upTo));
   }
   if (part.run) {

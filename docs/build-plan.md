@@ -87,6 +87,8 @@ Event log, then report formats in the order they unlock, with image export.
 
 **Progress:** built before stage 4, waiting for a play-test. All eight formats, a season album, and sharing as a picture. A line can only be used if everything it mentions is in the match log. Tests recount the log for 163 matches, check every number, and check ten reports in a row in each written format.
 
+**Rewritten on 23 December 2026** after Keith asked for less AI language and some pictures. Reports now tell the match in order from the story worked out in `src/sim/story.ts`, with pictures and a line score. Tests check the order, the tone, repeated openings, scores that could not follow from one another, and that every innings that mattered is told.
+
 **Left for later:** weather, snacks, costumes and other events, which the reports can only mention once stage 4 logs them. The "full team talk" setting also needs Keith.
 
 ## Stage 6: career, remaining parks and polish

@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 23 December 2026: match reports, Keith
+
+"Match reports are good but probably could do with a bit of a spruce up and more effort- ie less AI language and some pics from the game included." Rewritten, not yet seen by Keith.
+
+- **Writing:** each report works out the story of the match first, then tells it in order, and a loss sounds like one. More than 100 were read in several passes, and whatever still sounded like a machine was changed.
+- **Mistakes found by reading, each now a test:** a score that one hit could not have led to, an innings nobody mentioned, the same score given twice running, and "a 8-4 win".
+- **Pictures:** two or three from the match, with a line score, on the page and in the shared image. Ready in about two seconds on this PC. Not tried on a real phone.
+- **Gone:** the made-up interview and Dr Dan's column. All eight formats are still there.
+
 ## 23 December 2026: the diamond on the title screen, Keith
 
 - **"Ghost softball diamond":** "Also realized there's a ghost softball diamond on the screen that shows greater London house, don't think that should be there!" Removed. It was the way in to the secret code, which now uses the cats, the doorway and Arty with nothing to mark them. A correct tap makes something glint for half a second. Not tried on a real phone.
@@ -13,7 +22,7 @@ Each has a neutral default in the game for now.
 - **Knockout ties:** the pattern for the Plate and Shield is worked out from the Cup's. Is it right?
 - **Losers of the Cup last 16:** their competition is called "Second chance" in the game, so that no sponsor is named. What should it be called?
 - **Difficulty:** knockout opponents get stronger each round when you play by hand. Does the final feel hard but fair?
-- **Reports:** is the tone right, and is anyone uncomfortable with what is said in their name? The magazine interview and Dr Dan's column are made up, and the interview says so.
+- **Reports:** do the six in [report-samples.md](report-samples.md) sound like something one of you would send round? They have been rewritten, and the made-up interview and Dr Dan's column have gone.
 - **Full team talk:** how strong should the language get when that setting is on? It is not built.
 - **Sound:** do the tunes and effects sound right? They have been measured but nobody has listened to them.
 - **Final boss:** happy with the Mind Mavericks appearing after a Cup win, and with their note?

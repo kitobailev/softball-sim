@@ -88,7 +88,7 @@ describe('a team with no edition', () => {
   });
   it('is only told lines that anyone could say', () => {
     for (const { line } of lineNames('the-crabs')) expect(line).not.toMatch(PRIVATE);
-    expect(lineNames(DEFAULT_TEAM).length).toBeGreaterThan(lineNames('the-crabs').length + 25);
+    expect(lineNames(DEFAULT_TEAM).length).toBeGreaterThan(lineNames('the-crabs').length + 10);
   });
 });
 

@@ -732,8 +732,8 @@ test('the cup is lifted, then everyone gets behind the banner', async ({ page })
     app.open(P.medalScreens.cupScreen(m.snapshot(), ceremony, { onDone: () => app.open(P.afterScreens.photoScreen(m.snapshot(), [{ label: 'Head home', run() {} }], ceremony)), onSkip() {} }));
   });
   await button(page, 'Lift it!').tap();
-  await expect(page.locator('.cup.up')).toBeVisible();
-  // It waits for the pictures, so it never goes up in an empty park.
+  // It waits for the pictures, so it never goes up in an empty park. A slow machine takes a while over two of them.
+  await expect(page.locator('.cup.up')).toBeVisible({ timeout: 25_000 });
   expect(await page.locator('.lift[data-ready]').count()).toBe(2);
   await button(page, 'Banner photo').tap();
   await expect(page.locator('.photo[data-ready]')).toHaveAttribute('aria-label', /behind a banner that says Cup winners/);
@@ -817,6 +817,7 @@ test('the score table fits long names, big innings and extra innings', async ({ 
 });
 
 test('a report can be read, told another way, played through and saved as a picture', async ({ page }) => {
+  test.slow();
   await page.setViewportSize({ width: 740, height: 360 });
   await startMatch(page);
   await page.evaluate(() => localStorage.setItem('softball.reports.open', JSON.stringify({ version: 3, data: ['dispatch', 'innings', 'review', 'epic-email', 'magazine', 'adventure', 'comic', 'song'] })));

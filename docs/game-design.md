@@ -98,6 +98,14 @@ Details and palettes are in `data/venues.json`.
 
 Formats are in `data/report-formats.json`. Each is filled from a log of real match events, so a report never claims something that did not happen. Export as an image for the team chat. Text is mild by default, with an optional "full team talk" setting.
 
+- **The story comes first.** `src/sim/story.ts` works out the lead after each half innings, the innings that turned it, the play that decided it and what sort of match it was. The report then tells it in that order, and its tone follows the result.
+- **Plain and warm.** It should read like a message from a teammate the next morning, with a joke or two at most. A line that could be about any match does not belong. Each format has its own voice.
+- **What it means.** The end says where the result leaves our season, worked out from the matches before it.
+- **Pictures.** Two or three moments from that match, painted with the same players, park, light and kit, each placed where the story reaches it, with a caption that states only what happened. A line score sits under the first. They are painted in the background, and never saved, only what they should show.
+- **Older reports** keep their words and gain pictures from the saved match.
+
+Samples are in [report-samples.md](report-samples.md).
+
 ## Look and sound
 
 - 16-bit pixel art, warm evening light, long shadows that lengthen as innings pass.
