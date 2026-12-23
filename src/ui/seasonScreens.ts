@@ -14,7 +14,7 @@ const day = (date: string) => new Date(date).toLocaleDateString('en-GB', { weekd
 const roundName = (stage: string) => words.rounds[stage as keyof typeof words.rounds];
 const against = (f: Fixture) => teamName(f.teams.find((t) => t !== US)!);
 
-type Hub = { onTables(): void; onKnockouts(): void; onHome(): void };
+type Hub = { onAlbum(): void; onTables(): void; onKnockouts(): void; onHome(): void };
 /** The week ahead, at the office. */
 export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; saved: string | null; onPlay(): void; onSimulate(): void; onNext(): void }) {
   const week = weekOf(s)!;
@@ -39,7 +39,7 @@ export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; sa
   return screen(
     'home split hub',
     backdrop('office'),
-    h('div', { class: 'card' }, h('h1', {}, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${day(week.date)}`)),
+    h('div', { class: 'card' }, h('h1', {}, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${day(week.date)}`), small('Album', o.onAlbum)),
     col(h('div', { class: 'card' }, ...about), buttons, h('div', { class: 'pair three' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), small('Home', o.onHome))),
   );
 }
@@ -139,6 +139,6 @@ export function seasonEndScreen(s: SeasonState, honours: Honour[], o: Hub & { on
     col(h('h1', {}, last?.won ? `${words.competitions[last.competition]} winners!` : `Season ${s.number} is over`), last && !last.won && h('p', {}, honourText(last)),
       h('ul', { class: 'facts card' }, ...COMPETITIONS.map((c) => h('li', {}, h('span', {}, words.competitions[c]), h('b', {}, teamName(winnerOf(s, c)!)))))),
     col(honours.length > 1 && h('ul', { class: 'facts card' }, ...honours.slice(-4, -1).reverse().map((x) => h('li', {}, h('span', {}, `Season ${x.number}`), h('b', {}, honourText(x))))),
-      h('div', { class: 'pair three' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), small('Home', o.onHome)), big('New season', o.onAgain)),
+      h('div', { class: 'pair' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), small('Album', o.onAlbum), small('Home', o.onHome)), big('New season', o.onAgain)),
   );
 }

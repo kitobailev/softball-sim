@@ -4,6 +4,7 @@ import { App } from './game/App';
 import { MatchFlow } from './game/MatchFlow';
 import { practise } from './game/Practice';
 import { prepare } from './game/prepare';
+import { ReportDesk, type Story } from './game/ReportDesk';
 import { SeasonFlow } from './game/SeasonFlow';
 import { matchTuning, tuning } from './sim/config';
 import { Match } from './sim/match';
@@ -51,14 +52,18 @@ function play(match: Match, save: MatchSave, leave: ConstructorParameters<typeof
   current.auto = debug.auto;
   void app.atPark(match.state.venue, match.state.ground, () => current!.start());
 }
-const quick = (match: Match) => play(match, matchSave, { home, next: { label: 'Play again', run: newMatch } });
+const desk = new ReportDesk(app);
+const quick = (match: Match) => {
+  let story: Story | null = null;
+  play(match, matchSave, { home, next: { label: 'Play again', run: newMatch }, report: (m, back) => desk.show((story ??= { match: m.snapshot() }), back) });
+};
 
 function home() {
   app.playing(null);
   const state = matchSave.load();
   const saved = state && new Match(state);
   const resume = saved && saved.state.teams.map((t, i) => `${t.name} ${saved.score[i]}`).join(', ');
-  app.open(homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSeason: () => new SeasonFlow(app, { home, play }).show(), onPractice: practice }));
+  app.open(homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSeason: () => new SeasonFlow(app, desk, { home, play }).show(), onPractice: practice }));
 }
 function newMatch() {
   prepare(app, {

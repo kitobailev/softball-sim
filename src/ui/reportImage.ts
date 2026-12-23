@@ -1,0 +1,159 @@
+import formats from '../../data/report-formats.json';
+import type { Block, Report } from '../sim/report';
+import { comicPanel } from './art/comic';
+
+const { width: W, margin: M, footer } = formats.image;
+export const styleOf = (format: string) => formats.formats.find((f) => f.id === format)!.style;
+export const faceOf = (format: string) => formats.fonts[styleOf(format).face as 'serif' | 'sans'];
+const heading = (px: number) => `${px}px ${formats.fonts.heading}`;
+
+/** Draws a report as one tall picture for the team chat. The same routine measures it first, then paints it. */
+export async function reportImage(report: Report): Promise<Blob> {
+  await document.fonts.load(heading(20));
+  const canvas = document.createElement('canvas');
+  const c = canvas.getContext('2d')!;
+  canvas.width = W;
+  canvas.height = lay(c, report, false);
+  lay(c, report, true);
+  return new Promise((done, fail) => canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error('Could not make the picture'))), 'image/png'));
+}
+
+function wrap(c: CanvasRenderingContext2D, text: string, width: number): string[] {
+  return text.split('\n').flatMap((para) => {
+    const lines: string[] = [];
+    let line = '';
+    for (const word of para.split(' ')) {
+      const longer = line ? `${line} ${word}` : word;
+      if (line && c.measureText(longer).width > width) {
+        lines.push(line);
+        line = word;
+      } else line = longer;
+    }
+    return [...lines, line];
+  });
+}
+
+/** Works down the page, and returns how tall it is. */
+function lay(c: CanvasRenderingContext2D, report: Report, paint: boolean): number {
+  const { paper, ink, accent } = styleOf(report.format);
+  const face = faceOf(report.format);
+  let y = M;
+  if (paint) {
+    c.fillStyle = paper;
+    c.fillRect(0, 0, W, c.canvas.height);
+    c.fillStyle = accent;
+    c.fillRect(0, 0, W, 20);
+  }
+  c.textBaseline = 'top';
+  const write = (text: string, o: { font: string; size: number; colour?: string; x?: number; width?: number; gap?: number; centre?: boolean }) => {
+    c.font = o.font;
+    const x = o.x ?? M;
+    const width = o.width ?? W - M - x;
+    c.textAlign = o.centre ? 'center' : 'left';
+    for (const line of wrap(c, text, width)) {
+      if (paint) {
+        c.fillStyle = o.colour ?? ink;
+        c.fillText(line, o.centre ? x + width / 2 : x, y);
+      }
+      y += Math.round(o.size * 1.45);
+    }
+    y += o.gap ?? 26;
+  };
+  const body = (text: string, more = {}) => write(text, { font: `34px ${face}`, size: 34, ...more });
+
+  write(report.title, { font: heading(44), size: 44, colour: accent, gap: 36 });
+  const draw = (block: Block, i: number) => {
+    switch (block.kind) {
+      case 'heading': y += 16; return write(block.text, { font: heading(26), size: 28, colour: accent, gap: 14 });
+      case 'text': return body(block.text);
+      case 'strap': return write(block.text, { font: `bold 40px ${face}`, size: 40, colour: accent });
+      case 'small': return write(block.text, { font: `italic 27px ${face}`, size: 27 });
+      case 'verse': return write(block.text, { font: `italic 31px ${face}`, size: 34, centre: true, gap: 34 });
+      case 'list':
+        for (const item of block.items) {
+          if (paint) {
+            c.fillStyle = accent;
+            c.fillRect(M + 4, y + 16, 12, 12);
+          }
+          body(item, { x: M + 40, gap: 10 });
+        }
+        y += 16;
+        return;
+      case 'rows':
+        for (const [label, value] of block.rows) {
+          write(label, { font: `bold 30px ${face}`, size: 28, gap: 2 });
+          body(value, { gap: 16 });
+        }
+        return;
+      case 'talk':
+        for (const { who, text } of block.lines) write(text, { font: `${who === 'q' ? 'bold ' : ''}34px ${face}`, size: 34, colour: who === 'q' ? accent : ink, gap: who === 'q' ? 6 : 24 });
+        return;
+      case 'panel': {
+        // Two to a row
+        const [gap, wide] = [24, (W - M * 2 - 24) / 2];
+        const tall = Math.round((wide * 2) / 3);
+        const column = report.blocks.slice(0, i).filter((b) => b.kind === 'panel').length % 2;
+        const [x, top] = [M + column * (wide + gap), y];
+        if (paint) {
+          c.imageSmoothingEnabled = false;
+          c.drawImage(comicPanel(block.moment, block.who), x, top, wide, tall);
+          c.lineWidth = 6;
+          c.strokeStyle = ink;
+          c.strokeRect(x, top, wide, tall);
+          if (block.shout) shout(c, block.shout, x + 18, top + 18, ink);
+        }
+        y = top + tall + 14;
+        write(block.caption, { font: `bold 28px ${face}`, size: 28, x, width: wide, gap: 0 });
+        // Room for a caption of up to three lines, so rows stay level.
+        y = column ? top + tall + 14 + 3 * 41 + 20 : top;
+        return;
+      }
+      case 'adventure':
+        body(block.intro);
+        for (const p of block.people) {
+          write(p.who, { font: heading(26), size: 28, colour: accent, gap: 14 });
+          body(p.scene, { gap: 12 });
+          const right = p.choices.find((x) => x.ending === 'true')!;
+          write(`> ${right.label}`, { font: `bold 34px ${face}`, size: 34, colour: accent, gap: 8 });
+          body(right.text, { gap: 36 });
+        }
+        return body(block.end);
+    }
+  };
+  report.blocks.forEach(draw);
+  y += 10;
+  write(footer, { font: heading(18), size: 18, colour: accent, gap: 0 });
+  return y + M - 20;
+}
+function shout(c: CanvasRenderingContext2D, text: string, x: number, y: number, ink: string) {
+  c.font = heading(22);
+  c.textAlign = 'left';
+  const w = c.measureText(text).width + 28;
+  c.fillStyle = '#FFFFFF';
+  c.fillRect(x, y, w, 48);
+  c.lineWidth = 4;
+  c.strokeStyle = ink;
+  c.strokeRect(x, y, w, 48);
+  c.fillStyle = ink;
+  c.fillText(text, x + 14, y + 14);
+}
+
+/** Offers the picture to the phone's own share menu, or saves it where there isn't one. */
+export async function shareReport(report: Report): Promise<'shared' | 'saved' | 'cancelled'> {
+  const file = new File([await reportImage(report)], `basemakers-${report.format}.png`, { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: report.title });
+      return 'shared';
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return 'cancelled';
+      // Some browsers say they can share and then refuse. Save it instead.
+    }
+  }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = file.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  return 'saved';
+}

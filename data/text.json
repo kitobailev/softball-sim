@@ -87,6 +87,8 @@
     "notDrawn": "Drawn once the league is finished.",
     "around": "Around the parks"
   },
+  "reportGround": { "green": "green and soft", "patchy": "going brown", "tundra": "the full Tundra", "grass": "proper grass", "clay": "proper clay" },
+  "reportRounds": { "last16": "last 16", "quarterFinal": "quarter-final", "semiFinal": "semi-final", "final": "final" },
   "keyMoment": {
     "loaded": ["Bases loaded", "You're in the field"],
     "twoOut": ["Two out, runners on", "You're in the field"],

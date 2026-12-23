@@ -113,7 +113,7 @@ const findMisfits = (page: Page) => page.evaluate(() => {
   const bad: string[] = [];
   for (const el of document.querySelectorAll<HTMLElement>('#ui *')) {
     const r = el.getBoundingClientRect();
-    if (!r.width || el.closest('.spoken') || el.closest('.squad, .bench, .around')) continue;
+    if (!r.width || el.closest('.spoken') || el.closest('.squad, .bench, .around, .paper, .album')) continue;
     if (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1) bad.push(`outside: ${el.className} ${el.innerText}`);
     if (el.matches('button, .screen, .card, .col') && (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2)) bad.push(`too full: ${el.className} ${el.innerText}`);
   }
@@ -248,13 +248,24 @@ for (const [width, height] of [[640, 360], [667, 331]]) {
     await open(page);
     await button(page, 'Season').tap();
     const found: string[] = [];
+    const formats = new Set<string>();
     for (let i = 0; i < 80 && !(await button(page, 'New season').isVisible()); i++) {
       await expect(page.locator('.around')).toHaveCount(0, { timeout: 30_000 });
       found.push(...(await findMisfits(page)));
-      if (i % 9 === 0 && (await button(page, 'Home').isVisible())) for (const board of ['Tables', 'Knockouts']) {
+      if (i % 9 === 0 && (await button(page, 'Home').isVisible())) for (const board of ['Tables', 'Knockouts', 'Album']) {
         await button(page, board).tap();
         found.push(...(await findMisfits(page)));
         await button(page, 'Back').tap();
+      }
+      const report = button(page, 'Match report');
+      if (await report.isVisible()) {
+        await report.tap();
+        await expect(page.locator('.paper')).toBeVisible();
+        formats.add(await page.locator('.report .top p').innerText());
+        found.push(...(await findMisfits(page)));
+        // Nothing should need scrolling sideways, even though the paper scrolls down.
+        expect(await page.locator('.paper').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThan(2);
+        await button(page, 'Done').tap();
       }
       const simulate = button(page, 'Simulate');
       if (await simulate.isVisible()) await simulate.tap();
@@ -263,6 +274,8 @@ for (const [width, height] of [[640, 360], [667, 331]]) {
     found.push(...(await findMisfits(page)));
     expect([...new Set(found)]).toEqual([]);
     expect((await store(page, 'season')).results).toHaveLength(173);
+    // A new kind of report opens with each of the first four matches.
+    expect(formats.size).toBeGreaterThanOrEqual(4);
     await button(page, 'New season').tap();
     await expect(page.locator('.hub')).toContainText('Season 2');
   });
@@ -280,4 +293,41 @@ test('the score table fits long names, big innings and extra innings', async ({ 
   await button(page, 'Carry on').tap();
   await expect(page.locator('.score')).toContainText('108');
   expect(await findMisfits(page)).toEqual([]);
+});
+
+test('a report can be read, told another way, played through and saved as a picture', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 });
+  await startMatch(page);
+  await page.evaluate(() => localStorage.setItem('softball.reports.open', JSON.stringify({ version: 3, data: ['dispatch', 'innings', 'review', 'epic-email', 'magazine', 'adventure', 'comic', 'song'] })));
+  await page.evaluate(() => window.person.playFor(2400, window.person.finished));
+  await button(page, 'Match report').tap();
+  const first = await page.locator('.paper').innerText();
+  for (const [name, ends] of [['Comic strip', 'comic'], ['Gossip magazine', 'magazine'], ["Captain's dispatch", 'dispatch']]) {
+    await button(page, 'Style').tap();
+    expect(await findMisfits(page)).toEqual([]);
+    await button(page, name).tap();
+    const saving = page.waitForEvent('download');
+    await page.evaluate(() => { (navigator as any).canShare = undefined; });
+    await button(page, 'Share').tap();
+    const file = await (await saving).path();
+    const { readFileSync } = await import('node:fs');
+    const png = readFileSync(file);
+    expect(png.subarray(1, 4).toString(), ends).toBe('PNG');
+    expect(png.readUInt32BE(16)).toBe(1080);
+    expect(png.readUInt32BE(20)).toBeGreaterThan(700);
+  }
+  await button(page, 'Style').tap();
+  await button(page, 'Choose your own adventure').tap();
+  await page.locator('.option').first().tap();
+  await expect(page.locator('.option')).toHaveCount(3);
+  // The last choice is the one that did not happen, and says so.
+  await page.locator('.option').last().tap();
+  await expect(page.getByText('This did not happen')).toBeVisible();
+  await page.locator('.option').first().tap();
+  await expect(page.getByText('What really happened')).toBeVisible();
+
+  await button(page, 'Done').tap();
+  await button(page, 'Match report').tap();
+  await expect(page.locator('.paper .pages')).toBeVisible();
+  expect(first.length).toBeGreaterThan(200);
 });

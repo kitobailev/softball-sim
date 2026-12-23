@@ -187,5 +187,49 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .bar { width: 50%; height: calc(6 * var(--u)); border: var(--u) solid #fff; }
 .bar i { display: block; height: 100%; width: 0; background: #ffd75e; }
 
+.hub .card .choice { padding: calc(4 * var(--u)); }
+
+/* Match reports. The paper scrolls, the buttons stay put. */
+.report.screen { overflow: hidden; gap: calc(5 * var(--u)); }
+.report .top p { flex: 1; color: #ffd75e; }
+.paper {
+  flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; background: var(--paper); color: var(--ink);
+  border-top: calc(3 * var(--u)) solid var(--accent); padding: calc(9 * var(--u)) max(calc(12 * var(--u)), calc(50% - 150 * var(--u))) calc(14 * var(--u));
+  font-size: calc(8.5 * var(--u)); line-height: 1.5; user-select: text; -webkit-user-select: text;
+}
+.paper > * + * { margin-top: calc(6 * var(--u)); }
+.paper h1, .paper h2 { font-family: 'Press Start 2P', monospace; color: var(--accent); }
+.paper h1 { font-size: calc(10 * var(--u)); }
+.paper h2 { font-size: calc(6.5 * var(--u)); line-height: 1.6; }
+.paper > h2 { margin-top: calc(11 * var(--u)); }
+.paper p { white-space: pre-line; }
+.paper ul { padding-left: calc(10 * var(--u)); }
+.paper li::marker { color: var(--accent); }
+.paper dt { font-weight: 700; }
+.paper dd { margin: 0 0 calc(4 * var(--u)); }
+.paper .strap { color: var(--accent); font-weight: 700; }
+.paper .small, .paper .verse { font-style: italic; }
+.paper .small { font-size: calc(7 * var(--u)); }
+.paper .verse { text-align: center; }
+.paper .q { color: var(--accent); font-weight: 700; }
+.paper .a { margin-bottom: calc(5 * var(--u)); }
+.comic.paper { display: grid; grid-template-columns: 1fr 1fr; gap: calc(6 * var(--u)); align-items: start; }
+.comic.paper > * { margin: 0; }
+.comic h1 { grid-column: 1 / -1; }
+.comic figure { position: relative; font-weight: 700; font-size: calc(7 * var(--u)); }
+.comic canvas { display: block; width: 100%; border: calc(1.5 * var(--u)) solid var(--ink); image-rendering: pixelated; }
+.comic figure b { position: absolute; top: calc(5 * var(--u)); left: calc(5 * var(--u)); background: #fff; border: var(--u) solid var(--ink); padding: calc(2 * var(--u)) calc(3 * var(--u)); font: calc(5.5 * var(--u)) 'Press Start 2P', monospace; }
+.pages { display: grid; gap: calc(6 * var(--u)); }
+.option { text-align: left; border: var(--u) solid var(--accent); color: var(--accent); background: none; font-weight: 700; padding: calc(6 * var(--u)); }
+.screen .option { touch-action: pan-y; }
+.styles { display: grid; grid-template-columns: 1fr 1fr; gap: calc(4 * var(--u)); }
+.styles button:disabled { opacity: 0.55; }
+.styles .choice { padding: calc(6 * var(--u)) calc(4 * var(--u)); font-size: calc(5.5 * var(--u)); }
+.albums.screen { overflow: hidden; }
+.album { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; align-content: start; display: grid; gap: calc(3 * var(--u)); }
+.album .choice { display: grid; grid-template-columns: 1fr auto; gap: calc(2 * var(--u)) calc(4 * var(--u)); text-align: left; padding: calc(5 * var(--u)); touch-action: pan-y; }
+.album b { color: #ffd75e; font-weight: 400; }
+.album .when { grid-column: 1 / -1; color: #c5cadb; font-size: calc(5 * var(--u)); }
+
 .after.screen { top: auto; background: none; display: grid; grid-template-columns: 1fr 1.3fr 1.3fr; gap: calc(4 * var(--u)); }
 [hidden] { display: none !important; }

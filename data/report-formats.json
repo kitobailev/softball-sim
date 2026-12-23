@@ -23,7 +23,13 @@
         "innings summary",
         "one unlikely catch",
         "pub sign-off"
-      ]
+      ],
+      "style": {
+        "paper": "#F4EDDC",
+        "ink": "#2B2A33",
+        "accent": "#A8272B",
+        "face": "serif"
+      }
     },
     {
       "id": "innings",
@@ -36,7 +42,13 @@
         "awards",
         "injury report",
         "fines committee"
-      ]
+      ],
+      "style": {
+        "paper": "#FFFFFF",
+        "ink": "#23263A",
+        "accent": "#C52F2F",
+        "face": "sans"
+      }
     },
     {
       "id": "review",
@@ -48,7 +60,13 @@
         "development items",
         "objectives with status",
         "ratings"
-      ]
+      ],
+      "style": {
+        "paper": "#F3F5F7",
+        "ink": "#25303B",
+        "accent": "#1F5C8B",
+        "face": "sans"
+      }
     },
     {
       "id": "epic-email",
@@ -60,7 +78,13 @@
         "the incident",
         "the real reason for writing",
         "sign-off"
-      ]
+      ],
+      "style": {
+        "paper": "#FFFFFF",
+        "ink": "#222222",
+        "accent": "#5A4B8A",
+        "face": "sans"
+      }
     },
     {
       "id": "magazine",
@@ -72,7 +96,13 @@
         "horoscopes",
         "Dr Dan's advice",
         "next issue"
-      ]
+      ],
+      "style": {
+        "paper": "#FFE3EC",
+        "ink": "#3A1530",
+        "accent": "#C2185B",
+        "face": "sans"
+      }
     },
     {
       "id": "adventure",
@@ -83,7 +113,13 @@
         "three choices",
         "one bad ending",
         "true ending"
-      ]
+      ],
+      "style": {
+        "paper": "#14201B",
+        "ink": "#DDEBDF",
+        "accent": "#6FD08C",
+        "face": "serif"
+      }
     },
     {
       "id": "comic",
@@ -91,7 +127,13 @@
       "unlock": "semiFinal",
       "sections": [
         "four panels from the biggest moments"
-      ]
+      ],
+      "style": {
+        "paper": "#FFF6D8",
+        "ink": "#1D1C26",
+        "accent": "#C52F2F",
+        "face": "sans"
+      }
     },
     {
       "id": "song",
@@ -99,7 +141,58 @@
       "unlock": "final",
       "sections": [
         "original verse and chorus from match events"
-      ]
+      ],
+      "style": {
+        "paper": "#F1E4C8",
+        "ink": "#3A2A1C",
+        "accent": "#7A3B1E",
+        "face": "serif"
+      }
     }
-  ]
+  ],
+  "fonts": {
+    "serif": "Georgia, 'Times New Roman', serif",
+    "sans": "system-ui, 'Segoe UI', Roboto, sans-serif",
+    "heading": "'Press Start 2P'"
+  },
+  "image": {
+    "width": 1080,
+    "margin": 72,
+    "footer": "Basemakers Softball"
+  },
+  "comic": {
+    "slam": [
+      "#F2B632",
+      "#E8862E"
+    ],
+    "beamer": [
+      "#F2B632",
+      "#E8862E"
+    ],
+    "double": [
+      "#7FC4E8",
+      "#4E93C4"
+    ],
+    "catch": [
+      "#9AD48A",
+      "#5FA95C"
+    ],
+    "drop": [
+      "#C9B6E8",
+      "#957CC2"
+    ],
+    "strikeout": [
+      "#F29A8E",
+      "#CF5F55"
+    ],
+    "scene": [
+      "#F7D9A0",
+      "#E3B66B"
+    ],
+    "end": [
+      "#F7D35E",
+      "#E0A52F"
+    ],
+    "grass": "#6E9A4A"
+  }
 }

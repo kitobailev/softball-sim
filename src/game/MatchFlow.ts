@@ -20,7 +20,7 @@ export class MatchFlow {
     readonly match: Match,
     private readonly save: MatchSave,
     /** finished is called as soon as the last ball is dead. next is what to do after the summary. */
-    private readonly leave: { home(): void; next: { label: string; run(): void }; finished?(match: Match): void },
+    private readonly leave: { home(): void; next: { label: string; run(): void }; finished?(match: Match): void; report(match: Match, back: () => void): void },
   ) {}
 
   start() {
@@ -168,7 +168,7 @@ export class MatchFlow {
     this.leave.finished?.(this.match);
     this.save.clear();
     this.app.playing(null);
-    const summary = () => this.app.open(summaryScreen({ match: this.match, next: this.leave.next, onHome: this.leave.home }));
+    const summary = (): void => this.app.open(summaryScreen({ match: this.match, next: this.leave.next, onReport: () => this.leave.report(this.match, summary), onHome: this.leave.home }));
     this.app.open(pubScreen({ match: this.match, onDone: summary }));
   }
 }

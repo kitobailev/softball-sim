@@ -196,7 +196,7 @@ export function pubScreen(o: { match: Match; onDone(): void }) {
 const outcome = (match: Match) => (match.winner === null ? 'A draw' : match.winner === match.state.user ? 'You win!' : 'Beaten this time');
 
 const HITS = ['single', 'double', 'triple', 'homeRun'];
-export function summaryScreen(o: { match: Match; next: { label: string; run(): void }; onHome?(): void }) {
+export function summaryScreen(o: { match: Match; next: { label: string; run(): void }; onReport(): void; onHome?(): void }) {
   const { match } = o;
   const s = match.state;
   const user = s.user!;
@@ -215,14 +215,14 @@ export function summaryScreen(o: { match: Match; next: { label: string; run(): v
   const fact = (label: string, value: string) => h('li', {}, h('span', {}, label), h('b', {}, value));
   return screen(
     'summary split',
-    col(h('h1', {}, outcome(match)), lineScore(match)),
+    col(h('h1', {}, outcome(match)), lineScore(match), h('div', { class: 'pair' }, small('Match report', o.onReport), o.onHome ? small('Home', o.onHome) : null)),
     col(h('ul', { class: 'facts card' },
       hits && fact('Most hits', `${name(hits[0])}, ${hits[1]}`),
       beamers.length > 0 && fact('Beamers', beamers.map(([id, n]) => (n > 1 ? `${name(id)} x${n}` : name(id))).join(', ')),
       longest && fact('Furthest hit', `${name(longest.batter)}, ${longest.feet} feet`),
       fact('Catches', `${catches}`),
     ),
-    o.onHome ? h('div', { class: 'pair' }, small('Home', o.onHome), big(o.next.label, o.next.run)) : big(o.next.label, o.next.run)),
+    big(o.next.label, o.next.run)),
   );
 }
 

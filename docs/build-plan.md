@@ -1,6 +1,6 @@
 # Build plan
 
-Finish and play-test each stage before starting the next.
+Finish and play-test each stage before starting the next. On 22 December 2026 stages 3, 5 and parts of 6 were built ahead of play-testing, on a request passed on from Keith by another Claude session.
 
 ## Stage 1: one at bat
 
@@ -65,6 +65,10 @@ Event log, then report formats in the order they unlock, with image export.
 **Needs from the team:** copies of the match reports in `reports/`. The authors have agreed.
 
 **Done when:** ten generated reports in a row are accurate and read differently.
+
+**Progress:** built before stage 4, waiting for a play-test. All eight formats, a season album, and sharing as a picture. A line can only be used if everything it mentions is in the match log. Tests recount the log for 163 matches, check every number, and check ten reports in a row in each written format.
+
+**Left for later:** weather, snacks, costumes and other events, which the reports can only mention once stage 4 logs them. The "full team talk" setting also needs Keith.
 
 ## Stage 6: career, remaining parks and polish
 

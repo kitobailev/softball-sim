@@ -72,6 +72,18 @@ check(calendar.groundShiftDays.min <= calendar.groundShiftDays.max, 'The weather
 unique(events.events.map((e) => e.id), 'event id');
 unique(reports.formats.map((f) => f.id), 'report format id');
 unique(venues.venues.map((v) => v.id), 'venue id');
+const lines = load('reports');
+const pools = Object.keys(lines.lines);
+for (const f of reports.formats) {
+  const used = JSON.stringify(lines.formats[f.id] ?? '').match(/"[a-z]+\.[a-z0-9.]+"/g) ?? [];
+  check(lines.formats[f.id], `${f.name} has no parts in reports.json`);
+  for (const u of used) check(pools.includes(JSON.parse(u)), `${f.name} uses lines that do not exist: ${u}`);
+  check(lines.unlocks[f.unlock], `${f.name} does not say when it opens`);
+  check(f.style?.paper && f.style.ink && f.style.accent && reports.fonts[f.style.face], `${f.name} has no style`);
+}
+check(!JSON.stringify([lines, load('text')]).includes('\u2014'), 'There is an em dash in the game text');
+check(lines.lines['magazine.letter'].length === lines.lines['magazine.reply'].length, "Every letter to Dr Dan needs a reply");
+for (const [type, m] of Object.entries(lines.moments)) check(m.choices.map((c) => c[2]).sort().join() === 'back,bad,true', `The ${type} adventure needs one true, one bad and one going back`);
 check(vibes.start >= vibes.min && vibes.start <= vibes.max, 'Vibes start is out of range');
 for (const r of history.results2026) check(teamIds.includes(r.opponent), `Unknown opponent: ${r.opponent}`);
 for (const m of history.leagueMvps) check(everyone.some((p) => p.id === m.player), `Unknown league MVP: ${m.player}`);

@@ -1,4 +1,5 @@
 {
+  "reports": { "deepFeet": 180, "longFeet": 100 },
   "note": "Running, fielding, computer players and match flow. Feet and seconds. Pairs in \"skill\" blocks are the values at skill 1 and skill 10.",
   "opponent": "dt-underdogs",
   "practiceVenue": "regents-park",

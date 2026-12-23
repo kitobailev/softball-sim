@@ -11,6 +11,8 @@ Each has a neutral default in the game for now.
 - **Losers of the Cup last 16:** their competition is called "Second chance" in the game, so that no sponsor is named. What should it be called?
 - **League draw:** season 1 uses the real 2026 leagues, and later seasons are drawn at random. Is that what you want?
 - **Difficulty:** knockout opponents get stronger each round when you play by hand. Does the final feel hard but fair?
+- **Reports:** is the tone right, and is anyone uncomfortable with what is said in their name? The magazine interview and Dr Dan's column are made up, and the interview says so.
+- **Full team talk:** how strong should the language get when that setting is on? It is not built.
 - **Pub:** your notes say bright green, and a July 2025 photo shows dark green. Drawn dark. Which is it?
 - **Regent's Park:** is the pitch near the Hub, and which way does it face?
 - **Hyde Park and Regent's Park:** there were no team photos of either that could be opened, so both are drawn from public ones. Do they look right?
