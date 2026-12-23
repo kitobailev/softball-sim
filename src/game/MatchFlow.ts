@@ -4,6 +4,7 @@ import type { LogEntry, Match } from '../sim/match';
 import type { LivePlay } from '../sim/play';
 import type { MatchSave } from '../state/save';
 import type { AtBatView } from '../ui/FieldScene';
+import { sound } from '../ui/Sound';
 import { breakScreen, lineupScreen, pubScreen, summaryScreen } from '../ui/screens';
 import { resultText, text, tickerText, type Role } from '../ui/words';
 import type { App } from './App';
@@ -37,7 +38,8 @@ export class MatchFlow {
     app.scene.progress = Math.min(1, (match.state.inning - 1 + match.state.half / 2) / (match.innings - 0.5));
     if (match.state.phase === 'over') return this.finish();
     if (match.state.phase === 'break') return this.takeBreak();
-    app.hud.showNow(`${match.batter.name} to bat`);
+    app.hud.showNow(`${match.batter.name} to bat${match.underPressure ? `. ${text.pressure}` : ''}`);
+    if (match.hasCrowd) sound.play('murmur', match.underPressure ? 1.6 : 1);
     if (match.userIsBatting) {
       app.clearTicker();
       return app.explainOnce('batting', () => this.playAtBat('bat'));
@@ -77,7 +79,11 @@ export class MatchFlow {
   private show(entry: LogEntry, role: Role) {
     this.app.say(...resultText(entry, role));
     this.app.hud.showMatch(this.match);
-    if (entry.result === 'homeRun' && role === 'bat') this.app.scene.celebrate();
+    if (entry.result === 'homeRun' && role === 'bat') {
+      this.app.scene.celebrate();
+      sound.play('beamer');
+    } else if (entry.runs.length) sound.play('run');
+    if (this.match.hasCrowd && (entry.runs.length || entry.outs.length)) sound.play('cheer', role === 'bat' && entry.runs.length ? 1 : 0.6);
     this.app.scene.after(flow.afterPlay, () => this.next());
   }
 
@@ -168,6 +174,7 @@ export class MatchFlow {
     this.leave.finished?.(this.match);
     this.save.clear();
     this.app.playing(null);
+    if (this.match.winner !== null) sound.play(this.match.winner === this.match.state.user ? 'win' : 'lose');
     const summary = (): void => this.app.open(summaryScreen({ match: this.match, next: this.leave.next, onReport: () => this.leave.report(this.match, summary), onHome: this.leave.home }));
     this.app.open(pubScreen({ match: this.match, onDone: summary }));
   }

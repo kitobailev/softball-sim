@@ -3,7 +3,8 @@ import { defineConfig } from '@playwright/test';
 /** Plays the built game in a real browser at phone size. Uses the Edge already on this PC, or Chromium on GitHub. */
 export default defineConfig({
   testDir: 'tests/browser',
-  timeout: 60_000,
+  // GitHub's computers have no graphics card, and some are half the speed of others.
+  timeout: process.env.CI ? 240_000 : 60_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   use: {

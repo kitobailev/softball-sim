@@ -1,8 +1,10 @@
 import { Match } from '../sim/match';
-import { createMatch, groundFor, isDone, isOver, newSeason, nextWeek, ourFinish, ourFixture, record, scoreFor, simulateFixture, toPlay, fixtures, US, venueFor, type Fixture, type SeasonState } from '../sim/season';
+import { createMatch, createRivalMatch, groundFor, isDone, isOver, newSeason, nextWeek, ourFinish, ourFixture, record, scoreFor, simulateFixture, toPlay, fixtures, US, venueFor, type Fixture, type SeasonState } from '../sim/season';
 import { read, seasonMatchSave, write } from '../state/save';
 import { summaryScreen } from '../ui/screens';
 import { aroundScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Honour } from '../ui/seasonScreens';
+import history from '../../data/history.json';
+import { text } from '../ui/words';
 import calendar from '../../data/calendar.json';
 import { albumScreen } from '../ui/reportScreens';
 import type { App } from './App';
@@ -29,6 +31,7 @@ export class SeasonFlow {
     const s = newSeason(seed(), number);
     write('season', s);
     write('season.album', []);
+    write('season.rival', null);
     seasonMatchSave.clear();
     return s;
   }
@@ -148,10 +151,38 @@ export class SeasonFlow {
   private results() {
     this.app.open(resultsScreen(this.season, { ...this.links, onNext: this.moveOn }));
   }
+  /** Once the Cup is won, someone wants a word. */
+  private rival() {
+    if (!this.honours().some((x) => x.competition === 'cup' && x.won)) return null;
+    const words = text.rival;
+    const last = read<{ us: number; them: number }>('season.rival');
+    const saved = seasonMatchSave.load();
+    const start = (match: Match) => {
+      let story: Story | null = null;
+      this.o.play(match, seasonMatchSave, {
+        home: this.o.home,
+        next: { label: 'Carry on', run: this.show },
+        report: (m, back) => this.desk.show((story ??= { match: m.snapshot() }), back),
+        finished: (m) => write('season.rival', { us: m.score[m.state.user!], them: m.score[1 - m.state.user!] }),
+      });
+    };
+    const ready = () =>
+      prepare(this.app, {
+        opponent: history.rival.name,
+        at: { venue: venueFor('final'), ground: groundFor(this.season, 'final') },
+        onReady: ({ team, level, batFirst }) => start(createRivalMatch(seed(), { us: team, difficulty: level.id, batFirst })),
+      });
+    return {
+      note: last ? `${last.us > last.them ? words.beaten : words.lost}, ${Math.max(last.us, last.them)} to ${Math.min(last.us, last.them)}.` : words.message,
+      label: saved ? 'Carry on' : last ? words.again : words.play,
+      run: () => (saved ? start(new Match(saved)) : ready()),
+    };
+  }
   private end() {
     this.app.open(
       seasonEndScreen(this.season, this.honours(), {
         ...this.links,
+        rival: this.rival(),
         onAgain: () => {
           this.season = this.begin(this.season.number + 1);
           this.show();

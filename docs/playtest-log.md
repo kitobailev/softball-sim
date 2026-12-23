@@ -13,6 +13,9 @@ Each has a neutral default in the game for now.
 - **Difficulty:** knockout opponents get stronger each round when you play by hand. Does the final feel hard but fair?
 - **Reports:** is the tone right, and is anyone uncomfortable with what is said in their name? The magazine interview and Dr Dan's column are made up, and the interview says so.
 - **Full team talk:** how strong should the language get when that setting is on? It is not built.
+- **Sound:** do the tunes and effects sound right? They have been measured but nobody has listened to them.
+- **High scores:** played well by hand, matches can reach 40 or 50 runs. Too many?
+- **Final boss:** happy with the Mind Mavericks appearing after a Cup win, and with their note?
 - **Pub:** your notes say bright green, and a July 2025 photo shows dark green. Drawn dark. Which is it?
 - **Regent's Park:** is the pitch near the Hub, and which way does it face?
 - **Hyde Park and Regent's Park:** there were no team photos of either that could be opened, so both are drawn from public ones. Do they look right?

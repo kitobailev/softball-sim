@@ -6,13 +6,15 @@ import { groundAt, matchTuning, POSITIONS, tuning, type Player, type Position } 
 import { aimRadius, timingWindow, type Aim, type BattedBall } from '../sim/contact';
 import { ballFlagTime, pitchPosition, type Pitch } from '../sim/pitch';
 import { baseSpot, type Fielders, type LivePlay, type Runner } from '../sim/play';
+import { isCalm } from '../state/settings';
 import { Brush } from './art/paint';
 import { parkArt } from './art/parks';
 import type { ParkOrder, ParkPicture } from './art/parkWorker';
 import ParkWorker from './art/parkWorker?worker';
 import { BATTER_BOX, BATTER_POSES, drawPerson, lookKey, lookOf, PERSON_BOX, POSES, type BatterPose, type Kit, type PersonPose, type Pose } from './art/people';
 import type { Choice, ControlMode } from './Controls';
-import { Effects, isCalm } from './Effects';
+import { Effects } from './Effects';
+import { sound } from './Sound';
 import { BATTING, CLOSE, feetPerPixel, FIELDING, follow, project, stage, type Camera } from './view';
 import { text, type Role } from './words';
 
@@ -364,6 +366,8 @@ export class FieldScene extends Phaser.Scene {
 
     const o = v.atBat.respond(action);
     this.outcome = o;
+    if (!o.ball) sound.play(o.call === 'ball' ? 'ball' : o.call === 'calledStrike' ? 'strike' : 'miss');
+    else sound.play(o.ball.bunted ? 'bunt' : 'bat', clamp(o.ball.speed / 80, 0.5, 1.2));
     this.phase = 'afterPitch';
     this.clock = 0;
     if (o.result === 'inPlay') {
@@ -400,7 +404,10 @@ export class FieldScene extends Phaser.Scene {
     if (this.clock >= CUT) this.chooseCamera(play);
     const waiting = this.view!.role === 'pitch' && !this.view!.auto;
     const slow = waiting ? flow.pace.fielding : flow.pace.running;
+    const [outs, dropped] = [play.outs.length, play.dropped];
     play.advance(dt * (play.t > flow.pace.fastAfter && !play.awaitingThrow() ? flow.pace.fast : slow));
+    if (play.outs.length > outs) sound.play(play.outs.at(-1)!.how === 'caught' ? 'catch' : 'out');
+    if (play.dropped && !dropped) sound.play('drop');
     this.kickUpDust(play, dt);
     if (play.over) this.view!.onEnd({ result: 'play', play });
   }
@@ -422,6 +429,7 @@ export class FieldScene extends Phaser.Scene {
       this.landed = true;
       const p = play.path.at(play.path.hang);
       this.effects.puff(p.x, p.y, earth, 9, 1.4);
+      sound.play('bounce', 0.6);
     }
     this.stepTimer += dt;
     if (this.stepTimer < 0.11) return;

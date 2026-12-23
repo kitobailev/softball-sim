@@ -3,16 +3,23 @@ import type { Match } from '../sim/match';
 import { positionOf, substitute, swapBatting, swapFielding, type Substitution, type TeamSheet } from '../sim/team';
 import { backdrop } from './art/places';
 import { h } from './dom';
+import type { TuneName } from './Sound';
 import { canFillScreen, fillScreen } from './turn';
 import { skillList, text } from './words';
 
 export const screen = (name: string, ...children: Parameters<typeof h>[2][]) => h('section', { class: `screen ${name}` }, ...children);
+/** A screen set somewhere with its own tune. */
+export function placed(tune: TuneName, ...rest: Parameters<typeof screen>) {
+  const el = screen(...rest);
+  el.dataset.tune = tune;
+  return el;
+}
 export const col = (...children: Parameters<typeof h>[2][]) => h('div', { class: 'col' }, ...children);
 export const big = (label: string, onclick: () => void) => h('button', { class: 'go', onclick }, label);
 export const small = (label: string, onclick: () => void) => h('button', { class: 'choice', onclick }, label);
 
-export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onSeason(): void; onPractice(): void }) {
-  return screen(
+export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onSeason(): void; onPractice(): void; onSettings(): void }) {
+  return placed('office',
     'home split',
     backdrop('office'),
     h('h1', {}, text.title),
@@ -20,7 +27,7 @@ export function homeScreen(o: { resume: string | null; onResume(): void; onMatch
       o.resume && h('div', { class: 'card' }, h('p', {}, 'Match in progress'), h('p', {}, o.resume), big('Carry on', o.onResume)),
       o.resume ? small('New match', o.onMatch) : big('Play a match', o.onMatch),
       h('div', { class: 'pair' }, small('Season', o.onSeason), small('Batting practice', o.onPractice)),
-      canFillScreen() && small('Full screen', fillScreen),
+      h('div', { class: canFillScreen() ? 'pair' : 'pair one' }, small('Settings', o.onSettings), canFillScreen() && small('Full screen', fillScreen)),
     ),
   );
 }
@@ -191,7 +198,7 @@ export function breakScreen(o: { match: Match; changes: Substitution[]; onLineup
 export function pubScreen(o: { match: Match; onDone(): void }) {
   const { match } = o;
   const { teams } = match.state;
-  return screen('pub', backdrop('pub'), h('div', { class: 'card' }, h('h1', {}, outcome(match)), ...teams.map((t, i) => h('p', {}, `${t.name} ${match.score[i]}`)), big('How it went', o.onDone)));
+  return placed('pub', 'pub', backdrop('pub'), h('div', { class: 'card' }, h('h1', {}, outcome(match)), ...teams.map((t, i) => h('p', {}, `${t.name} ${match.score[i]}`)), big('How it went', o.onDone)));
 }
 const outcome = (match: Match) => (match.winner === null ? 'A draw' : match.winner === match.state.user ? 'You win!' : 'Beaten this time');
 
@@ -226,8 +233,22 @@ export function summaryScreen(o: { match: Match; next: { label: string; run(): v
   );
 }
 
-export function pauseScreen(o: { onResume(): void; onHow(): void; onQuit(): void; quitLabel: string }) {
-  return screen('paused', h('h1', {}, 'Paused'), big('Carry on', o.onResume), h('div', { class: 'pair' }, small('How to play', o.onHow), small(o.quitLabel, o.onQuit)));
+export function pauseScreen(o: { onResume(): void; onHow(): void; onSettings(): void; onQuit(): void; quitLabel: string }) {
+  return screen('paused', h('h1', {}, 'Paused'), big('Carry on', o.onResume), h('div', { class: 'pair three' }, small('How to play', o.onHow), small('Settings', o.onSettings), small(o.quitLabel, o.onQuit)));
+}
+
+type Switch = 'effects' | 'music' | 'calm';
+export function settingsScreen(o: { now: Record<Switch, boolean>; onChange(what: Partial<Record<Switch, boolean>>): void; onBack(): void }) {
+  const row = (id: Switch) => {
+    const [name, about] = text.settings[id];
+    return h(
+      'button',
+      { class: 'choice switch', role: 'switch', 'aria-checked': `${o.now[id]}`, 'aria-label': name, onclick: () => o.onChange({ [id]: !o.now[id] }) },
+      h('span', {}, name, h('small', {}, about)),
+      h('b', {}, o.now[id] ? 'On' : 'Off'),
+    );
+  };
+  return screen('board settings', h('div', { class: 'top' }, h('h1', {}, 'Settings'), big('Done', o.onBack)), row('effects'), row('music'), row('calm'), h('p', { class: 'blurb' }, text.settings.note));
 }
 export function againScreen(o: { onAgain(): void; onChange(): void; onHome(): void }) {
   return h('div', { class: 'after screen' }, small('Home', o.onHome), small('Change players', o.onChange), big('Go again', o.onAgain));

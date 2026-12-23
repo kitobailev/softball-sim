@@ -67,7 +67,7 @@
       for (; t < seconds; t += 1 / 60) {
         now += 1000 / 60;
         // Every frame runs in full, but only some are painted. Painting is slow without a graphics card.
-        if (frame++ % 15 === 0) game.step(now, 1000 / 60);
+        if (frame++ % 60 === 0) game.step(now, 1000 / 60);
         else scene.update(now);
         // Checked before acting, so a new screen can be looked at before it is dismissed.
         if (until()) break;

@@ -1,4 +1,5 @@
 {
+  "pressure": { "timing": 0.9, "lastInnings": 2, "margin": 4, "note": "Where there is a crowd, in the last innings of a close match. First guess." },
   "reports": { "deepFeet": 180, "longFeet": 100 },
   "note": "Running, fielding, computer players and match flow. Feet and seconds. Pairs in \"skill\" blocks are the values at skill 1 and skill 10.",
   "opponent": "dt-underdogs",
@@ -14,6 +15,7 @@
     "perStrength": 1,
     "withoutUs": 4,
     "laterRounds": { "last16": 0, "quarterFinal": 1, "semiFinal": 3, "final": 5 },
+    "rival": 10,
     "note": "withoutUs is added when two other teams meet, so the league averages about 14.5 runs. Our squad is held to 35 points each, so teams we meet are not given it. laterRounds is added in knockout matches played by hand, because a good thumb otherwise wins every Cup."
   },
   "running": {

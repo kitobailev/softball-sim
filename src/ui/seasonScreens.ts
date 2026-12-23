@@ -4,7 +4,7 @@ import { PARKS, rules } from '../sim/config';
 import { COMPETITIONS, fixtures, groundFor, LEAGUES, table, ties, US, venueFor, weekOf, winnerOf, type Fixture, type Knockout, type SeasonState } from '../sim/season';
 import { backdrop } from './art/places';
 import { h } from './dom';
-import { big, col, radios, screen, small } from './screens';
+import { big, col, placed, radios, screen, small } from './screens';
 import { text } from './words';
 
 const words = text.season;
@@ -36,7 +36,8 @@ export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; sa
     about.push(h('p', {}, week.stage === 'draw' ? words.draw : waiting ? words.out : `${week.notes ? `${week.notes}. ` : ''}${words.rest}`));
     buttons = big(waiting ? 'See the results' : 'Next week', o.onNext);
   }
-  return screen(
+  return placed(
+    'office',
     'home split hub',
     backdrop('office'),
     h('div', { class: 'card' }, h('h1', {}, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${day(week.date)}`), small('Album', o.onAlbum)),
@@ -132,13 +133,13 @@ export const honourText = (x: Honour) => {
   const name = words.competitions[x.competition];
   return x.won ? `${name} winners` : `${name}: out in ${words.outIn[x.stage as keyof typeof words.outIn]}`;
 };
-export function seasonEndScreen(s: SeasonState, honours: Honour[], o: Hub & { onAgain(): void }) {
+export function seasonEndScreen(s: SeasonState, honours: Honour[], o: Hub & { rival: { note: string; label: string; run(): void } | null; onAgain(): void }) {
   const last = honours.at(-1);
   return screen(
     'split summary',
     col(h('h1', {}, last?.won ? `${words.competitions[last.competition]} winners!` : `Season ${s.number} is over`), last && !last.won && h('p', {}, honourText(last)),
       h('ul', { class: 'facts card' }, ...COMPETITIONS.map((c) => h('li', {}, h('span', {}, words.competitions[c]), h('b', {}, teamName(winnerOf(s, c)!)))))),
-    col(honours.length > 1 && h('ul', { class: 'facts card' }, ...honours.slice(-4, -1).reverse().map((x) => h('li', {}, h('span', {}, `Season ${x.number}`), h('b', {}, honourText(x))))),
-      h('div', { class: 'pair' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), small('Album', o.onAlbum), small('Home', o.onHome)), big('New season', o.onAgain)),
+    col(o.rival && h('p', { class: 'card note' }, o.rival.note), !o.rival && honours.length > 1 && h('ul', { class: 'facts card' }, ...honours.slice(-4, -1).reverse().map((x) => h('li', {}, h('span', {}, `Season ${x.number}`), h('b', {}, honourText(x))))),
+      h('div', { class: 'pair' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), small('Album', o.onAlbum), small('Home', o.onHome)), o.rival ? h('div', { class: 'pair' }, small('New season', o.onAgain), big(o.rival.label, o.rival.run)) : big('New season', o.onAgain)),
   );
 }

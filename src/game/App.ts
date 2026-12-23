@@ -1,10 +1,12 @@
 import { PARKS } from '../sim/config';
 import { read, write } from '../state/save';
+import { change, isCalm, settings } from '../state/settings';
 import { Controls } from '../ui/Controls';
 import { h } from '../ui/dom';
 import type { FieldScene } from '../ui/FieldScene';
+import { sound, type TuneName } from '../ui/Sound';
 import { Hud } from '../ui/Hud';
-import { howScreen, pauseScreen, walkScreen } from '../ui/screens';
+import { howScreen, pauseScreen, settingsScreen, walkScreen } from '../ui/screens';
 import type { text } from '../ui/words';
 
 /** Holds the parts every mode shares: the field, the thumb controls, the scoreboard and the screens. */
@@ -27,17 +29,21 @@ export class App {
       unit,
     );
     scene.output = { controls: (mode) => this.controls.show(mode), clearCall: () => this.say('') };
+    ui.addEventListener('click', (e) => (e.target as HTMLElement).closest?.('.screen button') && sound.play('tap'));
     ui.append(this.hud.el, this.call, this.ticker, this.controls.el, this.screens);
     addEventListener('visibilitychange', () => document.hidden && this.pause());
   }
 
   open(screen: HTMLElement) {
+    // Places have a tune. Other screens leave whatever is playing.
+    if (screen.dataset.tune) sound.tune(screen.dataset.tune as TuneName);
     this.screens.replaceChildren(screen);
     screen.querySelector<HTMLElement>('.go')?.focus({ preventScroll: true });
   }
   /** Goes to a park. Shows a short message if it is not painted yet. */
   async atPark(venue: string, ground: string | undefined, then: () => void) {
     const name = PARKS.find((p) => p.id === venue)!.name;
+    sound.tune(null);
     this.open(walkScreen(name));
     await this.scene.setPark(venue, ground);
     this.close();
@@ -84,9 +90,15 @@ export class App {
             this.scene.paused = false;
           },
           onHow: () => this.open(howScreen('batting', () => this.open(howScreen('fielding', show)))),
+          onSettings: () => this.settings(show),
           onQuit: quit.run,
         }),
       );
+    show();
+  }
+
+  settings(back: () => void) {
+    const show = (): void => this.open(settingsScreen({ now: { ...settings(), calm: isCalm() }, onChange: (what) => (change(what), show()), onBack: back }));
     show();
   }
 

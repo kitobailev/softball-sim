@@ -73,3 +73,17 @@ Event log, then report formats in the order they unlock, with image export.
 ## Stage 6: career, remaining parks and polish
 
 Career mode, crowd pressure and the rest of Finsbury Park finals night, the Old Faces match, the Mind Mavericks final boss, sound and accessibility.
+
+**Built ahead of stage 4, waiting for a play-test:**
+
+- Sounds and two original tunes, made in code from `data/sound.json`. Off switches in Settings.
+- Less movement, as a setting as well as following the phone.
+- Finsbury Park has a crowd. Late in a close match, whoever bats has a little less time.
+- The Mind Mavericks turn up at the end of a season for anyone who has won the Cup. A scripted player beat them 9 times in 30 on League.
+- The game installs like an app and opens with no signal. `tools/offline.js` keeps the copy.
+
+**Not started, and why:**
+
+- Career mode: it is built on training, which is stage 4.
+- Old Faces match: needs legends to be unlocked (stage 4) and the list of veterans.
+- Medals, the cup lift and the banner photo: they belong with stage 4's team photo.

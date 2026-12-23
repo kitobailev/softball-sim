@@ -89,6 +89,17 @@
   },
   "reportGround": { "green": "green and soft", "patchy": "going brown", "tundra": "the full Tundra", "grass": "proper grass", "clay": "proper clay" },
   "reportRounds": { "last16": "last 16", "quarterFinal": "quarter-final", "semiFinal": "semi-final", "final": "final" },
+  "settings": {
+    "effects": ["Sounds", "The bat, the glove, the crowd"],
+    "music": ["Music", "At the office and in the pub"],
+    "calm": ["Less movement", "No shaking, dust or confetti"],
+    "note": "Everything stays on this phone."
+  },
+  "pressure": "The crowd is up",
+  "rival": {
+    "message": "A note on the cool box: 'Finsbury Park. Five innings. Bring everyone.' Signed, the Mind Mavericks.",
+    "play": "Accept", "again": "Play them again", "beaten": "Mind Mavericks beaten", "lost": "Mind Mavericks won"
+  },
   "keyMoment": {
     "loaded": ["Bases loaded", "You're in the field"],
     "twoOut": ["Two out, runners on", "You're in the field"],

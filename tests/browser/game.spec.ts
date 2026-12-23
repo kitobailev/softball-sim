@@ -127,6 +127,9 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
     const misfits = () => findMisfits(page);
     await open(page);
     expect(await misfits(), 'home').toEqual([]);
+    await button(page, 'Settings').tap();
+    expect(await misfits(), 'settings').toEqual([]);
+    await button(page, 'Done').tap();
     await button(page, 'Batting practice').tap();
     expect(await misfits(), 'practice').toEqual([]);
     await button(page, 'Back').tap();
@@ -243,7 +246,7 @@ test('a season match can be played, left and carried on, and counts in the table
 
 for (const [width, height] of [[640, 360], [667, 331]]) {
   test(`a whole season can be simulated at ${width} x ${height}`, async ({ page }) => {
-    test.setTimeout(120_000);
+    test.slow();
     await page.setViewportSize({ width, height });
     await open(page);
     await button(page, 'Season').tap();
@@ -276,6 +279,27 @@ for (const [width, height] of [[640, 360], [667, 331]]) {
     expect((await store(page, 'season')).results).toHaveLength(173);
     // A new kind of report opens with each of the first four matches.
     expect(formats.size).toBeGreaterThanOrEqual(4);
+
+    // The final boss only turns up for Cup winners.
+    const won = (await store(page, 'season.honours')).some((x: { competition: string; won: boolean }) => x.competition === 'cup' && x.won);
+    await expect(button(page, 'Accept')).toHaveCount(won ? 1 : 0);
+    await page.evaluate(() => localStorage.setItem('softball.season.honours', JSON.stringify({ version: 3, data: [{ number: 1, competition: 'cup', stage: 'final', won: true }] })));
+    await open(page);
+    await button(page, 'Season').tap();
+    expect(await findMisfits(page)).toEqual([]);
+    await button(page, 'Accept').tap();
+    await button(page, 'To the toss').tap();
+    await button(page, 'Heads').tap();
+    await page.locator('.toss .go').first().tap();
+    await atThePark(page);
+    const rival = await state(page);
+    expect([rival.venue, rival.stage, rival.teams.map((t: { id: string }) => t.id).sort()]).toEqual(['finsbury-park', 'cupFinal', ['basemakers', 'mind-mavericks']]);
+    await page.evaluate(() => window.person.playFor(3000, window.person.finished));
+    await button(page, 'Carry on').tap();
+    await expect(button(page, 'Play them again')).toBeVisible();
+    expect(await findMisfits(page)).toEqual([]);
+    expect((await store(page, 'season')).results).toHaveLength(173);
+
     await button(page, 'New season').tap();
     await expect(page.locator('.hub')).toContainText('Season 2');
   });
@@ -330,4 +354,66 @@ test('a report can be read, told another way, played through and saved as a pict
   await button(page, 'Match report').tap();
   await expect(page.locator('.paper .pages')).toBeVisible();
   expect(first.length).toBeGreaterThan(200);
+});
+
+test('settings are remembered, and can be reached from a match', async ({ page }) => {
+  await startMatch(page);
+  await page.evaluate(() => window.person.playFor(5));
+  await page.evaluate(() => window.person.playFor(60, () => window.softball.scene.phase === 'ready'));
+  await page.getByRole('button', { name: 'Pause' }).tap();
+  await button(page, 'Settings').tap();
+  const music = page.getByRole('switch', { name: 'Music' });
+  await expect(music).toHaveAttribute('aria-checked', 'true');
+  await music.tap();
+  await page.getByRole('switch', { name: 'Less movement' }).tap();
+  await button(page, 'Done').tap();
+  await button(page, 'Carry on').tap();
+  await open(page);
+  await button(page, 'Settings').tap();
+  await expect(music).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByRole('switch', { name: 'Sounds' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('switch', { name: 'Less movement' })).toHaveAttribute('aria-checked', 'true');
+});
+
+test('every sound and tune can be heard, and none is too loud', async ({ page }) => {
+  await open(page);
+  const { readFileSync } = await import('node:fs');
+  const data = JSON.parse(readFileSync('data/sound.json', 'utf8'));
+  const loudness = await page.evaluate(async ({ effects, tunes, volume }) => {
+    const { playEffect, playStep } = window.softball.audio;
+    const out: Record<string, number[]> = {};
+    const render = async (name: string, seconds: number, gain: number, add: (ctx: OfflineAudioContext, to: AudioNode) => void) => {
+      const ctx = new OfflineAudioContext(1, seconds * 22050, 22050);
+      const to = ctx.createGain();
+      to.gain.value = gain;
+      to.connect(ctx.destination);
+      add(ctx, to);
+      const wave = (await ctx.startRendering()).getChannelData(0);
+      let peak = 0, total = 0;
+      for (const v of wave) { peak = Math.max(peak, Math.abs(v)); total += v * v; }
+      out[name] = [peak, Math.sqrt(total / wave.length)];
+    };
+    for (const name of Object.keys(effects)) await render(name, 2.5, volume.effects, (c, to) => playEffect(c, to, name, 0));
+    for (const name of Object.keys(tunes)) await render(`tune ${name}`, 12, volume.music, (c, to) => {
+      const step = 60 / tunes[name].stepsPerMinute;
+      for (let i = 0; i * step < 12; i++) playStep(c, to, name, i, i * step);
+    });
+    return out;
+  }, data);
+  for (const [name, [peak, average]] of Object.entries(loudness)) {
+    expect(peak, name).toBeGreaterThan(0.02);
+    expect(peak, name).toBeLessThan(0.95);
+    expect(average, name).toBeGreaterThan(0.0008);
+  }
+  console.log(Object.entries(loudness).map(([n, v]) => `${n} ${v.map((x) => x.toFixed(3)).join('/')}`).join(', '));
+});
+
+test('opens and plays with no signal, once it has been opened before', async ({ page, context }) => {
+  await open(page);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  await startMatch(page);
+  await page.evaluate(() => window.person.playFor(30));
+  expect(await page.evaluate(() => document.fonts.check("8px 'Press Start 2P'"))).toBe(true);
 });

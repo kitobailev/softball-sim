@@ -232,6 +232,13 @@ export function createMatch(s: SeasonState, f: Fixture, o: { batFirst?: 0 | 1; u
     ground: groundFor(s, f.stage),
   });
 }
+/** The secret final boss, for anyone who has won the Cup. Not part of the season's results. */
+export const RIVAL = history.rival.id;
+export function createRivalMatch(seed: number, o: { us: TeamSheet; difficulty: string; batFirst: boolean }) {
+  const them = opposition(RIVAL, difficulty(o.difficulty).opponentBoost, matchTuning.opponentSkillTotal.rival);
+  const venue = venueFor('final');
+  return Match.create(o.batFirst ? o.us : them, o.batFirst ? them : o.us, seed, { user: o.batFirst ? 0 : 1, stage: 'cupFinal', difficulty: o.difficulty, venue });
+}
 /** A match's score in the order the fixture lists the teams. */
 export const scoreFor = (f: Fixture, m: Match): [number, number] => (m.state.teams[0].id === f.teams[0] ? m.score : [m.score[1], m.score[0]]);
 export function simulateFixture(s: SeasonState, f: Fixture, o: { us?: TeamSheet; difficulty?: string } = {}) {

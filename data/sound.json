@@ -1,0 +1,49 @@
+{
+  "note": "Every sound is made from simple waves when it is needed. Both tunes were written for this game. from and to are pitches in Hz, at and time are seconds. In a tune, each word is one step: a note, a dot for silence, or K, S and H for drums.",
+  "volume": { "effects": 0.5, "music": 0.16 },
+  "gap": 0.04,
+  "effects": {
+    "tap": [{ "wave": "square", "from": 660, "to": 660, "time": 0.03, "gain": 0.12 }],
+    "bat": [{ "wave": "noise", "from": 2600, "to": 700, "time": 0.09, "gain": 0.9 }, { "wave": "triangle", "from": 520, "to": 130, "time": 0.12, "gain": 0.8 }],
+    "bunt": [{ "wave": "noise", "from": 1200, "to": 500, "time": 0.05, "gain": 0.4 }, { "wave": "triangle", "from": 260, "to": 150, "time": 0.07, "gain": 0.6 }],
+    "miss": [{ "wave": "noise", "from": 500, "to": 2200, "time": 0.16, "gain": 0.35 }],
+    "ball": [{ "wave": "square", "from": 392, "to": 392, "time": 0.07, "gain": 0.16 }],
+    "strike": [{ "wave": "square", "from": 330, "to": 330, "time": 0.06, "gain": 0.2 }, { "wave": "square", "from": 247, "to": 247, "time": 0.1, "gain": 0.2, "at": 0.08 }],
+    "bounce": [{ "wave": "noise", "from": 420, "to": 160, "time": 0.07, "gain": 0.5 }],
+    "catch": [{ "wave": "noise", "from": 900, "to": 200, "time": 0.08, "gain": 0.9 }, { "wave": "triangle", "from": 180, "to": 90, "time": 0.1, "gain": 0.8 }],
+    "drop": [{ "wave": "square", "from": 311, "to": 294, "time": 0.12, "gain": 0.16 }, { "wave": "square", "from": 233, "to": 208, "time": 0.22, "gain": 0.16, "at": 0.14 }],
+    "out": [{ "wave": "square", "from": 523, "to": 523, "time": 0.06, "gain": 0.18 }, { "wave": "square", "from": 392, "to": 392, "time": 0.12, "gain": 0.18, "at": 0.08 }],
+    "run": [{ "wave": "square", "from": 659, "to": 659, "time": 0.06, "gain": 0.18 }, { "wave": "square", "from": 988, "to": 988, "time": 0.12, "gain": 0.18, "at": 0.07 }],
+    "beamer": [
+      { "wave": "square", "from": 523, "to": 523, "time": 0.1, "gain": 0.22 }, { "wave": "square", "from": 659, "to": 659, "time": 0.1, "gain": 0.22, "at": 0.1 },
+      { "wave": "square", "from": 784, "to": 784, "time": 0.1, "gain": 0.22, "at": 0.2 }, { "wave": "square", "from": 1047, "to": 1047, "time": 0.4, "gain": 0.22, "at": 0.3 },
+      { "wave": "triangle", "from": 262, "to": 262, "time": 0.6, "gain": 0.5, "at": 0.1 }
+    ],
+    "win": [
+      { "wave": "square", "from": 392, "to": 392, "time": 0.14, "gain": 0.2 }, { "wave": "square", "from": 523, "to": 523, "time": 0.14, "gain": 0.2, "at": 0.15 },
+      { "wave": "square", "from": 659, "to": 659, "time": 0.14, "gain": 0.2, "at": 0.3 }, { "wave": "square", "from": 784, "to": 784, "time": 0.6, "gain": 0.2, "at": 0.45 },
+      { "wave": "triangle", "from": 131, "to": 131, "time": 0.9, "gain": 0.5, "at": 0.15 }
+    ],
+    "lose": [{ "wave": "square", "from": 392, "to": 392, "time": 0.2, "gain": 0.16 }, { "wave": "square", "from": 330, "to": 330, "time": 0.2, "gain": 0.16, "at": 0.22 }, { "wave": "triangle", "from": 262, "to": 262, "time": 0.6, "gain": 0.5, "at": 0.44 }],
+    "cheer": [{ "wave": "noise", "from": 700, "to": 1300, "time": 0.9, "gain": 0.3, "rise": 0.35 }, { "wave": "noise", "from": 1300, "to": 800, "time": 1.2, "gain": 0.3, "at": 0.7, "rise": 0.1 }],
+    "murmur": [{ "wave": "noise", "from": 420, "to": 520, "time": 1.8, "gain": 0.16, "rise": 0.7 }]
+  },
+  "tunes": {
+    "office": {
+      "stepsPerMinute": 236,
+      "parts": [
+        { "wave": "square", "gain": 0.3, "notes": "E5 . G5 . E5 D5 C5 .  A4 . C5 . E5 . D5 C5  F4 A4 C5 . A4 . F5 E5  D5 . . B4 G4 . B4 D5  E5 . G5 . C6 . B5 G5  E5 . B4 . G5 . E5 .  F5 . E5 D5 C5 . A4 C5  D5 . G5 . G5 . . .  C5 . C5 D5 E5 . . G4  A4 . A4 B4 C5 . . E5  F5 . A5 . G5 F5 E5 F5  G5 . D5 . B4 . G4 .  E5 . G5 . C6 . B5 G5  A5 . E5 . C5 . E5 .  F5 E5 D5 C5 B4 . D5 .  C5 . E5 . C5 . . ." },
+        { "wave": "triangle", "gain": 0.9, "notes": "C3 . G3 . C3 . G3 .  A2 . E3 . A2 . E3 .  F2 . C3 . F2 . C3 .  G2 . D3 . G2 . D3 .  C3 . G3 . C3 . G3 .  E2 . B2 . E2 . B2 .  F2 . C3 . F2 . C3 .  G2 . D3 . G2 . D3 .  C3 . G3 . C3 . G3 .  A2 . E3 . A2 . E3 .  F2 . C3 . F2 . C3 .  G2 . D3 . G2 . D3 .  C3 . G3 . C3 . G3 .  A2 . E3 . A2 . E3 .  F2 . C3 . G2 . D3 .  C3 . G3 . C3 . . ." },
+        { "wave": "noise", "gain": 0.3, "notes": "K . H . S . H .  K . H K S . H ." }
+      ]
+    },
+    "pub": {
+      "stepsPerMinute": 290,
+      "parts": [
+        { "wave": "square", "gain": 0.26, "notes": "D5 . B4 . G4 .  B4 . D5 . . .  E5 . G5 . E5 .  D5 . . . B4 .  G4 . B4 . E5 .  E5 . C5 . E5 .  D5 . A4 . F#5 .  G5 . . . . .  G5 . F#5 . G5 .  D5 . B4 . D5 .  E5 . C5 . G5 .  F#5 . D5 . . .  E5 . G5 . B5 .  A5 . G5 . E5 .  D5 . F#5 . A5 .  G5 . . . . ." },
+        { "wave": "triangle", "gain": 0.9, "notes": "G2 . D3 . D3 .  G2 . D3 . D3 .  C3 . G3 . G3 .  G2 . D3 . D3 .  E2 . B2 . B2 .  C3 . G3 . G3 .  D3 . A3 . A3 .  G2 . D3 . D3 .  G2 . D3 . D3 .  G2 . D3 . D3 .  C3 . G3 . G3 .  D3 . A3 . A3 .  E2 . B2 . B2 .  C3 . G3 . G3 .  D3 . A3 . A3 .  G2 . D3 . G2 ." },
+        { "wave": "noise", "gain": 0.22, "notes": "K . H . H ." }
+      ]
+    }
+  }
+}

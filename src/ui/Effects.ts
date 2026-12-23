@@ -1,9 +1,9 @@
 import type Phaser from 'phaser';
+import { isCalm } from '../state/settings';
 import { hash } from './art/paint';
 import { project, stage, type Camera } from './view';
 
 interface Bit { x: number; y: number; z: number; vx: number; vy: number; vz: number; age: number; life: number; size: number; colour: number }
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Dust, sparks and confetti. Dust lives on the field, in feet. Confetti falls down the screen. */
 export class Effects {
@@ -13,12 +13,12 @@ export class Effects {
   private rand = () => hash(++this.seed, 17);
 
   puff(x: number, y: number, colour: number, count = 1, force = 1) {
-    if (calm.matches) return;
+    if (isCalm()) return;
     for (let i = 0; i < count; i++)
       this.dust.push({ x, y, z: 0.2, vx: (this.rand() - 0.5) * 7 * force, vy: (this.rand() - 0.5) * 5 * force, vz: (1 + this.rand() * 4) * force, age: 0, life: 0.35 + this.rand() * 0.35, size: 0.5 + this.rand() * 0.7, colour });
   }
   party(colours: number[]) {
-    if (calm.matches) return;
+    if (isCalm()) return;
     for (let i = 0; i < 90; i++)
       this.confetti.push({ x: this.rand() * stage.width, y: -this.rand() * 70, z: 0, vx: (this.rand() - 0.5) * 26, vy: 45 + this.rand() * 55, vz: this.rand() * 9, age: 0, life: 4, size: 1.5 + this.rand() * 1.5, colour: colours[i % colours.length] });
   }
@@ -48,4 +48,3 @@ export class Effects {
     }
   }
 }
-export const isCalm = () => calm.matches;

@@ -13,6 +13,7 @@ import { matchSave, read, write, type MatchSave } from './state/save';
 import './style.css';
 import { FieldScene } from './ui/FieldScene';
 import { homeScreen, practiceScreen } from './ui/screens';
+import { playEffect, playStep } from './ui/Sound';
 import { turnScreen } from './ui/turn';
 import { MIN, stage } from './ui/view';
 
@@ -63,7 +64,7 @@ function home() {
   const state = matchSave.load();
   const saved = state && new Match(state);
   const resume = saved && saved.state.teams.map((t, i) => `${t.name} ${saved.score[i]}`).join(', ');
-  app.open(homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSeason: () => new SeasonFlow(app, desk, { home, play }).show(), onPractice: practice }));
+  app.open(homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home), onSeason: () => new SeasonFlow(app, desk, { home, play }).show(), onPractice: practice }));
 }
 function newMatch() {
   prepare(app, {
@@ -108,6 +109,9 @@ const game = new Phaser.Game({
   scene,
   callbacks: { postBoot: () => home() },
 });
+// A copy on the phone, so it opens without a signal.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) addEventListener('load', () => void navigator.serviceWorker.register('./offline.js').catch(() => {}));
+
 if (new URLSearchParams(location.search).has('debug')) {
-  Object.assign(window, { softball: { game, scene, stage, debug, match: () => current?.match } });
+  Object.assign(window, { softball: { game, scene, stage, debug, match: () => current?.match, audio: { playEffect, playStep } } });
 }

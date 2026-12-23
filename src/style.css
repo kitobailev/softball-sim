@@ -189,6 +189,13 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 
 .hub .card .choice { padding: calc(4 * var(--u)); }
 
+.card.note { font-size: calc(6 * var(--u)); }
+.pair.one { grid-template-columns: 1fr; }
+.settings .switch { display: flex; justify-content: space-between; align-items: center; text-align: left; padding: calc(6 * var(--u)) calc(8 * var(--u)); font-size: calc(7 * var(--u)); }
+.settings .switch[aria-checked='true'] { background: #454c64; box-shadow: calc(-3 * var(--u)) 0 0 #ffd75e; }
+.settings small { display: block; color: #c5cadb; font-size: calc(5 * var(--u)); margin-top: calc(3 * var(--u)); }
+.settings .switch b { color: #ffd75e; font-weight: 400; }
+
 /* Match reports. The paper scrolls, the buttons stay put. */
 .report.screen { overflow: hidden; gap: calc(5 * var(--u)); }
 .report .top p { flex: 1; color: #ffd75e; }

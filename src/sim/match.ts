@@ -1,5 +1,5 @@
 import { AtBat } from './atBat';
-import { difficulty, groundAt, matchTuning, POSITIONS, rules, tuning, type Player } from './config';
+import { difficulty, groundAt, matchTuning, PARKS, POSITIONS, rules, tuning, type Player } from './config';
 import { playOut } from './computer';
 import type { BattedBall } from './contact';
 import type { Count } from './count';
@@ -111,8 +111,19 @@ export class Match {
     return this.state.phase !== 'over' || a === b ? null : a > b ? 0 : 1;
   }
 
+  /** Finals have people watching. */
+  get hasCrowd() {
+    return PARKS.find((p) => p.id === this.state.venue)!.mechanics?.some((m) => m === 'crowdPressure') ?? false;
+  }
+  /** With a crowd and a close score late on, whoever is batting by hand has a little less time to get it right. */
+  get underPressure() {
+    const { lastInnings, margin } = matchTuning.pressure;
+    const [a, b] = this.score;
+    return this.userIsBatting && this.hasCrowd && this.state.inning > this.innings - lastInnings && Math.abs(a - b) <= margin;
+  }
+
   startAtBat(): AtBat {
-    const timing = this.userIsBatting ? difficulty(this.state.difficulty).timing : 1;
+    const timing = (this.userIsBatting ? difficulty(this.state.difficulty).timing : 1) * (this.underPressure ? matchTuning.pressure.timing : 1);
     return new AtBat(this.batter.skills, this.pitcher.skills.pitching, this.rng, { ...this.state.count }, timing);
   }
   startPlay(ball: BattedBall, control?: 'running' | 'fielding'): LivePlay {
