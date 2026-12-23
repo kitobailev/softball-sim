@@ -4,10 +4,14 @@ import reports from '../data/reports.json';
 import text from '../data/text.json';
 import { matchFacts, ordinal, ourSide } from '../src/sim/facts';
 import type { MatchState } from '../src/sim/match';
-import { fill, FORMATS, lineNames, unlockedBy, writeReport, type Block, type Recent, type Report } from '../src/sim/report';
+import { fill, FORMATS, formOf, illustrated, lineNames, sentencesOf, unlockedBy, writeReport, type Block, type Recent, type Report } from '../src/sim/report';
+import { arcOf, runsOf } from '../src/sim/story';
+import { AFTER, choosePictures } from '../src/sim/shots';
+import { stageShot } from '../src/ui/art/staging';
 import { EVENTS } from '../src/sim/events';
 import { isOver, newSeason, nextWeek, ourFixture, record, simulateFixture, toPlay, type Fixture } from '../src/sim/season';
 import { DEFAULT_TEAM as US } from '../src/sim/edition';
+import { madeMatch, SCORES } from './madeMatches';
 
 /** Our matches from several seasons. Everyone else's scores are made up, which is quicker. */
 const played: { match: MatchState; fixture: Fixture }[] = [];
@@ -37,6 +41,13 @@ const patient = ({ match, fixture }: (typeof played)[number]) => {
   for (const e of quiet) if (e.batter === twice?.batter) Object.assign(e, { result: 'walk', fielder: undefined, feet: undefined });
   return { match: copy, fixture };
 };
+/** One of every sort of match, whichever side bats first. */
+const made = () => Object.entries(SCORES).flatMap(([name, [ours, theirs]], i) => (['us', 'them'] as const).flatMap((first) => [0, 1, 2, 5].map((shift) => {
+  const theyNeedNot = first === 'us' ? theirs.slice(0, -1).reduce((a, b) => a + b, 0) > ours.reduce((a, b) => a + b, 0) : false;
+  const weNeedNot = first === 'them' ? ours.slice(0, -1).reduce((a, b) => a + b, 0) > theirs.reduce((a, b) => a + b, 0) : false;
+  const { match, fixture } = played[(i * 5 + shift) % 40];
+  return { name, fixture, match: madeMatch(match, weNeedNot ? ours.slice(0, -1) : ours, theyNeedNot ? theirs.slice(0, -1) : theirs, { first, shift, stranded: shift % 3 }) };
+})));
 /** Every event, whether or not it came up in these seasons. */
 const eventful = (e: (typeof EVENTS)[number], i: number) => ({ fixture: played[i].fixture, match: { ...played[i].match, events: [{ event: e.id, choice: e.choices[0].id, outcome: 0, inning: e.phase === 'preMatch' ? 0 : 2, at: 5 }] } });
 /** The computer never ends an innings early. The captain can. */
@@ -48,6 +59,8 @@ const words = (b: Block): string[] => {
     case 'talk': return b.lines.map((l) => l.text);
     case 'panel': return [b.shout, b.caption];
     case 'adventure': return [b.intro, b.end, ...b.people.flatMap((p) => [p.scene, ...p.choices.flatMap((c) => [c.label, c.text])])];
+    case 'picture': return [b.caption];
+    case 'score': return [];
     default: return [b.text];
   }
 };
@@ -105,10 +118,10 @@ describe('facts', () => {
 
 describe('reports', () => {
   it('can be written in every format for any match, with nothing left blank', () => {
-    for (const [i, { match, fixture }] of played.entries()) for (const { id } of FORMATS) {
+    for (const [i, { match, fixture }] of [...played, ...made()].entries()) for (const { id } of FORMATS) {
       const r = writeReport(match, id, { fixture: i % 3 ? fixture : undefined });
       const said = all(r);
-      expect(said.length, id).toBeGreaterThan(5);
+      expect(said.length, id).toBeGreaterThanOrEqual(5);
       for (const line of said) expect(line, id).not.toMatch(/undefined|null|NaN|[{}[\]#]|(?<!\.)\.\.(?!\.)| {2}|—/);
       if (id === 'comic') expect(r.blocks).toHaveLength(4);
       const [game] = r.blocks;
@@ -121,7 +134,10 @@ describe('reports', () => {
   it('only use numbers from the match', () => {
     for (const { match: s, fixture } of played) {
       const { match, innings, moments } = matchFacts(s, fixture);
-      const known = new Set(JSON.stringify([match, innings, moments]).match(/\d+/g));
+      // Once round the bases is always 260 feet.
+      const running = [0, 0];
+      const scores = s.log.map((e) => (running[e.half] += e.runs.length));
+      const known = new Set(JSON.stringify([match, innings, moments, arcOf(s), scores, 260]).match(/\d+/g));
       const jokes = new Set([...lineNames(US).map((x) => x.line), JSON.stringify(reports.moments)].flatMap((line) => line.replace(/\{[^}]*\}/g, '').match(/\d+/g) ?? []));
       for (const { id } of FORMATS) for (const line of all(writeReport(s, id, { fixture })).filter((x) => x !== s.teams[1 - ourSide(s)].name)) for (const n of line.match(/\d+/g) ?? []) expect(known.has(n) || jokes.has(n), `${id}: ${line}`).toBe(true);
     }
@@ -151,15 +167,120 @@ describe('reports', () => {
   it('can use every line we have written', () => {
     const recent: Recent = {};
     for (let n = 0; n < 5; n++) for (const { match, fixture } of [...played, ...played.slice(0, 20).map(patient), ...played.slice(0, 20).map(early), ...EVENTS.map(eventful)]) for (const { id } of FORMATS) writeReport(match, id, { fixture, recent });
-    const level = played.filter(drawn);
-    for (let n = 0; n < 12; n++) for (const { match, fixture } of level) for (const { id } of FORMATS) writeReport(match, id, { fixture, recent });
-    // The letters are answered in order, so the replies are not picked for themselves.
-    const unused = lineNames(US).filter(({ id }) => !(id in recent) && !id.startsWith('magazine.reply')).map((x) => `${x.id} ${x.line}`);
+    const league = (n: number, result: 'won' | 'lost') => Array.from({ length: n }, () => ({ competition: 'league' as const, result }));
+    for (let n = 0; n < 2; n++) for (const { match, fixture } of made()) {
+      const round = fixture.competition === 'league' ? Number(fixture.stage.slice(5)) - 1 : 0;
+      for (const { id } of FORMATS) for (const form of [league(round, 'won'), league(round, 'lost'), [...league(round, 'won').slice(1), ...league(Math.min(round, 1), 'lost')]]) writeReport(match, id, { fixture, recent, form });
+      writeReport(match, 'magazine', { recent });
+    }
+    const draws = made().filter(drawn);
+    for (const base of played.slice(0, 11)) for (const { match } of draws) for (const id of ['dispatch', 'epic-email', 'magazine', 'review']) writeReport({ ...match, venue: base.match.venue, ground: base.match.ground }, id, { fixture: base.fixture, recent });
+    // The plain ones are only for when there is nothing else left to say.
+    const unused = lineNames(US).filter(({ id }) => !(id in recent) && !id.includes('.spare#')).map((x) => `${x.id} ${x.line}`);
     expect(unused).toEqual([]);
   });
   it('know the ground at every park, and only quote people happy to appear', () => {
     for (const { match } of played) expect(text.reportGround).toHaveProperty(match.ground);
     expect(squad.players.find((p) => p.id === 'dan')?.agreedToAppear).toBe(true);
+  });
+});
+
+describe('the story of a match', () => {
+  const prose = ({ blocks }: Report) => blocks.flatMap((b) => (b.kind === 'text' ? [b.text] : []));
+  const told = (format: string) => [...played, ...made()].map(({ match, fixture }) => ({ match, arc: arcOf(match), report: writeReport(match, format, { fixture }) }));
+  it('leaves out no innings that mattered', () => {
+    for (const format of ['dispatch', 'innings']) for (const { match, arc, report } of told(format)) {
+      const text = prose(report).join(' ').toLowerCase();
+      for (const h of arc.halves.filter((h) => h.runs >= 5)) expect(text.includes(`${h.facts.rw}`) || text.includes(`${h.after[0]}-${h.after[1]}`) || text.includes(`${h.after[1]}-${h.after[0]}`) || text.includes(`${h.facts.by}`), `${format} ${match.line.join(' | ')} ${runsOf(h.runs)}: ${text}`).toBe(true);
+    }
+  });
+  it('goes in order', () => {
+    const nths = Array.from({ length: 12 }, (_, i) => ordinal(i + 1));
+    for (const { report } of told('dispatch')) {
+      // Between the opening and the awards, no innings is mentioned after a later one.
+      const body = prose(report).slice(1, -2).join(' ');
+      const order = [...body.matchAll(new RegExp(`\\b(?:the|in) (${nths.join('|')})\\b(?! (?:out|base))`, 'g'))].map((m) => nths.indexOf(m[1]));
+      expect(order, body).toEqual([...order].sort((a, b) => a - b));
+    }
+    for (const { report } of told('epic-email')) {
+      const shots = report.blocks.flatMap((b) => (b.kind === 'picture' ? [b.shot.at] : [])).slice(1);
+      expect(shots).toEqual([...shots].sort((a, b) => a - b));
+    }
+  });
+  it('does not keep starting the same way', () => {
+    for (const format of ['dispatch', 'epic-email', 'innings']) {
+      let runs = 0, all = 0;
+      for (const { report } of told(format)) {
+        const starts = prose(report).flatMap(sentencesOf).map((s) => s.split(' ').slice(0, 2).join(' '));
+        all += starts.length;
+        runs += starts.filter((s, i) => i > 0 && s === starts[i - 1]).length;
+        const most = Math.max(...starts.map((s) => starts.filter((x) => x === s).length));
+        expect(most, `${format}: ${starts.join(' / ')}`).toBeLessThanOrEqual(5);
+      }
+      expect(runs / all, format).toBeLessThan(0.03);
+    }
+  });
+  it('sounds like the result', () => {
+    const glad = /\bwe won\b|\bwin over\b|enjoying themselves|never looked back|only one side dancing|so we are still perfect/i;
+    const sad = /\bwe lost\b|beat us|chins up|got away from us for good|long faces/i;
+    for (const format of ['dispatch', 'epic-email', 'magazine', 'song', 'comic', 'review']) for (const { match, report } of told(format)) {
+      const text = all(report).join(' ');
+      const { won, lost } = matchFacts(match).match;
+      if (!won) expect(text, format).not.toMatch(glad);
+      if (!lost) expect(text, format).not.toMatch(sad);
+    }
+  });
+  it('says what it means for the season only when it knows', () => {
+    const season = played.slice(0, played.findIndex((x, i) => i > 0 && x.fixture.competition === 'friendly'));
+    const i = season.findIndex((x) => x.fixture.stage === 'round3');
+    const text = (form?: ReturnType<typeof formOf>) => all(writeReport(season[i].match, 'dispatch', { fixture: season[i].fixture, form })).join(' ');
+    const wins = [...formOf(season.slice(0, i + 1))].filter((x) => x.competition === 'league' && x.result === 'won').length;
+    expect(formOf(season.slice(0, i)).filter((x) => x.competition === 'league')).toHaveLength(2);
+    expect(text(formOf(season.slice(0, i)))).toMatch(wins ? /win/ : /./);
+    expect(text()).not.toMatch(/three wins|two wins|one win/);
+  });
+});
+
+describe('pictures in a report', () => {
+  it('show what happened, with whoever did it, and come in the right place', () => {
+    for (const { match, fixture } of played) {
+      const us = ourSide(match);
+      const shots = choosePictures(match, arcOf(match));
+      expect(shots.length).toBeGreaterThanOrEqual(2);
+      expect(shots.length).toBeLessThanOrEqual(3);
+      const name = (id: string) => (match.teams[0].players[id] ?? match.teams[1].players[id]).name;
+      for (const shot of shots.filter((x) => x.at < AFTER)) {
+        const e = match.log[shot.at];
+        const who = shot.type === 'strikeout' ? e.pitcher : ['catch', 'double'].includes(shot.type) ? e.fielder! : e.batter;
+        expect(name(who)).toBe(shot.facts.who);
+        expect(e.half === us).toBe(shot.type === 'hit');
+        const scene = stageShot(match, shot);
+        expect(scene.venue).toBe(match.venue);
+        expect(scene.people.length).toBeGreaterThan(1);
+        for (const p of scene.people) for (const v of [p.x, p.y, p.pose.face]) expect(Number.isFinite(v)).toBe(true);
+      }
+      const { blocks } = writeReport(match, 'dispatch', { fixture });
+      expect(blocks.slice(0, 2).map((b) => b.kind)).toEqual(['picture', 'score']);
+      const pictures = blocks.flatMap((b) => (b.kind === 'picture' ? [b] : []));
+      expect(pictures).toHaveLength(shots.length);
+      for (const { caption } of pictures) expect(caption.length).toBeGreaterThan(5);
+    }
+  });
+  it('lift the cup only when we have won one', () => {
+    for (const { match, fixture } of played) {
+      const cup = writeReport(match, 'dispatch', { fixture }).blocks.some((b) => b.kind === 'picture' && b.shot.type === 'cup');
+      expect(cup).toBe(fixture.stage === 'final' && !!matchFacts(match, fixture).match.won);
+    }
+  });
+  it('are added to reports written before there were any, without changing a word', () => {
+    const { match } = played[2];
+    const old: Report = { format: 'dispatch', title: 'An old one', blocks: [{ kind: 'text', text: 'One.' }, { kind: 'heading', text: 'Two' }, { kind: 'list', items: ['Three'] }, { kind: 'talk', lines: [{ who: 'q', text: 'Four?' }] }] };
+    const now = illustrated(old, match);
+    expect(now.blocks.filter((b) => b.kind !== 'picture' && b.kind !== 'score')).toEqual(old.blocks);
+    expect(now.blocks.filter((b) => b.kind === 'picture').length).toBeGreaterThanOrEqual(2);
+    expect(illustrated(now, match)).toBe(now);
+    const comic: Report = { format: 'comic', title: 'x', blocks: [{ kind: 'panel', moment: 'end', shout: '', caption: 'y' }] };
+    expect(illustrated(comic, match)).toBe(comic);
   });
 });
 

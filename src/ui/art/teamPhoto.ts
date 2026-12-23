@@ -116,6 +116,15 @@ export function teamPhoto(s: MatchState, caption: Caption, onReady: () => void =
   return canvas;
 }
 
+/** Everyone after the match with no border or writing, for a report. With the cup, whoever was MVP holds it up. */
+export function teamPrint(s: MatchState, size: typeof stage, cup: boolean): Promise<ImageData> {
+  const people = group(s);
+  const order: GroupOrder = cup ? { ...people, medal: METAL.gold, cup: true, scene: 'up', looks: people.looks.slice(0, 9) } : people;
+  const tall = cup ? 9.2 : people.lift === 'shoulders' ? 9.9 : 7.9;
+  const at = { x: size.width / 2, y: size.height * 0.93, scale: Math.min((size.height - 12) / tall, size.width / 13) };
+  return new Promise((done) => develop(s, { ...size }, at, order, done));
+}
+
 export interface CupPictures {
   /** Just before it goes up, and after. */
   before: HTMLCanvasElement;

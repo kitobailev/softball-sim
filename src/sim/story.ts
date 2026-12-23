@@ -36,6 +36,8 @@ export interface Arc {
   /** The half innings that settled it, and the play in it that did. */
   turn: Half;
   decider: Play | null;
+  /** The next biggest innings by either side, if there was another worth telling. */
+  also: Half | null;
   /** True for the whole match. */
   facts: Facts;
 }
@@ -43,7 +45,10 @@ export interface Arc {
 const { shapes } = text.tuning;
 const HITS = ['single', 'double', 'triple', 'homeRun'];
 const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
-export const runsOf = (n: number) => `${spelled(n)} ${n === 1 ? 'run' : 'runs'}`;
+const TEENS = ['eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+/** Numbers as people write them in a story. */
+const say = (n: number) => TEENS[n - 11] ?? spelled(n);
+export const runsOf = (n: number) => `${say(n)} ${n === 1 ? 'run' : 'runs'}`;
 /** Such as '8-5 up', always with the bigger number first. */
 export const standOf = ([us, them]: [number, number]) => (us === them ? `level at ${us}-${them}` : us > them ? `${us}-${them} up` : `${them}-${us} down`);
 /** The same without the score, such as 'four runs ahead'. */
@@ -88,6 +93,8 @@ export function arcOf(s: MatchState): Arc {
   const turn = !turned || (turned.inning === 1 && innings > 1 && biggest.runs > 2) ? biggest : turned;
   const decider = settledBy(turn, way, turn === turned);
 
+  const also = halves.filter((h) => h !== turn && h.runs >= 3).sort((a, b) => b.runs - a.runs)[0] ?? null;
+
   const gaps = halves.map((h) => gap(h.after));
   const [most, least] = [Math.max(0, ...gaps), Math.min(0, ...gaps)];
   const changes = halves.filter((h) => Math.sign(gap(h.after)) !== 0 && [...halves.slice(0, halves.indexOf(h))].reverse().map((x) => Math.sign(gap(x.after))).find(Boolean) === -Math.sign(gap(h.after))).length;
@@ -107,8 +114,8 @@ export function arcOf(s: MatchState): Arc {
   const f: Facts = { [`shape-${shape}`]: true, final: `${Math.max(...last.after)}-${Math.min(...last.after)}`, innings: spelled(innings) };
   const peak = halves[gaps.indexOf(most)];
   const low = halves[gaps.indexOf(least)];
-  if (most) Object.assign(f, { bestLead: spelled(most), bestLeadNth: ordinal(peak.inning) });
-  if (least) Object.assign(f, { worst: spelled(-least), worstNth: ordinal(low.inning) });
+  if (most) Object.assign(f, { bestLead: say(most), bestLeadNth: ordinal(peak.inning) });
+  if (least) Object.assign(f, { worst: say(-least), worstNth: ordinal(low.inning) });
   if (end) f.by = runsOf(Math.abs(end));
   if (Math.abs(end) === 1) f.byOne = true;
   // When it stopped being a contest
@@ -117,10 +124,14 @@ export function arcOf(s: MatchState): Arc {
   Object.assign(f, { turnNth: ordinal(turn.inning), turnRuns: runsOf(turn.runs), turnFrom: standOf(turn.before), turnTo: standOf(turn.after), [turn.ours ? 'turnOurs' : 'turnTheirs']: true });
   if (turn === turned) f.turned = true;
   if (settledLate) f.settledLate = true;
+  if (turn.inning === 1) f.turnFirst = true;
   const first = halves.filter((h) => h.inning === 1).at(-1)!;
   f.openStand = standOf(first.after);
   const beforeLast = [...halves].reverse().find((h) => h.inning === innings - 1);
-  if (beforeLast) f.lastStand = standOf(beforeLast.after);
+  if (beforeLast) {
+    f.lastStand = standOf(beforeLast.after);
+    if (Math.abs(gap(beforeLast.after)) <= shapes.close + 1) f.lastNear = true;
+  }
 
   // How it finished
   const e = s.log.at(-1);
@@ -134,7 +145,7 @@ export function arcOf(s: MatchState): Arc {
     if (!last.ours && e.result === 'strikeout') f.endBy = name(e.pitcher);
     if (last.facts.left) f.endLeft = last.facts.left;
   }
-  return { shape, halves, turn, decider, facts: f };
+  return { shape, halves, turn, decider, also, facts: f };
 }
 
 /** The play that put someone ahead for good, or else the biggest of the innings. */
@@ -158,7 +169,7 @@ function scoring(e: LogEntry, at: number, ours: boolean, name: (id: string) => s
   const n = e.runs.length;
   // Their runners are strangers to whoever is reading, so they are only counted.
   const who = others.length ? (ours && others.length < 3 ? listed(others.map(name)) : spelled(others.length)) : undefined;
-  const facts: Facts = { b: name(e.batter), runs: n, ...(who && { in: who }), ...(e.feet && { feet: e.feet }) };
+  const facts: Facts = { b: name(e.batter), runs: n, ...(who && { in: who }), ...(e.feet && { feet: e.feet }), ...((e.feet ?? 0) >= text.tuning.farHit && { far: true as const }) };
   const kind = e.result === 'homeRun' ? (n === 4 ? 'slam' : n > 1 ? 'beamer' : 'solo')
     : HITS.includes(e.result) ? (n === 3 ? 'clear' : 'hit')
     : e.result === 'walk' ? 'walk'
@@ -184,14 +195,15 @@ function describe(h: Half, prev: Half | undefined, last: boolean, i: number, cal
   const { runs, ours } = h;
   const [was, now] = [gap(h.before), gap(h.after)].map((g) => (ours ? g : -g));
   const isNew = prev?.inning !== h.inning;
-  Object.assign(f, { [ours ? 'ours' : 'theirs']: true, r: runsOf(runs), rw: spelled(runs), stand: standOf(h.after), lead: leadOf(h.after), score: `${Math.max(...h.after)}-${Math.min(...h.after)}`, [runs === 0 ? 'blank' : runs === 1 ? 'one' : runs < 5 ? 'few' : 'big']: true });
+  Object.assign(f, { [ours ? 'ours' : 'theirs']: true, r: runsOf(runs), rw: say(runs), stand: standOf(h.after), lead: leadOf(h.after), score: `${Math.max(...h.after)}-${Math.min(...h.after)}`, [runs === 0 ? 'blank' : runs === 1 ? 'one' : runs < 5 ? 'few' : 'big']: true });
   if (runs > 1) f.some = true;
-  if (was) f.wasBy = spelled(Math.abs(was));
-  if (now) f.by = spelled(Math.abs(now));
+  if (was) f.wasBy = say(Math.abs(was));
+  if (now) f.by = say(Math.abs(now));
   if (Math.abs(now) === 1) f.byOne = true;
   // Only the first half of an innings says which one it is.
   if (isNew) Object.assign(f, { new: true, nth: ordinal(h.inning) });
   else f.same = true;
+  f.inNth = ordinal(h.inning);
   if (i === 0) f.opening = true;
   if (h.inning === 1) f.firstInnings = true;
   if (last) f.last = true;
@@ -203,6 +215,7 @@ function describe(h: Half, prev: Half | undefined, last: boolean, i: number, cal
   if (Math.abs(now) <= 4) f.touch = true;
   if (now <= -6) f.far = true;
   if (now >= 6) f.clear = true;
+  if (was < 6) f.wasOpen = true;
   if (prev && prev.runs >= 3 && prev.ours !== ours) f.reply = true;
   if (prev && prev.runs === 0) f.afterNothing = true;
   const batted = log.slice(h.from, h.to + 1);
@@ -211,8 +224,8 @@ function describe(h: Half, prev: Half | undefined, last: boolean, i: number, cal
   if (left > 0 && !last) f.left = spelled(left);
   if (left > 0 && last && outs >= 3) f.left = spelled(left);
   const hits = batted.filter((e) => HITS.includes(e.result)).length;
-  if (hits > 1) f.hits = spelled(hits);
-  if (batted.length >= 9) f.batters = spelled(batted.length);
+  if (hits > 1) f.hits = say(hits);
+  if (batted.length >= 9) f.batters = say(batted.length);
   const drops = batted.filter((e) => e.result === 'error').length;
   if (drops) Object.assign(f, { drops, [drops > 1 ? 'manyDrops' : 'oneDrop']: true });
 }

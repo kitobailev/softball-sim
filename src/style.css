@@ -311,6 +311,16 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .comic.paper > * { margin: 0; }
 .comic h1 { grid-column: 1 / -1; }
 .comic figure { position: relative; font-weight: 700; font-size: calc(7 * var(--u)); }
+.paper figure { margin: 0; }
+.paper > * + figure { margin-top: calc(9 * var(--u)); }
+.moment { display: block; width: 100%; aspect-ratio: 16 / 9; background: color-mix(in srgb, var(--ink) 18%, var(--paper)); image-rendering: pixelated; }
+.moment[data-ready] { animation: develop 0.5s ease-out; }
+.paper:not(.comic) figcaption { margin-top: calc(2.5 * var(--u)); font-size: calc(7 * var(--u)); font-style: italic; }
+.line { width: 100%; border-collapse: collapse; font-size: calc(7.5 * var(--u)); border-top: var(--u) solid var(--accent); }
+.line th, .line td { padding: calc(2 * var(--u)) calc(2.5 * var(--u)); text-align: center; border-bottom: calc(0.4 * var(--u)) solid var(--accent); }
+.line thead { color: var(--accent); }
+.line tbody th { text-align: left; }
+.line .sum { font-weight: 700; }
 .comic canvas { display: block; width: 100%; border: calc(1.5 * var(--u)) solid var(--ink); image-rendering: pixelated; }
 .comic figure b { position: absolute; top: calc(5 * var(--u)); left: calc(5 * var(--u)); background: #fff; border: var(--u) solid var(--ink); padding: calc(2 * var(--u)) calc(3 * var(--u)); font: calc(5.5 * var(--u)) 'Press Start 2P', monospace; }
 .pages { display: grid; gap: calc(6 * var(--u)); }

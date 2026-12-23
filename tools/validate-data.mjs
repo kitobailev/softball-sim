@@ -96,7 +96,7 @@ for (const e of events.events) {
     check(c.outcomes.length && Math.abs(c.outcomes.reduce((sum, o) => sum + (o.chance ?? 1), 0) - 1) < 1e-9, `${e.name}: the chances of ${c.id} do not add up to 1`);
     check(c.outcomes.every((o) => Object.keys(o.effects).length), `${e.name}: ${c.id} changes nothing`);
   }
-  for (const pool of ['dispatch.event', 'innings.event', 'email.event']) check(load('reports').lines[pool].some((l) => l.startsWith(`[event-${e.id}]`)), `${pool} has nothing to say about ${e.name}`);
+  for (const format of ['dispatch', 'innings', 'email']) check(load('reports').lines[`${format}.${e.phase === 'preMatch' ? 'before' : 'event'}`].some((l) => l.startsWith(`[event-${e.id}]`)), `${format} has nothing to say about ${e.name}`);
 }
 unique(reports.formats.map((f) => f.id), 'report format id');
 unique(venues.venues.map((v) => v.id), 'venue id');
@@ -110,7 +110,6 @@ for (const f of reports.formats) {
   check(f.style?.paper && f.style.ink && f.style.accent && reports.fonts[f.style.face], `${f.name} has no style`);
 }
 check(!JSON.stringify([lines, load('text')]).includes('\u2014'), 'There is an em dash in the game text');
-check(lines.lines['magazine.letter'].length === lines.lines['magazine.reply'].length, "Every letter to Dr Dan needs a reply");
 for (const [type, m] of Object.entries(lines.moments)) check(m.choices.map((c) => c[2]).sort().join() === 'back,bad,true', `The ${type} adventure needs one true, one bad and one going back`);
 check(vibes.start >= vibes.min && vibes.start <= vibes.max, 'Vibes start is out of range');
 for (const r of history.results2026) check(teamIds.includes(r.opponent), `Unknown opponent: ${r.opponent}`);

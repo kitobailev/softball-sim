@@ -53,8 +53,8 @@ const WHITE = rgb('#FFFAF0');
 /** Everything a drawing function needs to know. Positions are in game pixels, or feet through at(). */
 interface Scene { b: Brush; /** Who sits on the cool box. */ mascot: string | null; art: ParkArt; cam: Camera; W: number; H: number; hor: number; /** Skyline things shrink when there is less sky to put them in. */ k: number; at(x: number, y: number, z?: number): { x: number; y: number; scale: number } }
 
-/** Paints a whole park. density is art pixels to one game pixel. */
-export function paintPark(cam: Camera, density: number, venueId: string, ground: Ground, mascot: string | null = null): Brush {
+/** Paints a whole park. density is art pixels to one game pixel. Without the infield there are no bases, lines or worn patches, only grass. */
+export function paintPark(cam: Camera, density: number, venueId: string, ground: Ground, mascot: string | null = null, infield = true): Brush {
   const { width: W, height: H } = stage;
   const b = new Brush(W, H, density);
   const plain = { ...cam, horizon: cam.horizon, zoom: 1, panX: 0, panY: 0 };
@@ -63,7 +63,7 @@ export function paintPark(cam: Camera, density: number, venueId: string, ground:
   const art = { ...own, sun: { ...own.sun, up: Math.min(own.sun.up, cam.horizon * 0.55) } };
   const s: Scene = { b, mascot, art, cam: plain, W, H, hor: cam.horizon, k: Math.min(1.15, cam.horizon / 62), at: (x, y, z = 0) => project(x, y, z, plain) };
   sky(s);
-  land(s, ground.bare);
+  land(s, ground.bare, infield);
   const draw = (when: 'back' | 'mid' | 'front') => {
     for (const f of s.art.features) {
       const [layer, paint] = FEATURES[f.type];
@@ -75,8 +75,10 @@ export function paintPark(cam: Camera, density: number, venueId: string, ground:
   draw('mid');
   treeline(s);
   draw('front');
-  bases(s);
-  sideline(s);
+  if (infield) {
+    bases(s);
+    sideline(s);
+  }
   if (cam === BATTING) for (const f of s.art.features) if (FEATURES[f.type][0] === 'frame') FEATURES[f.type][1](s, f);
   sunlight(s);
   return b;
@@ -150,7 +152,7 @@ const toLine = (x: number, y: number, ax: number, ay: number, bx: number, by: nu
   const t = clamp(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1);
   return Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay));
 };
-function land({ b, art, cam, W, hor }: Scene, bare: number) {
+function land({ b, art, cam, W, hor }: Scene, bare: number, infield: boolean) {
   const { d } = b;
   const dried = clamp((bare - 0.12) / 0.6, 0, 1);
   const grass = art.grass.map((c, i) => (art.dry ? mix(rgb(c), rgb(art.dry[i]), dried) : rgb(c)));
@@ -195,7 +197,7 @@ function land({ b, art, cam, W, hor }: Scene, bare: number) {
 
       const rough = (noise(gx / 1.4, gy / 1.8) - 0.5) * 0.9;
       let worn = -1;
-      if (gy < 125) {
+      if (gy < 125 && infield) {
         if (clay) {
           const path = Math.min(toLine(gx, gy, 0, 0, half, half), toLine(gx, gy, 0, 0, -half, half), toLine(gx, gy, half, half, 0, half * 2), toLine(gx, gy, -half, half, 0, half * 2));
           const corner = Math.min(Math.hypot(gx - half, gy - half), Math.hypot(gx, gy - half * 2), Math.hypot(gx + half, gy - half));
@@ -211,7 +213,7 @@ function land({ b, art, cam, W, hor }: Scene, bare: number) {
       if (earth) c = mix(c, step(dirt, (bare > 0 ? 0.4 + bare * 1.1 : 1.4) + (noise(gx * 1.3, gy * 1.3) - 0.5) * (clay ? 1.5 : 2.4 - bare * 1.1) + far * 1.4 + speck * 0.7, x, y), earth);
 
       const line = Math.abs(Math.abs(gx) - gy);
-      if (gy > 2.5 && gy < (clay ? 160 : 235) && line < Math.max(0.17, 0.28 / s) && (clay || noise(gx, gy) > 0.2)) c = CHALK;
+      if (infield && gy > 2.5 && gy < (clay ? 160 : 235) && line < Math.max(0.17, 0.28 / s) && (clay || noise(gx, gy) > 0.2)) c = CHALK;
       b.dot(x, y, mix(c, haze, far * far * 0.24));
     }
   }

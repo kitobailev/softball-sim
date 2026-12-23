@@ -33,6 +33,10 @@ export interface Report {
 export type Recent = Record<string, number>;
 /** How our matches before this one went, oldest first. */
 export type Form = { competition: Competition; result: 'won' | 'lost' | 'drew' }[];
+export const formOf = (matches: { match: MatchState; fixture: Fixture }[]): Form => matches.map(({ match, fixture }) => {
+  const { won, lost } = matchFacts(match, fixture).match;
+  return { competition: fixture.competition, result: won ? 'won' : lost ? 'lost' : 'drew' };
+});
 /** Everything known about a match, ready to be written up. */
 interface Known extends MatchFacts {
   arc: Arc;
@@ -52,6 +56,8 @@ type Part = {
   /** The match itself, in order, as paragraphs or with a heading for each innings. */
   tell?: string;
   headed?: boolean;
+  /** What settled it, the other big innings and anything odd that happened, told in the order they came. */
+  moments?: string[];
   list?: string | string[];
   rows?: string | string[][];
   verse?: string[];
@@ -104,7 +110,7 @@ class Writer {
    * Picks what to say next. It prefers lines nobody has read lately, lines that say more about this match, and
    * lines that do not start or finish the way the sentence before did. Never the same one twice in a report, unless often is set.
    */
-  say(pool: string, facts: Facts, take = 1, often = false): string[] {
+  say(pool: string, facts: Facts, take = 1, often = false, wanted?: (line: string) => boolean): string[] {
     const { weights: w } = data.tuning;
     const usable = this.lines[pool].map((line, i) => ({ id: `${pool}#${i}`, line, text: fill(line, facts) })).filter((x): x is typeof x & { text: string } => x.text !== null && (often || this.recent[x.id] !== this.issue));
     const score = ({ id, line, text }: (typeof usable)[number]) => {
@@ -115,7 +121,7 @@ class Writer {
         (this.before && !often ? (opening(first) === opening(this.before) ? w.sameStart : 0) + (this.openings.get(opening(first, 2)) ?? 0) * w.sameWords + (ending(first) === ending(this.before) ? w.sameEnd : 0) : 0)
       );
     };
-    const best = usable.map((x) => ({ ...x, score: score(x) })).sort((a, b) => a.score - b.score).slice(0, take);
+    const best = usable.map((x) => ({ ...x, score: score(x) })).sort((a, b) => a.score - b.score).filter((x, i) => (wanted ? wanted(x.text) : i < take)).slice(0, take);
     return best.map(({ id, text }) => {
       this.recent[id] = this.issue;
       this.said.set(pool, text);
@@ -145,6 +151,11 @@ export function writeReport(s: MatchState, format: string, o: { fixture?: Fixtur
   Object.assign(facts, arc.facts, settingOf(s, o.fixture), sumsOf(facts), o.fixture && meaningOf(o.fixture, facts, o.form), general.reports, editionOf(team)?.reports.words);
   if (facts.champions) for (const shot of all.shots) if (shot.type === 'team') shot.type = 'cup';
   if (arc.decider) Object.assign(facts, momentOf(arc, s), { decided: w.phrase(arc.decider, 'past', arc.turn.ours), decidedBy: w.phrase(arc.decider, 'noun', arc.turn.ours) });
+  if (arc.also) {
+    const { also, turn } = arc;
+    const best = [...also.plays].sort((a, b) => b.weight - a.weight)[0];
+    Object.assign(facts, { [also.ours ? 'alsoOurs' : 'alsoTheirs']: true, [also.from < turn.from ? 'alsoBefore' : 'alsoAfter']: true, also: w.phrase(best, 'past', also.ours), alsoNth: ordinal(also.inning), alsoRuns: runsOf(also.runs), alsoTo: standOf(also.after), ...(also.inning === 1 && { alsoFirst: true }) });
+  }
   const [title] = w.say(`${format === 'epic-email' ? 'email' : format}.title`, facts);
   const blocks = (data.formats[format as keyof typeof data.formats] as Part[]).flatMap((part) => {
     const made = write(part, w, all, s);
@@ -160,7 +171,7 @@ function momentOf({ decider, turn }: Arc, s: MatchState): Facts {
   const outs = s.log.slice(turn.from, decider!.at).reduce((n, e) => n + (e.result === 'strikeout' ? 1 : e.outs.length), 0);
   const stand: [number, number] = [...turn.before];
   stand[turn.ours ? 0 : 1] += turn.plays.filter((p) => p.at <= decider!.at).reduce((n, p) => n + (p.facts.runs as number), 0);
-  return { dBy: b, dOuts: ['nobody out', 'one out', 'two out'][outs] ?? 'two out', dStand: standOf(stand), ...(on && { dIn: on }), ...(hit && { dHit: hit, dHits: true }), ...(feet && !single && { dFeet: feet }), ...(homeRun && { dBeamer: true }) };
+  return { dBy: b, dOuts: ['nobody out', 'one out', 'two out'][outs] ?? 'two out', dStand: standOf(stand), ...(on && { dIn: on }), ...(hit && { dHit: hit, dHits: true }), ...(feet && !single && { dFeet: feet }), ...(homeRun && { dBeamer: true }), ...((decider!.facts.runs as number) > 1 && { dMany: true }) };
 }
 
 /** Sums anyone can check: how far a ball went in buses, and how far we ran to score. */
@@ -215,6 +226,15 @@ const texts = (kind: 'text' | 'strap' | 'small' | 'verse', lines: string[]): Pla
 function write(part: Part, w: Writer, all: Known, s: MatchState): Placed[] {
   const facts = all.match;
   if (part.tell) return tell(part.tell, !!part.headed, w, all, s);
+  if (part.moments) {
+    const { arc } = all;
+    const [turn, also, event] = part.moments;
+    const at = (pool: string, upTo: number) => w.say(pool, facts).map((text): Placed => ({ kind: 'text', text, upTo }));
+    const events = event ? (s.events ?? []).filter((e) => e.inning) : [];
+    // In order, so that nothing is said as if it came next when it did not
+    const list = [{ pool: turn, upTo: arc.turn.to }, ...(arc.also ? [{ pool: also, upTo: arc.also.to }] : []), ...events.map((e) => ({ pool: event, upTo: Math.max(e.at, ...arc.halves.filter((h) => h.inning === e.inning).map((h) => h.to)) }))];
+    return list.sort((a, b) => a.upTo - b.upTo).flatMap(({ pool, upTo }) => at(pool, upTo));
+  }
   if (part.run) {
     const text = part.run.flatMap((p) => w.say(p, facts)).join(' ');
     return text ? texts(part.as ?? 'text', [text]) : [];
@@ -223,7 +243,14 @@ function write(part: Part, w: Writer, all: Known, s: MatchState): Placed[] {
   if (part.again) return texts('verse', [w.again(part.again)]);
   if (part.verse) return texts('verse', [part.verse.flatMap((p) => w.say(p, facts)).join('\n')]);
   if (part.list) {
-    const items = Array.isArray(part.list) ? part.list.flatMap((p) => w.say(p, facts)) : w.say(part.list, facts, part.take);
+    // Nobody is on the same list twice
+    const names = new Set<string>();
+    const about = (line: string) => line.split(/[ ,:]/)[0];
+    const items = Array.isArray(part.list) ? part.list.flatMap((p) => {
+      const said = w.say(p, facts, 1, false, (line) => !names.has(about(line)));
+      for (const line of said) if (Object.values(s.teams).some((t) => Object.values(t.players).some((x) => x.name.split(' ')[0] === about(line)))) names.add(about(line));
+      return said;
+    }) : w.say(part.list, facts, part.take);
     return items.length ? [{ kind: 'list', items }] : [];
   }
   if (part.rows) {
@@ -235,13 +262,14 @@ function write(part: Part, w: Writer, all: Known, s: MatchState): Placed[] {
 }
 
 /** What one side's turn at bat looked like, with its best plays put into words. */
-function halfFacts(h: Half, w: Writer, form: 'past' | 'now', { match }: Known): Facts {
+function halfFacts(h: Half, w: Writer, form: 'past' | 'now', { match }: Known, end: number): Facts {
   const f: Facts = { ...h.facts };
   const byWeight = [...h.plays].sort((a, b) => b.weight - a.weight);
   if (byWeight[0]) Object.assign(f, { main: w.phrase(byWeight[0], form, h.ours), mainN: w.phrase(byWeight[0], 'noun', h.ours), hero: byWeight[0].facts.b });
   const pair = byWeight.slice(0, 2).sort((a, b) => a.at - b.at);
   if (pair.length > 1 && pair[0].facts.b !== pair[1].facts.b) Object.assign(f, { p1: w.phrase(pair[0], form, h.ours), p2: w.phrase(pair[1], form, h.ours) });
-  const stop = [...h.stops].sort((a, b) => b.weight - a.weight)[0];
+  // How the match ended is told on its own.
+  const stop = h.stops.filter((p) => p.at !== end).sort((a, b) => b.weight - a.weight)[0];
   if (stop) Object.assign(f, { stop: w.phrase(stop, form, false), stopN: w.phrase(stop, 'noun', false) });
   for (const k of ['won', 'lost', 'drew', 'opponent', 'close'] as const) if (k in match) f[k] = match[k];
   return f;
@@ -252,6 +280,10 @@ function tell(style: string, headed: boolean, w: Writer, all: Known, s: MatchSta
   const { halves, turn, facts: arc } = all.arc;
   const form = data.present.includes(style) ? 'now' : 'past';
   const innings = [...new Set(halves.map((h) => h.inning))].map((n) => halves.filter((h) => h.inning === n));
+  const spare = (f: Facts) => {
+    const fresh = w.say(`${style}.spare`, f);
+    return fresh.length ? fresh : w.say(`${style}.spare`, f, 1, true);
+  };
   const said = innings.map((pair, i): { text: string; upTo: number; quiet: boolean; name?: string } => {
     const n = i + 1;
     const final = i === innings.length - 1;
@@ -260,13 +292,17 @@ function tell(style: string, headed: boolean, w: Writer, all: Known, s: MatchSta
     const runs = pair.reduce((a, h) => a + h.runs, 0);
     const quiet = !!i && !final && runs <= data.tuning.quiet && !pair.includes(turn) && Math.sign(before[0] - before[1]) === Math.sign(after[0] - after[1]);
     const inning: Facts = { nth: ordinal(n), both: runsOf(runs), stand: standOf(after), lead: leadOf(after), [runs ? 'some' : 'none']: true };
+    // Told where they came, between one side batting and the other
+    const happenings = (half: number) => (s.events ?? []).filter((e) => e.inning === n && (e.at <= pair[0].to || pair.length === 1 ? 0 : 1) === half).flatMap((e) => w.say(`${style}.event`, { ...all.match, [`event-${eventBy(e.event).id}`]: true, eventNth: ordinal(n) }));
     const lines = quiet ? w.say(`${style}.quiet`, inning) : pair.flatMap((h) => {
-      const f = halfFacts(h, w, form, all);
+      const f = halfFacts(h, w, form, all, s.log.length - 1);
       const settled = h === turn && arc.turned && !arc.settledLate && n > 1 ? w.say(`${style}.turn`, all.match) : [];
       const detail = h === turn && h.ours && h.runs >= 4 && w.lines[`${style}.detail`] ? w.say(`${style}.detail`, f) : [];
-      return [...w.say(`${style}.half`, f), ...detail, ...(h.facts.called ? w.say(`${style}.called`, f) : []), ...settled];
+      const told = w.say(`${style}.half`, f);
+      // Every half is told, if only plainly
+      return [...(told.length ? told : spare(f)), ...detail, ...(h.facts.called ? w.say(`${style}.called`, f) : []), ...settled, ...happenings(pair.indexOf(h))];
     });
-    for (const e of (s.events ?? []).filter((e) => e.inning === n)) lines.push(...w.say(`${style}.event`, { ...all.match, [`event-${eventBy(e.event).id}`]: true, eventNth: ordinal(n) }));
+    if (quiet) lines.push(...pair.flatMap((_, i) => happenings(i)));
     if (final) lines.push(...w.say(`${style}.end`, all.match));
     const name = headed ? w.say(`${style}.name`, { ...inning, ...nameFacts(pair, all) })[0] : undefined;
     return { text: lines.join(' '), upTo, quiet, name };
@@ -311,16 +347,27 @@ function illustrate(blocks: Placed[], format: string, w: Writer, all: Known, s: 
   // A comic is all pictures already, and an adventure must not give the ending away.
   if (format === 'comic') return blocks.map(plain);
   if (format === 'adventure') return blocks.map(plain);
-  const [lead, ...rest] = all.shots;
+  const [lead, ...others] = all.shots;
+  const rest = others.filter((x) => x.at < AFTER);
   const out: Block[] = [...(lead ? [picture(lead)] : []), score];
-  const waiting = [...rest].sort((a, b) => a.at - b.at);
-  const told = blocks.some((b) => b.upTo !== undefined);
-  blocks.forEach((b, i) => {
-    out.push(plain(b));
-    while (waiting.length && (told ? b.upTo !== undefined && b.upTo >= waiting[0].at : b.kind !== 'heading' && i >= Math.floor((blocks.length * (rest.length - waiting.length + 1)) / (rest.length + 1)))) out.push(picture(waiting.shift()!));
+  // Each goes under the part of the story it belongs to. If nothing is said about it, it waits until the match has been told.
+  const parts = blocks.flatMap((b, i) => (b.upTo === undefined ? [] : [i]));
+  const under = new Map<number, Shot[]>();
+  [...rest].sort((x, y) => x.at - y.at).forEach((shot, n) => {
+    const spread = blocks.findIndex((b, i) => b.kind !== 'heading' && blocks[i + 1]?.kind !== 'list' && i >= Math.floor((blocks.length * (n + 1)) / (rest.length + 1)));
+    const at = parts.length ? parts.find((i) => blocks[i].upTo! >= shot.at) ?? parts.at(-1)! : spread < 0 ? blocks.length - 1 : spread;
+    under.set(at, [...(under.get(at) ?? []), shot]);
   });
   // The team photo belongs at the end.
-  return [...out, ...waiting.map(picture)];
+  return [...out, ...blocks.flatMap((b, i) => [plain(b), ...(under.get(i) ?? []).map(picture)]), ...others.filter((x) => x.at >= AFTER).map(picture)];
+}
+/** Pictures and a line score for a report written before there were any. Anything newer is left as it is. */
+export function illustrated(report: Report, s: MatchState): Report {
+  if (['comic', 'adventure'].includes(report.format) || report.blocks.some((b) => b.kind === 'picture' || b.kind === 'score')) return report;
+  const arc = arcOf(s);
+  const all: Known = { ...matchFacts(s), arc, shots: choosePictures(s, arc) };
+  const w = new Writer(createRng(s.rng), {}, 1, s.teams[ourSide(s)].id);
+  return { ...report, blocks: illustrate(report.blocks, report.format, w, all, s) };
 }
 /** What a picture shows, and nothing more. */
 export function captionOf(shot: Shot, w: Pick<Writer, 'say'>, { match, arc }: Pick<Known, 'match' | 'arc'>): string {
@@ -332,17 +379,24 @@ const momentFacts = (m: Moment, { arc }: Known): Facts => {
   const h = arc.halves.find((x) => m.at >= x.from && m.at <= x.to)!;
   return { nth: ordinal(m.inning), who: m.who, stand: standOf(h.after), from: standOf(h.before), r: runsOf(m.runs), ...(m.other && { other: m.other }), ...(m.feet && { feet: m.feet }), ...(h.runs && { innRuns: runsOf(h.runs) }), ...(m.runs > 1 && { many: true }) };
 };
+/** The best moments that can be told, a different sort each time for as long as there are any, in the order they happened. */
+function pickMoments(all: Known, count: number, line: (type: Moment['type']) => string): Moment[] {
+  const able = all.moments.filter((m) => fill(line(m.type), momentFacts(m, all)) !== null);
+  const kind = (m: Moment) => (m.type === 'slam' ? 'beamer' : m.type);
+  const first = able.filter((m, i) => able.findIndex((x) => kind(x) === kind(m)) === i);
+  return [...first, ...able.filter((m) => !first.includes(m))].slice(0, count).sort((a, b) => a.at - b.at);
+}
 function comic(count: number, w: Writer, all: Known): Block[] {
-  const best = all.moments.filter((m) => fill(data.moments[m.type].caption, momentFacts(m, all)) !== null).slice(0, count - 1).sort((a, b) => a.at - b.at);
+  const best = pickMoments(all, count - 1, (type) => data.moments[type].caption);
   const panels = best.map((m, i): Block => ({ kind: 'picture', shot: { type: m.type === 'slam' || m.type === 'beamer' ? 'hit' : m.type, at: m.at, frame: (['close', 'wide', 'low'] as const)[i % 3], facts: { who: m.who } }, caption: fill(data.moments[m.type].caption, momentFacts(m, all))! }));
   const spare = w.say('comic.fill', all.match, count - 1 - best.length).map((caption, i): Block => ({ kind: 'picture', shot: { type: 'team', at: i, frame: 'wide', facts: {} }, caption }));
   return [...spare, ...panels, { kind: 'picture', shot: { type: all.match.champions ? 'cup' : 'team', at: AFTER, frame: 'wide', facts: {} }, caption: w.say('comic.last', all.match)[0] }];
 }
 function adventure(w: Writer, all: Known): Block[] {
-  const people = all.moments.filter((m) => fill(data.moments[m.type].scene, momentFacts(m, all)) !== null).slice(0, 3).sort((a, b) => a.at - b.at).map((m) => {
+  const people = pickMoments(all, 3, (type) => data.moments[type].scene).map((m) => {
     const t = data.moments[m.type];
     const say = (line: string) => fill(line, momentFacts(m, all))!;
-    return { who: m.who, scene: say(editionOf(w.team)?.reports.scenes[m.type] ?? t.scene), choices: t.choices.map(([label, text, ending]) => ({ label, text: say(text), ending: ending as 'true' | 'back' | 'bad' })) };
+    return { who: m.who, scene: say(editionOf(w.team)?.reports.scenes[m.type] ?? t.scene), choices: t.choices.map(([label, text, ending]) => ({ label: say(label), text: say(text), ending: ending as 'true' | 'back' | 'bad' })) };
   });
   return [{ kind: 'adventure', intro: w.say('adventure.intro', all.match)[0], people, end: w.say('adventure.end', all.match)[0] }];
 }

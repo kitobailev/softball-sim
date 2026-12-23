@@ -127,7 +127,7 @@ export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
     const strikeouts = field.filter((e) => e.result === 'strikeout');
     if (strikeouts.length) {
       const [[id, n]] = tally(strikeouts.map((e) => e.pitcher));
-      Object.assign(f, { strikeouts: n, pitcher: name(id) });
+      Object.assign(f, { strikeouts: n, pitcher: name(id), ...(n > 1 && { manyStrikeouts: true }) });
     }
     const theirBeamers = field.filter((e) => e.result === 'homeRun');
     if (theirBeamers.length) Object.assign(f, { theirBeamers: theirBeamers.length, theirBeamerBy: name(theirBeamers[0].batter) });

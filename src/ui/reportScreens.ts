@@ -1,6 +1,8 @@
 import reports from '../../data/reports.json';
-import { FORMATS, type Block, type Report } from '../sim/report';
+import type { MatchState } from '../sim/match';
+import { FORMATS, illustrated, type Block, type Report } from '../sim/report';
 import { comicPanel } from './art/comic';
+import { momentPicture } from './art/momentPicture';
 import { us } from '../state/team';
 import { h } from './dom';
 import { faceOf, shareReport, styleOf } from './reportImage';
@@ -10,13 +12,14 @@ import { text } from './words';
 const words = reports.adventureWords;
 const formatName = (id: string) => FORMATS.find((f) => f.id === id)!.name;
 
-/** A finished report, to read and share. onOther offers the other formats that are open. */
-export function reportScreen(report: Report, o: { onOther?(): void; onBack(): void }) {
+/** A finished report, to read and share, with pictures drawn from the match it is about. onOther offers the other formats that are open. */
+export function reportScreen(written: Report, match: MatchState, o: { onOther?(): void; onBack(): void }) {
+  const report = illustrated(written, match);
   const { paper, ink, accent } = styleOf(report.format);
   const share = small('Share', () => {
     share.disabled = true;
     share.textContent = 'Wait';
-    shareReport(report)
+    shareReport(report, match)
       .then((how) => (share.textContent = how === 'saved' ? 'Saved' : 'Share'))
       .catch(() => (share.textContent = 'Failed'))
       .finally(() => (share.disabled = false));
@@ -28,11 +31,17 @@ export function reportScreen(report: Report, o: { onOther?(): void; onBack(): vo
       'article',
       { class: `paper ${report.format}`, tabindex: '0', style: `--paper: ${paper}; --ink: ${ink}; --accent: ${accent}; font-family: ${faceOf(report.format)}` },
       h('h1', {}, report.title),
-      ...report.blocks.map(show),
+      ...report.blocks.map((b) => show(b, match)),
     ),
   );
 }
-function show(b: Block): HTMLElement {
+/** Runs in each innings, ours on top. An innings nobody needed is left as a dash. */
+function lineScore({ teams, line }: Extract<Block, { kind: 'score' }>) {
+  return h('table', { class: 'line' },
+    h('thead', {}, h('tr', {}, h('th', {}), ...line[0].map((_, i) => h('th', { scope: 'col' }, `${i + 1}`)), h('th', { scope: 'col' }, 'Runs'))),
+    h('tbody', {}, ...teams.map((name, t) => h('tr', {}, h('th', { scope: 'row' }, name), ...line[t].map((r) => h('td', {}, r === null ? '-' : `${r}`)), h('td', { class: 'sum' }, `${line[t].reduce<number>((a, r) => a + (r ?? 0), 0)}`)))));
+}
+function show(b: Block, match: MatchState): HTMLElement {
   switch (b.kind) {
     case 'heading': return h('h2', {}, b.text);
     case 'text': case 'strap': case 'small': case 'verse': return h('p', { class: b.kind }, b.text);
@@ -45,6 +54,15 @@ function show(b: Block): HTMLElement {
       art.setAttribute('aria-label', b.caption);
       return h('figure', {}, art, b.shout && h('b', {}, b.shout), h('figcaption', {}, b.caption));
     }
+    case 'picture': {
+      const { canvas, ready } = momentPicture(match, b.shot);
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', b.caption);
+      const figure = h('figure', { class: 'print-in' }, canvas, h('figcaption', {}, b.caption));
+      void ready.then(() => canvas.dataset.failed && canvas.remove());
+      return figure;
+    }
+    case 'score': return lineScore(b);
     case 'adventure': return adventure(b);
   }
 }

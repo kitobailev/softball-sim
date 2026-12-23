@@ -39,5 +39,12 @@ export function choosePictures(s: MatchState, arc: Arc): Shot[] {
   const lead = order.find((x) => x.at === arc.decider?.at) ?? order[0];
   const other = lead && (order.find((x) => x.type !== lead.type && x.who !== lead.who) ?? order.find((x) => x.who !== lead.who));
   const team: Shot = { type: 'team', at: AFTER, frame: 'wide', facts: mvpOf(s, us) ? { mvp: name(mvpOf(s, us)!) } : {} };
-  return [...[lead, other].filter((x) => !!x).map(({ weight, who, ...shot }) => shot), team];
+  // If they were the ones who settled it, that is part of the story too, and nobody wants a team photo afterwards.
+  const theirs = arc.decider && s.log[arc.decider.at];
+  const settled: Shot[] = theirs && theirs.half !== us && theirs.feet && ['single', 'double', 'triple', 'homeRun'].includes(theirs.result) ? [{ type: 'theirHit', at: arc.decider!.at, frame: 'wide', facts: { who: name(theirs.batter), feet: theirs.feet, [theirs.result === 'homeRun' ? 'beamer' : 'ordinary']: true, ...(theirs.runs.length > 1 && { brought: theirs.runs.length }) } }] : [];
+  const lost = s.line[us].reduce((a, b) => a + b, 0) < s.line[1 - us].reduce((a, b) => a + b, 0);
+  const ours = [lead, other].filter((x) => !!x).map(({ weight, who, ...shot }): Shot => shot);
+  // Not every big hit is taken from the same place
+  if (ours[0]?.type === 'hit' && ours[0].at % 3 === 0 && !settled.length) ours[0].frame = 'wide';
+  return [...ours, ...(lost && settled.length ? settled : [team])];
 }

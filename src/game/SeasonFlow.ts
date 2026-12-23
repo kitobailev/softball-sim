@@ -366,7 +366,7 @@ export class SeasonFlow {
     // Painted while they read the summary, so the cup is there when they get to it
     const ceremony = this.ceremony(fixture, entry.match);
     if (ceremony?.won) cupPictures(entry.match, ceremony);
-    this.desk.file(entry, album.length, album.map((x) => x.fixture.stage));
+    this.desk.file(entry, album.length, album.map((x) => x.fixture.stage), album.slice(0, -1));
     write(this.at('season.album'), album);
     if (this.career) {
       this.news = afterMatch(this.career, entry.match);
@@ -389,7 +389,7 @@ export class SeasonFlow {
   }
   private report(fixture: Fixture, back: () => void, album = this.albums()[0]) {
     const entry = album.matches.find((x) => x.fixture.stage === fixture.stage);
-    if (entry) this.desk.show(entry, back, album.save);
+    if (entry) this.desk.show(entry, back, album.save, album.matches.slice(0, album.matches.indexOf(entry)));
   }
   /** One page of an album: the photo, with the report behind it. */
   private page(fixture: Fixture, at: number): void {

@@ -1,8 +1,10 @@
 import formats from '../../data/report-formats.json';
+import type { MatchState } from '../sim/match';
 import type { Block, Report } from '../sim/report';
 import { editionName } from '../sim/edition';
 import { us } from '../state/team';
 import { comicPanel } from './art/comic';
+import { momentPicture } from './art/momentPicture';
 import { text } from './words';
 
 const { width: W, margin: M } = formats.image;
@@ -15,15 +17,18 @@ export const faceOf = (format: string) => formats.fonts[styleOf(format).face as 
 const heading = (px: number) => `${px}px ${formats.fonts.heading}`;
 
 /** Draws a report as one tall picture for the team chat. The same routine measures it first, then paints it. */
-export async function reportImage(report: Report): Promise<Blob> {
+export async function reportImage(report: Report, match: MatchState): Promise<Blob> {
   // A picture cannot wait for a font once it is being painted.
   const face = faceOf(report.format);
   await Promise.all([heading(20), ...['', 'bold ', 'italic '].map((style) => `${style}20px ${face}`)].map((font) => document.fonts.load(font)));
+  const pictures = new Map(report.blocks.flatMap((b) => (b.kind === 'picture' ? [[b, momentPicture(match, b.shot)] as const] : [])));
+  await Promise.all([...pictures.values()].map((p) => p.ready));
+  const prints: Prints = new Map([...pictures].filter(([, p]) => !p.canvas.dataset.failed).map(([b, p]) => [b, p.canvas]));
   const canvas = document.createElement('canvas');
   const c = canvas.getContext('2d')!;
   canvas.width = W;
-  canvas.height = lay(c, report, false);
-  lay(c, report, true);
+  canvas.height = lay(c, report, prints, false);
+  lay(c, report, prints, true);
   return new Promise((done, fail) => canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error('Could not make the picture'))), 'image/png'));
 }
 
@@ -42,8 +47,10 @@ function wrap(c: CanvasRenderingContext2D, text: string, width: number): string[
   });
 }
 
+/** The pictures that could be painted, by the block each belongs to. */
+type Prints = Map<Block, HTMLCanvasElement>;
 /** Works down the page, and returns how tall it is. */
-function lay(c: CanvasRenderingContext2D, report: Report, paint: boolean): number {
+function lay(c: CanvasRenderingContext2D, report: Report, prints: Prints, paint: boolean): number {
   const { paper, ink, accent } = styleOf(report.format);
   const face = faceOf(report.format);
   let y = M;
@@ -97,19 +104,60 @@ function lay(c: CanvasRenderingContext2D, report: Report, paint: boolean): numbe
       case 'talk':
         for (const { who, text } of block.lines) write(text, { font: `${who === 'q' ? 'bold ' : ''}34px ${face}`, size: 34, colour: who === 'q' ? accent : ink, gap: who === 'q' ? 6 : 24 });
         return;
+      case 'score': {
+        const { teams, line } = block;
+        const cell = Math.min(74, (W - M * 2) * 0.55 / (line[0].length + 1.4));
+        const rows = [['', ...line[0].map((_, n) => `${n + 1}`), 'R'], ...teams.map((name, t) => [name, ...line[t].map((r) => (r === null ? '-' : `${r}`)), `${line[t].reduce<number>((a, r) => a + (r ?? 0), 0)}`])];
+        const first = W - M * 2 - cell * (line[0].length + 1.4);
+        const top = y;
+        for (const [n, row] of rows.entries()) {
+          let px = n ? 32 : 26;
+          c.font = `bold ${px}px ${face}`;
+          while (n && c.measureText(row[0]).width > first - 24) c.font = `bold ${--px}px ${face}`;
+          if (paint) {
+            c.fillStyle = n ? ink : accent;
+            c.textAlign = 'left';
+            c.fillText(row[0], M + 14, y + 12);
+            row.slice(1).forEach((v, k, all) => {
+              c.font = `${k === all.length - 1 ? 'bold ' : ''}${n ? 32 : 26}px ${face}`;
+              c.textAlign = 'center';
+              c.fillText(v, M + first + cell * (k + 0.5) + (k === all.length - 1 ? cell * 0.2 : 0), y + 12);
+            });
+            c.fillRect(M, y + (n ? 58 : 46), W - M * 2, 2);
+          }
+          y += n ? 60 : 48;
+        }
+        if (paint) c.fillRect(M, top, W - M * 2, 4);
+        y += 34;
+        return;
+      }
+      case 'picture':
       case 'panel': {
+        const [gap, half] = [24, (W - M * 2 - 24) / 2];
+        const whole = block.kind === 'picture' && report.format !== 'comic';
+        const print = block.kind === 'picture' ? prints.get(block) : comicPanel(block.moment, us(), block.who);
+        if (whole) {
+          if (!print) return;
+          const tall = Math.round(((W - M * 2) * print.height) / print.width);
+          if (paint) {
+            c.imageSmoothingEnabled = false;
+            c.drawImage(print, M, y, W - M * 2, tall);
+          }
+          y += tall + 12;
+          return write(block.caption, { font: `italic 27px ${face}`, size: 27, gap: 34 });
+        }
         // Two to a row
-        const [gap, wide] = [24, (W - M * 2 - 24) / 2];
-        const tall = Math.round((wide * 2) / 3);
-        const column = report.blocks.slice(0, i).filter((b) => b.kind === 'panel').length % 2;
+        const wide = half;
+        const tall = Math.round(block.kind === 'picture' ? (wide * 9) / 16 : (wide * 2) / 3);
+        const column = report.blocks.slice(0, i).filter((b) => b.kind === block.kind).length % 2;
         const [x, top] = [M + column * (wide + gap), y];
         if (paint) {
           c.imageSmoothingEnabled = false;
-          c.drawImage(comicPanel(block.moment, us(), block.who), x, top, wide, tall);
+          if (print) c.drawImage(print, x, top, wide, tall);
           c.lineWidth = 6;
           c.strokeStyle = ink;
           c.strokeRect(x, top, wide, tall);
-          if (block.shout) shout(c, block.shout, x + 18, top + 18, ink);
+          if (block.kind === 'panel' && block.shout) shout(c, block.shout, x + 18, top + 18, ink);
         }
         y = top + tall + 14;
         write(block.caption, { font: `bold 28px ${face}`, size: 28, x, width: wide, gap: 0 });
@@ -147,8 +195,8 @@ function shout(c: CanvasRenderingContext2D, text: string, x: number, y: number, 
   c.fillText(text, x + 14, y + 14);
 }
 
-export async function shareReport(report: Report) {
-  return share(await reportImage(report), nameFor(report.format), report.title);
+export async function shareReport(report: Report, match: MatchState) {
+  return share(await reportImage(report, match), nameFor(report.format), report.title);
 }
 /** Shares a print on a plain mount, a whole number of times bigger so its pixels stay square. words go with it, for apps that show them. */
 export async function sharePicture(print: HTMLCanvasElement, words: string) {
