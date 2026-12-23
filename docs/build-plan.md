@@ -45,8 +45,8 @@ Three parks, the office, the pub, animated players, a camera that follows high b
 **Still to do:**
 
 - Players' own looks, as each person describes themselves.
-- The front of Greater London House: Keith asked on 23 December 2026 for more detail, with the steps that run up between the cats to the entrance. Drawn the same day from public photos on Wikimedia Commons, waiting for Keith to check it.
-- Keith to check the office, pub and Finsbury Park against the real places.
+- The front of Greater London House: Keith asked on 23 December 2026 for more detail, with the steps that run up between the cats to the entrance. Drawn the same day from public photos on Wikimedia Commons. Keith has checked it from a screenshot and says it looks right.
+- Keith to check the pub and Finsbury Park against the real places.
 - Hyde Park's patchy and Tundra ground is drawn, but only appears once the season calendar decides when.
 
 ## Stage 4: team life

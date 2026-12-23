@@ -9,8 +9,6 @@ Each has a neutral default in the game for now.
 - **Knockout ties:** the pattern for the Plate and Shield is worked out from the Cup's. Is it right?
 - **Losers of the Cup last 16:** their competition is called "Second chance" in the game, so that no sponsor is named. What should it be called?
 - **League draw:** season 1 uses the real 2026 leagues, and later seasons are drawn at random. Is that what you want?
-- **Match length:** league matches fit the five to eight minutes in the plan, but five-innings finals take about 12. Our own batting is about three quarters of it. Is that right for a final, or should it be quicker?
-- **Ending an innings early:** is 12 runs ahead the right time to offer it?
 - **Difficulty:** knockout opponents get stronger each round when you play by hand. Does the final feel hard but fair?
 - **Reports:** is the tone right, and is anyone uncomfortable with what is said in their name? The magazine interview and Dr Dan's column are made up, and the interview says so.
 - **Full team talk:** how strong should the language get when that setting is on? It is not built.
@@ -18,7 +16,7 @@ Each has a neutral default in the game for now.
 - **Final boss:** happy with the Mind Mavericks appearing after a Cup win, and with their note?
 - **Regent's Park:** is the pitch near the Hub, and which way does it face?
 - **Hyde Park and Regent's Park:** every team photo looked at so far is from a finals day or the pub, so there is nothing to check these two against. The Regent's Park skyline now follows public photos of the park's pitches (Geograph, on Wikimedia Commons): trees with a few poplars, and the tall round tower and an office block to the south. The red-brick buildings, which had no source, are gone. Which way our pitch faces is still a guess. Do you have a photo of either pitch?
-- **Office and Finsbury Park:** do they look right? Finsbury was redrawn on 23 December from team photos. The office front was redrawn the same day with two flights of steps between the cats.
+- **Finsbury Park:** does it look right? It was redrawn on 23 December from team photos.
 - **2023 Plate final:** what was the score?
 - **Andy, Harry and Kate:** which positions do they play?
 - **Veterans:** who should be on the list?
@@ -31,6 +29,9 @@ Answers to questions, passed on by another Claude session. These are decisions, 
 - **Teams level on points:** the current order is fine: the match between them, run difference, runs scored, then drawing lots.
 - **High scores:** no limit on runs. Added a way for the captain to end the Basemakers' innings early when well ahead, as the team sometimes does. It is offered from 12 runs ahead (`endInnings` in `data/match.json`), always a choice, and separate from the league rules, which have no mercy rule.
 - **Pub:** the front is dark green. Nothing else about the pub is confirmed.
+- **Front of Greater London House:** the new drawing looks right, from a screenshot of the home screen.
+- **Ending an innings early:** 12 runs ahead is the right time to offer it.
+- **Match length:** five-innings finals of about 12 minutes are fine.
 
 Match length, measured with the scripted player on League difficulty over 12 league matches. It ends an innings the moment it can, which a person may not:
 
