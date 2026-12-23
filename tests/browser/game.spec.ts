@@ -921,3 +921,28 @@ test('the chosen park is behind the coin toss, and changes with the choice', asy
   }
   expect(seen.size).toBe(3);
 });
+
+test('how someone looks can be set, is remembered, and can be copied', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 640, height: 360 });
+  await open(page);
+  await button(page, 'Settings').tap();
+  await button(page, 'How we look').tap();
+  await expect(button(page, 'Copy looks')).toBeDisabled();
+  await page.getByRole('radio', { name: 'Ginger' }).tap();
+  await page.getByRole('radio', { name: 'Curly' }).tap();
+  await button(page, 'Glasses').tap();
+  expect(await findMisfits(page)).toEqual([]);
+  await button(page, 'Next player').tap();
+  await expect(page.getByRole('radio', { name: 'Ginger' })).toHaveAttribute('aria-checked', 'false');
+  await button(page, 'Copy looks').tap();
+  await expect(page.locator('.looks .problem')).toHaveText(/Copied/);
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(Object.values(JSON.parse(`{${copied}}`))).toEqual([expect.objectContaining({ hair: 'ginger', style: 'curly', accessories: expect.arrayContaining(['glasses']) })]);
+  await open(page);
+  await button(page, 'Settings').tap();
+  await button(page, 'How we look').tap();
+  await expect(page.getByRole('radio', { name: 'Ginger' })).toHaveAttribute('aria-checked', 'true');
+  await button(page, 'Reset').tap();
+  await expect(page.getByRole('radio', { name: 'Ginger' })).toHaveAttribute('aria-checked', 'false');
+});

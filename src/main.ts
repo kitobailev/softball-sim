@@ -15,6 +15,7 @@ import { Match } from './sim/match';
 import type { Career } from './sim/career';
 import { opposition, ourSquad } from './sim/team';
 import { secretCode, welcome } from './sim/legends';
+import { loadLooks } from './state/looks';
 import { legendBook, ourTeam, us } from './state/team';
 import { CAREER_KEYS, matchSave, read, remove, write, type MatchSave } from './state/save';
 import './style.css';
@@ -45,6 +46,7 @@ function fit() {
   css.setProperty('--tall', `${down * pixel}px`);
 }
 fit();
+loadLooks();
 addEventListener('contextmenu', (e) => e.preventDefault());
 
 const scene = new FieldScene();

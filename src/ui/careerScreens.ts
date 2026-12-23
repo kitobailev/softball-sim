@@ -14,7 +14,7 @@ import { band, skillList, text } from './words';
 
 const words = text.career;
 const ALL = skillData.skills.map((s) => s.id as keyof Skills);
-function portrait(team: string, id: string, pose: PersonPose = 'stand') {
+export function portrait(team: string, id: string, pose: PersonPose = 'stand') {
   const b = new Brush(74, 110, 2);
   drawPerson(b, 37, 107, 16.5, { ...POSES[pose], glove: false }, kitOf(team), lookOf(id));
   b.outline();

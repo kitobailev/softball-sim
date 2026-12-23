@@ -172,7 +172,17 @@
     "effects": ["Sounds", "The bat, the glove, the crowd"],
     "music": ["Music", "At the office and in the pub"],
     "calm": ["Less movement", "No shaking, dust or confetti"],
-    "note": "Everything stays on this phone."
+    "note": "Everything stays on this phone.",
+    "looks": "How we look"
+  },
+  "looks": {
+    "title": "How we look", "done": "Done", "before": "Player before", "after": "Next player",
+    "skin": "Skin", "hair": "Hair", "style": "Style", "wears": "Wears",
+    "skins": { "light": "Light", "medium": "Medium", "tan": "Tan", "brown": "Brown", "dark": "Dark" },
+    "hairs": { "black": "Black", "brown": "Brown", "ginger": "Ginger", "blond": "Blond", "grey": "Grey", "red": "Red" },
+    "styles": { "short": "Short", "long": "Long", "ponytail": "Tied", "curly": "Curly", "bald": "Shaved" },
+    "extras": { "cap": "Cap", "beard": "Beard", "glasses": "Glasses", "trousers": "Trousers" },
+    "reset": "Reset", "copy": "Copy looks", "copied": "Copied. Paste it in a message.", "failed": "This phone would not copy it."
   },
   "pressure": "The crowd is up",
   "rival": {

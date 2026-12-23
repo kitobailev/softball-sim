@@ -34,6 +34,14 @@ Each has a neutral default in the game for now.
 - **Veterans:** who should be on the list?
 - **Players' looks:** descriptions from each person, when they are ready.
 
+## 23 December 2026: setting how people look
+
+Suggested by the overseeing session, not by Keith. Settings now has "How we look": skin, hair, style, cap, beard, glasses and trousers for each of the squad. It is saved on that phone only and shows everywhere straight away, including old photos in the album.
+
+- "Copy looks" gives one line for each person who has been set, to paste into a message. Each line fits `look` in the squad's data.
+- "Reset" goes back to the data. Anyone not set stays neutral.
+- Height and build are left out on purpose, so nobody is asked to judge a teammate's body.
+
 ## 23 December 2026: team photo and cup lift
 
 Keith said the group photo looked "v generic" and asked for "something more elegant". Built, not yet seen by Keith.

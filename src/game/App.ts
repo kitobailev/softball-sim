@@ -1,11 +1,14 @@
 import { PARKS } from '../sim/config';
+import { ourSquad } from '../sim/team';
 import { read, write } from '../state/save';
 import { change, isCalm, settings } from '../state/settings';
+import { us } from '../state/team';
 import { Controls } from '../ui/Controls';
 import { h } from '../ui/dom';
 import type { FieldScene } from '../ui/FieldScene';
 import { sound, type TuneName } from '../ui/Sound';
 import { Hud } from '../ui/Hud';
+import { looksScreen } from '../ui/looksScreen';
 import { howScreen, pauseScreen, settingsScreen, walkScreen } from '../ui/screens';
 import { stage } from '../ui/view';
 import { text } from '../ui/words';
@@ -117,7 +120,7 @@ export class App {
   }
 
   settings(back: () => void) {
-    const show = (): void => this.open(settingsScreen({ now: { ...settings(), calm: isCalm() }, onChange: (what) => (change(what), show()), onBack: back }));
+    const show = (): void => this.open(settingsScreen({ now: { ...settings(), calm: isCalm() }, onChange: (what) => (change(what), show()), onLooks: () => this.open(looksScreen(us(), Object.values(ourSquad(us()).players), { onDone: show })), onBack: back }));
     show();
   }
 

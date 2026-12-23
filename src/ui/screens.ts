@@ -308,7 +308,7 @@ export function pauseScreen(o: { onResume(): void; onHow(): void; onSettings(): 
 }
 
 type Switch = 'effects' | 'music' | 'calm';
-export function settingsScreen(o: { now: Record<Switch, boolean>; onChange(what: Partial<Record<Switch, boolean>>): void; onBack(): void }) {
+export function settingsScreen(o: { now: Record<Switch, boolean>; onChange(what: Partial<Record<Switch, boolean>>): void; onLooks(): void; onBack(): void }) {
   const row = (id: Switch) => {
     const [name, about] = text.settings[id];
     return h(
@@ -318,7 +318,7 @@ export function settingsScreen(o: { now: Record<Switch, boolean>; onChange(what:
       h('b', {}, o.now[id] ? 'On' : 'Off'),
     );
   };
-  return screen('board settings', h('div', { class: 'top' }, h('h1', {}, 'Settings'), big('Done', o.onBack)), row('effects'), row('music'), row('calm'), h('p', { class: 'blurb' }, text.settings.note));
+  return screen('board settings', h('div', { class: 'top' }, h('h1', {}, 'Settings'), big('Done', o.onBack)), row('effects'), row('music'), row('calm'), h('div', { class: 'end' }, h('p', { class: 'blurb' }, text.settings.note), small(text.settings.looks, o.onLooks)));
 }
 /** The session so far, best first. */
 export type Tally = Record<Rating | 'miss', number>;

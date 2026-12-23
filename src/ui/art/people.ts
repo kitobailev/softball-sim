@@ -32,8 +32,19 @@ export interface Look {
 }
 const usual = looks.default as Look;
 /** As written in basemakers.json. Anything null or missing has not been described yet. */
-type Described = { hair: string | null; accessories: string[]; skin?: string; style?: string; build?: number; height?: number };
+export type Described = { hair: string | null; accessories: string[]; skin?: string; style?: string; build?: number; height?: number };
 const described = new Map(realPeople.map((p) => [p.id, p.look as Described]));
+let chosen = new Map<string, Described>();
+/** Looks set on this phone, which go over the ones in the data. Anything that cannot be drawn is left out. */
+export function wear(all: Record<string, Described>) {
+  const fits = (d: Described) => Array.isArray(d?.accessories) && (!d.skin || d.skin in looks.skin) && (!d.hair || d.hair in looks.hair) && (!d.style || looks.styles.includes(d.style));
+  chosen = new Map(Object.entries(all).filter(([, d]) => fits(d)));
+}
+/** A look written the way the squad's data has it. */
+export const asDescribed = (l: Look): Described => ({
+  skin: l.skin, hair: l.hair, style: l.style,
+  accessories: [l.cap && 'cap', l.beard && 'beard', l.glasses && 'glasses', !l.shorts && 'trousers'].filter((x) => typeof x === 'string'),
+});
 const has = (d: Described, what: string) => d.accessories.includes(what);
 function fromDescription(d: Described): Look {
   const { skin, style, build, height } = { ...usual, ...d } as Look;
@@ -43,7 +54,7 @@ function fromDescription(d: Described): Look {
 
 /** Real players look the way they have described themselves, or neutral until they do. Made-up ones are varied. */
 export function lookOf(id: string): Look {
-  const own = described.get(id);
+  const own = chosen.get(id) ?? described.get(id);
   if (own) return fromDescription(own);
   const n = [...id].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0), 7);
   const pick = <T,>(list: T[], salt: number) => list[Math.floor(hash(n, salt) * list.length)];

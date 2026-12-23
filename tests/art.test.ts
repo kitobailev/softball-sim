@@ -9,7 +9,7 @@ import { long, sub } from '../src/ui/art/body';
 import { faced, facing } from '../src/ui/art/figure';
 import { arrange, MOST, STANDING } from '../src/ui/art/group';
 import { BONE, skeleton, turned } from '../src/ui/art/pose';
-import { BATTER_BOX, BATTER_POSES, drawPerson, FILM, lookOf, PERSON_BOX, POSES } from '../src/ui/art/people';
+import { asDescribed, wear, BATTER_BOX, BATTER_POSES, drawPerson, FILM, lookOf, PERSON_BOX, POSES } from '../src/ui/art/people';
 import { BATTING, CLOSE, FIELDING, follow, project, stage } from '../src/ui/view';
 
 const drawn = (b: Brush, x: number, y: number) => b.data[(y * b.w + x) * 4 + 3] > 0;
@@ -78,6 +78,17 @@ describe('figures', () => {
   it('real players who have not described themselves all look the same', () => {
     const blank = squad.players.filter((p) => p.look.hair === null && !p.look.accessories.length);
     expect(new Set(blank.map((p) => JSON.stringify(lookOf(p.id)))).size).toBeLessThanOrEqual(1);
+  });
+  it('a look set on the phone goes over the data, survives being copied, and can be taken off again', () => {
+    const before = lookOf('keith');
+    const set = { skin: 'dark', hair: 'grey', style: 'curly', accessories: ['glasses', 'trousers'] };
+    wear({ keith: set, nobody: { hair: 'purple', accessories: [] }, broken: null as never });
+    expect(lookOf('keith')).toMatchObject({ skin: 'dark', hair: 'grey', style: 'curly', glasses: true, cap: false, shorts: false });
+    expect(asDescribed(lookOf('keith'))).toEqual(set);
+    // Something that cannot be drawn is left alone
+    expect(lookOf('nobody').hair).not.toBe('purple');
+    wear({});
+    expect(lookOf('keith')).toEqual(before);
   });
   it('made-up players vary, but always look like themselves', () => {
     expect(new Set(Array.from({ length: 10 }, (_, i) => JSON.stringify(lookOf(`dt-${i}`)))).size).toBeGreaterThan(7);

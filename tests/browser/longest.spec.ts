@@ -123,6 +123,12 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       for (const started of [true, false]) for (const half of [true, false]) for (const who of ['Wwwwwwwwww', null]) look('end season', seasonScreens.endSeasonScreen({ started, half, who, onYes: nothing, onNo: nothing }));
       // A career, with the longest of everything
       const { career, careerScreens } = parts;
+      // Every name we have, a few at a time from each team, on the screen for setting looks
+      for (const t of teams as any[]) {
+        const squad = Object.values(team.ourSquad(t.id).players as Record<string, any>);
+        const longest = [...squad].sort((a, b) => b.name.length - a.name.length)[0];
+        look('looks', parts.looksScreen.looksScreen(t.id, [longest], { onDone: nothing }));
+      }
       const wide = 'Wwwwwwwwww';
       const longSquad = team.ourSquad(US);
       for (const c of career.RUNGS) {
