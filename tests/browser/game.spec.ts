@@ -464,7 +464,7 @@ test('after a match: the photo, a tip, the quiz and chicken all count towards th
   await page.evaluate(() => Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true }));
   const picture = page.waitForEvent('download');
   await button(page, 'Share').tap();
-  expect((await picture).suggestedFilename()).toBe('charity-softball-team-photo.png');
+  expect((await picture).suggestedFilename()).toBe('lcsl-27-28-team-photo.png');
   await button(page, 'How it went').tap();
   await button(page, 'To the pub').tap();
   // Winning the first match brings someone back.
