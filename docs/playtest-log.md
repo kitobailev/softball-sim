@@ -63,7 +63,7 @@ Each has a neutral default in the game for now.
 - At most one of last season's league opponents can come round again. Opponents, fixture order and the warm-up match are all drawn.
 - "See the draw" shows our group one team at a time, with a line on each from the game itself, such as "Won the Plate last season". A tap skips it.
 - A season already begun keeps its leagues and fixtures. The new draw starts with the next one.
-- 60 seasons, played one after another in full: 14.8 runs a side, 6 Cups for us, and the rest shared by many teams.
+- 100 seasons, in four runs of 25 played one after another: 14.8 runs a side, 11 Cups for us, and between 11 and 14 different winners in each run.
 
 ## 23 December 2026: seasons that do not belong to a year
 
