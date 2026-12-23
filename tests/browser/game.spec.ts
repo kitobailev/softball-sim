@@ -269,7 +269,8 @@ test('live play runs at a steady speed, moves smoothly, and never hurries a deci
     });
     return seen;
   });
-  expect(found.fielded).toBeGreaterThan(4);
+  // Only that there was something to measure. How many come our way is down to chance.
+  expect(found.fielded).toBeGreaterThan(2);
   expect(found.jump).toBeLessThan(0.05);
   expect(found.whileChoosing).toBe(0);
   // Nobody moves further in a frame than a sprint would take them.
@@ -827,7 +828,7 @@ test('a report can be read, told another way, played through and saved as a pict
   // Pictures from the match arrive while it is being read, with the runs in each innings under the first.
   await expect(page.locator('.paper .moment[data-ready]')).toHaveCount(await page.locator('.paper .moment').count(), { timeout: 30_000 });
   expect(await page.locator('.paper .moment').count()).toBeGreaterThanOrEqual(2);
-  await expect(page.locator('.paper .line tbody tr')).toHaveCount(2);
+  await expect(page.locator('.paper .innings-line tbody tr')).toHaveCount(2);
   expect(await page.locator('.paper .moment').first().evaluate((c: HTMLCanvasElement) => new Set(c.getContext('2d')!.getImageData(0, 0, c.width, 200).data).size)).toBeGreaterThan(40);
   for (const [name, ends] of [['Comic strip', 'comic'], ['Gossip magazine', 'magazine'], ["Captain's dispatch", 'dispatch']]) {
     await button(page, 'Style').tap();

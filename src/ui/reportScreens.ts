@@ -37,7 +37,7 @@ export function reportScreen(written: Report, match: MatchState, o: { onOther?()
 }
 /** Runs in each innings, ours on top. An innings nobody needed is left as a dash. */
 function lineScore({ teams, line }: Extract<Block, { kind: 'score' }>) {
-  return h('table', { class: 'line' },
+  return h('table', { class: 'innings-line' },
     h('thead', {}, h('tr', {}, h('th', {}), ...line[0].map((_, i) => h('th', { scope: 'col' }, `${i + 1}`)), h('th', { scope: 'col' }, 'Runs'))),
     h('tbody', {}, ...teams.map((name, t) => h('tr', {}, h('th', { scope: 'row' }, name), ...line[t].map((r) => h('td', {}, r === null ? '-' : `${r}`)), h('td', { class: 'sum' }, `${line[t].reduce<number>((a, r) => a + (r ?? 0), 0)}`)))));
 }
