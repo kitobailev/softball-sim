@@ -659,10 +659,12 @@ test('after a match: the photo, a tip, the quiz and chicken all count towards th
   expect((await picture).suggestedFilename()).toBe('lcsl-27-28-team-photo.png');
   await button(page, 'How it went').tap();
   await button(page, 'To the pub').tap();
-  // Winning the first match brings someone back.
+  // Winning the first match brings someone back. So can a double play, or five outs at first, win or lose.
   const won = (await store(page, 'season')).results[0];
   const ours = won.teams.indexOf('basemakers');
-  await expect(page.locator('.legend')).toHaveCount(won.score[ours] > won.score[1 - ours] ? 1 : 0);
+  const { earned, met } = await store(page, 'legends');
+  if (won.score[ours] > won.score[1 - ours]) expect([...earned, ...met]).toContain('andy');
+  await expect(page.locator('.legend')).toHaveCount(met.length ? 1 : 0);
   if (await page.locator('.legend').count()) {
     await expect(page.locator('.legend')).toContainText('is back');
     expect(await findMisfits(page)).toEqual([]);
