@@ -61,8 +61,6 @@ export interface GameEvent {
   choices: Choice[];
   /** What has to be going on in the match. */
   when?: 'weBat' | 'theyBat' | 'runnerOn' | 'newInnings' | 'ourHomeRun';
-  /** The week it is most likely, from the real calendar. */
-  likely?: string;
   months?: number[];
   competitions?: string[];
   wetOnly?: boolean;
@@ -81,7 +79,9 @@ export interface Happening {
 
 export const EVENTS = data.events as GameEvent[];
 export const eventTuning = data;
-export const eventBy = (id: string) => EVENTS.find((e) => e.id === id)!;
+/** Events that have been renamed since someone may have saved a match with them in. */
+const RENAMED: Record<string, string> = { 'england-match': 'big-match' };
+export const eventBy = (id: string) => EVENTS.find((e) => e.id === (RENAMED[id] ?? id))!;
 export const usualChoice = (e: GameEvent) => e.choices.find((c) => c.usual)!;
 export const outcomeOf = (h: Pick<Happening, 'event' | 'choice' | 'outcome'>) => eventBy(h.event).choices.find((c) => c.id === h.choice)!.outcomes[h.outcome];
 /** Choices that make sense for this match. */
@@ -95,9 +95,9 @@ function weighted(list: GameEvent[], weight: (e: GameEvent) => number, rng: Rng)
 export function beforeMatch(seed: number, o: { stage: string; competition: string; seen: string[] }): GameEvent | null {
   const rng = createRng(seed);
   if (rng.next() >= data.chancePerMatch.preMatch) return null;
-  const month = Number(calendar.weeks.find((w) => w.stage === o.stage)!.date.slice(5, 7));
-  const possible = EVENTS.filter((e) => e.phase === 'preMatch' && !o.seen.includes(e.id) && (!e.months || e.months.includes(month)) && (!e.competitions || e.competitions.includes(o.competition)));
-  return weighted(possible, (e) => (e.likely === o.stage ? data.likelyWeight : e.weight), rng);
+  const month = Number(calendar.weeks.find((w) => w.stage === o.stage)!.day.slice(0, 2));
+  const possible = EVENTS.filter((e) => e.phase === 'preMatch' && !o.seen.some((id) => eventBy(id) === e) && (!e.months || e.months.includes(month)) && (!e.competitions || e.competitions.includes(o.competition)));
+  return weighted(possible, (e) => e.weight, rng);
 }
 /** What will happen during a match, if anything, and the at bat it waits for. */
 export function duringMatch(seed: number, wet: boolean): { id: string; from: number; seed: number } | null {

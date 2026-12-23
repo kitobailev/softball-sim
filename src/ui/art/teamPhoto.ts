@@ -17,7 +17,7 @@ export interface Ceremony {
 /** What is written under the picture. */
 export interface Caption {
   score: string;
-  /** Such as '13 May', or nothing if it was not on a day. */
+  /** Such as 'Mid-May', or nothing if it was not part of a season. */
   day?: string;
   mvp: string;
 }

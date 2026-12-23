@@ -1,5 +1,6 @@
 import text from '../../data/text.json';
 import { matchTuning, PARKS } from './config';
+import { eventBy } from './events';
 import type { LogEntry, MatchState } from './match';
 import { matchStage, venueFor, type Fixture } from './season';
 
@@ -146,9 +147,9 @@ export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
   }
 
   const began = s.events ?? [];
-  for (const h of began.filter((h) => !h.inning)) f[`event-${h.event}`] = true;
+  for (const h of began.filter((h) => !h.inning)) f[`event-${eventBy(h.event).id}`] = true;
   const stopped = began.find((h) => h.inning);
-  if (stopped) Object.assign(f, { [`event-${stopped.event}`]: true, eventNth: ordinal(stopped.inning) });
+  if (stopped) Object.assign(f, { [`event-${eventBy(stopped.event).id}`]: true, eventNth: ordinal(stopped.inning) });
 
   // Innings
   const line = (side: 0 | 1, i: number) => s.line[side][i] ?? 0;

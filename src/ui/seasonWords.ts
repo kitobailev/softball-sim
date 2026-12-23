@@ -1,3 +1,4 @@
+import calendar from '../../data/calendar.json';
 import { rules } from '../sim/config';
 import { COMPETITIONS, table, weekOf, type Fixture, type SeasonState } from '../sim/season';
 import { text } from './words';
@@ -6,6 +7,16 @@ import { text } from './words';
 const words = text.season;
 const ROUNDS = rules.knockouts.rounds;
 export const put = (line: string, values: Record<string, string>) => line.replace(/\{(\w+)\}/g, (_, k: string) => values[k]);
+/** Such as 'Mid-May'. No season says which year it is, so it never goes out of date. */
+export const partOf = (day: string) => {
+  const [month, date] = day.split('-').map(Number);
+  return put(words.parts[date <= 10 ? 0 : date <= 20 ? 1 : 2], { month: words.months[month - 1] });
+};
+/** When in the summer a stage of the season is played. */
+export const dayOf = (stage: string) => {
+  const week = calendar.weeks.find((w) => w.stage === stage);
+  return week && partOf(week.day);
+};
 const theRound = (stage: string) => words.outIn[stage as keyof typeof words.outIn];
 const nextRound = (stage: string) => theRound(ROUNDS[ROUNDS.indexOf(stage) + 1]).replace(/^the /, '');
 export const goesTo = (place: number) => words.competitions[COMPETITIONS.find((c) => c !== 'bluestepCup' && rules.knockouts[c].includes(place))!];

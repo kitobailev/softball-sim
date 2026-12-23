@@ -3,7 +3,7 @@
   "lines": {
     "dispatch.event": [
       "[event-tube-strike] No Tube, and we still got a match on. Thank you to everyone who took three buses to go four miles.",
-      "[event-england-match] There was some football on tonight. I am told. We had other plans.",
+      "[event-big-match] There was some football on tonight. I am told. We had other plans.",
       "[event-extreme-heat] It was hot. Not nice hot. The bases were warm to the touch.",
       "[event-rain-video] Could whoever sent the rain video please add some words next time. Any words.",
       "[event-oppo-short] {opponent} turned up short of players and in very good spirits, which is the right way round.",
@@ -19,7 +19,7 @@
     ],
     "innings.event": [
       "[event-tube-strike] The Tube, which was on strike.",
-      "[event-england-match] A football match elsewhere, which somebody kept checking.",
+      "[event-big-match] A football match elsewhere, which somebody kept checking.",
       "[event-extreme-heat] The heat, which bowled a full spell.",
       "[event-rain-video] A video of rain, sent without explanation.",
       "[event-oppo-short] The seven players {opponent} arrived with, and their optimism.",
@@ -35,7 +35,7 @@
     ],
     "email.event": [
       "[event-tube-strike] I should add that there was no Tube, and that I now know the route of the 24 bus better than I know my own phone number.",
-      "[event-england-match] There was also an England match tonight. I mention it only because several people mentioned it to me, constantly.",
+      "[event-big-match] There was also a big match on the telly tonight. I mention it only because several people mentioned it to me, constantly.",
       "[event-extreme-heat] It was also extremely hot. I say this as someone who was mostly sitting on the cool box.",
       "[event-rain-video] I would also like to discuss the video of rain. No words. No context. Thirty seconds of weather. I have watched it several times and I am no closer.",
       "[event-oppo-short] {opponent} arrived short of players, which I think took courage. I once cancelled a dinner because I had the wrong plates.",

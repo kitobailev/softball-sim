@@ -64,7 +64,7 @@ const me = slot('basemakers');
 // Everything else
 const stages = calendar.weeks.map((w) => w.stage);
 for (const s of [...rules.knockouts.rounds, 'round1', 'round5']) check(stages.includes(s), `Calendar has no ${s}`);
-check(calendar.weeks.every((w, i, a) => i === 0 || a[i - 1].date < w.date), 'Calendar is out of order');
+check(calendar.weeks.every((w, i, a) => i === 0 || a[i - 1].day < w.day), 'Calendar is out of order');
 const friendlies = history.results2026.filter((r) => r.stage === 'friendly');
 check(friendlies.length > 0, 'There is no friendly for the season to start with');
 check(rules.season.tieBreakers.at(-1) === 'lots', 'The last tie-breaker must always give an answer');

@@ -1,11 +1,10 @@
 {
   "note": "Things that happen before or during a match. Each choice says what it does. 'usual' is the one taken for a simulated match, and the big button on screen. Boosts change skills for some innings: all, first, last, second half (late), this innings (now) or from here on (rest). 'depth' moves the outfielders, in feet. 'late' is how many of us miss how many innings.",
   "chancePerMatch": { "preMatch": 0.5, "inMatch": 0.6 },
-  "likelyWeight": 25,
   "fairPlay": { "usual": 3, "vibesPerPoint": 2, "note": "The other side scores us from 1 to 5. Anything above or below the usual changes Vibes afterwards." },
   "events": [
     {
-      "id": "tube-strike", "name": "Tube strike", "basis": "2026 league calendar", "phase": "preMatch", "weight": 4, "likely": "round3",
+      "id": "tube-strike", "name": "Tube strike", "basis": "2026 league calendar", "phase": "preMatch", "weight": 4,
       "text": "No Tube tonight. Two of us are on a bus that has not moved for some time.",
       "choices": [
         { "id": "start", "label": "Start on time", "usual": true, "outcomes": [{ "say": "The other two will be here for the second innings.", "effects": { "late": { "players": 2, "innings": 1 } } }] },
@@ -13,8 +12,8 @@
       ]
     },
     {
-      "id": "england-match", "name": "England match night", "basis": "2026 league calendar", "phase": "preMatch", "weight": 4, "likely": "round5",
-      "text": "England kick off in two hours. Half of London is looking for a screen.",
+      "id": "big-match", "name": "Big match on the telly", "basis": "It happens most summers", "phase": "preMatch", "weight": 4,
+      "text": "There is a big match on the telly tonight, and half of London is looking for a screen.",
       "choices": [
         { "id": "early", "label": "Start early", "usual": true, "outcomes": [{ "say": "Everyone makes it, with no time to warm up. The first innings may be stiff.", "effects": { "boosts": [{ "who": "us", "skill": "contact", "by": -1, "when": "first" }] } }] },
         { "id": "stay", "label": "Keep the time", "outcomes": [{ "say": "Two of us choose the football.", "effects": { "vibes": "poorTurnout", "late": { "players": 2, "innings": 9 } } }] }

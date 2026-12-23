@@ -8,7 +8,6 @@ Each has a neutral default in the game for now.
 
 - **Knockout ties:** the pattern for the Plate and Shield is worked out from the Cup's. Is it right?
 - **Losers of the Cup last 16:** their competition is called "Second chance" in the game, so that no sponsor is named. What should it be called?
-- **League draw:** season 1 uses the real 2026 leagues, and later seasons are drawn at random. Is that what you want?
 - **Difficulty:** knockout opponents get stronger each round when you play by hand. Does the final feel hard but fair?
 - **Reports:** is the tone right, and is anyone uncomfortable with what is said in their name? The magazine interview and Dr Dan's column are made up, and the interview says so.
 - **Full team talk:** how strong should the language get when that setting is on? It is not built.
@@ -33,6 +32,20 @@ Each has a neutral default in the game for now.
 - **Legends:** are the reasons they come back right, and about as hard as they should be? Winning without a fielding error may take a while.
 - **Veterans:** who should be on the list?
 - **Players' looks:** descriptions from each person, when they are ready.
+
+## 23 December 2026: seasons that do not belong to a year
+
+- The hub, the album and the photo now say "Mid-May" or "Early August", with no year, weekday or date.
+- "England match night" is now "Big match on the telly", and like the Tube strike it can come before any match.
+- Rest weeks have general notes.
+- Matches and albums saved with the old event still open and read properly.
+- A test looks for years and one-off events in everything a player can read.
+
+## 23 December 2026: more from Keith
+
+Relayed by the overseeing session, in Keith's words: "Another thing to keep it fresh is to randomise the teams and groups in the season mode. We don't always play the same ones although it'd be good to seed it based on performance."
+
+This answers the question about the league draw, so that has gone from the list above.
 
 ## 23 December 2026: new requests from Keith
 

@@ -1,96 +1,96 @@
 {
-  "season": 2026,
+  "note": "A season's shape, for any year. A day is a month and a day, used for the weather and the order of things. Players only ever see the part of the month. Notes are shown on rest weeks, so nothing in them may belong to one year.",
   "groundShiftDays": { "min": -12, "max": 12, "note": "How far a hot or wet summer moves the state of Hyde Park. First guess." },
   "weeks": [
     {
-      "date": "2026-04-01",
+      "day": "04-01",
       "stage": "draw",
       "label": "Captains' meeting and live draw",
       "notes": ""
     },
     {
-      "date": "2026-04-13",
+      "day": "04-13",
       "stage": "preseason",
       "label": "Friendlies and training",
-      "notes": "Date is illustrative; the league says April to early May"
+      "notes": ""
     },
     {
-      "date": "2026-05-11",
+      "day": "05-11",
       "stage": "round1",
       "label": "Round 1",
       "notes": ""
     },
     {
-      "date": "2026-05-18",
+      "day": "05-18",
       "stage": "round2",
       "label": "Round 2",
       "notes": ""
     },
     {
-      "date": "2026-05-26",
+      "day": "05-26",
       "stage": "rest",
       "label": "Rest week",
       "notes": "Half term"
     },
     {
-      "date": "2026-06-01",
+      "day": "06-01",
       "stage": "round3",
       "label": "Round 3",
-      "notes": "Tube strikes proposed"
+      "notes": ""
     },
     {
-      "date": "2026-06-08",
+      "day": "06-08",
       "stage": "round4",
       "label": "Round 4",
       "notes": ""
     },
     {
-      "date": "2026-06-15",
+      "day": "06-15",
       "stage": "rest",
       "label": "Rest week",
-      "notes": "England v Croatia"
+      "notes": "The longest evenings of the year"
     },
     {
-      "date": "2026-06-22",
+      "day": "06-22",
       "stage": "round5",
       "label": "Round 5",
-      "notes": "England v Ghana"
-    },
-    {
-      "date": "2026-06-29",
-      "stage": "rest",
-      "label": "Rest week",
       "notes": ""
     },
     {
-      "date": "2026-07-06",
+      "day": "06-29",
+      "stage": "rest",
+      "label": "Rest week",
+      "notes": "The league is done and the tables are final"
+    },
+    {
+      "day": "07-06",
       "stage": "last16",
       "label": "Last 16",
       "notes": ""
     },
     {
-      "date": "2026-07-13",
+      "day": "07-13",
       "stage": "rest",
       "label": "Rest week",
-      "notes": ""
+      "notes": "Holiday season, and half the office is away"
     },
     {
-      "date": "2026-07-20",
+      "day": "07-20",
       "stage": "quarterFinal",
       "label": "Quarter-finals",
       "notes": ""
     },
     {
-      "date": "2026-07-27",
+      "day": "07-27",
       "stage": "semiFinal",
       "label": "Semi-finals",
       "notes": ""
     },
     {
-      "date": "2026-08-05",
+      "day": "08-05",
       "stage": "final",
       "label": "Finals night",
-      "notes": "Finsbury Park"
+      "notes": ""
     }
   ]
 }

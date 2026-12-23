@@ -5,18 +5,12 @@ import { COMPETITIONS, fixtures, isDone, ourFinish, groundFor, LEAGUES, table, t
 import { backdrop } from './art/places';
 import { h } from './dom';
 import { big, col, placed, radios, screen, small } from './screens';
-import { goesTo, put, stakes, standing, verdict } from './seasonWords';
+import { goesTo, partOf, put, stakes, standing, verdict } from './seasonWords';
 import { text } from './words';
 
 const words = text.season;
 const ROUNDS = rules.knockouts.rounds;
 export const teamName = (id: string) => teamData.teams.find((t) => t.id === id)!.name;
-/** Such as '13 May', for the day a stage of the season is played. */
-export const dayOf = (stage: string) => {
-  const week = calendar.weeks.find((w) => w.stage === stage);
-  return week && new Date(week.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-};
-const day = (date: string) => new Date(date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const roundName = (stage: string) => words.rounds[stage as keyof typeof words.rounds];
 const against = (s: SeasonState, f: Fixture) => teamName(f.teams.find((t) => t !== s.us)!);
 
@@ -54,7 +48,7 @@ export function hubScreen(s: SeasonState, o: Hub & { fixture: Fixture | null; ex
     'office',
     'home split hub',
     !f && backdrop('home'),
-    h('div', { class: 'card' }, h('h1', { class: week.label.length > 20 ? 'long' : undefined }, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${day(week.date)}`), row(o.album && small('Album', o.onAlbum), o.you && small(o.you.label, o.you.run), o.onQuit && small(words.quit.end, o.onQuit))),
+    h('div', { class: 'card' }, h('h1', { class: week.label.length > 20 ? 'long' : undefined }, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${partOf(week.day)}`), row(o.album && small('Album', o.onAlbum), o.you && small(o.you.label, o.you.run), o.onQuit && small(words.quit.end, o.onQuit))),
     col(h('div', { class: 'card' }, ...about), buttons, o.extra && small(o.extra.label, o.extra.run), h('div', { class: 'pair three' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), homeButton(o.onHome))),
   );
 }

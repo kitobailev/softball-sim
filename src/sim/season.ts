@@ -224,10 +224,10 @@ export function venueFor(stage: string) {
 /** Hot spells bring the baked ground on early, wet ones hold it back. Different each season. */
 export function groundFor(s: SeasonState, stage: string): string {
   const park = PARKS.find((p) => p.id === venueFor(stage))!;
-  const date = calendar.weeks.find((w) => w.stage === stage)!.date;
+  const { day: usual } = calendar.weeks.find((w) => w.stage === stage)!;
   const { min, max } = calendar.groundShiftDays;
   const shift = createRng(seedFor(s, 'weather')).range(min, max);
-  const day = new Date(Date.parse(date) + shift * 86_400_000).toISOString().slice(5, 10);
+  const day = new Date(Date.parse(`2001-${usual}`) + shift * 86_400_000).toISOString().slice(5, 10);
   const stages = park.groundStages as { id: string; from?: string }[];
   return ([...stages].reverse().find((g) => !g.from || g.from <= day) ?? stages[0]).id;
 }

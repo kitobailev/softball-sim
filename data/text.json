@@ -125,6 +125,7 @@
   "risk": { "safe": "Safe", "close": "Close", "risky": "Risky" },
   "season": {
     "saved": "Saved",
+    "parts": ["Early {month}", "Mid-{month}", "Late {month}"], "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
     "album": { "title": "Album", "now": "Season {n}", "unfinished": "{n}, cut short" },
     "quit": {
       "end": "End season", "keep": "Keep playing", "title": "End this season?", "goes": "What goes", "stays": "What stays",

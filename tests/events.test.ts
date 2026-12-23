@@ -40,7 +40,7 @@ describe('before a match', () => {
   });
   it('players who cannot come are out for the whole match', () => {
     const usual = start().state.teams[0];
-    const m = start({ before: [did('england-match', 'stay')] });
+    const m = start({ before: [did('big-match', 'stay')] });
     const missing = usual.batting.filter((id) => !m.state.teams[0].batting.includes(id));
     expect(missing).toHaveLength(2);
     m.simulate();
