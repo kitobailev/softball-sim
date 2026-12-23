@@ -851,6 +851,10 @@
    "[turnTheirs decided lost !turnFirst] The {turnNth} is where it went wrong. {decided}, and by the end of the innings they had {turnRuns} and we were {turnTo}. I went over it all the way home and I still do not think there was much we could have done.",
    "[turnTheirs decided lost turnFirst] It was the first innings that cost us. {decided}, {turnRuns} went up on the board, and from {turnTo} you are playing a different sort of match."
   ],
+  "email.called": [
+   "[calledNth] I should add that we closed our {calledNth} innings early, by choice, so that everyone got more of a game.",
+   "[calledNth] We also chose to stop batting early in the {calledNth}, which made for a better evening for both sides."
+  ],
   "email.finish": [
    "[won shape-landslide] After that it was only a question of how many, and the answer was {ourScore}.",
    "[won lastStand lastNear !lastQuiet !settledLate !shape-landslide] We went into the last innings {lastStand}, and I would love to say I was calm about it. It finished {final}.",
@@ -1302,6 +1306,9 @@
      "email.also",
      "email.event"
     ]
+   },
+   {
+    "say": "email.called"
    },
    {
     "say": "email.finish"
