@@ -1,4 +1,4 @@
-# London Charity Softball Sim: Basemakers Edition
+# LCSL 27/28: Basemakers Edition
 
 A mobile-first retro softball game, made for one real team.
 

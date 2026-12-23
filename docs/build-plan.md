@@ -63,7 +63,7 @@ Each part is published by itself, once every check passes. Tick it off when it i
 
 **Teams and editions.** On 23 December 2026 Keith said this is meant to be a London Charity Softball game with a Basemakers edition, and that in the end people should be able to play as any team. So, before part A is published:
 
-- [x] The title is "London Charity Softball Sim", with "Basemakers Edition" under it.
+- [x] The title is "LCSL 27/28" (Keith's choice, 23 December 2026; it was "London Charity Softball Sim"), with "Basemakers Edition" under it.
 - [x] "Our team" is a value saved with the season and the line-up, not a constant. Everything that belongs only to the Basemakers comes from their edition.
 
 Rules for all of it:

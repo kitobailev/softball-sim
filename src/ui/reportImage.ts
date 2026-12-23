@@ -1,9 +1,15 @@
 import formats from '../../data/report-formats.json';
 import type { Block, Report } from '../sim/report';
+import { editionName } from '../sim/edition';
 import { us } from '../state/team';
 import { comicPanel } from './art/comic';
+import { text } from './words';
 
-const { width: W, margin: M, footer } = formats.image;
+const { width: W, margin: M } = formats.image;
+/** The name of the game, and whose edition it is, under everything that gets shared. */
+const footer = () => [text.title, editionName(us())].filter(Boolean).join(': ');
+/** What to call a saved picture, such as lcsl-27-28-team-photo.png. */
+const nameFor = (what: string) => `${text.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${what}.png`;
 export const styleOf = (format: string) => formats.formats.find((f) => f.id === format)!.style;
 export const faceOf = (format: string) => formats.fonts[styleOf(format).face as 'serif' | 'sans'];
 const heading = (px: number) => `${px}px ${formats.fonts.heading}`;
@@ -125,7 +131,7 @@ function lay(c: CanvasRenderingContext2D, report: Report, paint: boolean): numbe
   };
   report.blocks.forEach(draw);
   y += 10;
-  write(footer, { font: heading(18), size: 18, colour: accent, gap: 0 });
+  write(footer(), { font: heading(18), size: 18, colour: accent, gap: 0 });
   return y + M - 20;
 }
 function shout(c: CanvasRenderingContext2D, text: string, x: number, y: number, ink: string) {
@@ -142,7 +148,7 @@ function shout(c: CanvasRenderingContext2D, text: string, x: number, y: number, 
 }
 
 export async function shareReport(report: Report) {
-  return share(await reportImage(report), `charity-softball-${report.format}.png`, report.title);
+  return share(await reportImage(report), nameFor(report.format), report.title);
 }
 /** Shares a print on a plain mount, a whole number of times bigger so its pixels stay square. words go with it, for apps that show them. */
 export async function sharePicture(print: HTMLCanvasElement, words: string) {
@@ -150,15 +156,22 @@ export async function sharePicture(print: HTMLCanvasElement, words: string) {
   const c = canvas.getContext('2d')!;
   const k = Math.max(1, Math.round((W * 1.4) / print.width));
   const mount = Math.round(print.width * k * 0.035);
-  [canvas.width, canvas.height] = [print.width * k + mount * 2, print.height * k + mount * 2];
+  [canvas.width, canvas.height] = [print.width * k + mount * 2, print.height * k + mount * 3];
   c.fillStyle = '#2B3041';
   c.fillRect(0, 0, canvas.width, canvas.height);
   c.fillStyle = '#1D2030';
   c.fillRect(mount * 1.25, mount * 1.35, print.width * k, print.height * k);
   c.imageSmoothingEnabled = false;
   c.drawImage(print, mount, mount, print.width * k, print.height * k);
+  const size = Math.round(mount * 0.55);
+  await document.fonts.load(heading(size));
+  c.font = heading(size);
+  c.fillStyle = '#C5CADB';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(footer(), canvas.width / 2, canvas.height - mount * 0.9);
   const blob = await new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('Could not make the picture'))), 'image/png'));
-  return share(blob, 'charity-softball-team-photo.png', words);
+  return share(blob, nameFor('team-photo'), words);
 }
 /** Offers the picture to the phone's own share menu, or saves it where there isn't one. */
 async function share(picture: Blob, name: string, title: string): Promise<'shared' | 'saved' | 'cancelled'> {

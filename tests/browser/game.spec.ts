@@ -15,8 +15,11 @@ test.afterEach(() => expect(errors).toEqual([]));
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 async function open(page: Page) {
   await page.goto('/?debug');
-  await expect(page.getByRole('heading', { name: 'London Charity Softball Sim' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'LCSL 27/28' })).toBeVisible();
   await expect(page.getByText('Basemakers Edition')).toBeVisible();
+  await expect(page).toHaveTitle('LCSL 27/28');
+  const app = await page.evaluate(() => fetch('manifest.webmanifest').then((r) => r.json()));
+  expect(app).toMatchObject({ name: 'LCSL 27/28: Basemakers Edition', short_name: 'LCSL 27/28', start_url: './' });
   await page.addScriptTag({ path: 'tests/browser/person.js' });
 }
 async function startMatch(page: Page) {
@@ -290,7 +293,7 @@ test('any team can be ours, from the title to the match report', async ({ page }
   test.setTimeout(120_000);
   await page.addInitScript(() => localStorage.setItem('softball.team', JSON.stringify({ version: 5, data: 'dt-underdogs' })));
   await page.goto('/?debug');
-  await expect(page.getByRole('heading', { name: 'London Charity Softball Sim' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'LCSL 27/28' })).toBeVisible();
   await expect(page.getByText('Basemakers Edition')).toHaveCount(0);
   await page.addScriptTag({ path: 'tests/browser/person.js' });
   const seen: string[] = [];
