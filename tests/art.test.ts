@@ -5,9 +5,9 @@ import { groundAt, PARKS } from '../src/sim/config';
 import { read } from '../src/state/save';
 import { Brush } from '../src/ui/art/paint';
 import { paintPark } from '../src/ui/art/parks';
-import { long, sub } from '../src/ui/art/body';
+import { add, long, sub } from '../src/ui/art/body';
 import { faced, facing } from '../src/ui/art/figure';
-import { arrange, MOST, STANDING } from '../src/ui/art/group';
+import { arrange, MOST, settle, STANDING } from '../src/ui/art/group';
 import { BONE, skeleton, turned } from '../src/ui/art/pose';
 import { asDescribed, wear, BATTER_BOX, BATTER_POSES, drawPerson, FILM, lookOf, PERSON_BOX, POSES } from '../src/ui/art/people';
 import { BATTING, CLOSE, FIELDING, follow, project, stage } from '../src/ui/view';
@@ -99,7 +99,7 @@ describe('figures', () => {
 describe('the team photo', () => {
   const everyone = Array.from({ length: MOST + 1 }, (_, n) => n);
   it.each(['sideways', 'shoulders', null] as const)('has room for every number of people, lifted %s', (lift) => {
-    for (const n of everyone) for (let way = 0; way < 4; way++) {
+    for (const n of everyone) for (let way = 0; way < 16; way++) {
       const { back, front, lifted } = arrange(n, lift, way);
       expect(back.length + front.length, `${n} people`).toBe(n);
       const heads = [...back, ...front, ...(lift ? [lifted] : [])].map((p) => {
@@ -114,7 +114,36 @@ describe('the team photo', () => {
     }
   });
   it('is not the same every time', () => {
-    expect(new Set([0, 1, 2, 3].map((way) => JSON.stringify(arrange(10, 'shoulders', way)))).size).toBe(4);
+    for (const lift of ['sideways', 'shoulders'] as const) {
+      // Not even when one is turned the other way round to look like another
+      const shape = (way: number, over: number) => { const a = arrange(10, lift, way); return [...a.back, ...a.front].map((p) => Math.round(p.x * over * 2) / 2).sort((x, y) => x - y).join(); };
+      const seen = [0, 1, 2, 3].map((way) => [shape(way, 1), shape(way, -1)]);
+      seen.forEach((a, i) => seen.slice(i + 1).forEach((b) => expect(b).not.toContain(a[0])));
+    }
+  });
+  it('neighbours never have the same expression and the same tilt, and heads are at different heights', () => {
+    for (let way = 0; way < 8; way++) {
+      const { back, front } = arrange(10, 'sideways', way);
+      const row = [...back, ...front].sort((a, b) => a.x - b.x);
+      row.slice(1).forEach((p, i) => expect([p.pose.mood, p.pose.look]).not.toEqual([row[i].pose.mood, row[i].pose.look]));
+      expect(new Set(row.map((p) => p.pose.mood)).size).toBe(3);
+      const highs = back.map((p) => skeleton(p.pose).head.at[2]);
+      expect(Math.max(...highs) - Math.min(...highs)).toBeGreaterThan(0.2);
+    }
+  });
+  it('an arm round somebody ends on their shoulder', () => {
+    let n = 0;
+    for (let way = 0; way < 8; way++) for (const lift of ['sideways', 'shoulders'] as const) {
+      const row = settle(arrange(10, lift, way).back);
+      const all = row.map((p) => ({ p, bones: skeleton(p.pose, 1, 1, turned(STANDING, p.turn ?? 0)) }));
+      for (const { p, bones } of all) for (const i of [0, 1]) if (p.round?.[i] && p.pose.fingers?.[i]) {
+        const hand = add([p.x, p.y, p.z ?? 0], bones.arms[i].hand);
+        const near = Math.min(...all.filter((q) => q.p !== p).flatMap((q) => q.bones.arms.map((a) => long(sub(add([q.p.x, q.p.y, q.p.z ?? 0], a.shoulder), hand)))));
+        expect(near, `${lift} ${way}`).toBeLessThan(0.45);
+        n++;
+      }
+    }
+    expect(n).toBeGreaterThan(20);
   });
 });
 

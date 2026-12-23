@@ -184,7 +184,9 @@ function dress(body: Body, bone: ReturnType<typeof skeleton>, pose: Pose, kit: K
   // Neck
   const throat = add(chest.at, chest.k.u, -0.12);
   body.tube([{ at: throat, r: 0.2 }, { at: lerp(throat, bone.head.at, 0.6), r: 0.172 + far * 0.05 }, { at: add(add(bone.head.at, bone.head.k.u, 0.24), bone.head.k.f, -0.05), r: 0.178 + far * 0.05 }], chest.k.f, skin, { ends: [false, false], round: 14 });
-  head(body, bone.head.at, bone.head.k, kit, look, skin, size, !!pose.smile);
+  // Whoever is waving their cap is not wearing it.
+  const waving = pose.does?.includes('cap') && look.cap;
+  head(body, bone.head.at, bone.head.k, kit, waving ? { ...look, cap: false } : look, skin, size, pose.mood);
 
   // Arms, sleeves and hands
   bone.arms.forEach((arm, i) => {
@@ -202,8 +204,16 @@ function dress(body: Body, bone: ReturnType<typeof skeleton>, pose: Pose, kit: K
     body.tube([
       { at: add(add(arm.shoulder, out, -0.2), chest.k.u, 0.03), r: 0.2 * w }, { at: add(add(arm.shoulder, upper, 0.1), out, -0.02), r: 0.226 * w }, { at: add(arm.shoulder, upper, 0.4), r: 0.212 * w }, { at: add(arm.shoulder, upper, 0.7), r: 0.225 * w },
     ], out, (_, v) => (fine > 14 && v > 0.87 && v < 0.95 ? cuff : cloth), { ends: [true, false], round: 18, along: 5, folds: (a, v) => 0.05 * v * v * Math.sin(a * 4 + side) + 0.022 * Math.sin(v * 12 + a * 1.5) });
-    if (pose.one === i) grasp(body, arm, bone.bat!, skin, fine);
-    else if ((!pose.bat || pose.one !== undefined) && !(pose.glove && side < 0)) openHand(body, arm.hand, unit(fore), chest.k, side, skin, fine, w);
+    const does = pose.does?.[i];
+    const point = pose.fingers?.[i];
+    const along = point ? unit(add(add(scale(root.r, point[0]), root.f, point[1]), root.u, point[2])) : unit(fore);
+    if (does && fine >= 14 && pose.one !== i) {
+      if (does === 'glove') mitt(body, arm.hand, along, chest.k, fine);
+      else if (does === 'wave' || (does === 'cap' && !look.cap)) wave(body, arm.hand, along, chest.k, side, skin);
+      else fist(body, arm.hand, along, chest.k, side, skin);
+      if (does === 'cap' && look.cap) heldCap(body, add(arm.hand, along, 0.2), along, chest.k, kit, fine);
+    } else if (pose.one === i) grasp(body, arm, bone.bat!, skin, fine);
+    else if ((!pose.bat || pose.one !== undefined) && !(pose.glove && side < 0)) openHand(body, arm.hand, along, chest.k, side, skin, fine, w);
     else if (pose.glove) mitt(body, arm.hand, unit(fore), chest.k, fine);
   });
   if (bone.bat) bat(body, bone, skin, fine, pose.one);
@@ -279,7 +289,7 @@ function shirt(body: Body, bone: ReturnType<typeof skeleton>, kit: Kit, { fine, 
   }, paint);
 }
 
-function head(body: Body, chin: Vec, k: Frame, kit: Kit, look: Look, skin: Rgb, { fine, far }: Size, smile: boolean) {
+function head(body: Body, chin: Vec, k: Frame, kit: Kit, look: Look, skin: Rgb, { fine, far }: Size, mood: Pose['mood']) {
   const big = 1 + far * 0.36;
   const spot = (a: number, v: number, grow = 1, out = 0): Vec => {
     const [, w, d, f] = profile(SKULL, v);
@@ -295,20 +305,29 @@ function head(body: Body, chin: Vec, k: Frame, kit: Kit, look: Look, skin: Rgb, 
     if (Math.abs(a) > 1.35) return skin;
     const across = Math.sin(a) * 0.247;
     const [dx, dy] = [Math.abs(across) - 0.105, (v - eyeY) * BONE.head];
-    if (look.beard && v < 0.4 && !(Math.abs(across) < 0.07 && Math.abs(v - 0.21) < (smile ? 0.036 : 0.018)) && v < 0.2 + Math.abs(across) * 1.15 + (Math.abs(across) < 0.1 && v > 0.235 && v < 0.285 ? 1 : 0)) return hair;
+    if (look.beard && v < 0.4 && !(Math.abs(across) < (mood ? 0.095 : 0.07) && Math.abs(v - 0.205) < (mood ? 0.045 : 0.018)) && v < 0.2 + Math.abs(across) * 1.15 + (Math.abs(across) < 0.1 && v > 0.235 && v < 0.285 ? 1 : 0)) return hair;
     if (fine < 7) return skin;
     if (fine < 22) return Math.abs(dx) < 0.034 && Math.abs(dy) < 0.045 ? ink : skin;
     if (look.glasses) {
       const rim = Math.max(Math.abs(dx) / 0.078, Math.abs(dy) / 0.062);
       if ((rim > 0.8 && rim < 1.12) || (Math.abs(across) < 0.035 && Math.abs(dy - 0.02) < 0.012)) return ink;
     }
-    const eye = (dx / 0.044) ** 2 + (dy / 0.023) ** 2;
+    // A real smile reaches the eyes: they crease into two little arches.
+    if (mood === 'laugh') {
+      if (Math.abs(dx) < 0.046 && Math.abs(dy - 0.012 + dx * dx * 11) < 0.0105) return ink;
+    }
+    const eye = mood === 'laugh' ? 9 : (dx / 0.044) ** 2 + (dy / 0.023) ** 2;
     if (eye < 1) return Math.abs(dx) < 0.021 ? ink : white;
     if (eye < 1.9 && dy > 0) return mix(skin, ink, 0.6);
-    if (Math.abs(dx - 0.004) < 0.062 && Math.abs(dy - 0.068 + dx * dx * 4) < 0.0135) return brow;
-    if (smile) {
-      const low = 0.175 + across * across * 9;
-      if (Math.abs(across) < 0.088 && v > low && v < 0.235 + across * across * 2) return v > low + 0.018 ? white : lip;
+    if (Math.abs(dx - 0.004) < 0.062 && Math.abs(dy - (mood ? 0.088 : 0.068) + dx * dx * (mood ? 9 : 4)) < (mood ? 0.0115 : 0.0135)) return brow;
+    const x2 = across * across;
+    if (mood === 'smile') {
+      if (Math.abs(across) < 0.118 && Math.abs(v - 0.172 - x2 * 6) < 0.0155) return mix(lip, ink, 0.3);
+    } else if (mood) {
+      // The top lip dips a little and the bottom one curves right up to meet it.
+      const [low, high] = mood === 'laugh' ? [0.1 + x2 * 9.5, 0.222 + x2 * 2.2] : [0.142 + x2 * 7, 0.215 + x2 * 2.4];
+      if (v > low && v < high) return mood === 'laugh' && v < 0.172 + x2 * 3 ? mix(ink, rgb('#8E2F38'), v < low + 0.035 ? 0.85 : 0.35) : white;
+      if (v > low - 0.017 && v < high + 0.012 && Math.abs(across) < 0.128) return mix(lip, ink, 0.12);
     } else if (Math.abs(across) < 0.078 && Math.abs(v - 0.205 - across * across * 6) < 0.0115) return lip;
     return skin;
   };
@@ -384,10 +403,45 @@ function openHand(body: Body, wrist: Vec, way: Vec, k: Frame, side: number, skin
   const across = square(add(k.f, k.u, 0.2), way);
   const thick: Vec = square(scale(k.r, side), way);
   const line = mix(skin, rgb('#5A2A2A'), 0.3);
-  const end = add(add(wrist, way, 0.56), thick, -0.07);
-  body.tube([{ at: add(wrist, way, -0.04), r: 0.072 * w, flat: 0.8 }, { at: add(wrist, way, 0.17), r: 0.135 * w, flat: 0.44 }, { at: add(wrist, way, 0.34), r: 0.122 * w, flat: 0.42 }, { at: end, r: 0.075 * w, flat: 0.5 }], across,
+  const end = add(add(wrist, way, 0.46), thick, -0.05);
+  body.tube([{ at: add(wrist, way, -0.04), r: 0.072 * w, flat: 0.8 }, { at: add(wrist, way, 0.15), r: 0.132 * w, flat: 0.46 }, { at: add(wrist, way, 0.33), r: 0.136 * w, flat: 0.44 }, { at: end, r: 0.112 * w, flat: 0.5 }], across,
     (u, v) => (fine > 26 && v > 0.62 && Math.abs((((Math.cos(u * Math.PI * 2) * 2 + 4) % 1) + 1) % 1 - 0.5) > 0.42 ? line : skin), { round: 16 });
-  body.tube([{ at: add(add(wrist, way, 0.1), across, 0.07), r: 0.05 * w }, { at: add(add(wrist, way, 0.24), across, 0.16), r: 0.042 * w }, { at: add(add(wrist, way, 0.34), across, 0.15), r: 0.032 * w }], thick, skin, { round: 9, along: 3 });
+  body.tube([{ at: add(add(wrist, way, 0.1), across, 0.07), r: 0.05 * w }, { at: add(add(wrist, way, 0.24), across, 0.16), r: 0.046 * w }, { at: add(add(wrist, way, 0.32), across, 0.165), r: 0.042 * w }], thick, skin, { round: 9, along: 3 });
+}
+/** Closed, with the fingers folded over towards the viewer. */
+function fist(body: Body, wrist: Vec, way: Vec, k: Frame, side: number, skin: Rgb) {
+  const front = square(k.f, way);
+  const across = square(scale(k.r, side), way);
+  const middle = add(wrist, way, 0.13);
+  body.tube([{ at: add(wrist, way, -0.05), r: 0.075 }, { at: add(wrist, way, 0.03), r: 0.09 }], front, skin, { round: 12, along: 3 });
+  body.egg(middle, scale(across, 0.14), scale(front, 0.115), scale(way, 0.15), skin);
+  for (let i = 0; i < 4; i++) body.egg(add(add(add(middle, across, (i - 1.5) * 0.062), front, 0.075), way, 0.035 - Math.abs(i - 1.4) * 0.012), scale(across, 0.036), scale(front, 0.05), scale(way, 0.085), skin);
+  body.egg(add(add(add(middle, across, -0.03), front, 0.115), way, -0.055), add(scale(across, 0.085), way, 0.02), scale(front, 0.035), scale(way, 0.036), skin);
+}
+/** An open palm, with the fingers spread. */
+function wave(body: Body, wrist: Vec, way: Vec, k: Frame, side: number, skin: Rgb) {
+  const front = square(k.f, way);
+  // The thumb is on the side nearest the head.
+  const thumb = square(scale(k.r, -side), way);
+  body.tube([{ at: add(wrist, way, -0.05), r: 0.072 }, { at: add(wrist, way, 0.1), r: 0.12, flat: 0.5 }, { at: add(wrist, way, 0.24), r: 0.125, flat: 0.45 }], thumb, skin, { round: 14, along: 4 });
+  for (let i = 0; i < 4; i++) {
+    const out = (1.5 - i) * 0.068;
+    const root = add(add(wrist, way, 0.24), thumb, out);
+    const long = [0.2, 0.235, 0.22, 0.17][i];
+    body.tube([{ at: root, r: 0.036 }, { at: add(add(root, way, long * 0.55), thumb, out * 0.35), r: 0.036 }, { at: add(add(add(root, way, long), thumb, out * 0.75), front, 0.02), r: 0.034 }], front, skin, { round: 10, along: 3 });
+  }
+  body.tube([{ at: add(add(wrist, way, 0.07), thumb, 0.07), r: 0.046 }, { at: add(add(wrist, way, 0.17), thumb, 0.165), r: 0.042 }, { at: add(add(wrist, way, 0.27), thumb, 0.215), r: 0.038 }], front, skin, { round: 10, along: 3 });
+}
+/** A cap held up by its brim. */
+function heldCap(body: Body, at: Vec, way: Vec, k: Frame, kit: Kit, fine: number) {
+  const u = unit(add(way, k.f, 0.35));
+  const f = scale(square(k.r, u), -1);
+  const tip: Frame = { u, f, r: square(k.f, u) };
+  const rim = (a: number, v: number, grow = 1, out = 0): Vec => {
+    const [, w, d, m] = profile(SKULL, v);
+    return add(add(add(at, tip.u, (v - 0.72) * BONE.head + out + 0.05), tip.r, Math.sin(a) * w * grow), tip.f, Math.cos(a) * d * grow + m - 0.42);
+  };
+  cap(body, rim, tip, kit, fine, 1, false, false);
 }
 /** The glove, open towards the ball. */
 function mitt(body: Body, wrist: Vec, way: Vec, k: Frame, fine: number) {
