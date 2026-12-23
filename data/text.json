@@ -11,7 +11,7 @@
     "fielding": [
       ["Pitch:", "hold, then let go in the gold. Too high or too low is a ball."],
       ["Catch:", "tap as the ring closes."],
-      ["Throw:", "tap a base. A star means a runner is heading there."],
+      ["Throw:", "tap a base, even before the ball arrives. A star means a runner is heading there."],
       ["Vibes:", "fill the meter and the next high ball comes down slowly."]
     ]
   },

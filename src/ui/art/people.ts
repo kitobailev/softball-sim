@@ -95,11 +95,35 @@ const front = (dip: number, arms: Pose['arms'], glove = true): Pose => ({
   view: 'front', glove, hip: [0, 2.8 - dip], neck: [0, 4.8 - dip], head: [0, 5.55 - dip], arms,
   legs: [[[0.55 + dip * 0.6, 1.5 - dip * 0.3], [0.6 + dip * 0.5, 0.22]], [[-0.55 - dip * 0.6, 1.5 - dip * 0.3], [-0.6 - dip * 0.5, 0.22]]],
 });
-const running = (far: [Pt, Pt], near: [Pt, Pt], swing: number, bob = 0): Pose => ({
-  view: 'side', hip: [0, 2.8 + bob], neck: [0.5, 4.7 + bob], head: [0.75, 5.45 + bob],
-  arms: [[[0.4 - swing * 0.8, 3.7 + bob], [0.4 - swing * 0.5, 3.1 + bob + Math.max(0, -swing) * 1.1]], [[0.4 + swing * 0.8, 3.7 + bob], [0.4 + swing * 0.5 + 0.3, 3.1 + bob + Math.max(0, swing) * 1.1]]],
-  legs: [far, near],
-});
+/** One moment of a run, facing right. phase goes from 0 to 1 over two strides. */
+const running = (phase: number): Pose => {
+  const leg = (at: number): { knee: Pt; foot: Pt } => {
+    const turn = at * Math.PI * 2;
+    // The foot drives back along the ground, then folds up behind on its way through.
+    const thigh = 0.22 + 0.72 * Math.cos(turn);
+    const bend = 0.28 + 1.45 * Math.max(0, -Math.sin(turn - 0.35)) ** 1.3;
+    const knee: Pt = [Math.sin(thigh) * 1.3, -Math.cos(thigh) * 1.3];
+    return { knee, foot: [knee[0] + Math.sin(thigh - bend) * 1.35, knee[1] - Math.cos(thigh - bend) * 1.35] };
+  };
+  const [far, near] = [leg(phase + 0.5), leg(phase)];
+  // Whichever foot is lower is on the ground, with a little spring between strides.
+  const spring = 0.12 * Math.abs(Math.sin(phase * Math.PI * 2 + 0.6));
+  const hip: Pt = [0, 0.22 + spring - Math.min(far.foot[1], near.foot[1])];
+  const from = ([x, y]: Pt): Pt => [x + hip[0], y + hip[1]];
+  const neck: Pt = [0.5, hip[1] + 1.92];
+  const arm = (at: number): [Pt, Pt] => {
+    const swing = Math.cos(at * Math.PI * 2);
+    const upper = 0.1 + swing * 0.85;
+    const elbow: Pt = [neck[0] + Math.sin(upper) * 0.98, neck[1] - 0.38 - Math.cos(upper) * 0.98];
+    const fore = upper + 1.55 + swing * 0.2;
+    return [elbow, [elbow[0] + Math.sin(fore) * 0.9, elbow[1] - Math.cos(fore) * 0.9]];
+  };
+  return { view: 'side', hip, neck, head: [neck[0] + 0.25, neck[1] + 0.75], arms: [arm(phase), arm(phase + 0.5)], legs: [[from(far.knee), from(far.foot)], [from(near.knee), from(near.foot)]] };
+};
+/** How many pictures make up a run. */
+export const RUN_FRAMES = 10;
+type RunPose = 'run0' | 'run1' | 'run2' | 'run3' | 'run4' | 'run5' | 'run6' | 'run7' | 'run8' | 'run9';
+const RUN = Object.fromEntries(Array.from({ length: RUN_FRAMES }, (_, i) => [`run${i}`, running(i / RUN_FRAMES)])) as Record<RunPose, Pose>;
 /** Everyone else. Side views face right and are flipped to face left. */
 export const POSES = {
   stand: front(0.1, [[[1.15, 3.6], [0.95, 2.7]], [[-1.15, 3.6], [-0.95, 2.7]]]),
@@ -109,11 +133,13 @@ export const POSES = {
   cheer: front(-0.15, [[[1.3, 5.2], [1.5, 6.5]], [[-1.3, 5.2], [-1.5, 6.5]]], false),
   windup: front(0.05, [[[1.15, 3.7], [0.8, 2.9]], [[-1.4, 4.3], [-1.9, 5.3]]]),
   release: front(0.2, [[[1.15, 3.6], [1.0, 2.8]], [[-0.75, 3.6], [-0.35, 4.5]]]),
+  gather: { view: 'side', glove: true, hip: [-0.3, 1.95], neck: [0.75, 3.35], head: [1.15, 3.95], arms: [[[1.3, 2.2], [1.5, 0.85]], [[1.05, 2.1], [1.2, 0.95]]], legs: [[[0.75, 1.5], [0.85, 0.22]], [[-0.55, 0.95], [-1.25, 0.25]]] },
+  rise: { view: 'side', glove: true, hip: [-0.1, 2.5], neck: [0.3, 4.4], head: [0.55, 5.1], arms: [[[0.95, 3.4], [0.75, 3.5]], [[-0.3, 3.3], [0.6, 3.6]]], legs: [[[0.6, 1.6], [0.6, 0.25]], [[-0.4, 1.35], [-0.95, 0.25]]] },
+  cock: { view: 'side', glove: true, hip: [-0.1, 2.72], neck: [-0.35, 4.68], head: [-0.05, 5.42], arms: [[[0.6, 4.5], [1.4, 4.7]], [[-1.25, 4.45], [-1.75, 5.3]]], legs: [[[0.85, 1.95], [1.25, 0.75]], [[-0.3, 1.4], [-0.75, 0.25]]] },
+  follow: { view: 'side', glove: true, hip: [0.35, 2.6], neck: [1.0, 4.35], head: [1.45, 4.95], arms: [[[0.6, 3.5], [0.25, 3.0]], [[1.6, 3.6], [1.75, 2.7]]], legs: [[[0.95, 1.5], [1.35, 0.25]], [[-0.45, 1.5], [-1.25, 0.6]]] },
+  receive: front(0.12, [[[1.0, 3.9], [0.55, 4.3]], [[-1.05, 3.6], [-0.4, 3.9]]]),
   throw: { view: 'side', glove: true, hip: [0, 2.75], neck: [-0.1, 4.75], head: [0.1, 5.5], arms: [[[0.9, 4.6], [1.7, 4.7]], [[-0.9, 4.7], [-0.8, 5.8]]], legs: [[[0.8, 1.6], [1.4, 0.25]], [[-0.4, 1.4], [-1.0, 0.25]]] },
-  run0: running([[0.1, 1.5], [-1.2, 1.5]], [[0.95, 2.0], [1.05, 0.75]], -1, 0.1),
-  run1: running([[0.35, 1.7], [-0.45, 0.95]], [[0.4, 1.45], [0.15, 0.22]], -0.3),
-  run2: running([[0.95, 2.0], [1.05, 0.75]], [[0.1, 1.5], [-1.2, 1.5]], 1, 0.1),
-  run3: running([[0.4, 1.45], [0.15, 0.22]], [[0.35, 1.7], [-0.45, 0.95]], 0.3),
+  ...RUN,
   sit: { view: 'front', hip: [0, 0.5], neck: [0, 2.5], head: [0, 3.25], arms: [[[0.95, 1.6], [0.6, 0.9]], [[-0.95, 1.6], [-0.6, 0.9]]], legs: [[[0.9, 0.9], [0.3, 0.2]], [[-0.9, 0.9], [-0.3, 0.2]]] },
 } satisfies Record<string, Pose>;
 export type PersonPose = keyof typeof POSES;

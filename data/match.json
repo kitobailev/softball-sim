@@ -55,6 +55,7 @@
     "groundDrag": 24,
     "settle": 0.4,
     "holdLimit": 3,
+    "hopeless": 0.6,
     "tagMargin": 0.2,
     "skill": {
       "speed": [8, 11],
@@ -122,10 +123,22 @@
   "endInnings": { "lead": 12, "note": "How far ahead the Basemakers must be before the captain may end their innings early. A habit of the team, not a league rule, and never automatic." },
   "flow": {
     "pace": {
-      "running": 1,
-      "fielding": 0.8,
-      "fast": 2.6,
+      "note": "running and fielding never change while there is something to decide. fast is only for finishing off a play once there is not, or one being watched.",
+      "running": 1.15,
+      "fielding": 1,
+      "fast": 2.4,
       "fastAfter": 3.4
+    },
+    "motion": {
+      "note": "How things move on screen. None of it changes a result. follow is how many seconds someone takes to get up to speed or stop, and runEnds is the share of a chase spent doing each.",
+      "easePerSecond": 2,
+      "follow": 0.09,
+      "runEnds": 0.2,
+      "mostLean": 0.13,
+      "leanPerPush": 0.0012,
+      "leanPerSpeed": 0.002,
+      "strideFeet": 11,
+      "zoomSeconds": 0.65
     },
     "readyTime": 0.85,
     "afterPitch": 0.65,

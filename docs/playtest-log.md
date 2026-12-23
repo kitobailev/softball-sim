@@ -40,6 +40,10 @@ Passed on word for word by another Claude session, after Keith had looked at the
 
 > Looking really good. Few thoughts. We need to improve the way the batter looks at the plate, it's too chunky and weirdly rendered. Same goes for all players rendered (particularly when larger). The group photo looks v generic at the mon Would like something more elegant! You should be able to quit a season, at the mo that isn't an option. Id also like the fielding movement animation to be much more fluid. It can be v slow then quick which is frustrating when fielding and trying to select a base to throw to.
 
+- **Fielding movement:** done, not yet play-tested. It used to run at three speeds and jump between them. Now it keeps one pace until nothing you do could change the result, and only then eases into finishing the play off. People speed up, slow down and lean, with ten pictures to a run instead of four, and separate ones for picking the ball up, stepping and throwing. The camera drifts in on a high ball instead of cutting.
+- **Choosing a base:** the four bases are always in the same place, for the left thumb, from the moment the ball is hit. You can choose early and change your mind until the ball is let go. The chosen base is marked on the button and on the field. CATCH stays on the right.
+- Match length, measured by a script and not play-tested, is about the same as before: typically 6.6 minutes for a middling player on League.
+
 ## 23 December 2026: decisions from Keith
 
 Answers to questions, passed on by another Claude session. These are decisions, not a play-test.

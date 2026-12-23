@@ -92,8 +92,11 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .choices { display: grid; gap: calc(2 * var(--u)); grid-auto-rows: calc(23 * var(--u)); width: calc(80 * var(--u)); }
 /* Laid out like the bases: 2nd at the top, 3rd left, 1st right, home at the bottom. */
 .choices[data-layout='bases'] button { font-size: calc(6.5 * var(--u)); white-space: nowrap; }
-.choices[data-layout='bases'] { grid-template-columns: 1fr 1fr; grid-auto-rows: calc(25 * var(--u)); }
+.choices[data-layout='bases'] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: calc(25 * var(--u)); }
 .choices[data-layout='bases'] button:first-child, .choices[data-layout='bases'] button:last-child { grid-column: 1 / -1; justify-self: center; width: calc(44 * var(--u)); }
+/* For the other thumb, so the catch and the throw after it never share a spot. */
+.controls .choices[data-layout='bases'] { right: auto; left: calc(6 * var(--u) + var(--left)); }
+.choices [data-chosen] { outline: calc(2 * var(--u)) solid #ffd75e; }
 .choices button { background: #454c64; font-size: calc(7 * var(--u)); line-height: 1.3; padding: calc(1 * var(--u)); border: calc(1.5 * var(--u)) solid #20242f; min-height: 0; }
 .choices small { display: block; font-size: calc(6 * var(--u)); }
 .choices small:empty { display: none; }

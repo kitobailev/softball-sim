@@ -62,7 +62,7 @@ export interface Runner {
 type Ball =
   | { mode: 'hit' }
   | { mode: 'held'; by: Position; readyAt: number; since: number; base: number }
-  | { mode: 'moving'; by: Position; to: number; fromX: number; fromY: number; start: number; arrive: number; carried: boolean; wild: boolean };
+  | { mode: 'moving'; by: Position; from: Position; to: number; fromX: number; fromY: number; start: number; arrive: number; carried: boolean; wild: boolean };
 
 export interface PlaySetup {
   ball: BattedBall;
@@ -81,6 +81,20 @@ export interface PlaySetup {
   slowCatch?: boolean;
   /** Someone on the batting side who gives good advice to runners. */
   voice?: string;
+}
+/** Where everything is at one moment. */
+export interface Picture {
+  spots: Record<Position, { x: number; y: number }>;
+  runners: { x: number; y: number }[];
+  ball: { x: number; y: number; z: number };
+}
+/** Seconds without anything left to decide before a play counts as settled. */
+const IDLE = 0.2;
+function runnerSpot(r: Runner) {
+  const leg = Math.min(3, Math.floor(r.at));
+  const [ax, ay] = baseSpot(leg);
+  const [bx, by] = baseSpot(leg + 1);
+  return { x: ax + (bx - ax) * (r.at - leg), y: ay + (by - ay) * (r.at - leg) };
 }
 export type Risk = 'safe' | 'close' | 'risky';
 
@@ -158,8 +172,28 @@ export class LivePlay {
   throwTo(base: number) {
     this.queuedThrow = base;
   }
-  awaitingThrow() {
-    return this.setup.control === 'fielding' && !this.over && this.ball.mode === 'held';
+  /** Where the next throw will go. It can be chosen before the ball arrives, and changed until it is let go. */
+  get chosen() {
+    return this.queuedThrow;
+  }
+  /**
+   * Whether anything the person does could still change how this ends. Once it cannot, that is final:
+   * the play is finished off for them, and time can be sped up without taking a decision away.
+   */
+  get undecided() {
+    return !this.over && this.idleFor < IDLE;
+  }
+  private idleFor = 0;
+  private couldMatter() {
+    const inIt = this.runners.filter((r) => !r.out && !r.home);
+    if (!inIt.length) return false;
+    if (this.ball.mode === 'hit' && (this.setup.control === 'fielding' || !this.released)) return true;
+    if (this.setup.control === 'running') return inIt.some((r) => (r.at !== r.target && r.returning) || (this.nextBase(r) !== null && this.margin(r, r.target + 1) > -field.hopeless));
+    return inIt.some((r) => {
+      if (r.at === r.target) return false;
+      const catchThem = Math.abs(r.target - r.at) / this.pace(r) > this.ballTime(r.target) - field.hopeless;
+      return catchThem || (r.target < 4 && !r.returning && this.margin(r, r.target + 1) > -field.hopeless);
+    });
   }
   catchWindow() {
     return bySkill(field.skill.catchWindow, this.setup.fielders[this.chaser].skills.catching) * (this.slow ? traitTuning.slowMotion.catchWindow : 1) * this.safeHands();
@@ -212,10 +246,43 @@ export class LivePlay {
     this.leftover += dt;
     while (this.leftover >= STEP && !this.over) {
       this.leftover -= STEP;
+      this.was = this.picture();
       this.step();
     }
   }
   private leftover = 0;
+
+  // For drawing. Time moves in steps, so what is drawn is part way between the last two.
+
+  private was: Picture | null = null;
+  private picture(): Picture {
+    const spots = {} as Picture['spots'];
+    for (const pos of POSITIONS) spots[pos] = { ...this.spots[pos] };
+    return { spots, runners: this.runners.map(runnerSpot), ball: this.ballSpot() };
+  }
+  between(): Picture {
+    const now = this.picture();
+    const { was } = this;
+    if (!was || this.over) return now;
+    const share = this.leftover / STEP;
+    const part = (a: number, b: number) => a + (b - a) * share;
+    const spots = {} as Picture['spots'];
+    for (const pos of POSITIONS) spots[pos] = { x: part(was.spots[pos].x, now.spots[pos].x), y: part(was.spots[pos].y, now.spots[pos].y) };
+    return {
+      spots,
+      runners: now.runners.map((r, i) => ({ x: part(was.runners[i].x, r.x), y: part(was.runners[i].y, r.y) })),
+      ball: { x: part(was.ball.x, now.ball.x), y: part(was.ball.y, now.ball.y), z: part(was.ball.z, now.ball.z) },
+    };
+  }
+  private ballSpot() {
+    const b = this.ball;
+    if (b.mode === 'hit') return this.path.at(Math.min(this.t, this.meetTime));
+    const s = this.spots[b.by];
+    if (b.mode === 'held' || b.carried) return { x: s.x + 1, y: s.y, z: this.dropped && b.mode === 'held' && this.t < b.readyAt ? 0 : 3.4 };
+    const share = Math.min(1, Math.max(0, (this.t - b.start) / Math.max(0.01, b.arrive - b.start)));
+    const [tx, ty] = baseSpot(b.to);
+    return { x: b.fromX + (tx - b.fromX) * share, y: b.fromY + (ty - b.fromY) * share, z: 5 + 10 * share * (1 - share) };
+  }
 
   finish(): PlaySummary {
     while (!this.over) this.step();
@@ -233,6 +300,7 @@ export class LivePlay {
     if (!this.over) this.decideRunning();
     if (this.ball.mode === 'held' && this.t >= this.ball.readyAt) this.decideThrow(this.ball);
     this.checkOver();
+    if (this.setup.control && this.idleFor < IDLE) this.idleFor = this.couldMatter() ? 0 : this.idleFor + STEP;
   }
 
   /** Two people can get to a ball nobody else would: one a high ball at full stretch, one, once a match, a ball on the ground. */
@@ -474,7 +542,7 @@ export class LivePlay {
         if (base !== ball.base) this.moveBall(ball, base);
         return;
       }
-      if (this.t - Math.max(ball.since, ball.readyAt) < field.holdLimit) return;
+      if (this.t - Math.max(ball.since, ball.readyAt) < field.holdLimit && this.undecided) return;
     }
     const s = this.spots[ball.by];
     let choice: { base: number; margin: number } | null = null;
@@ -497,7 +565,7 @@ export class LivePlay {
     const { time, carried } = this.throwTime(ball.by, s.x, s.y, to);
     const wild = !carried && this.setup.rng.next() < bySkill(field.skill.wildChance, this.setup.fielders[ball.by].skills.throwing);
     this.quick = carried ? null : this.arm(ball.by, to).by;
-    this.ball = { mode: 'moving', by: carried ? ball.by : this.covers[to], to, fromX: s.x, fromY: s.y, start: this.t, arrive: this.t + time, carried, wild };
+    this.ball = { mode: 'moving', by: carried ? ball.by : this.covers[to], from: ball.by, to, fromX: s.x, fromY: s.y, start: this.t, arrive: this.t + time, carried, wild };
   }
   /** Whoever helped the last throw along. */
   private quick: string | null = null;

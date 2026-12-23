@@ -4,7 +4,7 @@ import { answer } from '../sim/computer';
 import { groundAt, matchTuning, POSITIONS, tuning, type Alignment, type Player, type Position } from '../sim/config';
 import { aimRadius, hintFor, rate, timingWindow, type Aim, type BattedBall, type Hint, type Rating } from '../sim/contact';
 import { pitchPosition, type Pitch } from '../sim/pitch';
-import { baseSpot, type Fielders, type LivePlay, type Runner } from '../sim/play';
+import { baseSpot, type Fielders, type LivePlay } from '../sim/play';
 import { traitTuning } from '../sim/traits';
 import { costumeKit } from '../sim/prep';
 import { kitOf, mascotOf } from '../sim/edition';
@@ -14,10 +14,11 @@ import { Brush } from './art/paint';
 import { parkArt } from './art/parks';
 import type { ParkOrder, ParkPicture } from './art/parkWorker';
 import ParkWorker from './art/parkWorker?worker';
-import { BATTER_BOX, BATTER_POSES, drawPerson, lookKey, lookOf, PERSON_BOX, POSES, type BatterPose, type Kit, type PersonPose, type Pose } from './art/people';
+import { BATTER_BOX, BATTER_POSES, drawPerson, lookKey, lookOf, PERSON_BOX, POSES, type BatterPose, type Kit, type PersonPose, type Pose, RUN_FRAMES } from './art/people';
 import { BURST, drawBurst } from './contactBurst';
-import type { Choice, ControlMode } from './Controls';
+import { CATCH, type Choice, type ControlMode } from './Controls';
 import { Effects } from './Effects';
+import { Motion, Pace, type Mover } from './motion';
 import { sound } from './Sound';
 import { BATTING, CLOSE, feetPerPixel, FIELDING, follow, project, stage, type Camera } from './view';
 import { text, type Role } from './words';
@@ -62,6 +63,8 @@ type Graphics = Phaser.GameObjects.Graphics;
 const flow = matchTuning.flow;
 const meter = tuning.pitch.meter;
 const WIND_UP = 0.45;
+/** How far in the camera goes for a high ball. */
+const CLOSEST = CLOSE.zoom;
 /** Seconds of the batting view after contact, before cutting to the fielding view. */
 const CUT = 0.22;
 const MIDDLE: Aim = { x: 0, h: (tuning.strikeZone.knee + tuning.strikeZone.shoulder) / 2 };
@@ -120,7 +123,11 @@ export class FieldScene extends Phaser.Scene {
   private kitFor = (side: Side): Kit => (side === 'us' ? (costumeKit(this.costume) ?? kitOf(us())) : matchTuning.opponentKit);
   private wears = (side: Side) => (side === 'us' ? `us-${this.costume}` : side);
   private names = Object.fromEntries(POSITIONS.map((p) => [p, `fielder-${p}`])) as Record<Position, string>;
-  private last = {} as Record<Position, { x: number; y: number }>;
+  /** How fast the live play is running, and everyone in it as drawn. */
+  private pace = new Pace(1);
+  private motion: Motion | null = null;
+  /** How far the camera has gone in on a high ball, from 0 to 1. */
+  private closeness = 0;
   private trail: { x: number; y: number; z: number }[] = [];
   private landed = false;
   private stepTimer = 0;
@@ -203,14 +210,16 @@ export class FieldScene extends Phaser.Scene {
     if (size > 6) b.outline();
     this.addTexture(key, b.w, b.h, (c) => b.to(c));
   }
-  private showPerson(image: Phaser.GameObjects.Image, x: number, y: number, pose: PersonPose, side: Side, id: string, flip = false) {
+  private showPerson(image: Phaser.GameObjects.Image, x: number, y: number, pose: PersonPose, side: Side, id: string, flip = false, lean = 0) {
     const p = project(x, y, 0, this.cam);
-    const step = Math.round(Math.log(Math.max(p.scale, SMALLEST) * stage.detail) / Math.log(SIZE_STEP));
+    // While the camera is moving, one picture is stretched instead of drawing a new one for every frame.
+    const zoomed = this.cam === CLOSE ? CLOSE.zoom / CLOSEST : 1;
+    const step = Math.round(Math.log(Math.max(p.scale / zoomed, SMALLEST) * stage.detail) / Math.log(SIZE_STEP));
     const size = SIZE_STEP ** step;
     const key = `${this.wears(side)}:${lookKey(lookOf(id))}:${pose}:${step}`;
     this.figure(key, size, PERSON_BOX, POSES[pose], this.kitFor(side), id);
     const d = stage.detail;
-    image.setTexture(key).setDisplayOrigin(Math.round(PERSON_BOX.left * size), Math.round(PERSON_BOX.up * size)).setFlipX(flip);
+    image.setTexture(key).setDisplayOrigin(Math.round(PERSON_BOX.left * size), Math.round(PERSON_BOX.up * size)).setFlipX(flip).setScale(zoomed).setRotation(lean);
     image.setPosition(Math.round(p.x * d), Math.round(p.y * d)).setDepth(p.y + 2).setVisible(true);
     this.shadow(x, y, 5.5);
   }
@@ -463,18 +472,25 @@ export class FieldScene extends Phaser.Scene {
     this.pitch = null;
     this.landed = false;
     this.trail = [];
-    for (const pos of POSITIONS) this.last[pos] = { ...play.spots[pos] };
+    this.motion = new Motion(play);
+    const { role, auto } = this.view!;
+    this.pace = new Pace(role === 'pitch' && !auto ? flow.pace.fielding : flow.pace.running);
     this.output.clearCall();
   }
   private runPlay(dt: number) {
     const play = this.play!;
     if (play.over) return;
-    if (this.clock >= CUT) this.chooseCamera(play);
-    const waiting = this.view!.role === 'pitch' && !this.view!.auto;
+    if (this.clock >= CUT) this.chooseCamera(play, dt);
+    const { role, auto } = this.view!;
+    const waiting = role === 'pitch' && !auto;
     const drifting = waiting && play.slow && play.ball.mode === 'hit' && play.meetTime - play.t < traitTuning.slowMotion.lead;
     const slow = drifting ? traitTuning.slowMotion.playPace : waiting ? flow.pace.fielding : flow.pace.running;
     const [outs, dropped] = [play.outs.length, play.dropped];
-    play.advance(dt * (play.t > flow.pace.fastAfter && !play.awaitingThrow() ? flow.pace.fast : slow));
+    // Only ever sped up when there is nothing left to decide.
+    const dead = auto ? play.t > flow.pace.fastAfter : !play.undecided;
+    const passed = dt * this.pace.toward(dead ? flow.pace.fast : slow, dt);
+    play.advance(passed);
+    this.motion!.advance(passed);
     if (play.outs.length > outs) sound.play(play.outs.at(-1)!.how === 'caught' ? 'catch' : 'out');
     if (play.dropped && !dropped) sound.play('drop');
     this.kickUpDust(play, dt);
@@ -482,18 +498,25 @@ export class FieldScene extends Phaser.Scene {
     if (settled) this.phase = 'idle';
     if (play.over || settled) this.view!.onEnd({ result: 'play', play, rating: this.struck?.rating });
   }
-  /** Goes in close to follow a high ball someone has to catch, then back out for the running. */
-  private chooseCamera(play: LivePlay) {
+  /** Drifts in to follow a high ball someone has to catch, then back out for the running. */
+  private chooseCamera(play: LivePlay, dt: number) {
+    if (this.cam === BATTING) {
+      this.output.cut();
+      this.setView(FIELDING);
+    }
     const high = this.view!.role === 'pitch' && !this.view!.auto && play.path.hang > 1.4 && this.textures.exists('park-close');
-    const cam = high && (play.canCatch() || (play.caught && play.t < play.meetTime + 0.45)) ? CLOSE : FIELDING;
+    const close = high && (play.canCatch() || (play.caught && play.t < play.meetTime + 0.45));
+    this.closeness = clamp(this.closeness + (close ? dt : -dt) / flow.motion.zoomSeconds, 0, 1);
+    const cam = this.closeness ? CLOSE : FIELDING;
     if (cam === CLOSE) {
+      const share = this.closeness ** 2 * (3 - 2 * this.closeness);
+      CLOSE.zoom = 1 + (CLOSEST - 1) * share;
       // Look between the ball and where it is coming down, so the catcher is always in sight.
-      const ball = this.ballSpot(play);
+      const ball = play.between().ball;
       const land = play.path.at(play.meetTime);
       follow(CLOSE, (ball.x + land.x * 2) / 3, (ball.y + land.y * 2) / 3, Math.min(ball.z, 30) / 2);
     }
-    if (this.cam === BATTING) this.output.cut();
-    if (cam !== this.cam) this.setView(cam);
+    if (cam !== this.cam) this.showView(cam);
   }
   private kickUpDust(play: LivePlay, dt: number) {
     const earth = hex(parkArt(this.venue).dirt[3]);
@@ -507,7 +530,7 @@ export class FieldScene extends Phaser.Scene {
     if (this.stepTimer < 0.11) return;
     this.stepTimer = 0;
     for (const r of play.runners) if (!r.out && !r.home && r.at !== r.target) {
-      const p = this.runnerSpot(r);
+      const p = this.motion!.runners[play.runners.indexOf(r)];
       this.effects.puff(p.x, p.y, earth);
     }
   }
@@ -529,17 +552,19 @@ export class FieldScene extends Phaser.Scene {
   private playControls(play: LivePlay, role: Role): ControlMode {
     if (play.over || this.cam === BATTING) return { kind: 'none' };
     if (role === 'pitch') {
-      if (play.canCatch()) return { kind: 'button', look: 'catch', label: 'CATCH', note: 'As the ring closes' };
+      if (this.view!.nets) return play.canCatch() ? CATCH : { kind: 'none' };
+      if (!play.undecided) return { kind: 'none' };
       const heading = new Set(play.runners.filter((r) => !r.out && !r.home && r.at !== r.target).map((r) => r.target));
       const choices = [2, 3, 1, 4].map((base): Choice => ({
         key: String(base),
         label: `${heading.has(base) ? '* ' : ''}${text.bases[base]}`,
-        note: '',
+        note: play.chosen === base ? 'Next' : '',
         tone: heading.has(base) ? 'target' : 'plain',
+        chosen: play.chosen === base,
       }));
-      return { kind: 'choices', layout: 'bases', choices };
+      return { kind: 'choices', layout: 'bases', choices, catching: play.canCatch() };
     }
-    if (play.t < 0.4) return { kind: 'none' };
+    if (play.t < 0.4 || !play.undecided) return { kind: 'none' };
     const choices = play.runners
       .filter((r) => play.nextBase(r) !== null)
       .sort((a, b) => b.start - a.start)
@@ -554,11 +579,15 @@ export class FieldScene extends Phaser.Scene {
 
   // Drawing
 
-  /** Cuts between views and puts everyone back in position. */
-  private setView(cam: Camera) {
+  private showView(cam: Camera) {
     this.cam = cam;
     const key = cam === BATTING ? 'park-bat' : cam === CLOSE ? 'park-close' : 'park-field';
     if (this.textures.exists(key)) this.park.setTexture(key);
+  }
+  /** Cuts between views and puts everyone back in position. */
+  private setView(cam: Camera) {
+    this.showView(cam);
+    this.closeness = 0;
     this.trail = [];
     this.effects.clear();
     this.batter.setVisible(false);
@@ -719,34 +748,50 @@ export class FieldScene extends Phaser.Scene {
     g.fillStyle(0xffffff, 1).fillRect(x - 4, at - 1, width + 8, 3);
   }
 
-  private drawPlay(g: Graphics, play: LivePlay) {
-    const stride = (['run0', 'run1', 'run2', 'run3'] as const)[Math.floor(play.t * 11) % 4];
+  /** Which picture of a run, from how far they have gone, or null if they are as good as standing still. */
+  private stride(m: Mover): PersonPose | null {
+    if (m.speed < 2.5) return null;
+    return `run${Math.floor((m.run / flow.motion.strideFeet) * RUN_FRAMES) % RUN_FRAMES}` as PersonPose;
+  }
+  /** Picking it up, standing, stepping and letting it go. */
+  private handling(play: LivePlay, pos: Position): PersonPose | null {
     const { ball } = play;
+    if (play.caught && pos === play.chaser && play.t < play.meetTime + 0.35) return 'reach';
+    if (ball.mode === 'moving' && !ball.carried) {
+      if (ball.from === pos) return play.t < ball.start + 0.1 ? 'throw' : play.t < ball.start + 0.34 ? 'follow' : null;
+      return ball.by === pos && play.t > ball.arrive - 0.3 ? 'receive' : null;
+    }
+    if (ball.mode === 'held' && ball.by === pos) {
+      const left = ball.readyAt - play.t;
+      if (ball.base === 0 && !play.caught && left > 0.22) return 'gather';
+      if (left > 0.1) return ball.base ? 'receive' : 'rise';
+      return play.chosen !== null || left > 0 ? 'cock' : 'rise';
+    }
+    // Down to it as it arrives
+    return ball.mode === 'hit' && pos === play.chaser && !play.catchable && play.meetTime - play.t < 0.16 ? 'gather' : null;
+  }
+  private drawPlay(g: Graphics, play: LivePlay) {
+    const { ball } = play;
+    const motion = this.motion!;
     for (const pos of POSITIONS) {
-      const s = play.spots[pos];
-      const was = this.last[pos] ?? s;
-      const [dx, dy] = [s.x - was.x, s.y - was.y];
-      const moving = Math.hypot(dx, dy) > 0.03;
-      this.last[pos] = { ...s };
-      let pose: PersonPose = play.t < 0.5 && INFIELD.includes(pos) ? 'crouch' : 'stand';
-      let left = dx < 0;
-      if (play.caught && pos === play.chaser && play.t < play.meetTime + 0.7) pose = 'reach';
-      else if (ball.mode === 'moving' && !ball.carried && ball.by === pos && play.t < ball.start + 0.3) {
-        pose = 'throw';
-        left = baseSpot(ball.to)[0] < s.x;
-      } else if (moving) pose = stride;
-      else if (pos === play.chaser && ball.mode === 'held' && ball.by === pos && play.t < play.meetTime + 0.4) pose = 'crouch';
-      this.showPerson(this.fielders[pos], s.x, s.y, pose, this.fieldingSide, this.names[pos], left && pose !== 'crouch' && pose !== 'reach' && pose !== 'stand');
+      const m = motion.fielders[pos];
+      const doing = this.handling(play, pos);
+      const stride = this.stride(m);
+      const pose = doing ?? stride ?? (play.t < 0.5 && INFIELD.includes(pos) ? 'crouch' : 'stand');
+      const to = ball.mode === 'moving' && !ball.carried && ball.from === pos ? ball.to : ball.mode === 'held' && ball.by === pos ? play.chosen : null;
+      const left = to !== null && baseSpot(to)[0] !== m.x ? baseSpot(to)[0] < m.x : m.left;
+      const turned = POSES[pose].view === 'side';
+      this.showPerson(this.fielders[pos], m.x, m.y, pose, this.fieldingSide, this.names[pos], left && turned, stride && !doing ? m.lean : 0);
     }
     this.runners.forEach((image, i) => {
       const r = play.runners[i];
       if (!r || r.out || r.home) return void image.setVisible(false);
-      const at = this.runnerSpot(r);
-      // First to second and second to third both run right to left.
-      const left = (r.at >= 1 && r.at < 3) !== r.returning;
-      this.showPerson(image, at.x, at.y, r.at !== r.target ? stride : 'stand', this.side, r.player.id, left && r.at !== r.target);
+      const m = motion.runners[i];
+      const stride = this.stride(m);
+      this.showPerson(image, m.x, m.y, stride ?? 'stand', this.side, r.player.id, !!stride && m.left, stride ? m.lean : 0);
     });
-    this.drawBall(g, this.ballSpot(play));
+    if (play.chosen !== null && play.undecided) this.markBase(g, play.chosen);
+    this.drawBall(g, play.between().ball);
     if (play.canCatch() && !this.view!.auto) {
       const spot = play.path.at(play.meetTime);
       const p = project(spot.x, spot.y, spot.z, this.cam);
@@ -754,21 +799,13 @@ export class FieldScene extends Phaser.Scene {
       this.ring(g, p.x, p.y, 6 * this.cam.zoom + clamp(play.meetTime - play.t, 0, 3) * 26);
     }
   }
-  private runnerSpot(r: Runner) {
-    const leg = Math.min(3, Math.floor(r.at));
-    const [ax, ay] = baseSpot(leg);
-    const [bx, by] = baseSpot(leg + 1);
-    const share = r.at - leg;
-    return { x: ax + (bx - ax) * share, y: ay + (by - ay) * share };
-  }
-  private ballSpot(play: LivePlay) {
-    const b = play.ball;
-    if (b.mode === 'hit') return play.path.at(Math.min(play.t, play.meetTime));
-    const s = play.spots[b.by];
-    if (b.mode === 'held' || b.carried) return { x: s.x + 2, y: s.y, z: play.dropped && b.mode === 'held' && play.t < b.readyAt ? 0 : 4 };
-    const share = clamp((play.t - b.start) / Math.max(0.01, b.arrive - b.start), 0, 1);
-    const [tx, ty] = baseSpot(b.to);
-    return { x: b.fromX + (tx - b.fromX) * share, y: b.fromY + (ty - b.fromY) * share, z: 5 + 10 * share * (1 - share) };
+  /** An arrow over the base the next throw is going to. */
+  private markBase(g: Graphics, base: number) {
+    const [x, y] = baseSpot(base);
+    const p = project(x, y, 0, this.cam);
+    const top = p.y - 10 * p.scale - (isCalm() ? 0 : Math.abs(Math.sin(this.clock * 5)) * 3);
+    for (const [size, col] of [[7, 0x20242f], [5, 0xffd75e]]) g.fillStyle(col, 1).fillTriangle(p.x - size, top - size, p.x + size, top - size, p.x, top + size);
+    this.ring(g, p.x, p.y, 7, 0xffd75e);
   }
   private drawBall(g: Graphics, at: { x: number; y: number; z: number }) {
     const shadow = project(at.x, at.y, 0, this.cam);

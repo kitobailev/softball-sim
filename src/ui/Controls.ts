@@ -6,11 +6,14 @@ export interface Choice {
   note: string;
   /** Sets the colour and border style. Never the only signal: the note says the same in words. */
   tone: 'safe' | 'close' | 'risky' | 'plain' | 'target';
+  /** Already picked, and waiting to happen. */
+  chosen?: boolean;
 }
 export type ControlMode =
   | { kind: 'none' }
   | { kind: 'button'; look: 'swing' | 'bunt' | 'pitch' | 'catch'; label: string; note: string }
-  | { kind: 'choices'; layout: 'runners' | 'bases'; choices: Choice[] };
+  | { kind: 'choices'; layout: 'runners' | 'bases'; choices: Choice[]; catching?: boolean };
+export const CATCH = { kind: 'button', look: 'catch', label: 'CATCH', note: 'As the ring closes' } as const;
 export interface ControlEvents {
   press(eventTime: number): void;
   release(): void;
@@ -94,14 +97,16 @@ export class Controls {
   }
 
   show(mode: ControlMode) {
-    this.button.hidden = mode.kind !== 'button';
+    // While a high ball comes down, the catch and the throw after it are both there to be made.
+    const button = mode.kind === 'button' ? mode : mode.kind === 'choices' && mode.catching ? CATCH : null;
+    this.button.hidden = !button;
     this.grid.hidden = mode.kind !== 'choices';
     // Goes away for good once they have the idea.
     this.hint.hidden = !(mode.kind === 'button' && mode.look === 'swing' && this.aimed < 150);
-    if (mode.kind === 'button') {
-      this.button.dataset.look = mode.look;
-      setText(this.label, mode.label);
-      setText(this.note, mode.note);
+    if (button) {
+      this.button.dataset.look = button.look;
+      setText(this.label, button.label);
+      setText(this.note, button.note);
     }
     if (mode.kind !== 'choices') {
       this.shown = '';
@@ -129,6 +134,7 @@ export class Controls {
     mode.choices.forEach((c, i) => {
       const b = this.grid.children[i] as HTMLElement;
       b.dataset.tone = c.tone;
+      b.toggleAttribute('data-chosen', !!c.chosen);
       setText(b.children[0] as HTMLElement, c.label);
       setText(b.children[1] as HTMLElement, c.note);
     });

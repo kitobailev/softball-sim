@@ -240,6 +240,37 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
   });
 }
 
+test('live play runs at a steady speed, moves smoothly, and never hurries a decision', async ({ page }) => {
+  await startMatch(page);
+  const found = await page.evaluate(() => {
+    const { scene } = window.softball;
+    const seen = { jump: 0, whileChoosing: 0, step: 0, fielded: 0 };
+    type Frame = { play: unknown; pace: number; choosing: boolean; spots: Record<string, { x: number; y: number }> };
+    const frames: Frame[] = [];
+    window.person.playFor(2400, () => {
+      const last = frames.pop();
+      if (scene.phase !== 'play' || scene.view.auto) return window.person.finished();
+      const play = scene.play;
+      const now = { play, pace: scene.pace.now, choosing: !!document.querySelector('.choices:not([hidden])'), spots: Object.fromEntries(Object.entries(scene.motion.fielders as Record<string, { x: number; y: number }>).map(([k, m]) => [k, { x: m.x, y: m.y }])) };
+      if (last && last.play === play) {
+        const change = Math.abs(now.pace - last.pace);
+        seen.jump = Math.max(seen.jump, change);
+        // The one exception is a catch in slow motion, which eases too.
+        if (last.choosing && now.choosing && !play.slow) seen.whileChoosing = Math.max(seen.whileChoosing, change);
+        for (const [k, m] of Object.entries(now.spots)) seen.step = Math.max(seen.step, Math.hypot(m.x - last.spots[k].x, m.y - last.spots[k].y));
+      } else if (scene.view.role === 'pitch') seen.fielded++;
+      frames.push(now);
+      return window.person.finished();
+    });
+    return seen;
+  });
+  expect(found.fielded).toBeGreaterThan(4);
+  expect(found.jump).toBeLessThan(0.05);
+  expect(found.whileChoosing).toBe(0);
+  // Nobody moves further in a frame than a sprint would take them.
+  expect(found.step).toBeLessThan(1.6);
+});
+
 test('holding the phone upright pauses and asks you to turn it', async ({ page }) => {
   await startMatch(page);
   for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();

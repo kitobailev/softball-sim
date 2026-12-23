@@ -111,6 +111,31 @@ describe('fielding by hand', () => {
     const s = p.finish();
     expect(s.outs[0]).toMatchObject({ player: 'bat', base: 1 });
   });
+  it('takes a choice before the ball arrives, lets it be changed, and throws at once', () => {
+    const p = live(grounder(-14, 95), [a, null, null], { control: 'fielding' });
+    p.throwTo(2);
+    expect(p.ball.mode).toBe('hit');
+    until(p, p.meetTime + 0.05);
+    expect(p.chosen).toBe(2);
+    p.throwTo(1);
+    const { readyAt } = p.ball as { readyAt: number };
+    until(p, readyAt + 0.05);
+    expect(p.ball).toMatchObject({ mode: 'moving', to: 1 });
+    expect(p.chosen).toBeNull();
+  });
+  it('is only settled once no throw could change anything, and stays settled', () => {
+    for (const ball of [grounder(-14, 95), grounder(20, 80), highBall]) {
+      const p = live(ball, [a, b, null], { control: 'fielding' });
+      let settled = false;
+      while (!p.over) {
+        p.advance(1 / 60);
+        if (p.over) break;
+        if (settled) expect(p.undecided).toBe(false);
+        settled = !p.undecided;
+        if (p.t < p.meetTime) expect(p.undecided).toBe(true);
+      }
+    }
+  });
   it('still ends if nobody throws', () => {
     expect(live(grounder(-14, 95), [a, b, c], { control: 'fielding' }).finish().batter).toBeTruthy();
   });
