@@ -10,7 +10,7 @@ import type { MatchState } from './match';
 import { createRng, type Rng } from './rng';
 import { venueFor, type Competition, type Fixture } from './season';
 import { AFTER, choosePictures, type Shot } from './shots';
-import { arcOf, leadOf, runsOf, standOf, type Arc, type Half, type Play } from './story';
+import { arcOf, leadOf, runsOf, scoreOf, standOf, type Arc, type Half, type Play } from './story';
 
 export type Block =
   | { kind: 'heading' | 'text' | 'strap' | 'small' | 'verse'; text: string }
@@ -155,7 +155,7 @@ export function writeReport(s: MatchState, format: string, o: { fixture?: Fixtur
   if (arc.also) {
     const { also, turn } = arc;
     const best = [...also.plays].sort((a, b) => b.weight - a.weight)[0];
-    Object.assign(facts, { [also.ours ? 'alsoOurs' : 'alsoTheirs']: true, [also.from < turn.from ? 'alsoBefore' : 'alsoAfter']: true, also: w.phrase(best, 'past', also.ours), alsoNth: ordinal(also.inning), alsoRuns: runsOf(also.runs), alsoTo: standOf(also.after), ...(also.inning === 1 && { alsoFirst: true }) });
+    Object.assign(facts, { [also.ours ? 'alsoOurs' : 'alsoTheirs']: true, [also.from < turn.from ? 'alsoBefore' : 'alsoAfter']: true, also: w.phrase(best, 'past', also.ours), alsoNth: ordinal(also.inning), alsoRuns: runsOf(also.runs), alsoTo: standOf(also.after), alsoScore: scoreOf(also.after), ...(also.inning === 1 && { alsoFirst: true }) });
   }
   const [title] = w.say(`${format === 'epic-email' ? 'email' : format}.title`, facts);
   const blocks = (data.formats[format as keyof typeof data.formats] as Part[]).flatMap((part) => {
@@ -201,7 +201,8 @@ function meaningOf({ competition, stage }: Fixture, { won, drew }: Facts, form?:
   if (competition === 'friendly') return { friendly: true };
   if (competition === 'league') {
     const round = Number(stage.slice(5));
-    const f: Facts = { [round === rules.season.leagueMatchesPerTeam ? 'leagueLast' : 'leagueMid']: true };
+    const left = rules.season.leagueMatchesPerTeam - round;
+    const f: Facts = { ...(left && { leagueLeft: left }), [round === rules.season.leagueMatchesPerTeam ? 'leagueLast' : 'leagueMid']: true };
     if (round === 1) f.leagueFirst = true;
     const league = form?.filter((x) => x.competition === 'league');
     // Someone who has claimed a win without playing has a match missing, so then nothing is said.
@@ -297,7 +298,7 @@ function tell(style: string, headed: boolean, w: Writer, all: Known, s: MatchSta
     const [before, after] = [pair[0].before, pair.at(-1)!.after];
     const runs = pair.reduce((a, h) => a + h.runs, 0);
     const quiet = !!i && !final && runs <= data.tuning.quiet && !pair.includes(turn) && Math.sign(before[0] - before[1]) === Math.sign(after[0] - after[1]);
-    const inning: Facts = { nth: ordinal(n), both: runsOf(runs), stand: standOf(after), lead: leadOf(after), [runs ? 'some' : 'none']: true, ...(before[0] - before[1] === after[0] - after[1] && { unmoved: true }), ...(just.includes(` ${leadOf(after)}`) && { known: true }) };
+    const inning: Facts = { nth: ordinal(n), both: runsOf(runs), stand: standOf(after), score: scoreOf(after), lead: leadOf(after), [runs ? 'some' : 'none']: true, ...(before[0] - before[1] === after[0] - after[1] && { unmoved: true }), ...(just.includes(` ${leadOf(after)}`) && { known: true }) };
     // Told where they came, between one side batting and the other
     const happenings = (half: number) => (s.events ?? []).filter((e) => e.inning === n && (e.at <= pair[0].to || pair.length === 1 ? 0 : 1) === half).flatMap((e) => w.say(`${style}.event`, { ...all.match, [`event-${eventBy(e.event).id}`]: true, eventNth: ordinal(n) }));
     const lines = quiet ? w.say(`${style}.quiet`, inning) : pair.flatMap((h) => {

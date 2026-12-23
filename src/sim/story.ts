@@ -49,6 +49,8 @@ const TEENS = ['eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen',
 /** Numbers as people write them in a story. */
 const say = (n: number) => TEENS[n - 11] ?? spelled(n);
 export const runsOf = (n: number) => `${say(n)} ${n === 1 ? 'run' : 'runs'}`;
+/** Just the numbers, for a sentence about the match. Only a team can be "6-2 up". */
+export const scoreOf = (after: [number, number]) => `${Math.max(...after)}-${Math.min(...after)}`;
 /** Such as '8-5 up', always with the bigger number first. */
 export const standOf = ([us, them]: [number, number]) => (us === them ? `level at ${us}-${them}` : us > them ? `${us}-${them} up` : `${them}-${us} down`);
 /** The same without the score, such as 'four runs ahead'. */
@@ -198,7 +200,7 @@ function describe(h: Half, prev: Half | undefined, last: boolean, i: number, cal
   const { runs, ours } = h;
   const [was, now] = [gap(h.before), gap(h.after)].map((g) => (ours ? g : -g));
   const isNew = prev?.inning !== h.inning;
-  Object.assign(f, { [ours ? 'ours' : 'theirs']: true, r: runsOf(runs), rw: say(runs), stand: standOf(h.after), lead: leadOf(h.after), score: `${Math.max(...h.after)}-${Math.min(...h.after)}`, [runs === 0 ? 'blank' : runs === 1 ? 'one' : runs < 5 ? 'few' : 'big']: true });
+  Object.assign(f, { [ours ? 'ours' : 'theirs']: true, r: runsOf(runs), rw: say(runs), stand: standOf(h.after), lead: leadOf(h.after), score: scoreOf(h.after), [runs === 0 ? 'blank' : runs === 1 ? 'one' : runs < 5 ? 'few' : 'big']: true });
   if (runs > 1) f.some = true;
   if (was) f.wasBy = say(Math.abs(was));
   if (now) f.by = say(Math.abs(now));

@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 23 December 2026: a fairer MVP and scores in reports
+
+From a check by another Claude session, not from Keith.
+
+- **MVP:** whoever pitched started well ahead, so in simulated matches the usual pitcher won about 4 in 10. Points in the field now count only above what is usual for the position, and an out is worth a little more. The numbers are under `mvp` in `data/match.json`.
+- **Over 2,000 simulated one-off matches:** the pitcher won 18%, nobody won more than 20%, and six others won between 3% and 14%. In 48 matches played by a script the pitcher won 15%, which is too few to be sure of.
+- **Saved matches** keep the MVP they already had. Only new ones, and any still being played, are judged the new way.
+- **Reports:** only a team is "6-2 up" now. The score is just "6-2". A league loss says how many matches are left instead of "plenty still to play for".
+- The samples in [report-samples.md](report-samples.md) are new, with six different MVPs.
+
 ## 23 December 2026: fielding a whole innings, Keith
 
 "Think it would be good to give an option to play a whole fielding inning as well as the key moments. Some people would want to do that in the high stakes games. Could it be an option alongside simulate". Added, not yet seen by Keith.

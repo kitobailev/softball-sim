@@ -121,6 +121,11 @@
     "note": "How each trait in basemakers.json turns into feet and seconds. First guesses."
   },
   "endInnings": { "lead": 12, "note": "How far ahead the Basemakers must be before the captain may end their innings early. A habit of the team, not a league rule, and never automatic." },
+  "mvp": {
+    "base": 1, "walk": 0.5, "battedIn": 1, "scored": 0.5, "out": 2.25, "strikeout": 1.5,
+    "usual": { "P": 6, "SS": 2, "2B": 1, "1B": 1, "3B": 0.5 },
+    "note": "Points towards being MVP. base is for each base of a hit. Some positions get far more to do, so the usual points for fielding there count for nothing, and only what is above them does. Chosen so that the pitcher wins under a fifth of the time."
+  },
   "flow": {
     "pace": {
       "note": "running and fielding never change while there is something to decide. fast is only for finishing off a play once there is not, or one being watched.",

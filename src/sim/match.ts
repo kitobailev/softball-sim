@@ -80,6 +80,8 @@ export interface MatchState {
   field: string;
   /** What we came as, or null for the usual kit. */
   costume: string | null;
+  /** How the MVP is chosen. Matches from before this was here keep the way they were judged by, and so the MVP they had. */
+  judging?: 'byPosition';
   rng: number;
 }
 
@@ -121,6 +123,7 @@ export class Match {
       fewer: 0,
       field: options.field ?? 'standard',
       costume: options.ready?.costume ?? null,
+      judging: 'byPosition',
       rng: seed,
     });
     if (options.user !== undefined) {

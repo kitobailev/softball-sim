@@ -53,6 +53,30 @@ export const ourSide = (s: MatchState): 0 | 1 => s.user ?? 0;
 export const mvpOf = (s: MatchState, side: 0 | 1): string | undefined => mostUseful(s, side)[0];
 /** Everyone who did something for one side, most useful first. */
 export function mostUseful(s: MatchState, side: 0 | 1): string[] {
+  if (s.judging !== 'byPosition') return mostUsefulBefore(s, side);
+  const { base, walk, battedIn, scored, out, strikeout, usual } = matchTuning.mvp;
+  const [batting, fielding] = [new Map<string, number>(), new Map<string, number>()];
+  const add = (to: Map<string, number>, id: string, n: number) => to.set(id, (to.get(id) ?? 0) + n);
+  const pitched = new Set<string>();
+  for (const e of s.log) {
+    if (e.half === side) {
+      add(batting, e.batter, (BASES[e.result] ?? 0) * base + (e.result === 'walk' ? walk : 0) + e.runs.length * battedIn);
+      for (const id of e.runs) add(batting, id, scored);
+    } else {
+      pitched.add(e.pitcher);
+      if (e.fielder) add(fielding, e.fielder, e.outs.length * out);
+      if (e.result === 'strikeout') add(fielding, e.pitcher, strikeout);
+    }
+  }
+  // Pitchers and most of the infield always have plenty to do. What counts is doing more than is usual there.
+  const where = Object.entries(s.teams[side].fielding);
+  const expected = (id: string) => (usual as Record<string, number>)[pitched.has(id) ? 'P' : (where.find(([, who]) => who === id)?.[0] ?? '')] ?? 0;
+  const score = new Map(batting);
+  for (const [id, n] of fielding) add(score, id, Math.max(0, n - expected(id)));
+  return [...score].sort((x, y) => y[1] - x[1]).map(([id]) => id);
+}
+/** How it was done at first. Kept only so that matches saved then still have the same MVP. Never change it. */
+function mostUsefulBefore(s: MatchState, side: 0 | 1): string[] {
   const score = new Map<string, number>();
   const add = (id: string, n: number) => score.set(id, (score.get(id) ?? 0) + n);
   for (const e of s.log) {

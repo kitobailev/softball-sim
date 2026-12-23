@@ -66,7 +66,7 @@ await Promise.all(
         const m = softball.match();
         const u = m.state.user;
         const t = person.playFor(3600, person.finished);
-        return { minutes: t / 60, us: m.score[u], them: m.score[1 - u], log: m.state.log.map((e) => ({ ours: e.half === u, result: e.result, rating: e.rating, runs: e.runs.length })), innings: m.state.inning };
+        return { minutes: t / 60, mvp: (([id]) => ({ name: m.state.teams[u].players[id].name, pitched: m.state.log.some((e) => e.pitcher === id) }))(softball.parts.facts.mostUseful(m.state, u)), us: m.score[u], them: m.score[1 - u], log: m.state.log.map((e) => ({ ours: e.half === u, result: e.result, rating: e.rating, runs: e.runs.length })), innings: m.state.inning };
       })) });
     }
   }),
@@ -78,6 +78,9 @@ const mean = (list, f) => list.reduce((sum, x) => sum + f(x), 0) / (list.length 
 const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 const pct = (x) => `${Math.round(100 * x)}%`;
 console.log('level     player    runs         won   minutes (range)    our at bats: walk  K  caught  out  error  1B  2B  3B  HR | ratings of hits: ok good excellent perfect');
+const mvps = {};
+for (const { mvp } of results) mvps[mvp.name] = (mvps[mvp.name] ?? 0) + 1;
+console.log(`MVP was the pitcher ${pct(mean(results, (r) => +r.mvp.pitched))} of the time.`, Object.entries(mvps).sort((a, b) => b[1] - a[1]).map(([name, n]) => `${name} ${pct(n / results.length)}`).join(', '));
 for (const l of levels) for (const p of players) {
   const rows = results.filter((r) => r.level === l && r.player === p);
   const ours = rows.flatMap((r) => r.log.filter((e) => e.ours));

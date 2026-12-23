@@ -4,13 +4,14 @@ import version5 from './saves/version5.json';
 import version6 from './saves/version6.json';
 import version7 from './saves/version7.json';
 import version8 from './saves/version8.json';
-import { matchFacts } from '../src/sim/facts';
+import version9 from './saves/version9.json';
+import { matchFacts, mostUseful, ourSide } from '../src/sim/facts';
 import { Match, type MatchState } from '../src/sim/match';
 import { isOver, newSeason, nextWeek, pastOf, ourFixture, record, scoreFor, simulateFixture, toPlay, type SeasonState } from '../src/sim/season';
 import { read, VERSION } from '../src/state/save';
 
 /** Seasons really saved by each earlier version of the game. Add one whenever the format changes, and never edit an old one. */
-const SAVES: Record<string, Record<string, unknown>> = { version4, version5, version6, version7, version8 };
+const SAVES: Record<string, Record<string, unknown>> = { version4, version5, version6, version7, version8, version9 };
 describe.each(Object.entries(SAVES))('a season saved by %s', (_, saved) => {
   const load = <T,>(key: string) => {
     const lost: string[] = [];
@@ -23,7 +24,8 @@ describe.each(Object.entries(SAVES))('a season saved by %s', (_, saved) => {
     const s = load<SeasonState>('season');
     const was = (saved.season as unknown as { data: SeasonState }).data;
     expect(s.leagues.map((l) => [...l].sort())).toEqual(was.leagues.map((l) => [...l].sort()));
-    expect(s.pots).toBeNull();
+    // Pots came in with version 9.
+    if ((saved.season as { version: number }).version < 9) expect(s.pots).toBeNull();
     // Nobody we have already played comes round again.
     const met = s.results.filter((r) => r.competition === 'league' && r.teams.includes(s.us)).map((r) => r.teams.find((t) => t !== s.us));
     const now = ourFixture(s)!;
@@ -54,5 +56,16 @@ describe.each(Object.entries(SAVES))('a season saved by %s', (_, saved) => {
     }
     expect(s.results.length).toBeGreaterThan(played);
     expect(Number.isInteger(s.vibes)).toBe(true);
+  });
+});
+
+describe('MVPs already given', () => {
+  it('stay with whoever had them', () => {
+    const before = (saved: { 'season.album': { data: unknown } }) => (saved['season.album'].data as { match: MatchState }[]).map(({ match }) => mostUseful(match, ourSide(match))[0]);
+    expect(before(version8)).toEqual(['gavin', 'keith']);
+    expect(before(version9)).toEqual(['aarnav', 'tom', 'keith', 'aarnav']);
+  });
+  it('are chosen the new way for a match still being played', () => {
+    expect(read<MatchState>('season.match', { getItem: () => JSON.stringify(version9['season.match']), setItem: () => {} })!.judging).toBe('byPosition');
   });
 });

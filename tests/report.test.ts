@@ -228,6 +228,11 @@ describe('the story of a match', () => {
       expect(gap(m[2]) - gap(m[1]), text).toBeLessThanOrEqual(4);
     }
   });
+  it('only ever says that a team is up or down, never the score', () => {
+    for (const id of ['dispatch', 'innings', 'epic-email', 'magazine']) for (const { report } of told(id)) {
+      for (const line of sentencesOf(prose(report).join(' ')).filter((x) => !x.includes(' went from '))) expect(line).not.toMatch(/\b(?:[Ii]t (?:is|was|stays|stayed)|(?:made|makes?|leaves?|left) it|at|to|only|\. Still) \d+-\d+ (?:up|down)\b/);
+    }
+  });
   it('does not give the same score twice running', () => {
     for (const { report, arc } of told('dispatch')) for (const text of prose(report)) {
       const sentences = sentencesOf(text);
