@@ -175,6 +175,8 @@ export class App {
     this.open(
       howScreen(part, () => {
         write(`seen.${part}`, true);
+        // Anyone new reads about aiming here, so the tip for old hands is not for them.
+        if (part === 'fielding') write('seen.aiming', true);
         this.close();
         this.scene.paused = false;
         then();

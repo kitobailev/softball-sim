@@ -106,7 +106,14 @@
     "lateReadError": 0.7,
     "highArcError": 0.05,
     "flagReaction": 0.55,
-    "flagNoise": 0.12
+    "flagNoise": 0.12,
+    "edgeError": 0.35,
+    "nearMiss": 0.25,
+    "farOff": 0.6,
+    "memory": { "pitches": 6, "near": 0.35 },
+    "learnEdges": 0.9,
+    "learnBalls": 0.45,
+    "note": "The last six only count when a person aims the pitch. edgeError is feet of extra aim lost at the very edge. A ball nearMiss feet outside is as hard to spot as any, and each foot further gives farOff seconds more. Batters remember where the last few pitches were aimed, and learn from any within near feet."
   },
   "form": { "streak": 2, "contact": 1, "note": "This many hits or walks in a row in one match and a batter sees the ball better. This many outs in a row and it goes the other way. First guess." },
   "traits": {

@@ -315,14 +315,14 @@ export class MatchFlow {
     const on = s.bases.filter(Boolean).length;
     const why = on === 3 ? 'loaded' : s.outs === 2 && on > 0 ? 'twoOut' : on === 0 && s.outs === 0 && s.inning < this.match.innings ? 'first' : 'tight';
     this.app.clearTicker();
-    this.app.explainOnce('fielding', () => {
+    this.app.explainOnce('fielding', () => this.app.explainOnce('aiming', () => {
       if (!key) {
         this.app.say('');
         return this.playAtBat('pitch');
       }
       s.keyMomentsUsed++;
       this.announce(text.keyMoment[why], () => this.playAtBat('pitch'));
-    });
+    }));
   }
   /** Quick commentary, unless the ball goes up and there is a catch to be had. */
   private watch(atBat = this.match.startAtBat()): void {

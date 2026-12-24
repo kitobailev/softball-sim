@@ -75,6 +75,8 @@ export interface MatchState {
   due: { id: string; from: number; seed: number } | null;
   /** A call by the umpire still to come. Left out in older saves and in simulated matches. */
   umpire?: UmpireDue | null;
+  /** Where the person's last few pitches were aimed, so batters get used to a favourite spot. Left out until they pitch, and in older saves. */
+  aimedAt?: number[];
   /** Changes to skills from events and choices, each for certain innings. */
   boosts: Boost[];
   /** What the other side will make of how we played, above or below the usual. */
@@ -385,6 +387,7 @@ export class Match {
       who: this.batter.id,
       used: this.used,
       fired: [...new Set([...fired, ...this.state.fired])],
+      ...(this.state.user !== null && !this.userIsBatting && { aimedAt: (this.state.aimedAt ??= []) }),
       exitSpeed: this.userIsBatting ? difficulty(this.state.difficulty).exitSpeed : 1,
     });
     return this.atBat;

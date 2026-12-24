@@ -183,6 +183,12 @@ for (const p of everyone) if (p.look) {
 unique(atBat.pitchers.map((p) => p.id), 'pitcher id');
 check(atBat.pitchers.every((p) => p.pitching >= 1 && p.pitching <= skills.max), 'A pitcher is outside the skill range');
 
+const { meter } = atBat.pitch;
+const arc = load('rules').pitch.arcFeet;
+check(meter.gold.from.every((ft) => ft - meter.forgive > arc.min) && meter.gold.to.every((ft) => ft + meter.forgive < arc.max), 'The gold band must stay inside the legal arc, or a pitch let go in it could be a ball');
+check(meter.gold.from.every((ft, i) => ft < meter.gold.to[i]), 'The gold band is upside down');
+check(meter.aim.limit > atBat.strikeZone.halfWidth, 'A pitch must be able to go off the plate');
+
 if (errors.length) { console.error(`${errors.length} problem(s):\n- ${errors.join('\n- ')}`); process.exit(1); }
 const waiting = everyone.filter((p) => p.agreedToAppear === null).length;
 console.log(`Data is consistent: ${teamIds.length} teams, ${playerIds.length} players, ${squad.legends.length} legends. Still to ask about appearing: ${waiting}.`);

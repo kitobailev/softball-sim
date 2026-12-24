@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
 import type { AtBat, BatterAction, PitchOutcome } from '../sim/atBat';
 import { answer } from '../sim/computer';
-import { groundAt, matchTuning, POSITIONS, tuning, type Alignment, type Player, type Position } from '../sim/config';
+import { groundAt, matchTuning, POSITIONS, rules, tuning, type Alignment, type Player, type Position } from '../sim/config';
 import { aimRadius, hintFor, rate, timingWindow, type Aim, type BattedBall, type Hint, type Rating } from '../sim/contact';
-import { pitchPosition, type Pitch } from '../sim/pitch';
+import { goldBand, overPlate, pitchPosition, whyBall, type Pitch, type Target } from '../sim/pitch';
 import { baseSpot, type Fielders, type LivePlay } from '../sim/play';
 import { traitTuning } from '../sim/traits';
 import { costumeKit } from '../sim/prep';
@@ -22,6 +22,7 @@ import { Figures, When } from './Figures';
 import { Motion, Pace, type Mover } from './motion';
 import { sound } from './Sound';
 import { BATTING, CLOSE, feetPerPixel, FIELDING, follow, project, stage, type Camera } from './view';
+import { put } from './seasonWords';
 import { text, type Role } from './words';
 
 export type Side = 'us' | 'them';
@@ -395,10 +396,24 @@ export class FieldScene extends Phaser.Scene {
   // Called by the controls
 
   drag(dx: number, dy: number) {
-    if (this.tapTime !== null || this.view?.role !== 'bat' || this.paused) return;
+    if (this.paused || !this.view) return;
+    if (this.view.role === 'pitch') {
+      const { limit, slide } = meter.aim;
+      if (this.phase === 'ready') this.aim.x = clamp(this.aim.x + dx * feetPerPixel * slide, -limit, limit);
+      return;
+    }
+    if (this.tapTime !== null) return;
     const limit = tuning.swing.aimLimit;
     this.aim.x = clamp(this.aim.x + dx * feetPerPixel, -limit.x, limit.x);
     this.aim.h = clamp(this.aim.h - dy * feetPerPixel, limit.low, limit.high);
+  }
+  /** Where a pitch is aimed, in feet right of the middle. A thumb is never quite still, so a tiny slide counts as none. */
+  private get target() {
+    return Math.abs(this.aim.x) < meter.aim.still ? 0 : this.aim.x;
+  }
+  /** The gold band for whoever is pitching. */
+  private get gold() {
+    return goldBand(this.view!.atBat.pitching);
   }
   /** eventTime is on the same clock as animation frames, so taps between frames are judged fairly. */
   press(eventTime: number) {
@@ -414,7 +429,7 @@ export class FieldScene extends Phaser.Scene {
   }
   release() {
     this.held = false;
-    if (this.phase === 'ready' && this.meterStart !== null) this.throwBall(this.meterApex());
+    if (this.phase === 'ready' && this.meterStart !== null) this.throwBall({ apex: this.meterApex(), x: this.target });
     else if (this.phase === 'ready' || this.phase === 'flight') this.bunting = false;
   }
   choose(key: string) {
@@ -485,9 +500,9 @@ export class FieldScene extends Phaser.Scene {
       if (this.clock >= flow.readyTime) this.throwBall();
     }
   }
-  private throwBall(apex?: number) {
+  private throwBall(target?: Target) {
     const v = this.view!;
-    this.pitch = this.glimpse ?? v.atBat.nextPitch(apex);
+    this.pitch = this.glimpse ?? v.atBat.nextPitch(target);
     this.glimpse = null;
     this.plan = v.role === 'pitch' || v.auto ? answer(v.atBat, this.pitch) : null;
     this.phase = 'flight';
@@ -561,7 +576,12 @@ export class FieldScene extends Phaser.Scene {
     return true;
   }
   private explain(o: PitchOutcome, action: BatterAction, pitch: Pitch) {
-    if (o.call !== 'swingingStrike' || this.view!.role === 'pitch') return '';
+    if (this.view!.role === 'pitch') {
+      const why = o.call === 'ball' ? whyBall(pitch) : null;
+      const { min, max } = rules.pitch.arcFeet;
+      return why ? put(text.missedPlate[why], { min: `${min}`, max: `${max}` }) : '';
+    }
+    if (o.call !== 'swingingStrike') return '';
     if (action.type !== 'swing') return text.missed.bunt;
     const off = action.tapTime + tuning.swing.delay - pitch.duration;
     if (Math.abs(off) <= timingWindow(this.view!.atBat.batter.contact, this.view!.atBat.timingScale)) return text.missed.aim;
@@ -655,7 +675,7 @@ export class FieldScene extends Phaser.Scene {
     if (this.phase === 'play') return this.playControls(this.play!, v.role);
     if (v.role === 'pitch') {
       if (this.phase !== 'ready') return { kind: 'none' };
-      return { kind: 'button', look: 'pitch', label: 'PITCH', note: this.meterStart === null ? 'Hold, then let go' : 'Let go!' };
+      return { kind: 'button', look: 'pitch', label: 'PITCH', note: !overPlate(this.target) ? text.pitching.off : this.meterStart === null ? text.pitching.hold : text.pitching.letGo };
     }
     return this.bunting
       ? { kind: 'button', look: 'bunt', label: 'BUNT', note: 'Drag to aim' }
@@ -755,6 +775,7 @@ export class FieldScene extends Phaser.Scene {
     const live = this.phase === 'ready' || this.phase === 'flight';
     if (role === 'bat' && !auto && live) this.drawAim(g);
     else if (live) this.drawZone(g);
+    if (live && role === 'pitch' && !auto) this.drawTarget(g);
     if (this.phase === 'ready' && role === 'pitch' && !auto) this.drawMeter(g);
     if (this.phase === 'flight' && this.pitch) this.drawBall(g, pitchPosition(this.pitch, Math.min(this.clock, this.pitch.duration)));
     const path = this.play?.path ?? (this.phase === 'afterPitch' ? this.outcome?.path : null);
@@ -850,6 +871,24 @@ export class FieldScene extends Phaser.Scene {
     g.lineStyle(1, 0xffffff, 1).strokeCircle(m.x, m.y, 5);
     if (!this.bunting) this.ring(g, m.x, m.y, 5 + left * 42);
   }
+  /** Where the pitch is aimed. Over the plate it is a whole ring; off the plate it breaks up around a cross. */
+  private drawTarget(g: Graphics) {
+    const p = project(this.target, 0, MIDDLE.h);
+    const foot = project(this.target, 0, 0);
+    const over = overPlate(this.target);
+    const colour = over ? 0xffd75e : 0x8fd0ff;
+    for (const [w, col] of [[3.4, 0x20242f], [1.6, colour]]) {
+      g.lineStyle(w, col, 1);
+      if (over) g.strokeCircle(p.x, p.y, 7);
+      else {
+        for (let i = 0; i < 4; i++) g.beginPath().arc(p.x, p.y, 8, (i * Math.PI) / 2 - 0.4, (i * Math.PI) / 2 + 0.4).strokePath();
+        g.lineBetween(p.x - 3.5, p.y - 3.5, p.x + 3.5, p.y + 3.5).lineBetween(p.x + 3.5, p.y - 3.5, p.x - 3.5, p.y + 3.5);
+      }
+    }
+    if (over) g.fillStyle(colour, 1).fillRect(p.x - 1, p.y - 1, 2, 2);
+    // An arrow by the plate, so the side is clear at a glance.
+    for (const [r, col] of [[5, 0x20242f], [3.4, colour]]) g.fillStyle(col, 1).fillTriangle(foot.x - r, foot.y + 9, foot.x + r, foot.y + 9, foot.x, foot.y + 9 - r * 1.4);
+  }
   /** Dots along the ground showing where the bunt would roll. */
   private drawBuntLine(g: Graphics, pitch: Pitch | null) {
     const spray = ((this.aim.x - (pitch?.x ?? 0)) * tuning.bunt.sprayPerFoot * Math.PI) / 180;
@@ -865,13 +904,14 @@ export class FieldScene extends Phaser.Scene {
     const [lo, hi] = meter.apex;
     const [top, height, x, width] = [BATTING.horizon - 14, 106, Math.round(stage.width / 2) + 42, 10];
     const y = (apex: number) => Math.round(top + height - ((apex - lo) / (hi - lo)) * height);
-    const { min, max } = { min: 6, max: 12 };
+    const { min, max } = rules.pitch.arcFeet;
+    const [from, to] = this.gold;
     g.fillStyle(0x20242f, 1).fillRect(x - 2, top - 2, width + 4, height + 4);
     g.fillStyle(0x5a6178, 1).fillRect(x, top, width, height);
     g.fillStyle(0xd9dcea, 1).fillRect(x, y(max), width, y(min) - y(max));
-    g.fillStyle(0xffb52e, 1).fillRect(x, y(meter.good[1]), width, y(meter.good[0]) - y(meter.good[1]));
+    g.fillStyle(0xffb52e, 1).fillRect(x, y(to), width, y(from) - y(to));
     // Notches mark the gold band without relying on colour.
-    for (const edge of meter.good) g.fillStyle(0x20242f, 1).fillRect(x - 5, y(edge), width + 10, 1);
+    for (const edge of [from, to]) g.fillStyle(0x20242f, 1).fillRect(x - 5, y(edge), width + 10, 1);
     const at = y(this.meterApex());
     g.fillStyle(0x20242f, 1).fillRect(x - 5, at - 2, width + 10, 5);
     g.fillStyle(0xffffff, 1).fillRect(x - 4, at - 1, width + 8, 3);

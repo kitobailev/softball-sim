@@ -9,13 +9,13 @@ import { chromium } from '@playwright/test';
 import { availableParallelism } from 'node:os';
 import { preview } from 'vite';
 
-/** Spreads, end to end: seconds of timing, feet of aim, share of bad pitches swung at, and seconds of timing for a catch. */
+/** Spreads, end to end: seconds of timing, feet of aim, share of bad pitches swung at, seconds of timing for a catch, and seconds of letting go of a pitch. edges and tempts are the shares of pitches aimed near the edge of the plate, and just off it with two strikes. */
 const PLAYERS = {
-  weak: { timing: 0.5, aim: 1.2, chase: 0.4, catching: 0.7 },
-  middling: { timing: 0.4, aim: 0.95, chase: 0.35, catching: 0.6 },
-  strong: { timing: 0.3, aim: 0.7, chase: 0.3, catching: 0.5 },
+  weak: { timing: 0.5, aim: 1.2, chase: 0.4, catching: 0.7, release: 0.5, edges: 0, tempts: 0 },
+  middling: { timing: 0.4, aim: 0.95, chase: 0.35, catching: 0.6, release: 0.36, edges: 0.3, tempts: 0.15 },
+  strong: { timing: 0.3, aim: 0.7, chase: 0.3, catching: 0.5, release: 0.24, edges: 0.5, tempts: 0.4 },
   // Better than the script used in the tests. Only played if asked for.
-  sharp: { timing: 0.16, aim: 0.5, chase: 0.15, catching: 0.3 },
+  sharp: { timing: 0.16, aim: 0.5, chase: 0.15, catching: 0.3, release: 0.16, edges: 0.6, tempts: 0.5 },
 };
 const LEVELS = ['friendly', 'league', 'finals'];
 const args = process.argv.slice(2).filter((a) => a !== 'every');
@@ -37,7 +37,7 @@ await Promise.all(
     page.on('pageerror', (e) => console.error('Page error:', e.message));
     await page.addInitScript((everyBatter) => {
       localStorage.setItem('softball.settings', JSON.stringify({ version: 9, data: { everyBatter } }));
-      for (const k of ['batting', 'fielding']) localStorage.setItem(`softball.seen.${k}`, '{"version":3,"data":true}');
+      for (const k of ['batting', 'fielding', 'aiming']) localStorage.setItem(`softball.seen.${k}`, '{"version":3,"data":true}');
     }, every);
     await page.goto(`${url}?debug`);
     await page.waitForFunction(() => window.softball?.parts && document.querySelector('.home'));

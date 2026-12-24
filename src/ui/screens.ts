@@ -67,7 +67,7 @@ export function homeScreen(o: { resume: string | null; onResume(): void; onMatch
 export function howScreen(part: keyof typeof text.how, onDone: () => void) {
   return screen(
     'how',
-    h('h1', {}, part === 'batting' ? 'Batting' : 'In the field'),
+    h('h1', {}, text.howTitles[part]),
     h('div', { class: 'tips' }, ...text.how[part].map(([a, b]) => h('p', {}, h('b', {}, a), ` ${b}`))),
     big(part === 'batting' ? 'Play ball' : 'Got it', onDone),
   );

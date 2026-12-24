@@ -1,6 +1,6 @@
 import type { AtBat, BatterAction } from './atBat';
 import { matchTuning, tuning, type Skills } from './config';
-import { ballFlagTime, type Pitch } from './pitch';
+import { ballFlagTime, outsideBy, type Pitch } from './pitch';
 import type { BattedBall } from './contact';
 import type { LivePlay } from './play';
 import type { Rng } from './rng';
@@ -8,10 +8,15 @@ import type { Rng } from './rng';
 /** How a computer batter answers a pitch: roughly on time, roughly on target. */
 export function chooseAction(pitch: Pitch, skills: Skills, rng: Rng, flaggedAt = ballFlagTime(pitch, skills.discipline)): BatterAction {
   const c = matchTuning.computerBatter;
-  const noticed = !pitch.strike && pitch.duration - flaggedAt > c.flagReaction + rng.gauss(c.flagNoise);
+  // Against someone aiming by hand, the edges are harder to hit and a near miss is harder to spot, until they keep going back to it.
+  const { known } = pitch;
+  const aimed = known !== undefined;
+  const easier = aimed ? c.farOff * (outsideBy(pitch.x, pitch.h) - c.nearMiss) + c.learnBalls * known : 0;
+  const noticed = !pitch.strike && pitch.duration - flaggedAt > c.flagReaction - easier + rng.gauss(c.flagNoise);
   if (noticed) return { type: 'leave' };
   // The later a pitch can be read and the higher its arc, the worse the aim.
-  const wobble = c.aimError + c.lateReadError * (pitch.readAt / pitch.duration) + c.highArcError * Math.max(0, pitch.apex - 9);
+  const edge = aimed ? c.edgeError * Math.min(1, Math.abs(pitch.x) / tuning.strikeZone.halfWidth) ** 2 * (1 - c.learnEdges * known) : 0;
+  const wobble = c.aimError + edge + c.lateReadError * (pitch.readAt / pitch.duration) + c.highArcError * Math.max(0, pitch.apex - 9);
   return {
     type: 'swing',
     tapTime: pitch.duration - tuning.swing.delay + rng.gauss(c.timingError),

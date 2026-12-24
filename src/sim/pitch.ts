@@ -14,7 +14,15 @@ export interface Pitch {
   /** When the batter can first read where it is going, in seconds after release. */
   readAt: number;
   strike: boolean;
+  /** Only for a pitch someone aimed: how used to that spot the batters are, from 0 to 1. */
+  known?: number;
 }
+/** What a person pitching chose: how high, and how many feet right of the middle of the plate. */
+export interface Target {
+  apex: number;
+  x: number;
+}
+export type BallReason = 'over' | 'under' | 'high' | 'low' | 'wide';
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -31,6 +39,29 @@ export function outsideBy(x: number, h: number): number {
   return Math.hypot(Math.max(0, Math.abs(x) - z.halfWidth), Math.max(0, z.knee - h, h - z.shoulder));
 }
 
+/** Why a pitch nobody swung at was a ball, or null if it was a strike. */
+export function whyBall({ x, h, apex, strike }: Pitch): BallReason | null {
+  if (strike) return null;
+  const z = tuning.strikeZone;
+  const arc = rules.pitch.arcFeet;
+  if (apex > arc.max) return 'over';
+  if (apex < arc.min) return 'under';
+  const tall = Math.max(z.knee - h, h - z.shoulder);
+  return Math.abs(x) - z.halfWidth >= tall ? 'wide' : h > z.shoulder ? 'high' : 'low';
+}
+
+/** The arcs in the gold band, in feet. Better pitchers get a wider one. It never reaches the legal limits. */
+export function goldBand(pitching: number): [number, number] {
+  const { from, to } = tuning.pitch.meter.gold;
+  return [bySkill(from, pitching), bySkill(to, pitching)];
+}
+export function isGold(apex: number, pitching: number): boolean {
+  const [from, to] = goldBand(pitching);
+  const { forgive } = tuning.pitch.meter;
+  return apex >= from - forgive && apex <= to + forgive;
+}
+export const overPlate = (x: number) => Math.abs(x) <= tuning.strikeZone.halfWidth;
+
 function flightTimes(apex: number, h: number) {
   const up = Math.sqrt((2 * (apex - tuning.pitch.releaseHeight)) / GRAVITY);
   const down = Math.sqrt((2 * (apex - h)) / GRAVITY);
@@ -43,7 +74,28 @@ export function makePitch(x: number, h: number, apex: number, startX = 0, pitchi
   return { x, h, apex, startX, duration, readAt, strike: isStrike(x, h, apex) };
 }
 
-export function throwPitch(pitching: number, rng: Rng, chosenApex?: number): Pitch {
+/** A pitch thrown by hand. Let go in the gold it does as it is told: over the plate is a strike, and off the plate is not. */
+export function aimPitch(pitching: number, rng: Rng, target: Target): Pitch {
+  const { drift, wild } = tuning.pitch.meter;
+  const z = tuning.strikeZone;
+  const midH = (z.knee + z.shoulder) / 2;
+  const hair = 0.03;
+  let x: number;
+  let h: number;
+  if (isGold(target.apex, pitching)) {
+    x = target.x + rng.gauss(bySkill(drift.x, pitching));
+    const side = target.x < 0 ? -1 : 1;
+    x = overPlate(target.x) ? clamp(x, hair - z.halfWidth, z.halfWidth - hair) : side * Math.max(z.halfWidth + hair, side * x);
+    h = clamp(midH + rng.gauss(bySkill(drift.h, pitching)), z.knee + hair, z.shoulder - hair);
+  } else {
+    const error = bySkill(tuning.pitch.skill.placementError, pitching) * wild;
+    x = target.x + rng.gauss(error * 0.7);
+    h = clamp(midH + rng.gauss(error), 0.3, 5.5);
+  }
+  return makePitch(x, h, clamp(target.apex, 5.6, 14), rng.range(-0.5, 0.5), pitching);
+}
+
+export function throwPitch(pitching: number, rng: Rng): Pitch {
   const p = tuning.pitch;
   const z = tuning.strikeZone;
   const edge = bySkill(p.skill.edgeBias, pitching);
@@ -58,8 +110,8 @@ export function throwPitch(pitching: number, rng: Rng, chosenApex?: number): Pit
   const halfH = (z.shoulder - z.knee) / 2;
   const x = reach() * z.halfWidth + rng.gauss(error * 0.7);
   const h = clamp(midH + reach() * halfH + rng.gauss(error), 0.3, 5.5);
-  const wanted = chosenApex ?? rng.range(p.apexRange[0], p.apexRange[1]);
-  const arcError = bySkill(chosenApex === undefined ? p.skill.arcError : p.meter.error, pitching);
+  const wanted = rng.range(p.apexRange[0], p.apexRange[1]);
+  const arcError = bySkill(p.skill.arcError, pitching);
   const apex = clamp(wanted + rng.gauss(arcError), 5.6, 14);
   return makePitch(x, h, apex, rng.range(-0.5, 0.5), pitching);
 }

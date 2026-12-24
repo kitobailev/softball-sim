@@ -9,12 +9,21 @@
       ["Once it's hit,", "tap a runner to send them on. Once they stop, they stay."]
     ],
     "fielding": [
-      ["Pitch:", "hold, then let go in the gold. Too high or too low is a ball."],
+      ["Pitch:", "hold, slide left or right to aim, and let go in the gold. It goes where you aimed."],
       ["Catch:", "tap as the ring closes. The batter is out, and runners go back."],
       ["Throw:", "tap a base, even before the ball arrives. A star means someone is heading there."],
       ["Vibes:", "fill the meter and the next high ball comes down slowly."]
+    ],
+    "aiming": [
+      ["Hold PITCH and slide", "left or right to aim. Don't slide, and it goes down the middle."],
+      ["Let go in the gold", "and it goes where you aimed, every time."],
+      ["Near the edge", "is harder to hit. Just off the plate is a ball, unless they swing at it."],
+      ["Mix it up:", "batters get used to the same spot."]
     ]
   },
+  "howTitles": { "batting": "Batting", "fielding": "In the field", "aiming": "New: aim your pitches" },
+  "pitching": { "hold": "Hold, slide to aim", "letGo": "Let go in the gold", "off": "Off the plate" },
+  "missedPlate": { "wide": "Wide", "high": "Too high", "low": "Too low", "over": "Over {max} feet", "under": "Under {min} feet" },
   "calls": {
     "bat": {
       "ball": ["Ball", "Good eye"],

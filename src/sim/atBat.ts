@@ -1,8 +1,8 @@
-import { rules, type Skills } from './config';
+import { matchTuning, rules, type Skills } from './config';
 import { ballPath, isFairBall, type Path } from './ballPath';
 import { bunt, swing, type Aim, type BattedBall } from './contact';
 import { applyCall, type Count, type PitchCall } from './count';
-import { ballFlagTime, throwPitch, type Pitch } from './pitch';
+import { aimPitch, ballFlagTime, throwPitch, type Pitch, type Target } from './pitch';
 import type { Rng } from './rng';
 import { Fired, has, traitOf, traitTuning } from './traits';
 
@@ -31,6 +31,8 @@ export interface AtBatTraits {
   fired?: string[];
   /** How hard the ball comes off the bat when a person swings, on the chosen difficulty. 1 is as simulated. */
   exitSpeed?: number;
+  /** Where the last few pitches were aimed, oldest first. Added to as more are thrown, so batters get used to a favourite spot. */
+  aimedAt?: number[];
 }
 
 /** One batter against one pitcher, up to the moment the ball is put in play. */
@@ -78,10 +80,19 @@ export class AtBat {
     return ballFlagTime(pitch, this.batter.discipline) * (has(this.traits.who, 'earlyBallCue') ? traitTuning.earlyFlag : 1);
   }
 
-  /** Give an apex, in feet, when a person is choosing the arc. */
-  nextPitch(apex?: number): Pitch {
+  /** How used to a spot the batters are, from 0 to 1. */
+  private known(x: number) {
+    const { pitches, near } = matchTuning.computerBatter.memory;
+    const before = (this.traits.aimedAt ??= []);
+    const share = before.filter((was) => Math.abs(was - x) <= near).length / pitches;
+    before.push(x);
+    if (before.length > pitches) before.shift();
+    return share;
+  }
+  /** Give a target when a person is pitching. */
+  nextPitch(target?: Target): Pitch {
     if (this.result) throw new Error('The at bat is over');
-    this.pitch = throwPitch(this.pitching, this.rng, apex);
+    this.pitch = target ? { ...aimPitch(this.pitching, this.rng, target), known: this.known(target.x) } : throwPitch(this.pitching, this.rng);
     const { who, used } = this.traits;
     this.slow = has(who, 'slowMotion') > 0 && this.count.strikes === rules.atBat.strikesForOut - 1 && !used?.includes(who) && !this.fired.list.includes(who);
     if (this.slow) this.fired.add(who);

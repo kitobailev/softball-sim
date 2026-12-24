@@ -4,7 +4,8 @@
 (() => {
   const { game, scene, match } = window.softball;
   // How good they are. timing is seconds and aim is feet, from one end of the spread to the other. chase is the share of bad pitches swung at.
-  const how = { timing: 0.3, aim: 0.7, chase: 0.3, catching: 0.5, catches: true, sends: true, seed: 12345, paintEvery: 60, ...window.personIs };
+  // release is how far apart their letting go is, in seconds, around the middle of the gold. edges is the share of pitches they aim near the edge of the plate, and tempts the share they aim just off it with two strikes.
+  const how = { timing: 0.3, aim: 0.7, chase: 0.3, catching: 0.5, catches: true, sends: true, release: 0.2, edges: 0, tempts: 0, seed: 12345, paintEvery: 60, ...window.personIs };
   const seen = {};
   const count = (what) => (seen[what] = (seen[what] ?? 0) + 1);
   let now = performance.now();
@@ -14,6 +15,22 @@
     let a = how.seed;
     return () => ((a = (a * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   })();
+  // Its own dice, so that choosing where to pitch never changes how they bat.
+  const pick = (() => {
+    let a = how.seed * 31 + 7;
+    return () => ((a = (a * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  })();
+  /** Where they mean to pitch, in feet from the middle of the plate. */
+  const target = () => {
+    const [kind, side] = [pick(), pick() < 0.5 ? -1 : 1];
+    if (scene.view.atBat.count.strikes === 2 && kind < how.tempts) return side * 1.1;
+    return kind < how.edges ? side * 0.62 : 0;
+  };
+  const goldAt = () => {
+    const { apex, period } = window.softball.parts.tuning.pitch.meter;
+    const [lo, hi] = scene.gold;
+    return (((lo + hi) / 2 - apex[0]) / (apex[1] - apex[0])) * period;
+  };
   const send = (el, type, x = 0, y = 0) => {
     const e = new PointerEvent(type, { pointerId: 9, bubbles: true, cancelable: true, clientX: x, clientY: y });
     Object.defineProperty(e, 'timeStamp', { value: now });
@@ -42,7 +59,13 @@
       }
       if (scene.clock >= tapAt && !pressed) { count('swing'); press(); release(); tapAt = Infinity; }
     } else if (look === 'pitch') {
-      if (!pressed) { count('pitch'); press(); letGoAt = scene.clock + 0.95 + rand() * 0.2; }
+      if (!pressed) {
+        count('pitch');
+        press();
+        letGoAt = scene.clock + goldAt() + (rand() - 0.5) * how.release;
+        const x = target();
+        if (x) send(main(), 'pointermove', (x / window.softball.parts.tuning.pitch.meter.aim.slide) * (215 / 14) * (document.getElementById('stage').clientWidth / window.softball.stage.width), 0);
+      }
       else if (scene.clock >= letGoAt) release();
     } else if (scene.phase === 'play') {
       if (play !== scene.play) { play = scene.play; catchAt = play.meetTime + (rand() - 0.5) * how.catching; sent = 0; }

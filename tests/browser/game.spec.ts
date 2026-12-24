@@ -1199,7 +1199,7 @@ test('the umpire can be appealed to, once a match, and never early on or when sw
     const { version } = JSON.parse(localStorage.getItem('softball.match')!);
     for (const [key, data] of Object.entries(what)) localStorage.setItem(`softball.seen.${key}`, JSON.stringify({ version, data }));
   }, what);
-  await seen({ batting: true, fielding: true });
+  await seen({ batting: true, fielding: true, aiming: true });
   await call(true);
   await expect(page.locator('.appeal')).toHaveCount(0);
 
@@ -1502,7 +1502,7 @@ async function hitThis(page: Page, role: 'bat' | 'pitch', ball: object, call: 'f
     const { softball, person } = window;
     // Both ways to play have been explained, and from here on frames are stepped by hand.
     const { version } = JSON.parse(localStorage.getItem('softball.match')!);
-    for (const key of ['batting', 'fielding']) localStorage.setItem(`softball.seen.${key}`, JSON.stringify({ version, data: true }));
+    for (const key of ['batting', 'fielding', 'aiming']) localStorage.setItem(`softball.seen.${key}`, JSON.stringify({ version, data: true }));
     person.playFor(0);
     const m = softball.match();
     const s = m.state;
@@ -1625,4 +1625,98 @@ test('says why a runner can go no further, and only offers what is allowed', asy
     await run(page, 0.1);
   }
   expect([...seen].some((x) => x !== 'go')).toBe(true);
+});
+test('a pitch goes where the thumb slid it, and a ball says why', async ({ page }) => {
+  await startMatch(page);
+  await page.addScriptTag({ content: 'window.personIs = { paintEvery: 1, catches: false }' });
+  await page.addScriptTag({ path: 'tests/browser/person.js' });
+  // Up to the first pitch of an at bat of theirs, with a stand-in ball that is never used.
+  await hitThis(page, 'pitch', HIGH, 'inPlay');
+  await page.evaluate(() => delete window.softball.scene.view.atBat.respond);
+  /** Slides with the thumb still on PITCH, or taps an arrow, then lets go at an arc. Nobody swings. */
+  const pitch = (how: { slide?: number; keys?: string[]; apex?: number }) => page.evaluate(({ slide = 0, keys = [], apex }) => {
+    const { scene } = window.softball;
+    scene.view.atBat.count = { balls: 0, strikes: 0 };
+    scene.timers = [];
+    scene.nextPitch();
+    const main = document.querySelector('.main') as HTMLElement;
+    let now = performance.now() + 1e6;
+    const step = () => scene.update((now += 1000 / 60));
+    const send = (type: string, x: number) => main.dispatchEvent(new PointerEvent(type, { pointerId: 9, bubbles: true, cancelable: true, clientX: x, clientY: 300 }));
+    step();
+    const before = main.textContent;
+    send('pointerdown', 560);
+    if (slide) send('pointermove', 560 + slide);
+    for (const key of keys) dispatchEvent(new KeyboardEvent('keydown', { key }));
+    step();
+    const holding = main.textContent;
+    const gold = scene.gold;
+    const wanted = apex ?? (gold[0] + gold[1]) / 2;
+    while (scene.meterApex() < wanted) step();
+    const aim = scene.target;
+    send('pointerup', 560 + slide);
+    const thrown = { ...scene.pitch };
+    scene.plan = { type: 'leave' };
+    // The ball on screen ends up on the side it was aimed at.
+    while (scene.phase === 'flight') step();
+    step();
+    return { before, holding, aim, x: thrown.x, strike: thrown.strike, call: document.body.innerText };
+  }, how);
+  const middle = await pitch({});
+  expect(middle).toMatchObject({ aim: 0, strike: true, before: 'PITCHHold, slide to aim', holding: 'PITCHLet go in the gold' });
+  // A thumb is never quite still.
+  expect((await pitch({ slide: 3 })).aim).toBe(0);
+  const [left, right] = [await pitch({ slide: -28 }), await pitch({ slide: 28 })];
+  expect([left.strike, right.strike]).toEqual([true, true]);
+  expect(left.x).toBeLessThan(0);
+  expect(right.x).toBeGreaterThan(0);
+  for (const slide of [-60, 60]) {
+    const off = await pitch({ slide });
+    expect(off).toMatchObject({ strike: false, holding: 'PITCHOff the plate' });
+    expect(Math.sign(off.x)).toBe(Math.sign(slide));
+    expect(off.call).toContain('Wide');
+  }
+  const keys = await pitch({ keys: ['ArrowLeft', 'ArrowLeft', 'ArrowLeft'] });
+  expect(keys.aim).toBeLessThan(-0.3);
+  expect(keys.strike).toBe(true);
+  expect((await pitch({ apex: 12.5 })).call).toContain('Over 12 feet');
+  // Shown left is thrown left.
+  expect(await page.evaluate(() => {
+    const { scene } = window.softball;
+    scene.timers = [];
+    scene.nextPitch();
+    scene.drag(-20, 0);
+    return scene.target;
+  })).toBeLessThan(0);
+});
+test('someone who knows how to field is told about aiming once, and a newcomer is not told twice', async ({ page }) => {
+  await startMatch(page);
+  const field = (seen: string[]) => page.evaluate((seen) => {
+    const { softball } = window;
+    const { version } = JSON.parse(localStorage.getItem('softball.match')!);
+    for (const key of ['batting', 'fielding', 'aiming']) localStorage.removeItem(`softball.seen.${key}`);
+    for (const key of seen) localStorage.setItem(`softball.seen.${key}`, JSON.stringify({ version, data: true }));
+    const s = softball.match().state;
+    const half = 1 - s.user;
+    if (!s.line[half].length) s.line[half].push(0);
+    Object.assign(s, { phase: 'atBat', half, outs: 0, keyMomentsUsed: 0, bases: [s.teams[half].batting[8], null, s.teams[half].batting[7]], next: [0, 0], due: null, umpire: null });
+    softball.app.close();
+    softball.scene.stop();
+    if (!JSON.parse(localStorage.getItem('softball.settings') ?? 'null')?.data?.everyBatter) softball.app.hud.onFielding();
+    softball.flow().next();
+  }, seen);
+  const title = page.locator('.how h1');
+  await field(['batting', 'fielding']);
+  await expect(title).toHaveText('New: aim your pitches');
+  expect(await findMisfits(page)).toEqual([]);
+  await button(page, 'Got it').tap();
+  await expect(title).toHaveCount(0);
+  await expect(page.locator('.main[data-look=pitch]')).toBeVisible({ timeout: 15_000 });
+  await expect(title).toHaveCount(0);
+
+  await field(['batting']);
+  await expect(title).toHaveText('In the field');
+  await button(page, 'Got it').tap();
+  await expect(page.locator('.main[data-look=pitch]')).toBeVisible({ timeout: 15_000 });
+  await expect(title).toHaveCount(0);
 });
