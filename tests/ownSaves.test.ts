@@ -23,8 +23,8 @@ async function open(phone: Phone) {
 let phone: Phone;
 beforeEach(() => (phone = new Phone()));
 afterEach(() => vi.unstubAllGlobals());
-/** What a save from then looks like now. Careers have since gained calls from the captain. */
-const now = (key: string, data: unknown) => (key === 'career' ? { ...(data as object), calls: { seen: [], standing: 0 } } : data);
+/** What a save from then looks like now. Careers have since gained calls from the captain, and anyone tagged is now run out. */
+const now = (key: string, data: unknown) => (key === 'career' ? { ...(data as object), calls: { seen: [], standing: 0 } } : JSON.parse(JSON.stringify(data).replaceAll('"tagged"', '"runOut"')));
 const old = () => new Phone(new Map(Object.entries(version10).map(([k, v]) => [`softball.${k}`, JSON.stringify(v)])));
 
 describe('each team keeps its own saves', () => {
