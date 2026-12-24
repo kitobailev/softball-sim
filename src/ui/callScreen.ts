@@ -14,11 +14,13 @@ export function callScreen(questions: Asked[], o: { /** Looks a rule up, then co
   let right = 0;
   const board = h('div', { class: 'call-play' });
   const side = col();
+  const count = h('p', { class: 'blurb' });
   const ask = () => {
     const q = questions[at];
     board.replaceChildren(drawPlay({ ...q.play!, moving: !isCalm() }, words.drawing));
+    count.textContent = put(words.asks, { n: `${at + 1}`, of: `${questions.length}` });
     side.replaceChildren(
-      h('div', { class: 'card' }, h('h2', {}, put(words.asks, { n: `${at + 1}`, of: `${questions.length}` })), h('p', {}, q.ask)),
+      h('div', { class: 'card' }, h('p', {}, q.ask)),
       ...q.answers.map((a) => small(a, () => answer(q, a))),
     );
   };
@@ -29,13 +31,13 @@ export function callScreen(questions: Asked[], o: { /** Looks a rule up, then co
     sound.play(good ? 'run' : 'drop');
     o.onAnswer(q, good);
     const last = at === questions.length;
-    const result = last ? o.onResult(right) : '';
+    if (last) count.textContent = o.onResult(right);
     side.replaceChildren(
-      h('div', { class: 'card', role: 'status' }, h('h2', { class: good ? 'good' : '' }, good ? words.right : put(words.wrong, { answer: q.right })), h('p', {}, q.why), result && h('p', { class: 'blurb' }, result)),
+      h('div', { class: 'card', role: 'status' }, h('h2', { class: good ? 'good' : '' }, good ? words.right : put(words.wrong, { answer: q.right })), h('p', {}, q.why)),
       h('div', { class: 'pair' }, small(put(words.rule, { n: ruleOf(q).n.split(' ')[0] }), () => o.onRule(q.rule, el)), big(last ? words.done : words.next, () => (last ? o.onDone() : ask()))),
     );
   };
   ask();
-  const el = screen('board call-it', h('div', { class: 'top' }, h('h1', {}, words.title), small(words.skip, o.onDone)), h('div', { class: 'split' }, board, side));
+  const el = screen('board call-it', h('div', { class: 'top' }, h('h1', {}, words.title), count, small(words.skip, o.onDone)), h('div', { class: 'split' }, board, side));
   return el;
 }

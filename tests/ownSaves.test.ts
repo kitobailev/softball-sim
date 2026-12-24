@@ -23,6 +23,8 @@ async function open(phone: Phone) {
 let phone: Phone;
 beforeEach(() => (phone = new Phone()));
 afterEach(() => vi.unstubAllGlobals());
+/** What a save from then looks like now. Careers have since gained calls from the captain. */
+const now = (key: string, data: unknown) => (key === 'career' ? { ...(data as object), calls: { seen: [], standing: 0 } } : data);
 const old = () => new Phone(new Map(Object.entries(version10).map(([k, v]) => [`softball.${k}`, JSON.stringify(v)])));
 
 describe('each team keeps its own saves', () => {
@@ -33,7 +35,7 @@ describe('each team keeps its own saves', () => {
   it('everything saved before there was a choice opens as it was', async () => {
     phone = old();
     const save = await open(phone);
-    for (const [key, { data }] of Object.entries(version10)) expect(save.read(key), key).toEqual(data);
+    for (const [key, { data }] of Object.entries(version10)) expect(save.read(key), key).toEqual(now(key, data));
     expect(phone.all()).toEqual(old().all());
   });
   it('changing team and back leaves every single thing as it was', async () => {
@@ -57,7 +59,7 @@ describe('each team keeps its own saves', () => {
     save.write('season', 'theirs');
     save.chooseTeam('basemakers');
     save = await open(phone);
-    for (const [key, { data }] of Object.entries(version10)) expect(save.read(key), key).toEqual(data);
+    for (const [key, { data }] of Object.entries(version10)) expect(save.read(key), key).toEqual(now(key, data));
     const after = phone.all();
     for (const [key, value] of Object.entries(before)) expect(after[key], key).toBe(value);
     save.chooseTeam('the-crabs');

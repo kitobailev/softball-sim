@@ -41,7 +41,7 @@
   },
   "call": {
     "title": "Make the call", "asks": "The captain asks: {n} of {of}", "skip": "Skip", "drawing": "The play, drawn from above",
-    "right": "Good call!", "wrong": "It is: {answer}", "rule": "Rule {n}", "next": "Next", "done": "Carry on",
+    "right": "Good call!", "wrong": "It is: {answer}", "rule": "Rule {n}", "next": "Next", "done": "Done",
     "helps": "The captain likes someone who knows the rules.", "full": "The captain knows you know the rules by now.", "none": "Worth knowing for next time."
   },
   "medals": {

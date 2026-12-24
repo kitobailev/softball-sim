@@ -569,5 +569,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .call-play .rule-art { max-width: none; max-height: calc(134 * var(--u)); }
 .call-it .col { gap: calc(4 * var(--u)); }
 .call-it .card { font-size: calc(6 * var(--u)); }
+.call-it .top h1 { white-space: nowrap; }
+.call-it .top .blurb { margin-left: auto; font-size: calc(5 * var(--u)); text-align: right; }
 .call-it .good { color: #ffd75e; }
 .call-it .col > .choice { min-height: calc(21 * var(--u)); font-size: calc(6 * var(--u)); }
