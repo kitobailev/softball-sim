@@ -278,7 +278,8 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .ending .go { padding-block: calc(7 * var(--u)); }
 .card.note { font-size: calc(6 * var(--u)); }
 .pair.one { grid-template-columns: 1fr; }
-.settings .switch { display: flex; justify-content: space-between; align-items: center; text-align: left; padding: calc(6 * var(--u)) calc(8 * var(--u)); font-size: calc(7 * var(--u)); }
+.switches { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(calc(44 * var(--u)), auto); align-content: center; gap: calc(5 * var(--u)); }
+.settings .switch { display: flex; justify-content: space-between; align-items: center; text-align: left; padding: calc(5 * var(--u)) calc(6 * var(--u)); gap: calc(4 * var(--u)); font-size: calc(6.5 * var(--u)); }
 .settings .switch[aria-checked='true'] { background: #454c64; box-shadow: calc(-3 * var(--u)) 0 0 #ffd75e; }
 .settings small { display: block; color: #c5cadb; font-size: calc(5 * var(--u)); margin-top: calc(3 * var(--u)); }
 .settings .switch b { color: #ffd75e; font-weight: 400; }
