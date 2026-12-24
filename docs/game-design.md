@@ -39,7 +39,7 @@ All three use the same match engine.
 | --- | --- | --- |
 | Bat | Drag to aim, tap to swing. Do nothing to leave the pitch | Contact, Power, Discipline |
 | Bunt | Hold instead of tapping | Contact |
-| Pitch | Hold and release on an arc meter. Legal arc is 6 to 12 feet | Pitching |
+| Pitch | Hold, slide left or right to aim, let go in the gold on an arc meter. Gold goes where it was aimed, every time. Legal arc is 6 to 12 feet | Pitching |
 | Field | Nearest fielder runs automatically. Tap to catch, tap a base to throw | Catching, Throwing, Speed |
 | Run | Tap to send a runner, with a clear risk cue | Speed |
 
