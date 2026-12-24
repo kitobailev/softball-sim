@@ -15,7 +15,7 @@ export function chooseAction(pitch: Pitch, skills: Skills, rng: Rng, flaggedAt =
   const noticed = !pitch.strike && pitch.duration - flaggedAt > c.flagReaction - easier + rng.gauss(c.flagNoise);
   if (noticed) return { type: 'leave' };
   // The later a pitch can be read and the higher its arc, the worse the aim.
-  const edge = aimed ? c.edgeError * Math.min(1, Math.abs(pitch.x) / tuning.strikeZone.halfWidth) ** 2 * (1 - c.learnEdges * known) : 0;
+  const edge = aimed ? c.handError + c.edgeError * Math.min(1, Math.abs(pitch.x) / tuning.strikeZone.halfWidth) ** 2 * (1 - c.learnEdges * known) : 0;
   const wobble = c.aimError + edge + c.lateReadError * (pitch.readAt / pitch.duration) + c.highArcError * Math.max(0, pitch.apex - 9);
   return {
     type: 'swing',
