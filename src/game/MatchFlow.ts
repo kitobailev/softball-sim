@@ -178,8 +178,7 @@ export class MatchFlow {
   private umpireCalls(call: UmpireCall): void {
     const { match, app } = this;
     const { players, batting } = match.batting;
-    const next = match.state.next[match.state.half];
-    const name = (at: number) => players[batting[(at + batting.length) % batting.length]].name;
+    const last = match.state.log.findLast((e) => e.half === match.state.half)?.batter ?? batting[0];
     app.scene.rest(match.userIsBatting ? 'us' : 'them', match.fielders, match.batter);
     app.clearTicker();
     app.say('');
@@ -189,7 +188,7 @@ export class MatchFlow {
     const screen: HTMLElement = appealScreen({
       call,
       seed: match.state.umpire!.seed,
-      words: { batter: match.batter.name, last: name(next - 1), first: name(0) },
+      words: { batter: match.batter.name, last: players[last].name, first: players[batting[0]].name },
       onAnswer: (reason) => {
         const result = match.answerUmpire(reason);
         this.store();

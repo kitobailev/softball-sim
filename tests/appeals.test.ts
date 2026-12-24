@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { appeals, CALLS, countAfter, umpireFor, type UmpireCall } from '../src/sim/appeals';
 import { Match } from '../src/sim/match';
 import { ruleBy } from '../src/sim/rulebook';
-import { opposition, ourSquad } from '../src/sim/squads';
+import { opposition, ourSquad } from '../src/sim/team';
 
 const fact = (rule: string, name: string) => ruleBy(rule)!.rule.facts![name];
 /** Works out a first pitch from the rule book alone. */
