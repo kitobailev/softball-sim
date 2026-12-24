@@ -67,6 +67,9 @@ it('a match begun when runners could be tagged carries on by the new rules', () 
   const now = read<MatchState>('season.match', { getItem: () => JSON.stringify(version12['season.match']), setItem: () => {} })!;
   expect(JSON.stringify(now.log)).not.toContain('tagged');
   expect(now.log.map((e) => [e.batter, e.runs, e.outs.length])).toEqual(was.log.map((e) => [e.batter, e.runs, e.outs.length]));
+  const album = read<{ match: MatchState }[]>('season.album', { getItem: () => JSON.stringify(version12['season.album']), setItem: () => {} })!;
+  expect(album).toHaveLength(2);
+  expect(JSON.stringify(album)).not.toContain('tagged');
   const m = new Match(now);
   const on = m.state.bases.filter(Boolean).length;
   expect(on).toBeGreaterThan(0);

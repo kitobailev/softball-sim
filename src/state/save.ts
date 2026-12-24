@@ -47,10 +47,13 @@ const MIGRATIONS: Record<number, (data: never) => unknown> = {
   11: (data: unknown) => (data && typeof data === 'object' && 'progress' in data ? { ...data, calls: { seen: [], standing: 0 } } : data),
   // Runners are put out at a base, as the league's rules say, and never tagged for having stopped short. A match already under way carries on by the new rules.
   12: (data: unknown) => {
-    if (!data || typeof data !== 'object' || !('half' in data)) return data;
-    const { log } = data as unknown as { log: { result: string; outs: { how: string }[] }[] };
+    interface Played { log?: { result: string; outs: { how: string }[] }[] }
     const now = (how: string) => (how === 'tagged' ? 'runOut' : how);
-    return { ...data, log: log.map((e) => ({ ...e, result: now(e.result), outs: e.outs.map((o) => ({ ...o, how: now(o.how) })) })) };
+    const retold = <T extends Played>(m: T): T => (m.log ? { ...m, log: m.log.map((e) => ({ ...e, result: now(e.result), outs: e.outs.map((o) => ({ ...o, how: now(o.how) })) })) } : m);
+    if (!data || typeof data !== 'object') return data;
+    // The album is a list of matches with their fixtures.
+    if (Array.isArray(data)) return data.map((x) => (x?.match?.log ? { ...x, match: retold(x.match) } : x));
+    return 'half' in data ? retold(data as Played) : data;
   },
 };
 
