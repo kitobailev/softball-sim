@@ -66,7 +66,7 @@
     "guest": "Guest", "nobody": "Nobody", "place": "Tap who makes way", "rewind": "Rewind"
   },
   "after": {
-    "toPub": "To the pub", "home": "Head home", "how": "How it went",
+    "toPub": "To the pub", "home": "Head home", "goIn": "Go in", "goHome": "Go home", "how": "How it went",
     "results": ["You win!", "Beaten this time.", "A draw."],
     "mvp": "MVP: {name}",
     "tip": "Pass on a tip", "tipAbout": "{name} has some advice", "tipDone": "Advice given", "noTip": "That will keep until next season",

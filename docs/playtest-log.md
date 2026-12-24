@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 24 December 2026: the Sheephaven Bay from a picture, Keith
+
+A friend of Keith's made a picture of the pub, and Keith loves how it looks. It replaces what Keith said on 22 December, that the front is dark green: the front is now bright green, with a navy sign, yellow brick above and tables outside. It is all redrawn in code. The picture itself is not in the game or in this repo, as it is the friend's work.
+
+The picture also showed a screen outside the pub with "Go in" and "Go home", so there is one, once, on arriving from a match. Three things differ from the picture on purpose: the name is LCSL 27/28 and not 27/29, the banner in the window advertises our own Monday quiz, and nothing on the menus or the chalkboard can be read.
+
+Waiting to hear whether Keith's friend is happy with this, and would like a credit.
+
 ## 24 December 2026: the league's rules on catches, fouls and running
 
 Keith said yes to the game following the league's rules here. Everything below is simulated, and nobody has played it by hand yet.

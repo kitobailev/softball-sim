@@ -5,6 +5,7 @@ import { squad, us } from '../../state/team';
 import { stage } from '../view';
 import { Brush, clamp, hash, mix, noise, ramp, rgb, step } from './paint';
 import { sky, tree } from './parks';
+import { sheephaven, type PubArt, type Write } from './sheephaven';
 import { paint } from './momentPicture';
 import { BATTER_POSES, drawArty, drawPerson, lookOf, POSES, type Pose } from './people';
 import type { Scene } from './scene';
@@ -304,8 +305,8 @@ function office(b: Brush) {
   tree({ b, art: a, W }, W + 6, ground + 4, 128, 104, a.leaves.map(rgb), 77);
 }
 
-/** A two-storey London pub in yellow brick, with a dark green front and far too many flowers. */
-function pub(b: Brush, id: string, write: (text: string, x: number, y: number, size: number, colour: string) => void) {
+/** A two-storey London pub in brick, with a painted front and far too many flowers, for any team without one of its own. */
+function pub(b: Brush, id: string, write: Write) {
   const a = artOf(id);
   const { width: W, height: H } = stage;
   const { d } = b;
@@ -454,6 +455,8 @@ function pub(b: Brush, id: string, write: (text: string, x: number, y: number, s
   write(place(id).name, middle + 8, board + 9.6, 7, a.gold);
 }
 
+/** The pub, kept, so that going back to it is instant. */
+let drawn: { key: string; picture: HTMLCanvasElement } | null = null;
 /** A picture of a place, filling the screen behind a menu. Redrawn if the phone is turned. */
 export function backdrop(where: 'home' | 'pub'): HTMLCanvasElement {
   const id = placesOf(us())[where];
@@ -473,11 +476,13 @@ export function backdrop(where: 'home' | 'pub'): HTMLCanvasElement {
       void gathered(id).then((p) => canvas.width === size && canvas.height === p.height && c.putImageData(p, 0, 0), () => {});
       return;
     }
+    const key = [id, us(), canvas.width, canvas.height].join();
+    if (drawn?.key === key) return c.drawImage(drawn.picture, 0, 0);
     const words: (() => void)[] = [];
-    const write = (text: string, x: number, y: number, size: number, colour: string) =>
+    const write: Write = (text, x, y, size, colour, serif) =>
       words.push(() => {
         const { d } = b;
-        c.font = `${Math.round(size * d)}px 'Press Start 2P'`;
+        c.font = serif ? `700 ${Math.round(size * d)}px 'PT Serif'` : `${Math.round(size * d)}px 'Press Start 2P'`;
         c.textAlign = 'center';
         c.fillStyle = '#1D1C26';
         c.fillText(text, Math.round((x + 0.6) * d), Math.round((y + 0.8) * d));
@@ -485,9 +490,19 @@ export function backdrop(where: 'home' | 'pub'): HTMLCanvasElement {
         c.fillText(text, Math.round(x * d), Math.round(y * d));
       });
     if (id === 'office') office(b);
+    else if (id === 'pub') sheephaven(b, stage, place(id).art as unknown as PubArt, place(id).name, write, mascotOf(us()) === 'arty');
     else pub(b, id, write);
     b.to(c);
-    void document.fonts.load("8px 'Press Start 2P'").then(() => words.forEach((w) => w()));
+    void Promise.all([document.fonts.load("8px 'Press Start 2P'"), document.fonts.load("700 8px 'PT Serif'")]).then(() => {
+      // Turned meanwhile, so there is a newer picture here
+      if (canvas.width !== b.w || canvas.height !== b.h) return;
+      words.forEach((w) => w());
+      if (where === 'home') return;
+      const picture = document.createElement('canvas');
+      [picture.width, picture.height] = [b.w, b.h];
+      picture.getContext('2d')!.drawImage(canvas, 0, 0);
+      drawn = { key, picture };
+    });
   };
   paint();
   const again = () => (canvas.isConnected ? paint() : removeEventListener('stagechange', again));

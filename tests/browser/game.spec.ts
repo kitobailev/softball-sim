@@ -539,6 +539,8 @@ test('another team can be chosen in Settings, and played from the title to the m
   await look();
   await button(page, 'Done').tap();
   await button(page, 'To the pub').tap();
+  // Their pub is as it was, and they go straight in.
+  await expect(page.locator('.arrive')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'The Home Plate' })).toBeVisible();
   await look();
   await page.locator('.cell', { hasText: 'Pass on a tip' }).tap();
@@ -672,6 +674,26 @@ test('a season can be ended early: the album stays, nothing counts, and another 
   await expect(page.locator('.paper')).toBeVisible();
 });
 
+test('outside the pub, going home is the same as leaving it', async ({ page }) => {
+  await open(page);
+  await button(page, 'Season').tap();
+  await button(page, 'See the draw').tap();
+  await button(page, 'Skip').tap();
+  await button(page, 'Start the season').tap();
+  await button(page, 'Play').tap();
+  await settle(page);
+  await button(page, 'To the toss').tap();
+  await button(page, 'Heads').tap();
+  await page.locator('.toss .go').first().tap();
+  await atThePark(page);
+  await page.evaluate(() => window.person.playFor(2400, window.person.finished));
+  await button(page, 'To the pub').tap();
+  if (await page.locator('.legend').count()) await button(page, 'Carry on').tap();
+  await button(page, 'Go home').tap();
+  await expect(page.locator('.results')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.arrive')).toHaveCount(0);
+});
+
 test('after a match: the photo, a tip, the quiz and chicken all count towards the next one', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 360 });
   await open(page);
@@ -705,6 +727,12 @@ test('after a match: the photo, a tip, the quiz and chicken all count towards th
     expect(await findMisfits(page)).toEqual([]);
     await button(page, 'Carry on').tap();
   }
+  // Outside first, just this once.
+  await expect(page.locator('.arrive')).toContainText('LCSL 27/28');
+  await expect(page.locator('.arrive .title p')).toHaveText('Sheephaven Bay');
+  await expect(page.locator('.arrive .backdrop')).toHaveAttribute('aria-label', 'The Sheephaven Bay');
+  expect(await findMisfits(page)).toEqual([]);
+  await button(page, 'Go in').tap();
   const before = (await store(page, 'season')).vibes;
   const cell = (name: string) => page.locator('.cell', { hasText: name });
 

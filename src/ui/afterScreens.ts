@@ -47,14 +47,27 @@ export function photoScreen(match: MatchState, buttons: { label: string; run(): 
   return placed('pub', 'print', photo, h('div', { class: 'beside' }, h('h1', {}, title), share, ...buttons.slice(0, -1).map((b) => small(b.label, b.run)), big(last.label, last.run)));
 }
 
+const localPub = () => venues.venues.find((v) => v.id === placesOf(us()).pub)!;
+/** Whether the pub has a front worth stopping to look at on the way in. */
+export const pubHasFront = () => 'arrive' in localPub();
+/** Outside, on the way in from a match. */
+export function arriveScreen(o: { onIn(): void; onHome(): void }) {
+  return placed(
+    'pub',
+    'home split front arrive',
+    backdrop('pub'),
+    h('div', { class: 'title' }, h('h1', {}, text.title), h('p', {}, localPub().name.replace(/^The /, ''))),
+    h('div', { class: 'col' }, big(words.goIn, o.onIn), small(words.goHome, o.onHome)),
+  );
+}
 /** Three things to do, each once a night, and a way home. */
 export function pubScreen(o: { evening: Evening; vibes: number; mentor: string | null; onTip(): void; onQuiz(): void; onChicken(): void; onDone(): void }) {
   const { evening: e } = o;
   const cell = (name: string, about: string, run: (() => void) | null) => h('button', { class: 'choice cell', disabled: !run, onclick: run ?? undefined }, h('b', {}, name), h('span', {}, about));
-  const place = venues.venues.find((v) => v.id === placesOf(us()).pub)!.name;
+  const place = localPub().name;
   return placed(
     'pub',
-    'home evening',
+    'home evening pub-inside',
     backdrop('pub'),
     h('div', { class: 'top' }, h('h1', {}, place), big(words.home, o.onDone)),
     h('div', { class: 'mood' }, vibesRow(o.vibes)),

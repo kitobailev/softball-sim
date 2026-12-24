@@ -62,6 +62,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       const { pub, afterScreens } = parts;
       const evening = (tip: boolean, quiz: number | null, chicken: number | null) => ({ stage: 'round1', tip, quiz, chicken });
       for (const e of [evening(false, null, null), evening(true, 3, 4)]) for (const mentor of [names[long[0]], null]) look('pub', afterScreens.pubScreen({ evening: e, vibes: 70, mentor, onTip: nothing, onQuiz: nothing, onChicken: nothing, onDone: nothing }));
+      look('arriving', afterScreens.arriveScreen({ onIn: nothing, onHome: nothing }));
       look('tip', afterScreens.tipScreen({ mentor: names[long[0]], skills: ['discipline', 'throwing'], pupils: long.map((id: string) => ({ id, name: names[id] })), onDone: nothing, onBack: nothing }));
       for (let i = 0; i < 13; i++) for (const q of pub.questionsFor(1, i)) {
         const el = look('quiz', afterScreens.quizScreen([q], nothing));

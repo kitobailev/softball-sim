@@ -26,7 +26,7 @@ import { pub } from '../sim/pub';
 import { roundTonight } from '../sim/ruleQuestions';
 import { SECTIONS } from '../sim/rulebook';
 import { hasRuleBook, sectionsDone } from '../state/rules';
-import { chickenScreen, photoScreen, pubScreen, quizScreen, roundScreen, skillName, tipScreen } from '../ui/afterScreens';
+import { arriveScreen, chickenScreen, photoScreen, pubHasFront, pubScreen, quizScreen, roundScreen, skillName, tipScreen } from '../ui/afterScreens';
 import { readyScreen, trainScreen } from '../ui/readyScreen';
 import { dayOf, put } from '../ui/seasonWords';
 import { afterMatch, callsFor, careerSheet, creditCalls, drillGrowth, grow, tipGrowth, type Career, type CareerNews } from '../sim/career';
@@ -281,7 +281,7 @@ export class SeasonFlow {
     this.o.play(match, this.slot, {
       solo: this.career?.player.id,
       home: this.o.home,
-      next: { label: text.after.toPub, run: () => this.arrivals(() => this.pub(f)) },
+      next: { label: text.after.toPub, run: () => this.arrivals(() => this.outside(f)) },
       skip: { label: text.after.home, run: () => this.arrivals(this.show) },
       first: (m, summary) => this.celebrate(f, m, [{ label: text.after.home, run: () => this.arrivals(this.show) }, { label: text.after.how, run: summary }]),
       report: (_, back) => this.report(f, back),
@@ -344,6 +344,11 @@ export class SeasonFlow {
     write('legends', book);
     if (legend) this.app.open(legendScreen(legend, then));
     else then();
+  }
+  /** Seen once, straight after a match. Coming back from the quiz or a tip is already inside. */
+  private outside(f: Fixture) {
+    if (pubHasFront()) this.app.open(arriveScreen({ onIn: () => this.pub(f), onHome: this.show }));
+    else this.pub(f);
   }
   private pub = (f: Fixture): void => {
     const { season: s, app } = this;

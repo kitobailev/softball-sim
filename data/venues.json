@@ -690,50 +690,34 @@
         "chicken game"
       ],
       "features": [
-        "dark green front",
-        "sports shirts on the walls",
-        "darts",
+        "bright green front with a navy sign",
+        "tall sash windows in yellow brick above",
+        "tables outside",
         "Monday quiz"
       ],
+      "arrive": true,
       "featuresConfirmed": false,
       "art": {
-        "sky": [
-          "#3B4A7A",
-          "#566593",
-          "#8580A4",
-          "#C49A9C",
-          "#EDB98A",
-          "#FFE0A0"
-        ],
-        "front": "#17624A",
-        "brick": "#B08A54",
-        "gold": "#F2C75C",
-        "glow": "#FFCF7A",
-        "pavement": "#5F5C68",
-        "shirts": [
-          "#C5393A",
-          "#2F5FA8",
-          "#F2F2EC",
-          "#3C8C5A",
-          "#E0AE3C"
-        ],
-        "sun": {
-          "x": 0.62,
-          "up": 30
-        },
-        "leaves": [
-          "#1B2A28",
-          "#2C402E",
-          "#48602F",
-          "#A8953F"
-        ],
-        "flowers": [
-          "#E0457E",
-          "#F06C9B",
-          "#D93A5C",
-          "#F7A6C0",
-          "#C23A78"
-        ]
+        "sky": ["#3E74B8", "#5A90CC", "#84B0DC", "#B4D0E6", "#E6EBE6", "#FFF6E2"],
+        "sun": {"x": -0.35, "up": 120},
+        "leaves": ["#24502C", "#357038", "#4F9145", "#86B85C"],
+        "front": "#02B477",
+        "pillars": "#05B579",
+        "frames": "#0A9765",
+        "shade": "#057E54",
+        "fascia": "#1B2B3E",
+        "letters": "#F1DFB4",
+        "lamp": "#EBBA5F",
+        "dark": "#141318",
+        "brick": "#D9BC82",
+        "redBrick": "#B5685C",
+        "shopfront": "#E6DAC0",
+        "topiary": "#4F7A4A",
+        "paving": "#EADDC3",
+        "kerb": "#938176",
+        "road": "#7B7F90",
+        "curtain": "#DDE3EA",
+        "signs": {"number": "No.9", "board": ["ALES", "WINE", "SPIRITS", "GOOD", "FOOD"], "banner": ["QUIZ", "NIGHT", "MONDAY"]}
       }
     },
     {
