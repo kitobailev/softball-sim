@@ -3,5 +3,6 @@
   "mvpLift": { "name": "MVP", "how": "shoulders", "said": "up on everyone's shoulders" },
   "places": { "home": "summer-park", "pub": "local" },
   "reports": { "columnist": "Auntie Shortstop", "member": "One of the team" },
-  "squad": { "size": 14, "skillTotal": 35 }
+  "squadNote": "Points each player starts with, by the team's strength from 2 to 10: 33 for the weakest, 35 for the strongest. A real squad has 35 each.",
+  "squad": { "size": 14, "skillTotal": { "base": 32.4, "perStrength": 0.3 } }
 }

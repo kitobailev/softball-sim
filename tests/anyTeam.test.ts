@@ -30,7 +30,7 @@ const firstMatch = (us: string, sheet: TeamSheet): Parameters<typeof createMatch
 /** Real people's names, apart from the one that starts sentences. */
 const REAL = new RegExp(`\\b(${realPeople.map((p) => p.name).filter((n) => n !== 'Will').join('|')})\\b`);
 describe('a team with no edition', () => {
-  it('has a full made-up squad, held to the same total as anyone, with a trait each', () => {
+  it('has a full made-up squad, no better in all than a real one, with a trait each', () => {
     for (const id of others) {
       const t = ourSquad(id);
       expect(editionOf(id)).toBeNull();
@@ -40,7 +40,7 @@ describe('a team with no edition', () => {
       const people = Object.values(t.players);
       expect(new Set(people.map((p) => p.name)).size).toBe(14);
       for (const p of people) {
-        expect(Object.values(p.skills).reduce((a, b) => a + b, 0)).toBe(35);
+        expect(Object.values(p.skills).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(35);
         expect(traitOf(p.id)?.effect, p.id).toBeTruthy();
         expect(realPeople.map((r) => r.name)).not.toContain(p.name);
       }
@@ -51,6 +51,19 @@ describe('a team with no edition', () => {
     expect([mascotOf('the-crabs'), editionName('the-crabs')]).toEqual([null, null]);
     expect(kitOf('the-crabs')).not.toEqual(squad.kit.home);
     expect(Object.values(placesOf('the-crabs'))).not.toEqual(Object.values(placesOf(DEFAULT_TEAM)));
+  });
+  it('starts as good as its record, but nobody starts hopeless', () => {
+    const total = (id: string) => new Set(Object.values(ourSquad(id).players).map((p) => Object.values(p.skills).reduce((a, b) => a + b, 0)));
+    const by = [...teams.teams].filter((t) => t.id !== DEFAULT_TEAM).sort((a, b) => a.strength - b.strength);
+    let last = 33;
+    for (const t of by) {
+      const [each, ...rest] = total(t.id);
+      expect(rest, t.id).toEqual([]);
+      expect(each, t.id).toBeGreaterThanOrEqual(last);
+      expect(each, t.id).toBeLessThanOrEqual(35);
+      last = each;
+    }
+    expect(last).toBe(35);
   });
   it('has a varied squad, much the same whichever side they are on', () => {
     for (const id of others) {

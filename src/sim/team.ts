@@ -30,7 +30,7 @@ const teamName = (id: string) => teams.teams.find((t) => t.id === id)!.name;
 export function renamed(team: TeamSheet, names: Record<string, string>): TeamSheet {
   return { ...team, players: Object.fromEntries(Object.entries(team.players).map(([id, p]) => [id, names[id] ? { ...p, name: names[id] } : p])) };
 }
-/** The person's own team: the real squad if it has an edition, or a made-up one held to the same total. */
+/** The person's own team: the real squad if it has an edition, or a made-up one as good as its record, within reason. */
 export function ourSquad(id: string): TeamSheet {
   const edition = editionOf(id);
   return edition ? realSquad(edition) : madeUpSquad(id);
@@ -97,6 +97,8 @@ const lowest = () => Object.fromEntries(skillData.skills.map((s) => [s.id, skill
 
 function madeUpSquad(id: string): TeamSheet {
   const { size, skillTotal } = general.squad;
+  // A better team in real life starts better, though not by as much, so everyone has a chance
+  const total = Math.round(skillTotal.base + skillTotal.perStrength * teams.teams.find((t) => t.id === id)!.strength);
   const rng = createRng(seedOf(id) ^ 0x5a11);
   // Drawn apart from their skills, so nobody's name changes if the balance does
   const who = createRng(seedOf(id) ^ 0x3a3e);
@@ -104,7 +106,7 @@ function madeUpSquad(id: string): TeamSheet {
   const list = Array.from({ length: size }, (_, i): Player => {
     const skills = lowest();
     if (i === 0) skills.pitching = 6;
-    shareOut(skills, skillTotal, rng);
+    shareOut(skills, total, rng);
     return { id: ownId(id, i + 1), name: pool.splice(Math.floor(who.next() * pool.length), 1)[0], skills };
   });
   const starters = list.slice(0, POSITIONS.length).map((p) => p.id);
