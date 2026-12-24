@@ -1113,6 +1113,59 @@ test('the rules can be read and searched in the middle of a match, and from Sett
   await expect(page.locator('.screen')).toHaveCount(0);
 });
 
+test('the umpire can be appealed to, once a match, and never early on or when switched off', async ({ page }) => {
+  await startMatch(page);
+  for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();
+  /** Back to the start of an at bat of ours, with a call waiting. */
+  const call = async (mistake: boolean) => {
+    await page.evaluate((mistake) => {
+      const { softball } = window;
+      const flow = softball.flow();
+      softball.app.close();
+      softball.scene.stop();
+      const s = flow.match.state;
+      s.phase = 'atBat';
+      Object.assign(s, { inning: 2, half: s.user, outs: 1, count: { balls: 0, strikes: 0 }, umpire: { from: 0, mistake, seed: 3 } });
+      for (const side of [0, 1]) while (s.line[side].length < 2) s.line[side].push(0);
+      flow.next();
+    }, mistake);
+  };
+  const vibes = async () => (await state(page)).vibes;
+  await call(true);
+  await expect(page.locator('.appeal')).toHaveCount(0);
+  await page.evaluate(() => localStorage.setItem('softball.seen.matches', localStorage.getItem('softball.seen.batting')!.replace('true', '3')));
+
+  await call(true);
+  await expect(page.locator('.appeal')).toContainText("The umpire's call");
+  expect(await findMisfits(page)).toEqual([]);
+  const before = await vibes();
+  await button(page, 'Appeal').tap();
+  const text = await page.evaluate(() => {
+    const { match } = window.softball.flow();
+    return match.umpireCall.reasons[0];
+  });
+  await button(page, text).tap();
+  await expect(page.locator('.appeal')).toContainText('Call changed!');
+  expect(await vibes()).toBe(before + 6);
+  await page.getByRole('button', { name: /^Rule/ }).tap();
+  await expect(page.locator('.rule.here')).toBeVisible();
+  await button(page, 'Done').tap();
+  await button(page, 'Carry on').tap();
+  await expect(page.locator('.screen')).toHaveCount(0);
+  expect((await state(page)).count).toEqual({ balls: 1, strikes: 0 });
+  expect((await state(page)).umpire).toBeNull();
+
+  // Missed: play carries on, and a link says which rule it was.
+  await call(true);
+  await button(page, 'Play on').tap();
+  await expect(page.locator('.why')).toContainText('That call was wrong');
+  expect((await state(page)).count).toEqual({ balls: 0, strikes: 1 });
+
+  await page.evaluate(() => window.softball.parts.settings.change({ appeals: false }));
+  await call(true);
+  await expect(page.locator('.appeal')).toHaveCount(0);
+});
+
 test('the rule behind a play can be looked up without losing the match', async ({ page }) => {
   await startMatch(page);
   for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();
