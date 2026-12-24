@@ -1,5 +1,5 @@
 {
-  "note": "The umpire's call. In some matches, once at most, there is a call to agree with or appeal against. mistake says whether the umpire has it wrong. rule, fact and is point at the one thing in rulebook.json that settles it, and pitch is what happened, so a test can work out the right call for itself. right is what the count should be, and wrong what it becomes if nobody spots a mistake. The first reason is the right one when there has been a mistake; when there has not, none of them is. Umpires are volunteers, so keep it kind.",
+  "note": "The umpire's call. In some matches, once at most, there is a call to agree with or appeal against. mistake says whether the umpire has it wrong. rule, fact and is point at the one thing in rulebook.json that settles it, and pitch or happened is what happened, so a test can work out the right call for itself. right is what the count should be, and wrong what it becomes if nobody spots a mistake. out gives the batter out, and outAndOn also lets the runner on first keep second. needs is who has to be on base. The first reason is the right one when there has been a mistake; when there has not, none of them is. Umpires are volunteers, so keep it kind.",
   "chance": 0.5,
   "chanceOfMistake": 0.6,
   "from": 4,
@@ -51,6 +51,34 @@
       "reasons": ["4 feet is enough", "Only the plate matters", "{batter} had to swing"], "why": "A legal pitch rises to between 6 and 12 feet. Leave one that does not, and it is a ball." },
     { "id": "our-loopy-one", "when": "theyBat", "mistake": false, "rule": "3.3.2", "fact": "arcMax", "is": 12, "pitch": { "feet": 14, "at": "waist", "did": "left" }, "right": "ball",
       "text": "Our first pitch goes up to 14 feet. It drops past the waist and over the plate, and {batter} leaves it.", "call": "Too high, so that is a ball!",
-      "reasons": ["15 feet is the limit", "There is no limit", "Only the plate matters"], "why": "A legal pitch rises to between 6 and 12 feet. Leave one that goes higher, and it is a ball." }
+      "reasons": ["15 feet is the limit", "There is no limit", "Only the plate matters"], "why": "A legal pitch rises to between 6 and 12 feet. Leave one that goes higher, and it is a ball." },
+    {
+      "id": "foul-catch", "when": "theyBat", "mistake": true, "rule": "3.7.1", "fact": "foulCatch", "is": "out", "happened": "caught foul", "right": "out", "wrong": "strike",
+      "text": "{batter} hits our first pitch high, and well outside the line. {fielder} gets under it and catches it.",
+      "call": "Foul, so that is a strike!",
+      "reasons": ["A foul can be caught", "It landed in fair", "A foul is a ball"],
+      "why": "A catch is an out, even in foul territory."
+    },
+    {
+      "id": "runner-carries-on", "when": "theyBat", "needs": "runnerOnFirst", "mistake": true, "rule": "3.7.1", "fact": "afterCatch", "is": "runners go back", "happened": "caught", "right": "out", "wrong": "outAndOn",
+      "text": "{batter} hits our first pitch high. {runner} runs from first and gets to second, and then {fielder} catches it.",
+      "call": "{batter} is out, and {runner} stays on second!",
+      "reasons": ["Runners must go back", "The runner is out too", "It was a foul"],
+      "why": "Play is dead on a catch. The batter is out, and every runner goes back to where they started."
+    },
+    {
+      "id": "foul-catch-given", "when": "theyBat", "mistake": false, "rule": "3.7.1", "fact": "foulCatch", "is": "out", "happened": "caught foul", "right": "out",
+      "text": "{batter} hits our first pitch high, and well outside the line. {fielder} gets under it and catches it.",
+      "call": "Caught, so {batter} is out!",
+      "reasons": ["It was only a strike", "It should be a ball", "It should be replayed"],
+      "why": "A catch is an out, even in foul territory."
+    },
+    {
+      "id": "runner-goes-back", "when": "theyBat", "needs": "runnerOnFirst", "mistake": false, "rule": "3.7.1", "fact": "afterCatch", "is": "runners go back", "happened": "caught", "right": "out",
+      "text": "{batter} hits our first pitch high. {runner} runs from first and is nearly at second when {fielder} catches it.",
+      "call": "{batter} is out, and {runner} goes back to first!",
+      "reasons": ["The runner is out too", "The runner may go on", "It should be replayed"],
+      "why": "Play is dead on a catch. The batter is out, and every runner goes back to where they started."
+    }
   ]
 }

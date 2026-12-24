@@ -2,6 +2,7 @@ import skillData from '../../data/skills.json';
 import text from '../../data/text.json';
 import type { Player, Skills } from '../sim/config';
 import type { LogEntry, Match } from '../sim/match';
+import type { LivePlay } from '../sim/play';
 import { h } from './dom';
 
 export { text };
@@ -29,8 +30,13 @@ export function skillList(player: Player, ids: (keyof Skills)[], titles: boolean
 
 export const runsText = (n: number) => (n === 0 ? '' : n === 1 ? '1 run' : `${n} runs`);
 
-export function resultText(entry: LogEntry, role: Role): [string, string] {
-  let [big, small] = text.results[role][entry.result];
+/** The same play in the words for it. A catch in foul has some of its own. */
+const kindOf = (entry: LogEntry) => (entry.foul ? 'foulCaught' : entry.result);
+
+/** on says whether anyone was on base, who has to go back after a catch. */
+export function resultText(entry: LogEntry, role: Role, on = false): [string, string] {
+  let [big, small] = text.results[role][kindOf(entry)];
+  if (entry.result === 'caught' && !entry.foul && on) small = text.goBack;
   if (entry.outs.length === 2) big = text.doublePlay;
   if (entry.outs.length === 3) big = text.triplePlay;
   const far = entry.feet && entry.feet > 60 && ['single', 'double', 'triple', 'homeRun'].includes(entry.result);
@@ -39,9 +45,15 @@ export function resultText(entry: LogEntry, role: Role): [string, string] {
   return [big, runs ? `${runs} in` : small];
 }
 
+/** What to say the moment somebody catches it, while everyone else goes back. */
+export function caughtText(play: LivePlay, role: Role): [string, string] {
+  const [big, small] = text.results[role][play.foul ? 'foulCaught' : 'caught'];
+  return [big, !play.foul && play.runners.length > 1 ? text.goBack : small];
+}
+
 export function tickerText(match: Match, entry: LogEntry) {
   const [batting, fielding] = entry.half === 0 ? match.state.teams : [match.state.teams[1], match.state.teams[0]];
-  const what = text.ticker[entry.result].replace('{fielder}', entry.fielder ? fielding.players[entry.fielder].name : '');
+  const what = text.ticker[kindOf(entry)].replace('{fielder}', entry.fielder ? fielding.players[entry.fielder].name : '');
   const runs = runsText(entry.runs.length);
   return `${batting.players[entry.batter].name}: ${what}${runs ? `. ${runs}` : ''}`;
 }

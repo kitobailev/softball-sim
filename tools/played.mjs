@@ -90,7 +90,7 @@ for (const l of levels) for (const p of players) {
   const min = rows.map((r) => r.minutes);
   console.log(
     `${l.padEnd(9)} ${p.padEnd(9)} ${mean(rows, (r) => r.us).toFixed(1).padStart(4)} - ${mean(rows, (r) => r.them).toFixed(1).padEnd(5)} ${pct(won).padStart(4)}  ${middle(min).toFixed(1)} (${Math.min(...min).toFixed(1)} to ${Math.max(...min).toFixed(1)})`.padEnd(62),
-    share('walk'), share('strikeout'), share('caught'), share('forceOut', 'tagged', 'fieldersChoice'), share('error'), share('single'), share('double'), share('triple'), share('homeRun'), ' |',
+    share('walk'), share('strikeout'), share('caught'), share('forceOut', 'runOut', 'fieldersChoice'), share('error'), share('single'), share('double'), share('triple'), share('homeRun'), ' |',
     ...['ok', 'good', 'excellent', 'perfect'].map((r) => pct(mean(rated, (e) => e.rating === r)).padStart(4)),
   );
 }

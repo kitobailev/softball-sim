@@ -6,12 +6,12 @@
       ["Right thumb:", "tap SWING as the ring closes on the ball."],
       ["Hold SWING", "before the pitch to bunt. Drag to aim, let go to pull out."],
       ["Do nothing", "to leave a bad one."],
-      ["Once it's hit,", "tap a runner to send them to the base shown."]
+      ["Once it's hit,", "tap a runner to send them on. Once they stop, they stay."]
     ],
     "fielding": [
       ["Pitch:", "hold, then let go in the gold. Too high or too low is a ball."],
-      ["Catch:", "tap as the ring closes."],
-      ["Throw:", "tap a base, even before the ball arrives. A star means a runner is heading there."],
+      ["Catch:", "tap as the ring closes. The batter is out, and runners go back."],
+      ["Throw:", "tap a base, even before the ball arrives. A star means someone is heading there."],
       ["Vibes:", "fill the meter and the next high ball comes down slowly."]
     ]
   },
@@ -27,7 +27,8 @@
       "calledStrike": ["Strike", "They just watched it"],
       "swingingStrike": ["Strike", "Swing and a miss"],
       "foul": ["Foul", "Counts as a strike"]
-    }
+    },
+    "foulDropped": "Dropped, so a strike"
   },
   "fairPlay": "Fair play",
   "career": {
@@ -99,8 +100,9 @@
       "walk": ["Walk", "Take first base"],
       "strikeout": ["Out on strikes", "Next one is yours"],
       "caught": ["Caught", ""],
+      "foulCaught": ["Foul, but caught", "That is out"],
       "forceOut": ["Out at first", ""],
-      "tagged": ["Tagged out", "Worth a go"],
+      "runOut": ["Run out", "Worth a go"],
       "fieldersChoice": ["Safe at first", "They got the runner ahead"],
       "error": ["Safe!", "They dropped it"],
       "single": ["Single!", ""],
@@ -112,8 +114,9 @@
       "walk": ["Walk", "They take first base"],
       "strikeout": ["Got them!", "Out on strikes"],
       "caught": ["Great catch!", ""],
+      "foulCaught": ["Foul catch!", "Still out"],
       "forceOut": ["Out at first!", ""],
-      "tagged": ["Tagged out!", ""],
+      "runOut": ["Run out!", ""],
       "fieldersChoice": ["Got the runner!", ""],
       "error": ["Dropped", "One for the blooper reel"],
       "single": ["Single", ""],
@@ -122,14 +125,16 @@
       "homeRun": ["Home run", ""]
     }
   },
+  "goBack": "Runners go back",
   "doublePlay": "Double play!",
   "triplePlay": "Triple play!",
   "ticker": {
     "walk": "walks",
     "strikeout": "out on strikes",
     "caught": "caught by {fielder}",
+    "foulCaught": "foul, caught by {fielder}",
     "forceOut": "out at first",
-    "tagged": "tagged out",
+    "runOut": "run out",
     "fieldersChoice": "safe, runner out",
     "error": "safe on a fumble",
     "single": "single",
@@ -138,6 +143,7 @@
     "homeRun": "home run"
   },
   "bases": ["Home", "1st", "2nd", "3rd", "Home"],
+  "staying": { "stopped": "Stopped", "late": "Staying put", "blocked": "Base taken", "home": "Going home" },
   "risk": { "safe": "Safe", "close": "Close", "risky": "Risky" },
   "season": {
     "saved": "Saved",
@@ -224,7 +230,7 @@
     "read": "Read the rule",
     "test": "Test me: 3 questions", "again": "Test me again", "done": "Every answer right", "result": "{n} out of 3. Get all three for a tick.", "passed": "3 out of 3! That section is ticked off.", "progress": "{n} of {of} ticked. Tick them all for a medal and an umpire's shirt.", "all": "You have the Rule Book medal.",
     "medal": "Rule Book medal", "won": "Every section, every answer right. The umpires would like a word, and it is thank you.", "prize": "Umpire's blues are now in the costume box for season matches.",
-    "why": { "foulOut": "Foul on two strikes: out", "forcedHome": "Walked home from third", "extra": "Level, so extra innings", "runOut": "Run out at the base", "tagged": "Tagged off the base" }
+    "why": { "foulOut": "Foul on two strikes: out", "foulCaught": "Caught in foul: still out", "goBack": "Caught, so runners go back", "forcedHome": "Walked home from third", "extra": "Level, so extra innings", "runOut": "Run out at the base" }
   },
   "settings": {
     "effects": ["Sounds", "The bat, the glove, the crowd"],
@@ -276,6 +282,7 @@
     "twoOut": ["Two out, runners on", "You're in the field"],
     "tight": ["It's close", "You're in the field"],
     "first": ["You're in the field", "Set the tone"],
-    "chance": ["High ball!", "Get under it"]
+    "chance": ["High ball!", "Get under it"],
+    "foul": ["High foul!", "Catch it and they're out"]
   }
 }

@@ -2,6 +2,46 @@
 
 Newest first.
 
+## 24 December 2026: the league's rules on catches, fouls and running
+
+Keith said yes to the game following the league's rules here. Everything below is simulated, and nobody has played it by hand yet.
+
+What changed, and how each rule was read:
+
+- **A catch stops play (3.7.1).** Everyone goes back to where they started, even someone already home. Nobody is put out for leaving early, and nobody moves up.
+- **A foul can be caught, and is out (3.7.1).** If it is dropped it is a strike. Nobody runs on a hit that is clearly going foul.
+- **Forced runners go at once (3.6.7),** however high the ball is. Going back is safe, so there is nothing to wait for.
+- **Anyone else must set off before the batter reaches first (3.6.8).** The chance has also gone once the batter is out.
+- **A runner who has stopped stays (3.6.5).** Stopped means both feet down, which the game takes as a quarter of a second at a base.
+- **No turning back (3.6.10).** The page says a runner who has set off can be run out until they touch the base, so anyone beaten to it by the ball is out, forced or not. Fielders always go for the base, so nobody is tagged.
+- **Runs just before the third out (3.6.15)** work as they did, until we hear from the league.
+
+Runners used to be tagged or doubled off after a catch, and could move up on one. To keep the scoring where it was without bending a rule, fielders let go of the ball a tenth of a second sooner (`fielding.release`), and some badly mistimed swings go up instead of along the ground (`swing.popUp`), so that there are fouls to catch.
+
+The same matches before and after:
+
+| | Before | After |
+| --- | --- | --- |
+| Basemakers won, 3,000 matches | 74.7% | 75.4% |
+| Runs for and against | 15.9 to 9.5 | 15.7 to 9.2 |
+| Batters a match | 60.9 | 60.8 |
+| Time with the ball in play | 308 seconds | 295 seconds |
+| Fouls caught | none | one every two matches |
+| Double plays | 0.11 | 0.10 |
+| Runs a team, 100 seasons | 14.8 | 14.8 |
+| Our Cups in 100 seasons | 11 | 9 |
+
+Ten seasons each with `npm run balance 10`, which is a small sample:
+
+| Team | Won before | Won after | Runs before | Runs after | Cups |
+| --- | --- | --- | --- | --- | --- |
+| Basemakers | 72% | 79% | 16.4 to 10.5 | 16.9 to 9.3 | 1, then 1 |
+| The Comix | 72% | 77% | 15.8 to 9.1 | 15.2 to 9.6 | 1, then 1 |
+| Water Raiders | 56% | 57% | 9.7 to 8.9 | 10.1 to 9.7 | 0, then 1 |
+| Team Sally Army | 43% | 52% | 10.4 to 9.4 | 10.9 to 10.0 | 0, then 0 |
+
+PLAYED
+
 ## 24 December 2026: what the umpire's calls do to a match
 
 Simulated only, nobody has played these by hand. 3,000 matches as the Basemakers against everyone in turn, the same matches each time, and about half of them had a call.
@@ -66,8 +106,6 @@ From a check by another Claude session, not from Keith.
 Each has a neutral default in the game for now.
 
 - **The rule book, exact wording:** would the league be happy for its own words to appear? Until then every rule is in ours, with links to the official pages.
-- **Catches:** the league stops play on a catch and sends runners back safely (3.7.1). In the game, a runner who left early can be put out, and runners can move up afterwards. A foul cannot be caught either. Should the game change to match? It would change how many runs are scored, so it is not a small job.
-- **Running:** the league does not let a runner who has stopped set off again (3.6.5), turn back (3.6.10) or leave late (3.6.8), and forced runners go as soon as the ball is hit (3.6.7). The game is easier going on all four. Should it be stricter?
 - **Runs on the third out:** the league only says that points scored after the third out do not count (3.6.15). The game also takes away a run scored just before it, if the third out was a catch or a force out. Which do umpires go by?
 - **Appeals when we are batting:** rule 3.8.4 only mentions the fielding captain disagreeing with a call. In the game our captain can also ask when we bat. Is that how it works on the night?
 - **How many players is too few:** one league page says that 8 or fewer needs the other captain to agree (1.7), and another says fewer than 8 (2.2.2). Which is right? Nothing in the game asks about it.

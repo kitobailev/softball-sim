@@ -63,7 +63,10 @@ describe('the rule behind a play', () => {
     expect(reasonFor(play('walk'), 'ball')).toBeNull();
     expect(reasonFor(play('walk', { runs: ['a'] }), 'ball')).toBe('forcedHome');
     expect(reasonFor(play('fieldersChoice', { outs: [{ how: 'forceOut' }] }), 'inPlay')).toBe('runOut');
-    expect(reasonFor(play('single', { outs: [{ how: 'tagged' }] }), 'inPlay')).toBe('tagged');
+    expect(reasonFor(play('single', { outs: [{ how: 'runOut' }] }), 'inPlay')).toBe('runOut');
+    expect(reasonFor(play('caught', { foul: true, outs: [{ how: 'caught' }] }), 'foul', true)).toBe('foulCaught');
+    expect(reasonFor(play('caught', { outs: [{ how: 'caught' }] }), 'inPlay', true)).toBe('goBack');
+    expect(reasonFor(play('caught', { outs: [{ how: 'caught' }] }), 'inPlay')).toBeNull();
     expect(reasonFor(play('single'), 'inPlay')).toBeNull();
   });
   it('is in the book, and has something to say', () => {

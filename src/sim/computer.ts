@@ -1,6 +1,8 @@
 import type { AtBat, BatterAction } from './atBat';
 import { matchTuning, tuning, type Skills } from './config';
 import { ballFlagTime, type Pitch } from './pitch';
+import type { BattedBall } from './contact';
+import type { LivePlay } from './play';
 import type { Rng } from './rng';
 
 /** How a computer batter answers a pitch: roughly on time, roughly on target. */
@@ -22,11 +24,12 @@ export function answer(atBat: AtBat, pitch: Pitch): BatterAction {
   return atBat.wantsToLeave ? { type: 'leave' } : chooseAction(pitch, atBat.batter, atBat.rng, atBat.flagTime(pitch));
 }
 
-/** Plays pitches until the at bat ends. */
-export function playOut(atBat: AtBat) {
+/** Plays pitches until the at bat ends, or somebody can get under a foul. If that is dropped it was only a strike, so carry on from there unless it was the last one. */
+export function playOut(atBat: AtBat, chance: (foul: BattedBall) => LivePlay | null = () => null) {
   for (;;) {
     const pitch = atBat.nextPitch();
     const outcome = atBat.respond(answer(atBat, pitch));
-    if (outcome.result) return outcome;
+    const foul = outcome.call === 'foul' ? chance(outcome.ball!) : null;
+    if (outcome.result || foul) return { ...outcome, foul };
   }
 }

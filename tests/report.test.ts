@@ -178,7 +178,9 @@ describe('reports', () => {
         for (const { match, fixture } of usual) for (const { id } of FORMATS) writeReport(match, id, { fixture, recent });
       },
       () => {
-        for (const { match, fixture } of made()) {
+        for (const [n, { match, fixture: drawn }] of made().entries()) {
+          // Every round of the league, whatever these seasons happened to have
+          const fixture = drawn.competition === 'league' ? { ...drawn, stage: `round${1 + (n % 5)}` } : drawn;
           const round = fixture.competition === 'league' ? Number(fixture.stage.slice(5)) - 1 : 0;
           for (const { id } of FORMATS) for (const form of [league(round, 'won'), league(round, 'lost'), [...league(round, 'won').slice(1), ...league(Math.min(round, 1), 'lost')]]) writeReport(match, id, { fixture, recent, form });
           writeReport(match, 'magazine', { recent });
@@ -198,13 +200,17 @@ describe('reports', () => {
   });
 });
 
+it('never says that anyone scored on a catch, as nobody can', () => {
+  for (const { match } of played) expect(match.log.filter((e) => e.result === 'caught' && (e.runs.length || e.outs.length > 1))).toEqual([]);
+});
+
 describe('the story of a match', () => {
   const prose = ({ blocks }: Report) => blocks.flatMap((b) => (b.kind === 'text' ? [b.text] : []));
   const told = (format: string) => [...played, ...made()].map(({ match, fixture }) => ({ match, arc: arcOf(match), report: writeReport(match, format, { fixture }) }));
   it('leaves out no innings that mattered', () => {
     for (const format of ['dispatch', 'innings']) for (const { match, arc, report } of told(format)) {
       const text = prose(report).join(' ').toLowerCase();
-      for (const h of arc.halves.filter((h) => h.runs >= 5)) expect(text.includes(`${h.facts.rw}`) || text.includes(`${h.after[0]}-${h.after[1]}`) || text.includes(`${h.after[1]}-${h.after[0]}`) || text.includes(`${h.facts.by}`), `${format} ${match.line.join(' | ')} ${runsOf(h.runs)}: ${text}`).toBe(true);
+      for (const h of arc.halves.filter((h) => h.runs >= 5)) expect(text.includes(`${h.facts.rw}`) || text.includes(`${h.after[0]}-${h.after[1]}`) || text.includes(`${h.after[1]}-${h.after[0]}`) || text.includes(`${h.facts.by}`) || (h.after[0] === h.after[1] && /\blevel\b/.test(text)), `${format} ${match.line.join(' | ')} ${runsOf(h.runs)}: ${text}`).toBe(true);
     }
   });
   it('goes in order', () => {

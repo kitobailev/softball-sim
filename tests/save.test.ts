@@ -6,13 +6,14 @@ import version7 from './saves/version7.json';
 import version8 from './saves/version8.json';
 import version9 from './saves/version9.json';
 import version10 from './saves/version10.json';
+import version12 from './saves/version12.json';
 import { matchFacts, mostUseful, ourSide } from '../src/sim/facts';
 import { Match, type MatchState } from '../src/sim/match';
 import { isOver, newSeason, nextWeek, pastOf, ourFixture, record, scoreFor, simulateFixture, toPlay, type SeasonState } from '../src/sim/season';
 import { read, VERSION } from '../src/state/save';
 
 /** Seasons really saved by each earlier version of the game. Add one whenever the format changes, and never edit an old one. */
-const SAVES: Record<string, Record<string, unknown>> = { version4, version5, version6, version7, version8, version9, version10 };
+const SAVES: Record<string, Record<string, unknown>> = { version4, version5, version6, version7, version8, version9, version10, version12 };
 describe.each(Object.entries(SAVES))('a season saved by %s', (_, saved) => {
   const load = <T,>(key: string) => {
     const lost: string[] = [];
@@ -58,6 +59,18 @@ describe.each(Object.entries(SAVES))('a season saved by %s', (_, saved) => {
     expect(s.results.length).toBeGreaterThan(played);
     expect(Number.isInteger(s.vibes)).toBe(true);
   });
+});
+
+it('a match begun when runners could be tagged carries on by the new rules', () => {
+  const was = version12['season.match'].data;
+  expect(JSON.stringify(was.log)).toContain('tagged');
+  const now = read<MatchState>('season.match', { getItem: () => JSON.stringify(version12['season.match']), setItem: () => {} })!;
+  expect(JSON.stringify(now.log)).not.toContain('tagged');
+  expect(now.log.map((e) => [e.batter, e.runs, e.outs.length])).toEqual(was.log.map((e) => [e.batter, e.runs, e.outs.length]));
+  const m = new Match(now);
+  const on = m.state.bases.filter(Boolean).length;
+  expect(on).toBeGreaterThan(0);
+  expect(m.simulate().state.phase).toBe('over');
 });
 
 describe('MVPs already given', () => {

@@ -183,7 +183,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       }
       const wide = 'Wwwwwwwwww';
       for (const call of parts.appeals.CALLS) for (const result of ['right', 'wrongReason', 'noMistake']) {
-        const el = parts.appealScreen.appealScreen({ call, seed: 1, words: { batter: wide, last: wide, first: wide }, onAnswer: () => result, onRule: nothing, onDone: nothing });
+        const el = parts.appealScreen.appealScreen({ call, seed: 1, words: { batter: wide, last: wide, first: wide, fielder: wide, runner: wide }, onAnswer: () => result, onRule: nothing, onDone: nothing });
         look('appeal', el);
         (el.querySelector('.answers .choice') as HTMLElement).click();
         look('appeal why', el);

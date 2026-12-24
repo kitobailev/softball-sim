@@ -8,7 +8,7 @@ import { vibesData } from '../sim/vibes';
  * Saves stay on this device. Every save carries a version number. When the format changes, raise VERSION
  * and add a step to MIGRATIONS that turns the previous version into the new one. Never edit an old step.
  */
-export const VERSION = 12;
+export const VERSION = 13;
 const MIGRATIONS: Record<number, (data: never) => unknown> = {
   // Matches gained a park. Everything before that was played at Hyde Park.
   1: (data: unknown) => (data && typeof data === 'object' && 'half' in data ? { ...data, venue: 'hyde-park' } : data),
@@ -45,6 +45,13 @@ const MIGRATIONS: Record<number, (data: never) => unknown> = {
   10: (data: unknown) => data,
   // Careers gained calls from the captain.
   11: (data: unknown) => (data && typeof data === 'object' && 'progress' in data ? { ...data, calls: { seen: [], standing: 0 } } : data),
+  // Runners are put out at a base, as the league's rules say, and never tagged for having stopped short. A match already under way carries on by the new rules.
+  12: (data: unknown) => {
+    if (!data || typeof data !== 'object' || !('half' in data)) return data;
+    const { log } = data as unknown as { log: { result: string; outs: { how: string }[] }[] };
+    const now = (how: string) => (how === 'tagged' ? 'runOut' : how);
+    return { ...data, log: log.map((e) => ({ ...e, result: now(e.result), outs: e.outs.map((o) => ({ ...o, how: now(o.how) })) })) };
+  },
 };
 
 const PREFIX = 'softball.';

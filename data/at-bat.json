@@ -44,7 +44,8 @@
     "launchPerFoot": 20,
     "launchNoise": 6,
     "sprayPerTiming": 54,
-    "sprayNoise": 5
+    "sprayNoise": 5,
+    "popUp": { "share": 0.45, "launch": 56, "noise": 5, "note": "How many mistimed swings that go foul go up instead of along, and how steeply. This is what gives anyone a foul to catch. First guess." }
   },
   "ratings": {
     "note": "Best first. A swing gets the first one whose quality it reaches. Set with npm run played: a middling player on League gets about 29% ok, 48% good, 18% excellent and 5% perfect.",

@@ -2,16 +2,20 @@ import data from '../../data/appeals.json';
 import { mix } from './pub';
 import { createRng } from './rng';
 
-type Ruling = 'ball' | 'strike' | 'nothing';
+/** out is the batter, caught. outAndOn leaves whoever was on first with second as well. */
+export type Ruling = 'ball' | 'strike' | 'nothing' | 'out' | 'outAndOn';
 export interface UmpireCall {
   id: string;
   when: 'weBat' | 'theyBat' | 'leadOff';
+  /** Who has to be on base for it to make sense. */
+  needs?: 'runnerOnFirst';
   /** Whether the umpire has got it wrong. */
   mistake: boolean;
   rule: string;
   fact: string;
   is: string | number | boolean;
   pitch?: { feet: number; at: string; did: string };
+  happened?: 'caught' | 'caught foul';
   right?: Ruling;
   /** What it becomes if nobody spots the mistake. */
   wrong?: Ruling;
@@ -39,8 +43,8 @@ export function umpireFor(seed: number): UmpireDue | null {
   return { mistake: rng.next() < data.chanceOfMistake, from: data.from + Math.floor(rng.next() * data.within), seed };
 }
 /** One that fits what is going on. A new innings is too good a chance to miss. */
-export function pickCall(due: UmpireDue, now: Record<UmpireCall['when'], boolean>): UmpireCall | null {
-  const possible = mix(CALLS.filter((c) => c.mistake === due.mistake && now[c.when]), due.seed);
+export function pickCall(due: UmpireDue, now: Record<UmpireCall['when'] | 'runnerOnFirst', boolean>): UmpireCall | null {
+  const possible = mix(CALLS.filter((c) => c.mistake === due.mistake && now[c.when] && (!c.needs || now[c.needs])), due.seed);
   return possible.find((c) => c.when === 'leadOff') ?? possible[0] ?? null;
 }
 export const countAfter = (r: Ruling = 'nothing') => ({ balls: +(r === 'ball'), strikes: +(r === 'strike') });

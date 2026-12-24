@@ -21,8 +21,8 @@
     "skill": {
       "speed": [16.5, 25]
     },
-    "lead": 0.3,
-    "leadCarry": 110,
+    "pause": 0.25,
+    "pauseNote": "Seconds at a base before a runner counts as stopped, with both feet on the ground, and has to stay (rule 3.6.5).",
     "autoMargin": {
       "computer": 0.45,
       "player": 1
@@ -45,14 +45,13 @@
       "reaction": 0.3,
       "speedBoost": 1.3
     },
-    "release": 0.3,
+    "release": 0.2,
     "wildDelay": 1.1,
     "fumbleDelay": 1.4,
     "groundDrag": 24,
     "settle": 0.4,
     "holdLimit": 3,
     "hopeless": 0.6,
-    "tagMargin": 0.2,
     "skill": {
       "speed": [8, 11],
       "cleanChance": [0.78, 0.97],

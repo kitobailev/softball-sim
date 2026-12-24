@@ -34,11 +34,37 @@ describe("the umpire's calls", () => {
     for (const c of CALLS) {
       expect(fact(c.rule, c.fact), c.id).toBe(c.is);
       if (c.when === 'leadOff') continue;
+      if (c.happened) {
+        // Out if it is caught, in foul or not, and nobody moves up.
+        expect([fact('3.7.1', 'foulCatch'), fact('3.7.1', 'afterCatch')]).toEqual(['out', 'runners go back']);
+        expect(c.right, c.id).toBe('out');
+        expect(c.wrong, c.id).toBe(c.mistake ? (c.happened === 'caught' ? 'outAndOn' : 'strike') : undefined);
+        continue;
+      }
       expect(ruling(c.pitch!), c.id).toBe(c.right);
       if (/\d/.test(c.text)) expect(c.text, c.id).toContain(`${c.pitch!.feet} feet`);
       const called = /strike/i.test(c.call) ? 'strike' : /ball/i.test(c.call) ? 'ball' : 'nothing';
       expect(called, c.id).toBe(c.mistake ? c.wrong : c.right);
     }
+  });
+  it('about a catch put the batter out and send runners back, and otherwise let the mistake stand', () => {
+    const at = (id: string, reason: number | null) => {
+      const c = CALLS.find((x) => x.id === id)!;
+      const m = new Match(waiting(c)!.snapshot());
+      const { half, next, outs, bases } = structuredClone(m.state);
+      m.answerUmpire(reason === null ? null : c.reasons[reason]);
+      return { up: m.state.next[half] !== next[half], outs: m.state.phase === 'atBat' ? m.state.outs - outs : 1, was: bases, now: m.state.bases, last: m.state.log.at(-1), strikes: m.state.count.strikes };
+    };
+    expect(at('foul-catch', 0)).toMatchObject({ up: true, outs: 1, last: { result: 'caught', foul: true } });
+    expect(at('foul-catch', null)).toMatchObject({ up: false, outs: 0, strikes: 1 });
+    expect(at('foul-catch-given', null)).toMatchObject({ up: true, outs: 1 });
+    const back = at('runner-carries-on', 0);
+    expect(back.now).toEqual(back.was);
+    const on = at('runner-carries-on', null);
+    expect(on.now).toEqual([null, on.was[0], on.was[2]]);
+    expect([back.outs, on.outs]).toEqual([1, 1]);
+    const given = at('runner-goes-back', 1);
+    expect(given.now).toEqual(given.was);
   });
   it('come up in about half of matches, and only once', () => {
     const due = Array.from({ length: 2000 }, (_, i) => umpireFor(i * 7919));
@@ -48,7 +74,7 @@ describe("the umpire's calls", () => {
     expect(some.filter((d) => d.mistake).length / some.length).toBeCloseTo(appeals.chanceOfMistake, 1);
   });
   it('are put right by the right reason, and stand otherwise', () => {
-    for (const c of CALLS) {
+    for (const c of CALLS.filter((x) => !x.happened)) {
       const start = waiting(c)!;
       expect(start, c.id).not.toBeNull();
       const answer = (reason: string | null) => {

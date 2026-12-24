@@ -44,6 +44,12 @@ export interface AtBatView {
   /** The computer plays both sides. Used for testing. */
   auto?: boolean;
   startPlay(ball: BattedBall): LivePlay;
+  /** A foul that somebody can get under, or null. */
+  foulChance?(ball: BattedBall): LivePlay | null;
+  /** That foul was not caught, so it is only a strike. */
+  foulFell?(play: LivePlay): void;
+  /** Somebody has caught it, and play is dead. */
+  onCatch?(play: LivePlay): void;
   onPitch(outcome: PitchOutcome, why: string): void;
   /** Called once the ball has been dealt with. Returns after showing the result. */
   onEnd(end: { result: 'walk' | 'strikeout' } | { result: 'play'; play: LivePlay; rating?: Rating }): void;
@@ -114,6 +120,8 @@ export class FieldScene extends Phaser.Scene {
   private glimpse: Pitch | null = null;
   private shown = new Set<string>();
   private play: LivePlay | null = null;
+  /** What to do if the foul that is in the air comes to nothing. */
+  private afterFoul: (() => void) | null = null;
   private timers: { left: number; run: () => void }[] = [];
 
   private park!: Phaser.GameObjects.Image;
@@ -327,12 +335,13 @@ export class FieldScene extends Phaser.Scene {
     this.nextPitch();
   }
   /** Starts from the moment of contact, for a ball the computer has already hit. */
-  playBall(view: AtBatView, play: LivePlay) {
+  playBall(view: AtBatView, play: LivePlay, afterFoul: (() => void) | null = null) {
     this.meet(view);
     this.tapTime = this.meterStart = this.struck = null;
     this.output.rated(null);
     this.bunting = false;
     this.startPlay(play);
+    this.afterFoul = afterFoul;
     this.setView(FIELDING);
   }
   private meet(view: AtBatView) {
@@ -410,7 +419,9 @@ export class FieldScene extends Phaser.Scene {
   }
   choose(key: string) {
     if (this.paused || !this.play) return;
-    if (this.view?.role === 'pitch') this.play.throwTo(Number(key));
+    if (this.view?.role === 'pitch') {
+      if (this.play.worthThrowing(Number(key))) this.play.throwTo(Number(key));
+    }
     else {
       const runner = this.play.runners.find((r) => r.player.id === key);
       if (runner) this.play.send(runner);
@@ -514,12 +525,22 @@ export class FieldScene extends Phaser.Scene {
       if (o.ball!.speed > 82 && this.struck?.rating !== 'perfect' && !isCalm()) this.cameras.main.shake(110, 0.004);
       return this.startPlay(v.startPlay(o.ball!));
     }
-    this.after(o.path ? 0.5 : 0, () => {
-      v.onPitch(o, this.explain(o, action, pitch));
+    const carryOn = (why: string) => {
+      v.onPitch(o, why);
       if (v.nets) return;
       if (o.result) v.onEnd({ result: o.result as 'walk' | 'strikeout' });
       else this.after(flow.afterPitch, () => this.nextPitch());
-    });
+    };
+    const foul = o.call === 'foul' && !v.nets ? (v.foulChance?.(o.ball!) ?? null) : null;
+    if (foul) {
+      this.startPlay(foul);
+      this.afterFoul = () => {
+        v.foulFell?.(foul);
+        carryOn(text.calls.foulDropped);
+      };
+      return;
+    }
+    this.after(o.path ? 0.5 : 0, () => carryOn(this.explain(o, action, pitch)));
   }
   /** Rates a swing the person made. Returns whether there was one that connected. */
   private showRating({ ball, path }: PitchOutcome, action: BatterAction) {
@@ -566,24 +587,28 @@ export class FieldScene extends Phaser.Scene {
   }
   private runPlay(dt: number) {
     const play = this.play!;
-    if (play.over) return;
+    if (play.over && !play.goingBack) return;
     if (this.clock >= CUT) this.chooseCamera(play, dt);
     const { role, auto } = this.view!;
     const waiting = role === 'pitch' && !auto;
     const drifting = waiting && play.slow && play.ball.mode === 'hit' && play.meetTime - play.t < traitTuning.slowMotion.lead;
     const slow = drifting ? traitTuning.slowMotion.playPace : waiting ? flow.pace.fielding : flow.pace.running;
-    const [outs, dropped] = [play.outs.length, play.dropped];
-    // Only ever sped up when there is nothing left to decide.
-    const dead = auto ? play.t > flow.pace.fastAfter : !play.undecided;
+    const [outs, dropped, over, caught] = [play.outs.length, play.dropped, play.over, play.caught];
+    // Only ever sped up when there is nothing left to decide, and never to hurry a foul or people going back after a catch.
+    const dead = auto ? play.t > flow.pace.fastAfter : !play.undecided && !play.caught && !play.foul;
     const passed = dt * this.pace.toward(dead ? flow.pace.fast : slow, dt);
     play.advance(passed);
     this.motion!.advance(passed);
     if (play.outs.length > outs) sound.play(play.outs.at(-1)!.how === 'caught' ? 'catch' : 'out');
     if (play.dropped && !dropped) sound.play('drop');
     this.kickUpDust(play, dt);
+    if (over) return;
+    if (play.caught && !caught) this.view!.onCatch?.(play);
     const settled = this.view!.nets && (play.caught || play.dropped || play.t > play.meetTime + 0.35);
     if (settled) this.phase = 'idle';
-    if (play.over || settled) this.view!.onEnd({ result: 'play', play, rating: this.struck?.rating });
+    if (!play.over && !settled) return;
+    if (play.foul && !play.caught) this.afterFoul!();
+    else this.view!.onEnd({ result: 'play', play, rating: this.struck?.rating });
   }
   /** Drifts in to follow a high ball someone has to catch, then back out for the running. */
   private chooseCamera(play: LivePlay, dt: number) {
@@ -641,27 +666,31 @@ export class FieldScene extends Phaser.Scene {
     if (role === 'pitch') {
       if (this.view!.nets) return play.canCatch() ? CATCH : { kind: 'none' };
       if (!play.undecided) return { kind: 'none' };
-      const heading = new Set(play.runners.filter((r) => !r.out && !r.home && r.at !== r.target).map((r) => r.target));
+      // Nobody can be thrown out on a foul, so all there is to do is catch it.
+      if (play.foul) return play.canCatch() ? CATCH : { kind: 'none' };
+      const heading = play.headedFor;
       const choices = [2, 3, 1, 4].map((base): Choice => ({
         key: String(base),
         label: `${heading.has(base) ? '* ' : ''}${text.bases[base]}`,
         note: play.chosen === base ? 'Next' : '',
-        tone: heading.has(base) ? 'target' : 'plain',
+        tone: heading.has(base) ? 'target' : play.worthThrowing(base) ? 'plain' : 'off',
         chosen: play.chosen === base,
       }));
       return { kind: 'choices', layout: 'bases', choices, catching: play.canCatch() };
     }
-    if (play.t < 0.4 || !play.undecided) return { kind: 'none' };
+    if (play.t < 0.4 || play.foul || !play.undecided) return { kind: 'none' };
     const choices = play.runners
-      .filter((r) => play.nextBase(r) !== null)
+      .filter((r) => !r.out && !r.home)
       .sort((a, b) => b.start - a.start)
       .map((r): Choice => {
+        const stay = play.staying(r);
+        if (stay) return { key: r.player.id, label: r.player.name, note: text.staying[stay], tone: 'off' };
         const risk = play.risk(r);
         const spare = play.advice(r);
         const words = spare === null ? text.risk[risk] : text.advice[spare < 0 ? 'out' : 'in'].replace('{n}', Math.min(9.9, Math.abs(spare)).toFixed(1));
         return { key: r.player.id, label: r.player.name, note: `${text.bases[play.nextBase(r)!]}: ${words}`, tone: risk };
       });
-    return choices.length ? { kind: 'choices', layout: 'runners', choices } : { kind: 'none' };
+    return choices.some((c) => c.tone !== 'off') ? { kind: 'choices', layout: 'runners', choices } : { kind: 'none' };
   }
 
   // Drawing
@@ -903,7 +932,9 @@ export class FieldScene extends Phaser.Scene {
     }
     this.runners.forEach((image, i) => {
       const r = play.runners[i];
-      if (!r || r.out || r.home) return void image.setVisible(false);
+      // While a high ball could still be caught, anyone who has got home may have to go back.
+      const waiting = play.catchable && play.ball.mode === 'hit';
+      if (!r || r.out || (r.home && !waiting)) return void image.setVisible(false);
       const m = motion.runners[i];
       const stride = this.stride(m);
       this.showPerson(image, m.x, m.y, stride ?? 'stand', stride ? this.turning(image, m.vx, m.vy) : this.toPlate(m.x, m.y), this.side, r.player.id);

@@ -50,6 +50,7 @@ All three use the same match engine.
 - Later: tactical fields, such as outfield deep, infield in, or shaded to one side. Each is a new entry in `alignments` in `data/match.json`.
 - Offer three difficulty levels: Friendly, League and Finals Night.
 - Always show the count, outs, innings, score and runners.
+- Running, catches and fouls follow the league's own rules, which are in `data/rulebook.json`. A catch stops play and sends runners back, a foul can be caught, and nobody sets off again after stopping. A button that would do nothing is greyed out, and a runner's says why.
 
 ## Skills
 

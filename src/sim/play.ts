@@ -9,6 +9,11 @@ import { Fired, has, traitOf, traitTuning, VIBES } from './traits';
  * so the same code runs a match on screen, with a person tapping, and a simulated one.
  *
  * Bases are numbered 0 (the batter at home), 1, 2, 3 and 4 (home again).
+ *
+ * Running follows the league's rules, by number in data/rulebook.json. Forced runners go as soon as the ball is hit
+ * (3.6.7). Anyone else has until the batter is done running to first (3.6.8). Nobody turns back (3.6.10) or goes again
+ * after stopping (3.6.5), and a runner is out if the ball beats them to the next base (3.7.1). On a catch play is dead,
+ * and everyone goes back to where they started (3.7.1).
  */
 const run = matchTuning.running;
 const field = matchTuning.fielding;
@@ -29,11 +34,12 @@ export type BatterResult =
   | 'forceOut'
   | 'fieldersChoice'
   | 'error'
-  | 'tagged';
+  | 'runOut';
 export interface Out {
   player: string;
   base: number;
-  how: 'caught' | 'forceOut' | 'tagged';
+  /** A force out had to run. Anyone else beaten to a base is run out. */
+  how: 'caught' | 'forceOut' | 'runOut';
 }
 export interface PlaySummary {
   batter: BatterResult;
@@ -46,6 +52,8 @@ export interface PlaySummary {
   carry: number;
   /** Whose traits did something. */
   traits: string[];
+  /** Caught in foul territory. */
+  foul?: true;
 }
 export interface Runner {
   player: Player;
@@ -56,9 +64,13 @@ export interface Runner {
   touched: number;
   out: boolean;
   home: boolean;
-  /** Left early on a catch, so has to go back. */
+  /** On the way back after a catch. Nobody can put them out. */
   returning: boolean;
+  /** When they stopped at a base they had run to. */
+  stoppedAt: number | null;
 }
+/** Why a runner cannot be sent on. */
+export type Stay = 'stopped' | 'late' | 'blocked' | 'home';
 type Ball =
   | { mode: 'hit' }
   | { mode: 'held'; by: Position; readyAt: number; since: number; base: number }
@@ -81,6 +93,8 @@ export interface PlaySetup {
   slowCatch?: boolean;
   /** Someone on the batting side who gives good advice to runners. */
   voice?: string;
+  /** Hit into foul territory, so all that can come of it is a catch. */
+  foul?: boolean;
 }
 /** Where everything is at one moment. */
 export interface Picture {
@@ -125,13 +139,12 @@ export class LivePlay {
   private settledFor = 0;
   private catchTap: number | null = null;
   private queuedThrow: number | null = null;
-  private released = false;
   private runsVoid = false;
 
   constructor(private readonly setup: PlaySetup) {
     this.path = ballPath(setup.ball, setup.ground);
     // Infielders see the batter square up and charge in.
-    const hesitate = has(setup.batter.id, 'fielderHesitates') && this.fresh(setup.batter.id);
+    const hesitate = !setup.foul && has(setup.batter.id, 'fielderHesitates') && this.fresh(setup.batter.id);
     if (hesitate) this.fired.add(setup.batter.id);
     this.reaction = (setup.ball.bunted ? field.onBunt.reaction : field.reaction) + (hesitate ? traitTuning.hesitate : 0);
     this.boost = setup.ball.bunted ? field.onBunt.speedBoost : 1;
@@ -155,12 +168,14 @@ export class LivePlay {
       this.covers[base] = free.find((p) => !Object.values(this.covers).includes(p)) ?? free[0];
     }
     const runner = (player: Player, start: number): Runner => ({
-      player, start, at: start, target: start === 0 ? 1 : start, touched: start, out: false, home: false, returning: false,
+      player, start, at: start, target: start, touched: start, out: false, home: false, returning: false, stoppedAt: null,
     });
     this.runners = [runner(setup.batter, 0)];
     setup.on.forEach((p, i) => p && this.runners.push(runner(p, i + 1)));
-    // A ball on the ground straight away sends the forced runners at once.
-    if (this.path.hang < 0.9 || this.meetTime > this.path.hang + 0.6) this.releaseRunners();
+    if (!setup.foul) for (const r of this.runners) if (this.isForced(r)) r.target = r.start + 1;
+  }
+  get foul() {
+    return !!this.setup.foul;
   }
 
   // Controls for a person
@@ -183,18 +198,19 @@ export class LivePlay {
    * the play is finished off for them, and time can be sped up without taking a decision away.
    */
   get undecided() {
-    return !this.over && this.idleFor < IDLE;
+    return !this.over && !this.caught && this.idleFor < IDLE;
   }
   private idleFor = 0;
   private couldMatter() {
+    if (this.caught || (this.foul && this.ball.mode !== 'hit')) return false;
     const inIt = this.runners.filter((r) => !r.out && !r.home);
     if (!inIt.length) return false;
-    if (this.ball.mode === 'hit' && (this.setup.control === 'fielding' || !this.released)) return true;
-    if (this.setup.control === 'running') return inIt.some((r) => (r.at !== r.target && r.returning) || (this.nextBase(r) !== null && this.margin(r, r.target + 1) > -field.hopeless));
+    if (this.setup.control === 'running') return !this.foul && inIt.some((r) => this.nextBase(r) !== null && this.margin(r, r.target + 1) > -field.hopeless);
+    if (this.ball.mode === 'hit') return true;
     return inIt.some((r) => {
       if (r.at === r.target) return false;
-      const catchThem = Math.abs(r.target - r.at) / this.pace(r) > this.ballTime(r.target) - field.hopeless;
-      return catchThem || (r.target < 4 && !r.returning && this.margin(r, r.target + 1) > -field.hopeless);
+      if (this.ahead(r).some((base) => this.margin(r, base) < field.hopeless)) return true;
+      return this.nextBase(r) !== null && this.margin(r, r.target + 1) > -field.hopeless;
     });
   }
   catchWindow() {
@@ -215,9 +231,36 @@ export class LivePlay {
     return !this.setup.used?.includes(id);
   }
 
+  /** The bases a runner still has to touch to get where they are going, nearest first. */
+  private ahead(r: Runner): number[] {
+    const next = Math.floor(r.at + 1e-9) + 1;
+    return r.at < r.target ? Array.from({ length: r.target - next + 1 }, (_, i) => next + i) : [];
+  }
+  /** The bases that somebody is on the way to now. */
+  get headedFor(): Set<number> {
+    return new Set(this.runners.flatMap((r) => (r.out || r.home || this.caught ? [] : this.ahead(r))));
+  }
+  /** Whether a throw to this base could put someone out, or stop them going there. */
+  worthThrowing(base: number): boolean {
+    if (this.caught || this.foul) return false;
+    return this.runners.some((r) => !r.out && !r.home && (this.ahead(r).includes(base) || this.nextBase(r) === base));
+  }
+  /** Who a runner would have to push along to go on. */
+  private inFront(r: Runner) {
+    return this.runners.find((o) => o !== r && !o.out && !o.home && o.target === r.target + 1);
+  }
+  /** Why a runner has to stay where they are, or go no further, or null if they can be sent on. */
+  staying(r: Runner): Stay | null {
+    if (r.target >= 4) return 'home';
+    if (r.stoppedAt !== null && this.t - r.stoppedAt >= run.pause) return 'stopped';
+    const [batter] = this.runners;
+    if (r.start > 0 && r.target === r.start && (batter.touched >= 1 || batter.out)) return 'late';
+    const front = r.target < 3 ? this.inFront(r) : undefined;
+    return front && this.staying(front) !== null ? 'blocked' : null;
+  }
   /** The base a runner could be sent to next, or null if they cannot go. */
   nextBase(r: Runner): number | null {
-    if (this.over || r.out || r.home || r.returning || r.target >= 4) return null;
+    if (this.over || this.caught || this.foul || r.out || r.home || this.staying(r) !== null) return null;
     return r.target + 1;
   }
   risk(r: Runner): Risk {
@@ -236,9 +279,10 @@ export class LivePlay {
   send(r: Runner) {
     const next = this.nextBase(r);
     if (next === null) return;
-    const ahead = this.runners.find((o) => o !== r && !o.out && !o.home && o.target === next);
-    if (ahead && next < 4) this.send(ahead);
+    const front = this.inFront(r);
+    if (front && next < 4) this.send(front);
     r.target = next;
+    r.stoppedAt = null;
   }
 
   // Simulation
@@ -246,11 +290,19 @@ export class LivePlay {
   /** Moves on by dt seconds, in fixed slices so results never depend on frame rate. */
   advance(dt: number) {
     this.leftover += dt;
-    while (this.leftover >= STEP && !this.over) {
+    while (this.leftover >= STEP && (!this.over || this.goingBack)) {
       this.leftover -= STEP;
       this.was = this.picture();
-      this.step();
+      if (!this.over) this.step();
+      else {
+        this.t += STEP;
+        for (const r of this.runners) this.moveRunner(r);
+      }
     }
+  }
+  /** After a catch the result is known at once, but people are still on their way back to their bases. */
+  get goingBack() {
+    return this.caught && this.runners.some((r) => r.returning);
   }
   private leftover = 0;
 
@@ -265,8 +317,8 @@ export class LivePlay {
   between(): Picture {
     const now = this.picture();
     const { was } = this;
-    if (!was || this.over) return now;
-    const share = this.leftover / STEP;
+    if (!was || (this.over && !this.caught)) return now;
+    const share = Math.min(1, this.leftover / STEP);
     const part = (a: number, b: number) => a + (b - a) * share;
     const spots = {} as Picture['spots'];
     for (const pos of POSITIONS) spots[pos] = { x: part(was.spots[pos].x, now.spots[pos].x), y: part(was.spots[pos].y, now.spots[pos].y) };
@@ -295,12 +347,11 @@ export class LivePlay {
     this.t += STEP;
     this.moveFielders();
     if (this.ball.mode === 'hit') this.tryToField();
-    if (!this.released && !this.caught && (this.t >= this.path.hang || this.dropped)) this.releaseRunners();
     for (const r of this.runners) this.moveRunner(r);
     if (this.ball.mode === 'moving' && this.t >= this.ball.arrive) this.receive(this.ball);
     this.checkOuts();
     if (!this.over) this.decideRunning();
-    if (this.ball.mode === 'held' && this.t >= this.ball.readyAt) this.decideThrow(this.ball);
+    if (this.ball.mode === 'held' && this.t >= this.ball.readyAt && !this.caught && !this.foul) this.decideThrow(this.ball);
     this.checkOver();
     if (this.setup.control && this.idleFor < IDLE) this.idleFor = this.couldMatter() ? 0 : this.idleFor + STEP;
   }
@@ -312,7 +363,7 @@ export class LivePlay {
     for (const pos of POSITIONS) {
       const { id } = this.setup.fielders[pos];
       const dives = traitOf(id)?.trigger === 'catchWhileRunning';
-      if (!dives && !(has(id, 'guaranteedStop') && pos !== met.pos && this.fresh(id))) continue;
+      if (!dives && !(!this.foul && has(id, 'guaranteedStop') && pos !== met.pos && this.fresh(id))) continue;
       const further = dives ? field.reach * has(id, 'catchRadiusMultiplier') + traitTuning.dive - field.reach : traitTuning.stopReach;
       const stop = this.findMeeting(pos, further);
       if (stop.pos !== pos || (dives && stop.t >= hang)) continue;
@@ -359,7 +410,8 @@ export class LivePlay {
       const share = Math.min(1, Math.max(0, (this.t - this.reaction * 0.5) / Math.max(0.1, this.meetTime - this.reaction * 0.5)));
       this.spots[this.chaser] = { x: hx + (spot.x - hx) * share, y: hy + (spot.y - hy) * share };
     }
-    if (this.t < this.reaction) return;
+    // Nobody has to cover anything once play is dead.
+    if (this.t < this.reaction || this.caught || this.foul) return;
     for (const base of [1, 2, 3, 4]) {
       const pos = this.covers[base];
       const holding = this.ball.mode === 'held' && this.ball.by === pos;
@@ -413,16 +465,14 @@ export class LivePlay {
     this.caught = true;
     hold(this.pickup);
     this.putOut(this.runners[0], 0, 'caught');
+    // Play is dead. Nobody has scored, and everyone goes back, even from home.
+    this.runs.length = 0;
     for (const r of this.runners) {
-      if (r.out || r.start === 0) continue;
-      r.target = r.start;
+      if (r.out) continue;
+      r.target = r.touched = r.start;
+      r.home = false;
       r.returning = r.at > r.start;
     }
-  }
-
-  private releaseRunners() {
-    this.released = true;
-    for (const r of this.runners) if (this.isForced(r)) r.target = Math.max(r.target, r.start + 1);
   }
 
   /** Forced while everyone behind, back to the batter, is still in. */
@@ -461,17 +511,16 @@ export class LivePlay {
 
   private moveRunner(r: Runner) {
     if (r.out || r.home || this.t < (r.start === 0 ? run.batterDelay : run.runnerDelay)) return;
-    let goal = r.target;
-    // While the ball is in the air, runners creep off the base but stay close enough to get back.
-    if (!this.released && !this.caught && r.start > 0 && r.target === r.start) goal = r.start + (this.path.carry > run.leadCarry ? run.lead : 0);
+    if (r.at === r.target) return;
     const move = this.pace(r) * STEP;
-    r.at = r.at < goal ? Math.min(goal, r.at + move) : Math.max(goal, r.at - move);
-    const reached = Math.floor(r.at + 1e-9);
-    if (reached > r.touched) r.touched = reached;
-    if (r.returning && r.at <= r.start) {
-      r.returning = false;
-      r.touched = r.start;
+    if (r.returning) {
+      r.at = Math.max(r.start, r.at - move);
+      r.returning = r.at > r.start;
+      return;
     }
+    r.at = Math.min(r.target, r.at + move);
+    r.touched = Math.max(r.touched, Math.floor(r.at + 1e-9));
+    if (r.at === r.target) r.stoppedAt = this.t;
     if (r.at >= 4) {
       r.home = true;
       this.runs.push({ player: r.player.id, t: this.t });
@@ -523,15 +572,14 @@ export class LivePlay {
 
   private decideRunning() {
     const needed = this.setup.control === 'running' ? run.autoMargin.player : run.autoMargin.computer * (this.setup.voice ? traitTuning.voiceMargin : 1);
-    const inAir = !this.released && !this.caught;
     // Lead runners decide first, which clears the way for those behind.
     for (const r of [...this.runners].sort((a, b) => b.at - a.at)) {
       const next = this.nextBase(r);
-      if (next === null || (inAir && r.start > 0) || r.target - r.at > 0.15 || r.at > r.target) continue;
+      if (next === null || r.target - r.at > 0.15) continue;
       if (next < 4 && this.runners.some((o) => o !== r && !o.out && !o.home && o.target === next)) continue;
       const margin = this.margin(r, next);
       if (margin <= needed) continue;
-      r.target = next;
+      this.send(r);
       if (this.setup.voice && this.setup.control !== 'running' && margin <= run.autoMargin.computer) this.fired.add(this.setup.voice);
     }
   }
@@ -541,22 +589,23 @@ export class LivePlay {
       if (this.queuedThrow !== null) {
         const base = this.queuedThrow;
         this.queuedThrow = null;
-        if (base !== ball.base) this.moveBall(ball, base);
-        return;
+        // Everyone may have stopped by the time the ball is in hand.
+        if (base === ball.base || !this.worthThrowing(base)) return;
+        return this.moveBall(ball, base);
       }
       if (this.t - Math.max(ball.since, ball.readyAt) < field.holdLimit && this.undecided) return;
     }
     const s = this.spots[ball.by];
     let choice: { base: number; margin: number } | null = null;
     for (const r of this.runners) {
-      if (r.out || r.home || r.at === r.target) continue;
-      const base = r.target;
-      const needsTag = !this.isForced(r) && !r.returning;
-      const margin = Math.abs(base - r.at) / this.pace(r) - this.throwTime(ball.by, s.x, s.y, base).time - (needsTag ? field.tagMargin : 0);
-      if (margin <= 0.03) continue;
-      // A comfortable out nearer home beats a certain one further back.
-      const better = !choice || (margin > 0.3 && (choice.margin <= 0.3 || base > choice.base)) || (choice.margin <= 0.3 && margin > choice.margin);
-      if (better) choice = { base, margin };
+      if (r.out || r.home) continue;
+      for (const base of this.ahead(r)) {
+        const margin = (base - r.at) / this.pace(r) - this.throwTime(ball.by, s.x, s.y, base).time;
+        if (margin <= 0.03) continue;
+        // A comfortable out nearer home beats a certain one further back.
+        const better = !choice || (margin > 0.3 && (choice.margin <= 0.3 || base > choice.base)) || (choice.margin <= 0.3 && margin > choice.margin);
+        if (better) choice = { base, margin };
+      }
     }
     if (choice) return this.moveBall(ball, choice.base);
     const lead = this.runners.filter((r) => !r.out && !r.home && r.at !== r.target).sort((a, b) => b.at - a.at)[0];
@@ -578,25 +627,20 @@ export class LivePlay {
     this.ball = { mode: 'held', by: b.by, readyAt: this.t + delay, since: this.t, base: b.wild ? 0 : b.to };
   }
 
+  /** The ball at a base puts out whoever is still on the way there, forced or not, wherever they mean to go after it. */
   private checkOuts() {
-    if (this.ball.mode !== 'held' || this.ball.base === 0) return;
+    if (this.ball.mode !== 'held' || this.ball.base === 0 || this.caught) return;
     const base = this.ball.base;
     for (const r of [...this.runners].sort((a, b) => b.at - a.at)) {
-      if (this.over || r.out || r.home || r.target !== base || r.at === r.target) continue;
-      if (r.returning) this.putOut(r, base, 'forceOut');
-      else if (this.isForced(r) && base === r.start + 1) this.putOut(r, base, 'forceOut');
-      else {
-        const back = Math.floor(r.at);
-        const free = back >= 1 && !this.runners.some((o) => o !== r && !o.out && !o.home && o.target === back);
-        if (base - r.at > 0.5 && free && r.at < base) r.target = back;
-        else if (Math.abs(base - r.at) < 0.12) this.putOut(r, base, 'tagged');
-      }
+      if (this.over || r.out || r.home || this.ahead(r)[0] !== base) continue;
+      this.putOut(r, base, this.isForced(r) && base === r.start + 1 ? 'forceOut' : 'runOut');
     }
   }
   private putOut(r: Runner, base: number, how: Out['how']) {
     const sticky = has(r.player.id, 'safeChanceBonus') * traitTuning.safeAtThird;
-    if (sticky && base === 3 && how !== 'caught' && !r.returning && this.setup.rng.next() < sticky) {
+    if (sticky && base === 3 && how !== 'caught' && this.setup.rng.next() < sticky) {
       r.at = r.target = r.touched = 3;
+      r.stoppedAt = this.t;
       this.fired.add(r.player.id);
       return;
     }
@@ -605,16 +649,17 @@ export class LivePlay {
     this.outs.push({ player: r.player.id, base, how });
     if (this.setup.outs + this.outs.length >= 3) {
       // No run counts if the third out is a catch, a force, or the batter short of first.
-      this.runsVoid = how !== 'tagged' || (r.start === 0 && r.touched === 0);
+      this.runsVoid = how !== 'runOut' || (r.start === 0 && r.touched === 0);
       this.over = true;
     }
   }
 
   private checkOver() {
     if (this.over) return;
-    const settled = this.runners.every((r) => r.out || r.home || (r.at === r.target && !r.returning));
+    const dead = this.caught || this.foul;
+    const settled = dead || this.runners.every((r) => r.out || r.home || r.at === r.target);
     this.settledFor = settled && this.ball.mode === 'held' ? this.settledFor + STEP : 0;
-    const allDone = this.runners.every((r) => r.out || r.home);
+    const allDone = !dead && this.runners.every((r) => r.out || r.home);
     if ((allDone && this.ball.mode !== 'hit') || this.settledFor >= field.settle || this.t > 60) this.over = true;
   }
 
@@ -622,6 +667,7 @@ export class LivePlay {
 
   summary(): PlaySummary {
     const bases: (string | null)[] = [null, null, null];
+    if (this.caught) for (const r of this.runners) r.target = r.start;
     for (const r of this.runners) if (!r.out && !r.home) bases[Math.max(1, Math.round(r.target)) - 1] = r.player.id;
     return {
       batter: this.batterResult(),
@@ -631,6 +677,7 @@ export class LivePlay {
       fielder: this.setup.fielders[this.chaser].id,
       carry: this.path.carry,
       traits: [...this.fired.list],
+      ...(this.foul && { foul: true as const }),
     };
   }
   private batterResult(): BatterResult {

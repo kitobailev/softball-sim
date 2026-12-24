@@ -1467,3 +1467,134 @@ test('how much to field sits next to simulate, and is remembered', async ({ page
   await season();
   await expect(choice).toContainText('Every batter');
 });
+
+/** Puts us at bat or in the field, with people on base, and makes the next swing hit this ball. */
+async function hitThis(page: Page, role: 'bat' | 'pitch', ball: object, call: 'foul' | 'inPlay', strikes = 0) {
+  await page.evaluate(({ role, strikes }) => {
+    const { softball, person } = window;
+    // Both ways to play have been explained, and from here on frames are stepped by hand.
+    const { version } = JSON.parse(localStorage.getItem('softball.match')!);
+    for (const key of ['batting', 'fielding']) localStorage.setItem(`softball.seen.${key}`, JSON.stringify({ version, data: true }));
+    person.playFor(0);
+    const m = softball.match();
+    const s = m.state;
+    const half = role === 'bat' ? s.user : 1 - s.user;
+    if (!s.line[half].length) s.line[half].push(0);
+    const order = m.state.teams[half].batting;
+    Object.assign(s, { phase: 'atBat', half, outs: 0, bases: [order[8], null, order[7]], count: { balls: 0, strikes }, next: [0, 0], due: null, umpire: null });
+    softball.app.close();
+    softball.scene.stop();
+    // Nobody is waved through, so this is the very next thing to happen.
+    if (role === 'pitch' && !JSON.parse(localStorage.getItem('softball.settings') ?? 'null')?.data?.everyBatter) softball.app.hud.onFielding();
+    softball.flow().next();
+  }, { role, strikes });
+  await run(page, 10, "s.phase === 'ready'");
+  await page.evaluate(({ ball, call, strikes }) => {
+    const { softball } = window;
+    const { view } = softball.scene;
+    view.atBat.respond = () => {
+      const count = { balls: 0, strikes: strikes + (call === 'foul' ? 1 : 0) };
+      view.atBat.count = count;
+      return { call, count, ball, path: softball.match().startPlay(ball).path, result: call === 'inPlay' ? 'inPlay' : count.strikes === 3 ? 'strikeout' : null };
+    };
+  }, { ball, call, strikes });
+}
+const run = (page: Page, seconds: number, until?: string) => page.evaluate(([s, u]) => window.person.playFor(s as number, u ? () => new Function('s', `return ${u}`)(window.softball.scene) : undefined), [seconds, until] as const);
+const HIGH = { speed: 79, launch: 50, spray: -12.5, height: 3, quality: 0.5 };
+const HIGH_FOUL = { speed: 50, launch: 56, spray: 48, height: 3, quality: 0.1 };
+
+test('a foul in the air can be caught, and says why the batter is out', async ({ page }, info) => {
+  await startMatch(page);
+  await page.addScriptTag({ content: 'window.personIs = { catching: 0, paintEvery: 1 }' });
+  await page.addScriptTag({ path: 'tests/browser/person.js' });
+  await hitThis(page, 'pitch', HIGH_FOUL, 'foul');
+  const before = await state(page);
+  await run(page, 20, "s.play?.foul && s.play.t > s.play.meetTime - 0.5");
+  // There is nobody to throw out, so there is only a catch to make.
+  await expect(page.locator('.main')).toHaveAttribute('data-look', 'catch');
+  await expect(page.locator('.choices')).toBeHidden();
+  await page.screenshot({ path: info.outputPath('foul.png') });
+  await run(page, 5, 's.play.over');
+  await expect(page.locator('#call, .call').first()).toContainText('Foul catch!');
+  await expect(page.locator('.why')).toContainText('Caught in foul: still out');
+  await page.screenshot({ path: info.outputPath('caught.png') });
+  const after = await state(page);
+  expect(after.log.at(-1)).toMatchObject({ result: 'caught', foul: true, runs: [] });
+  expect(after.bases).toEqual(before.bases);
+  expect(after.outs).toBe(1);
+});
+test('a foul that is dropped is only a strike, and the batter carries on', async ({ page }) => {
+  await startMatch(page);
+  await page.addScriptTag({ content: 'window.personIs = { catches: false }' });
+  await page.addScriptTag({ path: 'tests/browser/person.js' });
+  await hitThis(page, 'pitch', HIGH_FOUL, 'foul');
+  const before = await state(page);
+  await run(page, 20, "s.play?.foul && s.play.over");
+  await expect(page.locator('#call, .call').first()).toContainText('Dropped, so a strike');
+  await run(page, 5, "s.phase === 'ready'");
+  const after = await state(page);
+  expect(after.log).toEqual(before.log);
+  expect(after.count).toEqual({ balls: 0, strikes: 1 });
+  // On two strikes it is an out all the same.
+  await hitThis(page, 'pitch', HIGH_FOUL, 'foul', 2);
+  await run(page, 20, "s.play?.foul && s.play.over");
+  expect((await state(page)).log.at(-1).result).toBe('strikeout');
+});
+test('everyone runs on a high ball, and goes back smoothly when it is caught', async ({ page }, info) => {
+  await startMatch(page);
+  await page.addScriptTag({ content: 'window.personIs = { catching: 0, paintEvery: 1 }' });
+  await page.addScriptTag({ path: 'tests/browser/person.js' });
+  await hitThis(page, 'pitch', HIGH, 'inPlay');
+  const before = await state(page);
+  await run(page, 20, 's.play && s.play.caught');
+  expect(await page.evaluate(() => window.softball.scene.play.runners.some((r: any) => r.returning))).toBe(true);
+  await run(page, 0.1);
+  await expect(page.locator('.choices')).toBeHidden();
+  await expect(page.locator('#call, .call').first()).toContainText('Runners go back');
+  await page.screenshot({ path: info.outputPath('back.png') });
+  const seen = await page.evaluate(() => {
+    const { scene } = window.softball;
+    const { play, motion } = scene;
+    const seen = { most: 0, pace: 0, frames: 0 };
+    let was = motion.runners.map((r: any) => ({ x: r.x, y: r.y }));
+    window.person.playFor(1.2, () => {
+      if (scene.play !== play) return true;
+      const now = motion.runners.map((r: any) => ({ x: r.x, y: r.y }));
+      now.forEach((r: any, i: number) => (seen.most = Math.max(seen.most, Math.hypot(r.x - was[i].x, r.y - was[i].y))));
+      was = now;
+      seen.pace = Math.max(seen.pace, scene.pace.now);
+      seen.frames++;
+      return false;
+    });
+    return seen;
+  });
+  // At most a run's worth in one frame, and time never speeds up.
+  expect(seen.frames).toBeGreaterThan(30);
+  expect(seen.most).toBeLessThan(0.6);
+  expect(seen.pace).toBeLessThanOrEqual(1.001);
+  const after = await state(page);
+  expect(after.bases).toEqual(before.bases);
+  expect(after.log.at(-1)).toMatchObject({ result: 'caught', runs: [] });
+});
+test('says why a runner can go no further, and only offers what is allowed', async ({ page }, info) => {
+  await startMatch(page);
+  await page.addScriptTag({ content: 'window.personIs = { paintEvery: 1 }' });
+  await page.addScriptTag({ path: 'tests/browser/person.js' });
+  await hitThis(page, 'bat', { speed: 95, launch: 14, spray: 20, height: 3, quality: 0.8 }, 'inPlay');
+  await run(page, 20, 's.play && s.play.t > 1.2');
+  const seen = new Set<string>();
+  for (let i = 0; i < 60; i++) {
+    const now = await page.evaluate(() => {
+      const { play } = window.softball.scene;
+      return { over: !play || play.over, notes: [...document.querySelectorAll('.choices:not([hidden]) button')].map((b: any) => [b.dataset.key, b.dataset.tone, b.querySelector('small').textContent]), can: play ? play.runners.map((r: any) => [r.player.id, play.nextBase(r)]) : [] };
+    });
+    if (now.over) break;
+    for (const [id, tone, note] of now.notes) {
+      seen.add(tone === 'off' ? note : 'go');
+      expect(now.can.find(([who]: [string]) => who === id)[1] === null).toBe(tone === 'off');
+    }
+    if (i === 3) await page.screenshot({ path: info.outputPath('runners.png') });
+    await run(page, 0.1);
+  }
+  expect([...seen].some((x) => x !== 'go')).toBe(true);
+});

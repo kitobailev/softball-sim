@@ -105,6 +105,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .choices [data-tone='close'] { background: #7a5a12; border-color: #ffd75e; border-style: dashed; }
 .choices [data-tone='risky'] { background: #86262a; border-color: #ff9c92; border-style: dotted; }
 .choices [data-tone='target'] { background: #c52f2f; border-color: #fff; }
+.choices [data-tone='off'] { background: #2b3041cc; border-color: #20242f; color: #b9bfd2; }
 
 /* Turn your phone */
 .turn { position: fixed; inset: 0; z-index: 9; background: #2b3041; display: grid; align-content: center; justify-items: center; gap: 7vmin; padding: 8vmin; text-align: center; font-size: 5vmin; line-height: 1.6; --u: 0.5vmin; }

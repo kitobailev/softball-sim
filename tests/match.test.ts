@@ -56,24 +56,12 @@ describe('a ball in play', () => {
     expect(s.batter).toBe('caught');
     expect(s.runs).toEqual([]);
   });
-  it('puts out a runner who left early and could not get back', () => {
-    const p = live(highBall, [a, null, null], { control: 'running' });
-    p.send(p.runners[1]);
-    const s = p.finish();
-    expect(s.batter).toBe('caught');
-    expect(s.outs.map((o) => o.player)).toEqual(['bat', 'a']);
-  });
-  it('keeps runners who wait on their base after a catch', () => {
-    const s = live(highBall, [a, null, null]).finish();
-    expect(s.batter).toBe('caught');
-    expect(s.bases).toEqual(['a', null, null]);
-  });
   it('sends the runner in front too, so two never share a base', () => {
     const p = live({ speed: 95, launch: 18, spray: 20, height: 3 }, [a, null, null], { control: 'running' });
     while (p.t < 1.8) p.advance(1 / 30);
     const [bat, first] = p.runners;
-    bat.target = 1;
-    first.target = 2;
+    Object.assign(bat, { target: 1 });
+    Object.assign(first, { target: 2, stoppedAt: null });
     p.send(bat);
     expect([bat.target, first.target]).toEqual([2, 3]);
   });
@@ -85,6 +73,138 @@ describe('a ball in play', () => {
     };
     expect(at(144)).toEqual(at(60));
     expect(at(24)).toEqual(at(60));
+  });
+});
+
+describe("the league's rules on running", () => {
+  const step = (p: LivePlay, until: () => boolean) => {
+    while (!p.over && !until()) p.advance(1 / 30);
+  };
+  const quick = (id: string) => player(id, { speed: 10 });
+  const gap: BattedBall = { speed: 95, launch: 18, spray: 20, height: 3 };
+
+  it('3.7.1: a catch sends everyone back safely, and nobody moves up or scores', () => {
+    const p = live(highBall, [quick('a'), quick('b'), quick('c')], { control: 'running' });
+    for (const r of p.runners.slice(1)) p.send(r);
+    step(p, () => p.caught);
+    expect(p.runners.slice(1).every((r) => r.at > r.start)).toBe(true);
+    expect([p.undecided, p.headedFor.size, [1, 2, 3, 4].some((b) => p.worthThrowing(b))]).toEqual([false, 0, false]);
+    expect(p.finish()).toMatchObject({ batter: 'caught', runs: [], bases: ['a', 'b', 'c'], outs: [{ player: 'bat', base: 0, how: 'caught' }] });
+  });
+  it('3.7.1: a runner who is already home goes back to third', () => {
+    const lofted: BattedBall = { ...highBall, launch: 60, speed: 88 };
+    const p = live(lofted, [null, null, player('c', { speed: 10 })]);
+    expect(p.catchable).toBe(true);
+    step(p, () => p.caught);
+    expect(p.runners[1].at).toBeGreaterThan(3.9);
+    expect(p.finish()).toMatchObject({ runs: [], bases: [null, null, 'c'] });
+  });
+  it('people go back at a run after a catch, without jumping, though the result is already known', () => {
+    const p = live(highBall, [quick('a'), null, null]);
+    step(p, () => p.over);
+    expect(p.goingBack).toBe(true);
+    const known = p.summary();
+    let was = p.between().runners[1];
+    for (let i = 0; p.goingBack && i < 600; i++) {
+      p.advance(1 / 60);
+      const now = p.between().runners[1];
+      expect(Math.hypot(now.x - was.x, now.y - was.y)).toBeLessThan(1);
+      was = now;
+    }
+    expect(p.runners[1].at).toBe(1);
+    expect(p.summary()).toEqual(known);
+  });
+  it('3.7.1: a foul can be caught, and is only a strike if it is dropped', () => {
+    const foul: BattedBall = { speed: 50, launch: 56, spray: 48, height: 3 };
+    const held = live(foul, [a, null, c], { foul: true });
+    expect(held.catchable).toBe(true);
+    expect(held.finish()).toMatchObject({ batter: 'caught', foul: true, bases: ['a', null, 'c'], runs: [] });
+    const dropped = live(foul, [a, null, c], { foul: true, rng: { ...steady, next: () => 0.999 } });
+    dropped.finish();
+    expect([dropped.caught, dropped.outs]).toEqual([false, []]);
+    expect(dropped.runners.map((r) => r.at)).toEqual([0, 1, 3]);
+  });
+  it('3.6.7: forced runners go as soon as the ball is hit, however high it is', () => {
+    const p = live(highBall, [a, b, null]);
+    expect(p.runners.map((r) => r.target)).toEqual([1, 2, 3]);
+    expect(live(highBall, [null, b, null]).runners[1].target).toBe(2);
+  });
+  it('3.6.8: anyone else must set off before the batter is done running to first', () => {
+    const p = live(gap, [null, player('b', { speed: 1 }), null], { control: 'running', fielders: nine({ speed: 10, throwing: 10 }) });
+    const [bat, second] = p.runners;
+    expect(p.nextBase(second)).toBe(3);
+    // Nobody goes unless they are sent
+    second.target = 2;
+    step(p, () => bat.touched >= 1);
+    if (second.target === 2) {
+      expect(p.staying(second)).toBe('late');
+      p.send(second);
+    }
+    const never = live(grounder(-14, 95), [null, b, null], { control: 'fielding' });
+    never.throwTo(1);
+    step(never, () => never.outs.length > 0);
+    expect(never.outs[0]).toMatchObject({ player: 'bat', base: 1 });
+    if (never.runners[1].target === 2) expect(never.staying(never.runners[1])).toBe('late');
+  });
+  it('3.6.5: nobody sets off again after stopping', () => {
+    const p = live(grounder(20, 90), [null, null, null], { control: 'running' });
+    const [bat] = p.runners;
+    step(p, () => bat.stoppedAt !== null);
+    expect([bat.at, p.nextBase(bat)]).toEqual([1, 2]);
+    step(p, () => p.t - bat.stoppedAt! > matchTuning.running.pause);
+    expect([p.over, p.staying(bat), p.nextBase(bat)]).toEqual([false, 'stopped', null]);
+    p.send(bat);
+    expect(bat.target).toBe(1);
+  });
+  it('3.6.10: nobody turns back, and whoever is beaten to a base is out, forced or not', () => {
+    const slow = player('b', { speed: 1 });
+    const p = live(grounder(-35, 70), [null, slow, null], { control: 'fielding' });
+    p.runners[1].target = 3;
+    p.throwTo(3);
+    let was = 2;
+    step(p, () => {
+      expect(p.runners[1].at).toBeGreaterThanOrEqual(was);
+      was = p.runners[1].at;
+      return p.outs.length > 0;
+    });
+    expect(p.outs).toEqual([{ player: 'b', base: 3, how: 'runOut' }]);
+  });
+  it('3.6.10: a runner is never sent to a base that will still be taken', () => {
+    const p = live(gap, [null, player('b', { speed: 1 }), null], { control: 'running' });
+    const [bat, second] = p.runners;
+    Object.assign(second, { target: 2, stoppedAt: null });
+    bat.touched = bat.at = bat.target = 1;
+    expect([p.staying(second), p.staying(bat), p.nextBase(bat)]).toEqual(['late', 'blocked', null]);
+  });
+  it('are kept by everyone, in every play of many matches', () => {
+    for (let seed = 0; seed < 25; seed++) {
+      const m = start(seed);
+      const real = m.startPlay.bind(m);
+      m.startPlay = (...args) => {
+        const p = real(...args);
+        const finish = p.finish.bind(p);
+        p.finish = () => {
+          const furthest = p.runners.map((r) => r.at);
+          const stopped = p.runners.map(() => -1);
+          while (!p.over) {
+            p.advance(1 / 30);
+            if (p.caught) break;
+            p.runners.forEach((r, i) => {
+              if (r.at < furthest[i]) throw new Error('Turned back');
+              if (stopped[i] >= 0 && r.at > stopped[i]) throw new Error('Set off again');
+              furthest[i] = r.at;
+              if (r.stoppedAt !== null && p.t - r.stoppedAt > 0.3 && r.at === r.target) stopped[i] = r.at;
+            });
+          }
+          const s = finish();
+          if (p.caught && (s.runs.length || s.outs.length !== 1)) throw new Error('Play went on after a catch');
+          return s;
+        };
+        return p;
+      };
+      expect(m.simulate().state.phase).toBe('over');
+      expect(m.state.log.some((e) => e.result === 'caught' && (e.runs.length || e.outs.length > 1))).toBe(false);
+    }
   });
 });
 

@@ -1,5 +1,5 @@
 {
- "note": "Lines for match reports. {name} is a fact from src/sim/facts.ts or src/sim/story.ts, and a line is only used if every fact in it happened. {catches#catch#catches} counts something. Words in [square brackets] must also be true, and ! means must not be. A report tells the match in the order it happened. Never add a claim the match log cannot back up, a quote from a real person or a feeling for one. One or two jokes in a report is plenty.",
+ "note": "Lines for match reports. play.fly, a run scored on a catch, is only for matches played before 24 December 2026, when the rules in the game changed. {name} is a fact from src/sim/facts.ts or src/sim/story.ts, and a line is only used if every fact in it happened. {catches#catch#catches} counts something. Words in [square brackets] must also be true, and ! means must not be. A report tells the match in the order it happened. Never add a claim the match log cannot back up, a quote from a real person or a feeling for one. One or two jokes in a report is plenty.",
  "tuning": {
   "note": "Shapes: gap is a real lead, close is a near thing. An innings with no more runs than quiet is passed over quickly. A paragraph is long enough at this many letters. Weights decide between lines that are all true.",
   "shapes": {

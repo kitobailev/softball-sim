@@ -344,7 +344,7 @@
           "n": "3.4.4",
           "page": "rules",
           "text": "A hit must land in fair territory, even if it then bounces into foul. If it lands outside, it is a strike, and the batter and runners go back to where they were before the pitch. The exception: if a fielder touches the ball while any part of them is in fair territory, and it then lands in foul, the ball is live and play carries on.",
-          "game": "Fair or foul is judged by the direction the ball leaves the bat. A foul is dead at once, so nobody can touch it back into play.",
+          "game": "Fair or foul is judged by the direction the ball leaves the bat. A foul that is not caught is dead as soon as it comes down, so nobody can touch it back into play.",
           "picture": "foulBall",
           "find": "foul line",
           "facts": {"foulBall": "strike", "fairThenFoul": "fair", "touchedInFair": "live", "foulIsStrike": true},
@@ -437,7 +437,7 @@
             "If the fielders notice, and tag you or run you out at the base you must go back to, you are out.",
             "If neither team notices during the play, the umpire has it replayed."
           ],
-          "game": "The game is easier on you. A runner who has stopped can be sent on again while the ball is still in play.",
+          "game": "The game never lets a runner set off again after stopping, so nobody has to go back.",
           "find": "restart stop start again",
           "facts": {"restart": "must go back"}
         },
@@ -453,7 +453,6 @@
           "n": "3.6.7",
           "page": "rules",
           "text": "If you are forced to run, you must go as soon as the ball is hit.",
-          "game": "When the ball is high, runners in the game wait near their base until it lands.",
           "picture": "force",
           "facts": {"forced": "go at once"}
         },
@@ -461,7 +460,7 @@
           "n": "3.6.8",
           "page": "rules",
           "text": "If you are not forced, you may stay where you are. If you do run, you must set off before the batter gets to first base.",
-          "game": "Runners in the game can set off later than this.",
+          "game": "The chance has also gone once the batter is out on the way to first.",
           "facts": {"notForced": "may stay", "setOffBefore": "batter reaches first"}
         },
         {
@@ -476,8 +475,8 @@
           "n": "3.6.10",
           "page": "rules",
           "text": "Once you have set off for a base you must carry on to it. You can be run out or tagged out until you touch it. The exception: only one runner can be on a base. If one stops on second and another is coming from first, the second runner has to go back to first, and can be out until they get there.",
-          "game": "A runner who is well short, and not forced, sometimes turns back in the game.",
-          "facts": {"turnBack": "not allowed", "sharedBase": "goes back"}
+          "game": "You can only send a runner on if the next base will be free, so nobody ever has to go back to one.",
+          "facts": {"turnBack": "not allowed", "beatenToBase": "can be run out", "sharedBase": "goes back"}
         },
         {
           "n": "3.6.11",
@@ -548,7 +547,7 @@
             "you are tagged out. A fielder holding the ball touches you with it, or with the hand or glove that is holding it, while you are not safely on a base. Anywhere on your body or clothes counts"
           ],
           "also": "A foul is a strike (3.4.4), so a foul on two strikes is out.",
-          "game": "Play does not stop on a catch in the game. A runner who left early can be put out before getting back, and a runner may move up after the catch. A foul cannot be caught: it is just a strike.",
+          "game": "Fielders always go for the base, so nobody is tagged. Nobody runs when a hit is clearly going foul.",
           "picture": "force",
           "find": "strikeout strike out force forced tag catch caught run out foul on two strikes",
           "facts": {"strikesForOut": 3, "foulCatch": "out", "afterCatch": "runners go back", "touchBase": "foot or hand", "tag": "body or clothes, with ball or glove", "foulOnTwo": true},

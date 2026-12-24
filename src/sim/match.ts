@@ -33,6 +33,8 @@ export interface LogEntry {
   rating?: Rating;
   /** Whose traits did something, or 'vibes' when a full meter was spent on a slow-motion catch. */
   traits?: string[];
+  /** Caught in foul territory. */
+  foul?: true;
 }
 /** Everything needed to save and resume. Plain data only. */
 export interface MatchState {
@@ -343,7 +345,11 @@ export class Match {
     if (!umpire || phase !== 'atBat' || log.length < umpire.from || inning >= this.innings || count.balls || count.strikes) return null;
     const last = log.at(-1);
     const fresh = !outs && !bases.some(Boolean) && (last?.inning !== inning || last.half !== half);
-    return pickCall(umpire, { weBat: half === user, theyBat: half !== user, leadOff: half === user && fresh && inning > 1 && next[half] > 1 });
+    return pickCall(umpire, { weBat: half === user, theyBat: half !== user, leadOff: half === user && fresh && inning > 1 && next[half] > 1, runnerOnFirst: !!bases[0] && !bases[1] && outs < rules.match.outsPerHalfInning - 1 });
+  }
+  /** Whoever takes the catch, if the call is about one. */
+  get umpireSaw(): Player {
+    return this.fielders['1B'];
   }
   /** Plays on, or appeals for a reason. A call that is wrong stands unless it is put right. Returns what became of an appeal. */
   answerUmpire(reason: string | null): Appeal | null {
@@ -353,10 +359,15 @@ export class Match {
     s.umpire = null;
     const right = call.mistake && reason === call.reasons[0];
     const stands = call.mistake && !right;
-    if (call.when !== 'leadOff') s.count = countAfter(stands ? call.wrong : call.right);
-    else if (stands) s.next[s.half] = 0;
+    const ruling = stands ? call.wrong : call.right;
+    if (reason !== null) s.vibes = changeVibes(s.vibes, right ? 'goodAppeal' : 'wrongAppeal');
+    if (call.when === 'leadOff') s.next[s.half] = stands ? 0 : s.next[s.half];
+    else if (ruling === 'out' || ruling === 'outAndOn') {
+      const [first, , third] = s.bases;
+      const out = { player: this.batter.id, base: 0, how: 'caught' as const };
+      this.finish({ result: 'caught', runs: [], outs: [out], fielder: this.umpireSaw.id, ...(call.happened === 'caught foul' && { foul: true as const }) }, ruling === 'out' ? s.bases : [null, first, third], 1);
+    } else s.count = countAfter(ruling);
     if (reason === null) return null;
-    s.vibes = changeVibes(s.vibes, right ? 'goodAppeal' : 'wrongAppeal');
     return right ? 'right' : call.mistake ? 'wrongReason' : 'noMistake';
   }
   /** How the other side found us, from 1 to 5. Letting them off a long innings counts too. */
@@ -384,8 +395,11 @@ export class Match {
     this.state.count = this.atBat.count;
     this.state.fired = [...this.atBat.fired.list];
   }
-  startPlay(ball: BattedBall, control?: 'running' | 'fielding'): LivePlay {
+  startPlay(ball: BattedBall, control?: 'running' | 'fielding', foul = false): LivePlay {
+    // Including anything used up earlier in this at bat, on a foul that was dropped.
+    const already = this.atBat?.fired.list ?? [];
     return new LivePlay({
+      foul,
       ground: groundAt(this.state.venue, this.state.ground),
       ball,
       control,
@@ -395,10 +409,20 @@ export class Match {
       fielders: Object.fromEntries(POSITIONS.map((pos) => [pos, this.today(this.fielders[pos])])) as Fielders,
       rng: this.rng,
       positions: this.positions,
-      used: this.used,
-      slowCatch: this.ours !== null && this.ours !== this.state.half && isFull(this.state.vibes),
+      used: [...this.used, ...already],
+      slowCatch: this.ours !== null && this.ours !== this.state.half && isFull(this.state.vibes) && !already.includes(VIBES),
       voice: this.batting.batting.find((id) => has(id, 'clearerRiskCue')),
     });
+  }
+
+  /** A foul that somebody can get under. If it is caught the batter is out, and if not it is only a strike. Null if nobody can. */
+  foulChance(ball: BattedBall, control?: 'fielding'): LivePlay | null {
+    const play = this.startPlay(ball, control, true);
+    return play.catchable ? play : null;
+  }
+  /** A foul was dropped, or fell. Anything somebody tried once a match has still been used. */
+  foulFell(play: LivePlay) {
+    for (const id of play.fired.list) this.atBat?.fired.add(id);
   }
 
   finishWalk() {
@@ -414,8 +438,8 @@ export class Match {
     return this.finish({ result: 'strikeout', runs: [], outs: [] }, this.state.bases, 1);
   }
   finishPlay(play: PlaySummary, rating?: Rating) {
-    const { batter, runs, outs, bases, fielder, carry, traits } = play;
-    return this.finish({ result: batter, runs, outs, fielder, feet: Math.round(carry), traits, ...(rating && { rating }) }, bases, outs.length);
+    const { batter, runs, outs, bases, fielder, carry, traits, foul } = play;
+    return this.finish({ result: batter, runs, outs, fielder, feet: Math.round(carry), traits, ...(foul && { foul }), ...(rating && { rating }) }, bases, outs.length);
   }
 
   private finish(entry: Omit<LogEntry, 'inning' | 'half' | 'batter' | 'pitcher'>, bases: (string | null)[], outs = 0): LogEntry {
@@ -529,7 +553,16 @@ export class Match {
   /** Plays one at bat with no one watching. */
   simulateAtBat(): LogEntry {
     if (this.event) this.choose(usualChoice(this.event).id);
-    const outcome = playOut(this.startAtBat());
+    const atBat = this.startAtBat();
+    let outcome: ReturnType<typeof playOut>;
+    do {
+      outcome = playOut(atBat, (ball) => this.foulChance(ball));
+      const { foul } = outcome;
+      if (!foul) continue;
+      const play = foul.finish();
+      if (foul.caught) return this.finishPlay(play);
+      this.foulFell(foul);
+    } while (!outcome.result);
     if (outcome.result === 'walk') return this.finishWalk();
     if (outcome.result === 'strikeout') return this.finishStrikeout();
     return this.finishPlay(this.startPlay(outcome.ball!).finish());

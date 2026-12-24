@@ -32,6 +32,10 @@ export function practise(app: App, batter: Player, pitcher: PitcherPreset, leave
       fielders,
       on: [null, null, null],
       startPlay: (ball) => new LivePlay({ ball, batter, on: [null, null, null], outs: 0, fielders, rng, control: 'running' }),
+      foulChance: (ball) => {
+        const play = new LivePlay({ ball, batter, on: [null, null, null], outs: 0, fielders, rng, foul: true });
+        return play.catchable ? play : null;
+      },
       onPitch: (o, why) => {
         app.hud.showCount(o.count);
         if (o.result) return;
@@ -42,7 +46,7 @@ export function practise(app: App, batter: Player, pitcher: PitcherPreset, leave
       onEnd: (e) => {
         if (e.result !== 'play') return end({ ...blank, result: e.result });
         const s = e.play.summary();
-        end({ ...blank, result: s.batter, outs: s.outs, feet: Math.round(s.carry) });
+        end({ ...blank, result: s.batter, outs: s.outs, feet: Math.round(s.carry), ...(s.foul && { foul: s.foul }) });
       },
     });
   };

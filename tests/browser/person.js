@@ -4,7 +4,7 @@
 (() => {
   const { game, scene, match } = window.softball;
   // How good they are. timing is seconds and aim is feet, from one end of the spread to the other. chase is the share of bad pitches swung at.
-  const how = { timing: 0.3, aim: 0.7, chase: 0.3, catching: 0.5, sends: true, seed: 12345, paintEvery: 60, ...window.personIs };
+  const how = { timing: 0.3, aim: 0.7, chase: 0.3, catching: 0.5, catches: true, sends: true, seed: 12345, paintEvery: 60, ...window.personIs };
   const seen = {};
   const count = (what) => (seen[what] = (seen[what] ?? 0) + 1);
   let now = performance.now();
@@ -47,12 +47,12 @@
     } else if (scene.phase === 'play') {
       if (play !== scene.play) { play = scene.play; catchAt = play.meetTime + (rand() - 0.5) * how.catching; sent = 0; }
       const buttons = [...document.querySelectorAll('.choices:not([hidden]) button')];
-      if (look === 'catch' && play.t >= catchAt) { count('catch tap'); press(); release(); catchAt = Infinity; }
+      if (look === 'catch' && how.catches && play.t >= catchAt) { count('catch tap'); press(); release(); catchAt = Infinity; }
       else if (buttons.length && scene.view.role === 'pitch') {
         const target = buttons.find((b) => b.dataset.tone === 'target');
         if (target && !sent) { count('throw'); sent = 1; send(target, 'pointerdown'); }
       } else if (how.sends && buttons.length && sent < 1 && play.t > 1) {
-        const go = buttons.find((b) => b.dataset.tone !== 'risky');
+        const go = buttons.find((b) => !['risky', 'off'].includes(b.dataset.tone));
         if (go) { count(`send: ${go.dataset.tone}`); sent++; send(go, 'pointerdown'); }
       }
     }

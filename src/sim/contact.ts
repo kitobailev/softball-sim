@@ -70,10 +70,13 @@ export function swing(pitch: Pitch, tapTime: number, aim: Aim, skills: Skills, r
   const lost = { timing: s.timingQualityLoss * timing ** 2, aim: s.aimQualityLoss * off ** 2 };
   const quality = (1 - lost.timing) * (1 - lost.aim);
   const [x, h] = [pitch.x - aim.x, pitch.h - aim.h];
+  const spray = timing * s.sprayPerTiming + rng.gauss(s.sprayNoise);
+  // Badly mistimed, it comes off the edge of the bat, and some of those go straight up.
+  const popsUp = Math.abs(spray) > 45 && rng.next() < s.popUp.share;
   return {
     speed: bySkill(s.skill.exitSpeed, skills.power) * (s.minSpeedShare + (1 - s.minSpeedShare) * quality),
-    launch: s.launchBase + (pitch.h - aim.h) * s.launchPerFoot + rng.gauss(s.launchNoise),
-    spray: timing * s.sprayPerTiming + rng.gauss(s.sprayNoise),
+    launch: popsUp ? s.popUp.launch + rng.gauss(s.popUp.noise) : s.launchBase + (pitch.h - aim.h) * s.launchPerFoot + rng.gauss(s.launchNoise),
+    spray,
     height: pitch.h,
     quality,
     error: { timing, x, h, lost, reached: outsideBy(pitch.x, pitch.h) * s.chasePenalty > Math.hypot(x, h) },

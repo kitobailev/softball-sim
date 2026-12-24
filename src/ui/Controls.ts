@@ -5,7 +5,7 @@ export interface Choice {
   label: string;
   note: string;
   /** Sets the colour and border style. Never the only signal: the note says the same in words. */
-  tone: 'safe' | 'close' | 'risky' | 'plain' | 'target';
+  tone: 'safe' | 'close' | 'risky' | 'plain' | 'target' | 'off';
   /** Already picked, and waiting to happen. */
   chosen?: boolean;
 }
@@ -135,6 +135,7 @@ export class Controls {
       const b = this.grid.children[i] as HTMLElement;
       b.dataset.tone = c.tone;
       b.toggleAttribute('data-chosen', !!c.chosen);
+      b.setAttribute('aria-disabled', String(c.tone === 'off'));
       setText(b.children[0] as HTMLElement, c.label);
       setText(b.children[1] as HTMLElement, c.note);
     });

@@ -39,11 +39,12 @@ export function search(typed: string) {
 }
 
 /** What a finished at bat can turn on. Each is worth a link to its rule, once a match. */
-export type Reason = 'foulOut' | 'forcedHome' | 'extra' | 'runOut' | 'tagged';
-export const RULE_FOR: Record<Reason, string> = { foulOut: '3.7.1', forcedHome: '3.4.3', extra: '3.2.4', runOut: '3.7.1', tagged: '3.7.1' };
-export function reasonFor(entry: { result: string; runs: string[]; outs: { how: string }[] }, lastCall: string | null): Reason | null {
+export type Reason = 'foulOut' | 'foulCaught' | 'goBack' | 'forcedHome' | 'extra' | 'runOut';
+export const RULE_FOR: Record<Reason, string> = { foulOut: '3.7.1', foulCaught: '3.7.1', goBack: '3.7.1', forcedHome: '3.4.3', extra: '3.2.4', runOut: '3.7.1' };
+/** on says whether anyone was on base. */
+export function reasonFor(entry: { result: string; runs: string[]; outs: { how: string }[]; foul?: true }, lastCall: string | null, on = false): Reason | null {
+  if (entry.result === 'caught') return entry.foul ? 'foulCaught' : on ? 'goBack' : null;
   if (entry.result === 'strikeout') return lastCall === 'foul' ? 'foulOut' : null;
   if (entry.result === 'walk') return entry.runs.length ? 'forcedHome' : null;
-  if (entry.outs.some((o) => o.how === 'tagged')) return 'tagged';
-  return entry.outs.some((o) => o.how === 'forceOut') ? 'runOut' : null;
+  return entry.outs.length ? 'runOut' : null;
 }

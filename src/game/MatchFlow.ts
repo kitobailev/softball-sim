@@ -1,3 +1,4 @@
+import type { AtBat } from '../sim/atBat';
 import { appeals, type UmpireCall } from '../sim/appeals';
 import { matchTuning } from '../sim/config';
 import { playOut } from '../sim/computer';
@@ -13,7 +14,7 @@ import { appealScreen } from '../ui/appealScreen';
 import type { AtBatView } from '../ui/FieldScene';
 import { sound } from '../ui/Sound';
 import { breakScreen, endInningsScreen, eventScreen, lineupScreen, pubScreen, summaryScreen } from '../ui/screens';
-import { resultText, text, tickerText, type Role } from '../ui/words';
+import { caughtText, resultText, text, tickerText, type Role } from '../ui/words';
 import { put } from '../ui/seasonWords';
 import type { App } from './App';
 
@@ -188,7 +189,7 @@ export class MatchFlow {
     const screen: HTMLElement = appealScreen({
       call,
       seed: match.state.umpire!.seed,
-      words: { batter: match.batter.name, last: players[last].name, first: players[batting[0]].name },
+      words: { batter: match.batter.name, fielder: match.umpireSaw.name, runner: match.state.bases[0] ? players[match.state.bases[0]].name : '', last: players[last].name, first: players[batting[0]].name },
       onAnswer: (reason) => {
         const result = match.answerUmpire(reason);
         this.store();
@@ -228,7 +229,7 @@ export class MatchFlow {
     this.save.store(this.match.snapshot());
   }
 
-  private view(role: Role): AtBatView {
+  private view(role: Role, atBat = this.match.startAtBat()): AtBatView {
     const { match, app } = this;
     return {
       role,
@@ -236,10 +237,13 @@ export class MatchFlow {
       batting: match.userIsBatting ? 'us' : 'them',
       batter: match.batter,
       onDeck: match.onDeck,
-      atBat: match.startAtBat(),
+      atBat,
       fielders: match.fielders,
       positions: match.positions,
       on: match.state.bases.map((id) => (id ? match.batting.players[id] : null)),
+      foulChance: (ball) => match.foulChance(ball, role === 'pitch' && !this.auto ? 'fielding' : undefined),
+      foulFell: (play) => match.foulFell(play),
+      onCatch: (play) => this.app.say(...caughtText(play, role)),
       startPlay: (ball) => match.startPlay(ball, this.auto ? undefined : role === 'bat' ? 'running' : 'fielding'),
       onPitch: (o, why) => {
         this.lastCall = o.call;
@@ -257,9 +261,10 @@ export class MatchFlow {
     };
   }
   private show(entry: LogEntry, role: Role) {
+    const on = this.someoneOn;
     this.played();
-    this.app.say(...resultText(entry, role));
-    this.why(reasonFor(entry, this.lastCall));
+    this.app.say(...resultText(entry, role, on));
+    this.why(reasonFor(entry, this.lastCall, on));
     this.app.hud.showMatch(this.match);
     if (this.wasFull !== isFull(this.match.state.vibes)) this.fullVibes();
     if (entry.result === 'homeRun' && role === 'bat') {
@@ -270,6 +275,10 @@ export class MatchFlow {
     this.app.scene.after(flow.afterPlay, () => this.next());
   }
 
+  /** Whether anyone was on base when this batter came up. */
+  private get someoneOn() {
+    return !!this.now?.bases.some(Boolean);
+  }
   /** Points to the rule behind what just happened, the first time it comes up in a match. */
   private why(reason: Reason | null) {
     if (!reason || this.told.has(reason) || this.auto) return;
@@ -316,31 +325,54 @@ export class MatchFlow {
     });
   }
   /** Quick commentary, unless the ball goes up and there is a catch to be had. */
-  private watch() {
+  private watch(atBat = this.match.startAtBat()): void {
     const { match, app } = this;
     app.scene.rest('them', match.fielders);
     app.say('');
-    const outcome = playOut(match.startAtBat());
+    const outcome = playOut(atBat, (ball) => match.foulChance(ball, this.auto ? undefined : 'fielding'));
+    const { foul } = outcome;
+    // Dropped, it is only a strike. They may have more to come.
+    const fell = (): void => {
+      match.foulFell(foul!);
+      if (!outcome.result) return this.watch(atBat);
+      this.lastCall = outcome.call;
+      this.commentary(match.finishStrikeout());
+    };
+    if (foul && match.isChance(foul)) return this.getUnder(foul, atBat, fell);
+    if (foul) {
+      const live = this.auto ? foul : match.foulChance(outcome.ball!)!;
+      const play = live.finish();
+      return live.caught ? this.commentary(match.finishPlay(play)) : fell();
+    }
     if (outcome.result === 'inPlay') {
       const live: LivePlay = match.startPlay(outcome.ball!, this.auto ? undefined : 'fielding');
-      if (match.isChance(live)) {
-        app.clearTicker();
-        return app.explainOnce('fielding', () => {
-          match.state.keyMomentsUsed++;
-          this.announce(text.keyMoment.chance, () => app.scene.playBall(this.view('pitch'), live));
-        });
-      }
+      if (match.isChance(live)) return this.getUnder(live, atBat);
     }
     this.lastCall = outcome.call;
     const entry =
       outcome.result === 'walk' ? match.finishWalk() : outcome.result === 'strikeout' ? match.finishStrikeout() : match.finishPlay(match.startPlay(outcome.ball!).finish());
     this.commentary(entry);
   }
+  /** Hands over a high ball that is already in the air. */
+  private getUnder(live: LivePlay, atBat: AtBat, fell?: () => void) {
+    const { match, app } = this;
+    app.clearTicker();
+    app.explainOnce('fielding', () => {
+      match.state.keyMomentsUsed++;
+      this.announce(live.foul ? text.keyMoment.foul : text.keyMoment.chance, () =>
+        app.scene.playBall(this.view('pitch', atBat), live, () => {
+          app.hud.showCount(atBat.count);
+          app.say(text.calls.pitch.foul[0], text.calls.foulDropped);
+          app.scene.after(flow.afterPitch, fell!);
+        }));
+    });
+  }
   private commentary(entry: LogEntry) {
     const { match, app } = this;
+    const on = this.someoneOn;
     this.played();
     app.tick(tickerText(match, entry));
-    this.why(reasonFor(entry, this.lastCall));
+    this.why(reasonFor(entry, this.lastCall, on));
     app.hud.showMatch(match);
     if (this.wasFull !== isFull(match.state.vibes)) this.fullVibes();
     for (const id of entry.traits ?? []) app.hud.showTrait(id);
