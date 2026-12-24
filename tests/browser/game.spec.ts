@@ -1131,10 +1131,16 @@ test('the umpire can be appealed to, once a match, and never early on or when sw
     }, mistake);
   };
   const vibes = async () => (await state(page)).vibes;
+  // Whoever bats first, both ways to play have been explained.
+  const seen = (what: Record<string, unknown>) => page.evaluate((what) => {
+    const { version } = JSON.parse(localStorage.getItem('softball.match')!);
+    for (const [key, data] of Object.entries(what)) localStorage.setItem(`softball.seen.${key}`, JSON.stringify({ version, data }));
+  }, what);
+  await seen({ batting: true, fielding: true });
   await call(true);
   await expect(page.locator('.appeal')).toHaveCount(0);
-  await page.evaluate(() => localStorage.setItem('softball.seen.matches', localStorage.getItem('softball.seen.batting')!.replace('true', '3')));
 
+  await seen({ matches: 3 });
   await call(true);
   await expect(page.locator('.appeal')).toContainText("The umpire's call");
   expect(await findMisfits(page)).toEqual([]);
