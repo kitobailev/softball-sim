@@ -40,7 +40,8 @@ async function settle(page: Page) {
   await button(page, 'Line-up').tap();
 }
 /** The park is painted in the background, so wait for it. */
-const atThePark = (page: Page) => expect(page.locator('.hud')).toBeVisible();
+// Painting a park is real work, and slow when several browsers share a computer.
+const atThePark = (page: Page) => expect(page.locator('.hud')).toBeVisible({ timeout: 15_000 });
 const state = (page: Page) => page.evaluate(() => window.softball.match().snapshot());
 
 const store = (page: Page, key: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(`softball.${k}`) ?? 'null')?.data, key);
@@ -447,6 +448,20 @@ test('a made-up team can have names and colours of its own, and a name is only e
   await expect(name).toHaveCount(1);
   await expect(name).toBeHidden();
   await expect(page.getByRole('radio', { name: 'Team kit' })).toHaveCount(0);
+});
+
+test('turning the phone on the way to the park still gets there', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  await open(page);
+  await button(page, 'Play a match').tap();
+  await button(page, 'To the toss').tap();
+  await button(page, 'Heads').tap();
+  // Somewhere that is not painted yet, so there is a wait
+  await page.evaluate(() => void window.softball.scene.setPark('regents-park', 'grass'));
+  await page.locator('.toss .go').first().tap();
+  await expect(page.locator('.walk')).toBeVisible();
+  await page.setViewportSize({ width: 700, height: 360 });
+  await atThePark(page);
 });
 
 test('a link for a team asks first, and only once', async ({ page }) => {
