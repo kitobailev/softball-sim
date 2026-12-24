@@ -107,7 +107,7 @@
     "highArcError": 0.05,
     "flagReaction": 0.55,
     "flagNoise": 0.12,
-    "handError": 0.05,
+    "handError": 0.1,
     "edgeError": 0.35,
     "nearMiss": 0.25,
     "farOff": 0.6,

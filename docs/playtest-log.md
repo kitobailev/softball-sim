@@ -2,6 +2,40 @@
 
 Newest first.
 
+## 24 December 2026: the old pub picture, and updates that arrive by themselves
+
+Keith still saw the old Sheephaven Bay in places. The live game had the new one everywhere. A game left open, or opened again within ten minutes of an update, was still the older version.
+
+Now the game looks for a newer version when it opens or comes back to the front, downloads all of it, and swaps only while the title screen is showing. It tries each version once, still opens with no signal, and keeps the files of the version before for a game that is still open on it. Settings says which version it is. A test opens every pub screen and checks the picture behind it.
+
+## 24 December 2026: aiming pitches, and gold that means gold
+
+Keith asked to pitch left and right as well as straight, and noticed that a pitch let go in the gold was sometimes still a ball. It was: between 22% and 48% of them, depending on the pitcher, because where it crossed the plate was left to chance.
+
+- **Gold goes where it was aimed.** Over the plate it is always a strike if left, and off the plate always a ball if left. Better pitchers have a wider gold band and land nearer the aim. Outside the gold but within the legal arc, it can still go either way.
+- **Aiming** is the same thumb: hold PITCH, slide, let go. No slide is down the middle. Arrow keys work too.
+- **Edges** are harder to hit, and just off the plate can tempt a batter, less so a disciplined one. Batters remember where the last six pitches were aimed, and get used to a favourite spot.
+- **A called ball says why:** Wide, Too high, Too low, Over 12 feet or Under 6 feet.
+- Nothing changes for simulated matches or for the other team's pitchers.
+
+Runs given up in the first innings with every batter pitched to by hand, on League, over 700 innings with an earlier setting: 3.15 down the middle, 2.70 mixing the edges, 2.89 always at the same edge. Aiming off the plate every time walks nearly everyone.
+
+The scripted stand-in, 150 matches in each row. Luck alone moves a row by about 8 points either way. The stand-in lets go of pitches less tidily than in earlier tables, so these do not compare with those. It aims at the edges and off the plate more the better it is, and the weak one never aims.
+
+| | Before the rules change | After it | With aimed pitches |
+| --- | --- | --- | --- |
+| Friendly, weak | 94%, 14.2 to 5.1 | 81%, 13.0 to 6.3 | 86%, 12.5 to 5.3 |
+| Friendly, middling | 99%, 19.2 to 5.3 | 93%, 17.5 to 5.7 | 94%, 18.4 to 5.4 |
+| Friendly, strong | 99%, 26.0 to 5.1 | 100%, 25.6 to 5.3 | 99%, 26.5 to 5.2 |
+| League, weak | 34%, 10.0 to 13.4 | 32%, 9.2 to 13.1 | 32%, 8.9 to 12.3 |
+| League, middling | 53%, 13.5 to 12.3 | 54%, 14.0 to 12.2 | 56%, 12.8 to 11.7 |
+| League, strong | 78%, 19.2 to 12.6 | 73%, 18.4 to 12.1 | 74%, 20.0 to 12.8 |
+| Finals, weak | 8%, 7.7 to 18.8 | 20%, 8.1 to 16.7 | 12%, 7.8 to 16.1 |
+| Finals, middling | 33%, 13.0 to 17.0 | 30%, 12.3 to 17.2 | 27%, 11.4 to 15.8 |
+| Finals, strong | 47%, 18.0 to 17.9 | 54%, 18.4 to 16.8 | 53%, 17.4 to 17.0 |
+
+The weak player's fall on League from 35% to 25%, seen earlier over 60 matches, was mostly luck: over 150 it is 34% to 32%. Matches take 7 to 9 minutes. Nobody has played any of this by hand yet.
+
 ## 24 December 2026: the Sheephaven Bay from a picture, Keith
 
 A friend of Keith's made a picture of the pub, and Keith loves how it looks. It replaces what Keith said on 22 December, that the front is dark green: the front is now bright green, with a navy sign, yellow brick above and tables outside. It is all redrawn in code. The picture itself is not in the game or in this repo, as it is the friend's work.
