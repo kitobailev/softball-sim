@@ -68,6 +68,9 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
           break;
         }
       }
+      for (const at of parts.rulebook.SECTIONS.flatMap((s: any) => s.rules)) look('rules', parts.rulesScreen.rulesScreen({ at: at.n, onBack: nothing }));
+      look('paused', screens.pauseScreen({ onResume: nothing, onHow: nothing, onRules: nothing, onSettings: nothing, onQuit: nothing, quitLabel: 'Save and quit' }));
+      for (const onTeam of [nothing, undefined]) look(`settings ${!!onTeam}`, screens.settingsScreen({ now: { effects: true, music: true, calm: false }, onChange: nothing, onLooks: nothing, onRules: nothing, onTeam, onBack: nothing }));
       const { legends, legendScreens } = parts;
       const all = legends.legendsOf(US);
       for (const l of all) look('legend', legendScreens.legendScreen(l, nothing));

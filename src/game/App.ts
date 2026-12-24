@@ -9,6 +9,7 @@ import type { FieldScene } from '../ui/FieldScene';
 import { sound, type TuneName } from '../ui/Sound';
 import { Hud } from '../ui/Hud';
 import { looksScreen } from '../ui/looksScreen';
+import { rulesScreen } from '../ui/rulesScreen';
 import { howScreen, pauseScreen, settingsScreen, walkScreen } from '../ui/screens';
 import { teamScreen } from '../ui/teamScreens';
 import { stage } from '../ui/view';
@@ -121,6 +122,7 @@ export class App {
             this.scene.paused = false;
           },
           onHow: () => this.open(howScreen('batting', () => this.open(howScreen('fielding', show)))),
+          onRules: () => this.rules(show),
           onSettings: () => this.settings(show),
           onQuit: quit.run,
         }),
@@ -128,11 +130,26 @@ export class App {
     show();
   }
 
+  /** The rule book, open at one rule if there is one to look up. */
+  rules(back: () => void, at?: string) {
+    this.open(rulesScreen({ at, onBack: back }));
+  }
+  /** Looks up what decided a play. The match waits, and carries on from exactly where it was. */
+  lookUp(n: string) {
+    if (this.screens.childElementCount) return;
+    const waiting = this.scene.paused;
+    this.scene.paused = true;
+    this.rules(() => {
+      this.close();
+      this.scene.paused = waiting;
+    }, n);
+  }
+
   /** atHome is when nothing is being played, so there is a choice of team. */
   settings(back: () => void, atHome = false) {
     const career = read<Career>('career');
     const everyone = () => [...Object.values(squad().players), ...(career?.team === us() ? [career.player] : [])];
-    const show = (): void => this.open(settingsScreen({ now: { ...settings(), calm: isCalm() }, onChange: (what) => (change(what), show()), onLooks: () => this.open(looksScreen(us(), everyone(), { calm: isCalm(), onDone: show })), onTeam: atHome ? () => this.open(teamScreen({ now: us(), hasPlayed, onPick: moveTo, onBack: show })) : undefined, onBack: back }));
+    const show = (): void => this.open(settingsScreen({ now: { ...settings(), calm: isCalm() }, onChange: (what) => (change(what), show()), onRules: () => this.rules(show), onLooks: () => this.open(looksScreen(us(), everyone(), { calm: isCalm(), onDone: show })), onTeam: atHome ? () => this.open(teamScreen({ now: us(), hasPlayed, onPick: moveTo, onBack: show })) : undefined, onBack: back }));
     show();
   }
 

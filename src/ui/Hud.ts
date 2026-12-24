@@ -116,6 +116,16 @@ export class Hud {
     this.notes.append(note);
     while (this.notes.children.length > 2) this.notes.firstElementChild!.remove();
   }
+  /** Offers the rule that decided a play. It goes away by itself, and nothing waits for it. */
+  showRule(what: string, onRead: () => void) {
+    this.notes.querySelector('button')?.remove();
+    const link = h('button', { class: 'why', onclick: () => {
+      link.remove();
+      onRead();
+    } }, h('b', {}, what), h('span', {}, text.rules.read));
+    link.addEventListener('animationend', () => link.remove());
+    this.notes.append(link);
+  }
   /** Offers to end the innings early, or says that it has been asked for. */
   showEndInnings(state: 'offer' | 'asked' | null) {
     this.end.hidden = !state;

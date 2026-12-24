@@ -201,6 +201,13 @@
     "notSaved": "There is no room left on this phone, so this will not be saved."
   },
   "colours": { "white": "White", "cream": "Cream", "yellow": "Yellow", "gold": "Gold", "orange": "Orange", "pink": "Pink", "red": "Red", "maroon": "Maroon", "purple": "Purple", "sky": "Sky blue", "blue": "Blue", "navy": "Navy", "teal": "Teal", "charcoal": "Charcoal", "grey": "Grey", "green": "Green", "lime": "Lime" },
+  "rules": {
+    "title": "Rules", "sections": "Sections", "search": "Search", "game": "In the game:",
+    "source": "In our own words, from the league's pages as they were on {read}. The league always has the final word:",
+    "found": "{n} rules", "foundOne": "1 rule", "none": "Nothing found",
+    "read": "Read the rule",
+    "why": { "foulOut": "Foul on two strikes: out", "forcedHome": "Walked home from third", "extra": "Level, so extra innings", "runOut": "Run out at the base", "tagged": "Tagged off the base" }
+  },
   "settings": {
     "effects": ["Sounds", "The bat, the glove, the crowd"],
     "music": ["Music", "At the office and in the pub"],

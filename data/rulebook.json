@@ -1,0 +1,812 @@
+{
+  "note": "Every rule on the league's rules pages, in our own plain words and with the league's own numbers. The official pages always have the final word. 'game' says where this game differs or leaves something out. 'facts' is what a question or a call may rely on; 'from' ties a fact to rules.json. Never add anything from softball in general.",
+  "read": "24 December 2026",
+  "pages": [
+    {"id": "overview", "name": "League overview", "url": "https://www.charitysoftball.co.uk/page/1_league_overview.html", "changed": "22 June 2026"},
+    {"id": "before", "name": "Before the game", "url": "https://www.charitysoftball.co.uk/page/2_before_the_game.html", "changed": "22 April 2026"},
+    {"id": "rules", "name": "Rules", "url": "https://www.charitysoftball.co.uk/page/3_rules.html", "changed": "22 April 2026"},
+    {"id": "after", "name": "After the game", "url": "https://www.charitysoftball.co.uk/page/4_after_the_game.html", "changed": null},
+    {"id": "season", "name": "2026 season", "url": "https://www.charitysoftball.co.uk/page/5_2026_season_structure.html", "changed": null}
+  ],
+  "sections": [
+    {
+      "id": "team", "name": "The team",
+      "rules": [
+        {
+          "n": "1.3.1",
+          "page": "overview",
+          "text": "You can play if either of these is true:",
+          "points": [
+            "You work, or have worked, for an organisation in the third sector. Community groups count.",
+            "You have volunteered for a third sector organisation at least 10 times in the last 5 years."
+          ],
+          "facts": {"volunteering": 10}
+        },
+        {
+          "n": "1.3.2",
+          "page": "overview",
+          "text": "The captain must make sure everyone in the team is allowed to play. The league may ask for proof, such as:",
+          "points": [
+            "a work ID or door pass",
+            "a work email address with all or part of the player's name in it",
+            "a signed letter on headed paper from the organisation's HR team, naming the players"
+          ]
+        },
+        {
+          "n": "1.3.3",
+          "page": "overview",
+          "text": "If proof is asked for, the captain has 5 working days or until their next game to give it, whichever comes first.",
+          "facts": {"proofDays": 5}
+        },
+        {
+          "n": "1.3.4",
+          "page": "overview",
+          "text": "If your organisation has a team, you must play for that one. It goes by where you work in the first week of the group stage."
+        },
+        {
+          "n": "1.3.5",
+          "page": "overview",
+          "text": "If your organisation has no team, you may join another. The league can help you find one."
+        },
+        {
+          "n": "1.3.6",
+          "page": "overview",
+          "text": "You can only play for one team in a season. If you change jobs part way through, you may stay with your first team or move to your new employer's team for the rest of the season. The exception: if a team is short on the night, the captains can agree to lend players to the other side so that the game goes ahead.",
+          "facts": {"teamsPerSeason": 1}
+        },
+        {
+          "n": "1.3.7",
+          "page": "overview",
+          "text": "If a team is suspected of playing someone who is not allowed to, the league will look into it. If it is true, those games may be counted as losses."
+        },
+        {
+          "n": "2.2.1",
+          "page": "before",
+          "text": "In each innings a team fields 10 players, and no more than 5 of them may identify as male.",
+          "points": [
+            "Trans players can identify anywhere across the gender spectrum. Some people do not identify as male or female, and may be non-binary, gender fluid or use other words.",
+            "The league accepts everyone's own word on their gender, for all purposes.",
+            "Umpires and captains should speak to each other with respect.",
+            "Umpires and captains should not single out or stigmatise non-binary players, and should not question anyone's gender.",
+            "Captains are encouraged to talk to their teams about why an inclusive and respectful game matters for players of all genders.",
+            "Any worries, or breaches of the code of conduct, should go to the committee."
+          ],
+          "game": "The game fields 10. It never guesses how anyone identifies, so it does not check the limit of 5.",
+          "facts": {"fielders": 10, "mostMale": 5},
+          "from": {"fielders": ["lineup", "fielders"], "mostMale": ["lineup", "maxIdentifyingAsMale"]}
+        },
+        {
+          "n": "2.2.2",
+          "page": "before",
+          "text": "A team may field fewer than 10, but:",
+          "points": [
+            "with fewer than 8, both captains must agree to play (see 1.7)",
+            "the limit of 5 in 2.2.1 still applies",
+            "with fewer than 10, players who do not identify as male may bat twice to make up the numbers"
+          ],
+          "game": "Both sides always have 10. When an event says the other team is short, their fielding gets weaker instead.",
+          "facts": {"agreeBelow": 8},
+          "from": {"agreeBelow": ["lineup", "minWithoutCaptainAgreement"]}
+        },
+        {
+          "n": "2.2.3",
+          "page": "before",
+          "text": "Captains may make substitutions between innings, but the batting order must stay the same. Whoever comes on bats in the place of the player they replace. If the third batter goes off, the new player bats third.",
+          "find": "sub substitute",
+          "facts": {"subs": "between innings only", "subBats": "same place"},
+          "from": {"subs": ["lineup", "substitutions"]}
+        },
+        {
+          "n": "2.2.4",
+          "page": "before",
+          "text": "Both teams must have a batting order and keep to it in every innings. The first batter in each innings is whoever was due to bat next when the last one ended.",
+          "facts": {"leadsOff": "next in the order"}
+        },
+        {
+          "n": "2.2.5",
+          "page": "before",
+          "text": "If both captains agree, an injured player may bat and have someone else run for them. That runner:",
+          "points": [
+            "must identify as the same gender as the batter. If the batter is non-binary, or neither male nor female, the runner may be of any gender",
+            "starts at least as far from first base as the batter, beside the catcher",
+            "should ideally not be batting in that innings, or be a long way down the order, so that they are not out on the bases when it is their turn to bat"
+          ],
+          "game": "Nobody gets injured in the game, so there are no runners for other people.",
+          "facts": {"runnerForInjured": "if both captains agree"}
+        },
+        {
+          "n": "2.2.6",
+          "page": "before",
+          "text": "The league answers two objections it sometimes hears about the line-up rule:",
+          "points": [
+            "That men will pretend to be trans or non-binary to gain from it. The league does not think this is likely, as the captain and the whole team would have to go along with it, and says that the suggestion is offensive.",
+            "That trans women, or non-binary people who were assigned male at birth, will have an unfair advantage. The league says that including a community which is so often left out is worth far more than any risk of seeming unfair."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "field", "name": "Kit and field",
+      "rules": [
+        {
+          "n": "2.1",
+          "page": "before",
+          "text": "Each team needs at least:",
+          "points": [
+            "throw-down bases: first, second, third, home and a pitching plate",
+            "one 12 inch training softball, which is softer than a normal one",
+            "one softball bat, made of metal or composite. Wooden bats are not allowed",
+            "10 fielding gloves. Fielders must wear them, to avoid injuries"
+          ],
+          "also": "Useful extras: a kit bag, cones to mark the line between fair and foul, and a small first aid kit with instant ice packs.",
+          "game": "The bats in the game are coloured like wood so that they show up against the grass.",
+          "facts": {"woodenBat": "not allowed", "ballInches": 12, "gloves": 10}
+        },
+        {
+          "n": "2.2.1 (kit)",
+          "page": "before",
+          "text": "No food, drink or other equipment is allowed on the field of play, apart from what is listed in 2.1.",
+          "facts": {"foodOnField": "not allowed"}
+        },
+        {
+          "n": "2.3",
+          "page": "before",
+          "text": "Lay the bases out in a diamond:",
+          "points": [
+            "The pitching plate goes in the centre.",
+            "Each base is 15 average paces from the centre of the pitching plate.",
+            "It is 20 average paces from first to second, and the same to third and to home.",
+            "Safety bases go beside first, second, third and home, with a gap of about one foot.",
+            "Both teams should be happy with the field, or change it together."
+          ],
+          "game": "The game draws one set of bases, 65 feet apart.",
+          "picture": "field",
+          "facts": {"pacesBetweenBases": 20, "pacesFromPlate": 15, "safetyBaseGap": 1}
+        },
+        {
+          "n": "2.3.1",
+          "page": "before",
+          "text": "Fair territory is the green area in the league's drawing: everything between the two foul lines, going out from home. Home plate is part of it.",
+          "picture": "fair",
+          "facts": {"homePlate": "fair"}
+        },
+        {
+          "n": "2.3.2",
+          "page": "before",
+          "text": "Safety bases are there to make it less likely that runners and fielders collide. See 3.6.6 and 3.6.9.",
+          "game": "Safety bases are not drawn, and nobody collides.",
+          "picture": "safety",
+          "facts": {"safetyBases": true},
+          "from": {"safetyBases": ["running", "safetyBases"]}
+        },
+        {
+          "n": "2.4",
+          "page": "before",
+          "text": "Before the match, the captains talk to:",
+          "points": [
+            "toss a coin. The winner decides whether to bat or field first",
+            "go over the rules, so that both sides understand them the same way and know how to sort out any problem",
+            "agree a start time",
+            "check that both teams are happy with the field, or change it together"
+          ],
+          "facts": {"toss": "coin toss winner chooses"},
+          "from": {"toss": ["match", "firstToBat"]}
+        }
+      ]
+    },
+    {
+      "id": "scoring", "name": "Innings and scoring",
+      "rules": [
+        {
+          "n": "3.1",
+          "page": "rules",
+          "text": "Two teams take turns to bat. Batters run round the bases to reach home and score. The fielding team tries to stop them by catching the ball, or by running or tagging people out. Whoever has the most points at the end wins."
+        },
+        {
+          "n": "3.2",
+          "page": "rules",
+          "text": "A game is made up of innings, each in two halves. In the top half one team bats and tries to score as many runs as it can, while the other tries to get 3 players out. In the bottom half they swap.",
+          "game": "If the team batting second is already ahead when it would bat for the last time, or goes ahead during it, the match ends there. The league's pages do not mention this. When you are 12 or more ahead you can also stop batting early, which is a kindness and not a rule.",
+          "facts": {"outs": 3},
+          "from": {"outs": ["match", "outsPerHalfInning"]}
+        },
+        {
+          "n": "3.2.1",
+          "page": "rules",
+          "text": "Group games last 4 innings. If the scores are level after that, it is a draw.",
+          "game": "One event lets the captains agree to play an innings fewer.",
+          "facts": {"groupInnings": 4, "groupTie": "draw"},
+          "from": {"groupInnings": ["match", "innings", "league"]}
+        },
+        {
+          "n": "3.2.2",
+          "page": "rules",
+          "text": "Knockout games last 4 innings.",
+          "facts": {"knockoutInnings": 4},
+          "from": {"knockoutInnings": ["match", "innings", "knockout"]}
+        },
+        {
+          "n": "3.2.3",
+          "page": "rules",
+          "text": "The Cup and Plate finals last 5 innings. The Shield final, and the final for teams who lost in the last 16 of the Cup, last 4.",
+          "facts": {"cupFinal": 5, "plateFinal": 5, "shieldFinal": 4},
+          "from": {"cupFinal": ["match", "innings", "cupFinal"], "plateFinal": ["match", "innings", "plateFinal"], "shieldFinal": ["match", "innings", "shieldFinal"]}
+        },
+        {
+          "n": "3.2.4",
+          "page": "rules",
+          "text": "If a knockout game or a final is level after its last innings, the teams play extra innings until somebody wins.",
+          "facts": {"knockoutTie": "extra innings"}
+        },
+        {
+          "n": "3.2.5",
+          "page": "rules",
+          "text": "Captains should keep any break between innings to 2 minutes at most.",
+          "game": "Take as long as you like.",
+          "facts": {"breakMinutes": 2}
+        },
+        {
+          "n": "3.6.12",
+          "page": "rules",
+          "text": "Play can carry on after a runner is out, unless there was a catch (see 3.7.1) or it was the third out of the innings.",
+          "facts": {"afterAnOut": "play carries on"}
+        },
+        {
+          "n": "3.6.13",
+          "page": "rules",
+          "text": "A play has stopped once the fielding team has the ball and no runner is trying to go further round the diamond."
+        },
+        {
+          "n": "3.6.14",
+          "page": "rules",
+          "text": "A runner scores a point by getting all the way round, touching every base including home, without being out.",
+          "facts": {"toScore": "touch every base"}
+        },
+        {
+          "n": "3.6.15",
+          "page": "rules",
+          "text": "Points scored after the third out of the innings do not count.",
+          "game": "The game goes further. If the third out is a catch or a force out, runs from that same hit do not count, even if the runner got home first.",
+          "facts": {"afterThirdOut": "do not count"}
+        }
+      ]
+    },
+    {
+      "id": "pitching", "name": "Pitching",
+      "rules": [
+        {
+          "n": "3.3.1",
+          "page": "rules",
+          "text": "The pitcher may pitch once the batter has shown that they are ready.",
+          "facts": {"pitchWhen": "batter is ready"}
+        },
+        {
+          "n": "3.3.2",
+          "page": "rules",
+          "text": "A legal pitch must do both of these:",
+          "points": [
+            "rise to between 6 and 12 feet at the top of its arc",
+            "pass over home plate, between the batter's knee and shoulder. Any part of the ball is enough. It is judged on how the batter stands when upright"
+          ],
+          "also": "The space over the plate from knee to shoulder is the strike zone.",
+          "picture": "arc",
+          "find": "high low height arc strike zone",
+          "facts": {"arcMin": 6, "arcMax": 12, "zone": "knee to shoulder"},
+          "from": {"arcMin": ["pitch", "arcFeet", "min"], "arcMax": ["pitch", "arcFeet", "max"]}
+        },
+        {
+          "n": "3.3.3",
+          "page": "rules",
+          "text": "The pitcher may step forward while pitching, but must have one foot on or behind the pitching plate until the ball is let go.",
+          "game": "Pitchers in the game always get this right.",
+          "facts": {"pitcherFoot": "on or behind the plate"}
+        },
+        {
+          "n": "3.3.4",
+          "page": "rules",
+          "text": "After letting go of the ball, the pitcher may not move towards the batter until it has been hit.",
+          "facts": {"pitcherMoves": "once the ball is hit"}
+        }
+      ]
+    },
+    {
+      "id": "batting", "name": "Batting",
+      "rules": [
+        {
+          "n": "3.4.1",
+          "page": "rules",
+          "text": "Stand beside home plate, holding the bat in both hands. Leave the space over the plate clear for the pitch, and show the pitcher when you are ready."
+        },
+        {
+          "n": "3.4.2",
+          "page": "rules",
+          "text": "If a pitch is illegal, or the pitcher breaks a pitching rule, the batter may leave it and a ball is called. The exception: if the pitch touches the batter's body or bat while that is in the way of the strike zone, it is a strike.",
+          "game": "Batters in the game never get in the way of a pitch.",
+          "picture": "zone",
+          "facts": {"leftIllegalPitch": "ball", "blockingZone": "strike"}
+        },
+        {
+          "n": "3.4.3",
+          "page": "rules",
+          "text": "After four balls, the batter is given first base. Then:",
+          "points": [
+            "the batter walks to first",
+            "a runner already on first is forced to walk to second",
+            "any other runner who is forced to move up must do so",
+            "a runner forced from third walks home and scores a point"
+          ],
+          "picture": "walk",
+          "find": "walk four balls loaded",
+          "facts": {"ballsForWalk": 4, "forcedHome": "scores", "notForced": "stays", "forced": true},
+          "from": {"ballsForWalk": ["atBat", "ballsForWalk"], "forced": ["atBat", "walkForcesRunners"]}
+        },
+        {
+          "n": "3.4.4",
+          "page": "rules",
+          "text": "A hit must land in fair territory, even if it then bounces into foul. If it lands outside, it is a strike, and the batter and runners go back to where they were before the pitch. The exception: if a fielder touches the ball while any part of them is in fair territory, and it then lands in foul, the ball is live and play carries on.",
+          "game": "Fair or foul is judged by the direction the ball leaves the bat. A foul is dead at once, so nobody can touch it back into play.",
+          "picture": "foulBall",
+          "find": "foul line",
+          "facts": {"foulBall": "strike", "fairThenFoul": "fair", "touchedInFair": "live", "foulIsStrike": true},
+          "from": {"foulIsStrike": ["atBat", "foulIsStrike"]}
+        },
+        {
+          "n": "3.4.5",
+          "page": "rules",
+          "text": "Swing and miss, and it is a strike, even if the pitch was illegal.",
+          "facts": {"swingAndMiss": "strike"}
+        },
+        {
+          "n": "3.4.6",
+          "page": "rules",
+          "text": "Instead of swinging, you may hold the bat out to meet the ball. This is a bunt. If you miss it, it is a strike.",
+          "facts": {"bunt": true, "missedBunt": "strike"},
+          "from": {"bunt": ["atBat", "buntAllowed"]}
+        },
+        {
+          "n": "3.4.7",
+          "page": "rules",
+          "text": "Once the bat has touched the ball, the batter can try to run to first base."
+        },
+        {
+          "n": "3.4.8",
+          "page": "rules",
+          "text": "If the ball comes off the bat, touches the batter by accident and lands in fair territory, it is live.",
+          "game": "This does not happen in the game.",
+          "facts": {"touchesBatter": "live"}
+        },
+        {
+          "n": "3.4.9",
+          "page": "rules",
+          "text": "If the umpire judges that the batter tried on purpose to touch the ball a second time after hitting it, with bat or body, it is a strike.",
+          "game": "This does not happen in the game.",
+          "facts": {"secondHit": "strike"}
+        },
+        {
+          "n": "3.4.10",
+          "page": "rules",
+          "text": "After hitting the ball, put the bat down safely on your way to first. Throwing or tossing it on purpose is not allowed. It is counted for the whole team:",
+          "points": [
+            "First time: a warning for the team. If the bat hits another player, the batter is out at once, however many strikes there are.",
+            "Second time, by anyone in the team: the batter is out and the team loses a run, whether or not the bat hits anyone.",
+            "Every time after that: the same again, and that batter takes no further part in the game."
+          ],
+          "game": "Everyone in the game puts the bat down nicely.",
+          "find": "bat throw thrown throwing",
+          "facts": {"firstThrow": "warning", "firstThrowHits": "out", "secondThrow": "out and a run off"}
+        },
+        {
+          "n": "3.4.11",
+          "page": "rules",
+          "text": "If a hit touches a runner before the fielding team has had a chance to get to it, the point is replayed.",
+          "game": "The ball never hits a runner in the game.",
+          "facts": {"hitsRunner": "replay"}
+        }
+      ]
+    },
+    {
+      "id": "running", "name": "Running",
+      "rules": [
+        {
+          "n": "3.6.1",
+          "page": "rules",
+          "text": "Before the pitch, a runner on a base should stand with one foot on the fielding base.",
+          "facts": {"beforePitch": "one foot on the base"}
+        },
+        {
+          "n": "3.6.2",
+          "page": "rules",
+          "text": "Wait until the ball is hit before you start to run. Stepping off early is not allowed, and the point may be replayed.",
+          "find": "steal stealing lead off early",
+          "facts": {"leadOff": false, "steal": false},
+          "from": {"leadOff": ["running", "leadOffs"], "steal": ["running", "stealing"]}
+        },
+        {
+          "n": "3.6.4",
+          "page": "rules",
+          "text": "You may run as many bases as you like, until you stop at one.",
+          "also": "The league's page has no 3.6.3.",
+          "facts": {"howFar": "until you stop"}
+        },
+        {
+          "n": "3.6.5",
+          "page": "rules",
+          "text": "Once you have stopped at a base, you may not set off again on that play. You have stopped if you reached a safety base and paused with both feet on the ground. If you do set off again, you must go back:",
+          "points": [
+            "If you get back without being tagged or run out, play carries on.",
+            "If the fielders notice, and tag you or run you out at the base you must go back to, you are out.",
+            "If neither team notices during the play, the umpire has it replayed."
+          ],
+          "game": "The game is easier on you. A runner who has stopped can be sent on again while the ball is still in play.",
+          "find": "restart stop start again",
+          "facts": {"restart": "must go back"}
+        },
+        {
+          "n": "3.6.6",
+          "page": "rules",
+          "text": "Run to the safety bases. If you go more than one base, you must touch each safety base on the way round.",
+          "game": "Runners always touch their bases.",
+          "picture": "safety",
+          "facts": {"touchEach": true}
+        },
+        {
+          "n": "3.6.7",
+          "page": "rules",
+          "text": "If you are forced to run, you must go as soon as the ball is hit.",
+          "game": "When the ball is high, runners in the game wait near their base until it lands.",
+          "picture": "force",
+          "facts": {"forced": "go at once"}
+        },
+        {
+          "n": "3.6.8",
+          "page": "rules",
+          "text": "If you are not forced, you may stay where you are. If you do run, you must set off before the batter gets to first base.",
+          "game": "Runners in the game can set off later than this.",
+          "facts": {"notForced": "may stay", "setOffBefore": "batter reaches first"}
+        },
+        {
+          "n": "3.6.9",
+          "page": "rules",
+          "text": "Once you have touched a safety base you may run past it, but you must stop promptly. If you touch first and then curve towards second, that counts as going for second and you must carry on.",
+          "game": "Runners in the game stop on the base.",
+          "find": "overrun run through first",
+          "facts": {"runPast": "allowed", "curveToSecond": "must carry on"}
+        },
+        {
+          "n": "3.6.10",
+          "page": "rules",
+          "text": "Once you have set off for a base you must carry on to it. You can be run out or tagged out until you touch it. The exception: only one runner can be on a base. If one stops on second and another is coming from first, the second runner has to go back to first, and can be out until they get there.",
+          "game": "A runner who is well short, and not forced, sometimes turns back in the game.",
+          "facts": {"turnBack": "not allowed", "sharedBase": "goes back"}
+        },
+        {
+          "n": "3.6.11",
+          "page": "rules",
+          "text": "The batting team may have one base coach at first, one at third, or both. They can tell runners when to go and when to stop. They must stand in foul territory, at least 10 feet from the base.",
+          "game": "Base coaches are not drawn.",
+          "facts": {"coachFeet": 10, "coachBases": "first and third"}
+        },
+        {
+          "n": "3.6.15 (sliding)",
+          "page": "rules",
+          "text": "Do not slide or dive into a base. It is there to prevent injuries, and a runner who does is out at once.",
+          "game": "Runners never slide in the game.",
+          "find": "slide sliding dive",
+          "facts": {"slide": "out"},
+          "from": {"slide": ["running", "sliding"]}
+        },
+        {
+          "n": "3.6.16",
+          "page": "rules",
+          "text": "Runners must do all they can to avoid running into fielders. If a runner collides with a fielder who was not obstructing (see 3.5.3), the team gets a warning. Next time it happens to that team, the runner is out.",
+          "game": "Nobody collides in the game.",
+          "facts": {"firstCollision": "warning", "secondCollision": "out"}
+        }
+      ]
+    },
+    {
+      "id": "fielding", "name": "Fielding and outs",
+      "rules": [
+        {
+          "n": "3.5.1",
+          "page": "rules",
+          "text": "Only the pitcher may start a play inside the diamond. Everyone else must be outside it, or have a foot on a base.",
+          "facts": {"insideDiamond": "only the pitcher"}
+        },
+        {
+          "n": "3.5.2",
+          "page": "rules",
+          "text": "You may field from first, second or third, with one foot on the base before the pitch. Leave room for a runner starting there to have a foot on it too.",
+          "facts": {"fieldFromBase": "one foot on it"}
+        },
+        {
+          "n": "3.5.3",
+          "page": "rules",
+          "text": "Keep the line between bases clear, so that runners can get by without a collision. A fielder may only be on that line while:",
+          "points": [
+            "holding the ball",
+            "moving to stop or catch it"
+          ],
+          "facts": {"onTheLine": "with the ball or going for it"}
+        },
+        {
+          "n": "3.5.4",
+          "page": "rules",
+          "text": "If a fielder is on the line between bases and gets in a runner's way, the runner is given the next base.",
+          "game": "Fielders never get in the way in the game.",
+          "find": "obstruction block blocking",
+          "facts": {"obstruction": "next base"}
+        },
+        {
+          "n": "3.7.1",
+          "page": "rules",
+          "text": "You are out if:",
+          "points": [
+            "you get three strikes in one turn at bat",
+            "you are caught out. A fielder catches your hit before it touches the ground, and this counts in foul territory too. Play is then dead, and every runner goes back to where they were before the pitch",
+            "you are run out. The ball must be under control, not juggled, and the fielder may touch the base with any foot or hand",
+            "you are tagged out. A fielder holding the ball touches you with it, or with the hand or glove that is holding it, while you are not safely on a base. Anywhere on your body or clothes counts"
+          ],
+          "also": "A foul is a strike (3.4.4), so a foul on two strikes is out.",
+          "game": "Play does not stop on a catch in the game. A runner who left early can be put out before getting back, and a runner may move up after the catch. A foul cannot be caught: it is just a strike.",
+          "picture": "force",
+          "find": "strikeout strike out force forced tag catch caught run out foul on two strikes",
+          "facts": {"strikesForOut": 3, "foulCatch": "out", "afterCatch": "runners go back", "touchBase": "foot or hand", "tag": "body or clothes, with ball or glove", "foulOnTwo": true},
+          "from": {"strikesForOut": ["atBat", "strikesForOut"], "foulOnTwo": ["atBat", "foulOnTwoStrikesIsOut"]}
+        },
+        {
+          "n": "3.7.2",
+          "page": "rules",
+          "text": "More than one player can be out in the same play, as long as the ball is still live.",
+          "facts": {"moreThanOneOut": "allowed"}
+        }
+      ]
+    },
+    {
+      "id": "umpire", "name": "Umpires and stoppages",
+      "rules": [
+        {
+          "n": "3.8",
+          "page": "rules",
+          "text": "The umpire makes sure the rules are kept, and acts when they are broken. Ideally it is an experienced player who knows the rules well, and preferably a team captain."
+        },
+        {
+          "n": "3.8.1",
+          "page": "rules",
+          "text": "The umpire stays calm and makes fair, consistent decisions. They look after a safe and respectful game, played within the league's rules of conduct. Umpires must not question or challenge anyone's gender.",
+          "facts": {"gender": "never questioned"}
+        },
+        {
+          "n": "3.8.2",
+          "page": "rules",
+          "text": "The umpire stands slightly behind the catcher, with a clear view of the ball, without getting in the catcher's way or touching them.",
+          "facts": {"umpireStands": "behind the catcher"}
+        },
+        {
+          "n": "3.8.3",
+          "page": "rules",
+          "text": "After every pitch the umpire clearly calls strike or ball, and shows it with a sign as well, going by the path of the ball and the strike zone. The league's page has two clips of the signs.",
+          "facts": {"callHow": "voice and sign"}
+        },
+        {
+          "n": "3.8.4",
+          "page": "rules",
+          "text": "If the fielding team's captain respectfully disagrees with a decision, and the two sides cannot settle it, the pitch is replayed.",
+          "find": "appeal argue dispute",
+          "facts": {"cannotAgree": "replay the pitch"}
+        },
+        {
+          "n": "3.9.1",
+          "page": "rules",
+          "text": "If there is an injury or a collision, play must stop while it is looked at. If it happened because a rule was broken, the point is replayed. Captains should make sure that medical help or advice is found if it is needed.",
+          "game": "Nobody gets hurt in the game.",
+          "facts": {"injury": "play stops"}
+        }
+      ]
+    },
+    {
+      "id": "league", "name": "League and knockouts",
+      "rules": [
+        {
+          "n": "1.2",
+          "page": "overview",
+          "text": "Teams are put into groups, based on how they did last season. Everyone in a group plays each other once. A win is worth 3 points, a draw 1 and a loss 0. Points decide which knockout you go into. Winners go through, losers go out, and the finals are all held on finals night.",
+          "also": "This page speaks of groups of 8 teams. The page for the 2026 season has 8 leagues of 6, and the game follows that one.",
+          "game": "The league's pages do not say how to separate teams level on points. The game looks at the match between them, then run difference, then runs scored, then draws lots.",
+          "find": "tie level points table",
+          "facts": {"win": 3, "draw": 1, "loss": 0},
+          "from": {"win": ["season", "points", "win"], "draw": ["season", "points", "draw"], "loss": ["season", "points", "loss"]}
+        },
+        {
+          "n": "5 (leagues)",
+          "page": "season",
+          "text": "In 2026 there are 48 teams in 8 leagues of 6, and each team plays 5 league games.",
+          "facts": {"teams": 48, "leagues": 8, "perLeague": 6, "leagueGames": 5},
+          "from": {"leagues": ["season", "leagues"], "perLeague": ["season", "teamsPerLeague"], "leagueGames": ["season", "leagueMatchesPerTeam"]}
+        },
+        {
+          "n": "5 (knockouts)",
+          "page": "season",
+          "text": "Every team then goes into a knockout, each with a last 16, quarter finals, semi finals and a final:",
+          "points": [
+            "first and second in a league play in the Cup",
+            "third and fourth play in the Plate",
+            "fifth and sixth play in the Shield"
+          ],
+          "facts": {"cup": "first and second", "plate": "third and fourth", "shield": "fifth and sixth"}
+        },
+        {
+          "n": "5 (second chance)",
+          "page": "season",
+          "text": "For 2026 only, teams who lose in the last 16 of the Cup go straight into the quarter finals of a fourth competition. The losers of the first two ties meet, then the next two, and so on.",
+          "game": "The league names this one after a sponsor. The game calls it Second chance.",
+          "facts": {"cupLast16Losers": "a fourth competition"}
+        },
+        {
+          "n": "1.5",
+          "page": "overview",
+          "text": "After the draw, the captains arrange the games. They should:",
+          "points": [
+            "get in touch and offer a date they would like and another one",
+            "agree a date at least 7 days before the game",
+            "agree a venue. If they cannot, it is Hyde Park",
+            "tell the committee if they cannot agree a date or venue, and the committee has the final say"
+          ],
+          "game": "The game picks the park and the day for you.",
+          "facts": {"daysAhead": 7, "usualVenue": "Hyde Park"}
+        },
+        {
+          "n": "1.5.1",
+          "page": "overview",
+          "text": "If the teams cannot agree a date or a venue, the committee decides. That may mean a draw or a walkover."
+        },
+        {
+          "n": "1.6",
+          "page": "overview",
+          "text": "When the weather is bad, captains are expected to find another day:",
+          "points": [
+            "Move the game if the Met Office gives a red warning.",
+            "Some rain is normal in an English summer, and games can be played in it.",
+            "Games can be moved if heavy rain or other conditions make it unsafe, and that includes extreme heat. Go and look at the ground first.",
+            "Keep in touch with the other captain.",
+            "Have a second date agreed already, and try to play in the same week. Some weeks are left free for games that were called off.",
+            "If the captains cannot agree, they tell the committee."
+          ],
+          "facts": {"redWarning": "move the game", "extremeHeat": "can be moved"}
+        },
+        {
+          "n": "1.7",
+          "page": "overview",
+          "text": "A captain needs 20 regular players who are committed, so that there are enough each week. If a team has 8 players or fewer for a game, its captain must ask the other captain as soon as possible if they will still play. The other captain can:",
+          "points": [
+            "play the game",
+            "play it and lend some players",
+            "claim a win"
+          ],
+          "also": "The first time a team calls off a game for lack of players, it gets a warning. The second time, it is asked to join up with another team or leave the league, and the committee will help. This page says 8 or fewer, and 2.2.2 says fewer than 8.",
+          "game": "A claimed win counts as 10 runs to 0. The league's pages do not give a score.",
+          "find": "walkover short of players",
+          "facts": {"squad": 20}
+        },
+        {
+          "n": "1.8",
+          "page": "overview",
+          "text": "The league understands that surprises can stop a game. These do not count as surprises:",
+          "points": [
+            "your organisation's own events and fundraising days",
+            "transport strikes",
+            "bank holidays",
+            "festivals"
+          ],
+          "facts": {"strike": "not a surprise"}
+        }
+      ]
+    },
+    {
+      "id": "conduct", "name": "Conduct",
+      "rules": [
+        {
+          "n": "1",
+          "page": "overview",
+          "text": "The league is there for people in the charity sector to meet, make friends and enjoy hitting a ball around London's parks. Its spirit is inclusion, equality, diversity and fun."
+        },
+        {
+          "n": "1.1",
+          "page": "overview",
+          "text": "The league wants to reflect London and the charity sector, and wants every player to feel respected, welcome and supported by their own team, the other team and the league. Its aims are that:",
+          "points": [
+            "people from all communities feel safe, respected and welcome at every event",
+            "the players who are most of the league, who are white, cisgender and not disabled, build teams that are easy for disabled, LGBTQI+ and non-white people to join",
+            "the rules work for all players. One example is umpires using basic sign language",
+            "captains and vice-captains are respectful and inclusive in how they use the rules, with both teams",
+            "captains and vice-captains know their own biases and push themselves to be more inclusive",
+            "any captain can ask the committee for help with this"
+          ]
+        },
+        {
+          "n": "1.4.1",
+          "page": "overview",
+          "text": "The committee are volunteers from the third sector. They promise to:",
+          "points": [
+            "run a safe, supportive and competitive league",
+            "be there for captains by email, with help and advice",
+            "deal with every complaint in confidence, with dignity and respect"
+          ],
+          "facts": {"committee": "volunteers"}
+        },
+        {
+          "n": "1.4.2",
+          "page": "overview",
+          "text": "Captains look after their teams, and must:",
+          "points": [
+            "know the rules, and make sure games are played by them",
+            "make sure their players behave. A player who does not is warned first. If it goes on, the captain must take them out for the rest of the game and bring on a substitute",
+            "tell the committee promptly about anything abusive, intimidating or violent, on the pitch, off it or at the pub",
+            "offer to umpire a knockout game"
+          ],
+          "facts": {"umpireGame": "a knockout game"}
+        },
+        {
+          "n": "1.4.3",
+          "page": "overview",
+          "text": "Players must:",
+          "points": [
+            "play by the rules, be good sports and keep it competitive but friendly",
+            "treat everyone in the league and the public with respect, and raise any worry through their captain",
+            "clear up after themselves"
+          ],
+          "also": "Abusive, violent, discriminatory or inappropriate behaviour is not tolerated.",
+          "facts": {"worries": "through your captain"}
+        },
+        {
+          "n": "1.4.4",
+          "page": "overview",
+          "text": "Respect the umpire's calls. A player who questions a decision directly gets a warning. If anyone else from that team then does it, the team is given an out.",
+          "facts": {"firstQuestion": "warning", "secondQuestion": "an out"}
+        },
+        {
+          "n": "4.1",
+          "page": "after",
+          "text": "After each game, each team picks a most valuable player from the other side, for how they played and what they added. Captains must record that player's full name to send in with the result.",
+          "game": "The game picks for the other side, and shows first names only.",
+          "facts": {"mvp": "chosen by the opposition"},
+          "from": {"mvp": ["afterMatch", "mvp"]}
+        },
+        {
+          "n": "4.2",
+          "page": "after",
+          "text": "Each captain then gives the other team a fair play score from 1 to 5:",
+          "points": [
+            "1: there was abuse or violence, or the game was abandoned",
+            "2: they kept breaking the rules or behaved badly",
+            "3: they kept to the rules and behaved as expected",
+            "4: they were friendly and fair, and it was played in good spirit",
+            "5: they went out of their way to make it fun and to help the other side"
+          ],
+          "also": "The committee looks into every 1 and 2. The team with the most fair play points over the season wins an award.",
+          "game": "The game keeps your fair play scores, but has no award for them.",
+          "facts": {"fairPlayMin": 1, "fairPlayMax": 5, "usual": 3},
+          "from": {"fairPlayMin": ["afterMatch", "fairPlayScore", "min"], "fairPlayMax": ["afterMatch", "fairPlayScore", "max"]}
+        },
+        {
+          "n": "4.3",
+          "page": "after",
+          "text": "Captains must send in the result by 12 noon on the first Friday after the game.",
+          "game": "The game does this for you.",
+          "facts": {"resultBy": "noon on Friday"}
+        },
+        {
+          "n": "4.4",
+          "page": "after",
+          "text": "The committee takes every complaint seriously. For each complaint or low fair play score:",
+          "points": [
+            "someone from the committee contacts whoever raised it, by email or phone, to find out what happened",
+            "if it is right to, the same person contacts the team it is about, tells them what has been said and finds out more",
+            "the committee hears what was found, with a recommendation, and agrees together what to do"
+          ],
+          "also": "If it is a serious breach, or about safeguarding, players may be suspended until it is settled."
+        }
+      ]
+    }
+  ]
+}

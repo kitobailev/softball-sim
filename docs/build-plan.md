@@ -130,3 +130,10 @@ So the game opens as the Basemakers Edition for everyone, and says nothing about
 **Needs from the team:** nothing more. Keith has said yes both to teammates' first names being seen outside the team, and to the league's name and the real team names being used.
 
 **Done when:** someone from another team can play a season as their own.
+
+## The rule book, and rewards for knowing it
+
+Keith, passed on by another Claude session on 24 December 2026: "Our captain is really hot on the rules. Would appreciate somewhere where they can be read in their entirety and something fun (esp in career mode but other places too) that rewards knowing the rules would be nice".
+
+- **The rule book.** Done. Every rule on the league's five rules pages, in our own words, under the league's own numbers, in `data/rulebook.json`. "In the game" notes say where the game differs. It opens from the pause menu, Settings, and a small link when a rule decides a play. When the league changes a page, change the rule, then the `read` date.
+- `facts` on a rule are the only things a question may rely on. `from` ties a fact to `data/rules.json`, and both the validator and a test check that they agree.

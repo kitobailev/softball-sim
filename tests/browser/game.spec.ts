@@ -1082,6 +1082,44 @@ test('a report can be read, told another way, played through and saved as a pict
   expect(first.length).toBeGreaterThan(200);
 });
 
+test('the rules can be read and searched in the middle of a match, and from Settings', async ({ page }) => {
+  await startMatch(page);
+  for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();
+  await button(page, 'Pause').tap();
+  await button(page, 'Rules').tap();
+  await expect(page.getByRole('heading', { name: 'Rules', exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Batting' }).tap();
+  await expect(page.locator('.rule').first()).toContainText('3.4.1');
+  await page.getByRole('searchbox').fill('slide');
+  await expect(page.locator('.rule[data-rule^="3.6.15"]').last()).toContainText('out at once');
+  await button(page, 'Done').tap();
+  await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
+  await button(page, 'Settings').tap();
+  await button(page, 'Rules').tap();
+  await button(page, 'Done').tap();
+  await button(page, 'Done').tap();
+  await button(page, 'Carry on').tap();
+  await expect(page.locator('.screen')).toHaveCount(0);
+});
+
+test('the rule behind a play can be looked up without losing the match', async ({ page }) => {
+  await startMatch(page);
+  for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();
+  const clock = () => page.evaluate(() => window.softball.scene.clock);
+  const offer = () => page.evaluate(() => window.softball.app.hud.showRule('Run out at the base', () => window.softball.app.lookUp('3.7.1')));
+  await offer();
+  await page.locator('.why').tap();
+  await expect(page.locator('.rule.here')).toContainText('3.7.1');
+  const stopped = await clock();
+  await page.waitForTimeout(300);
+  expect(await clock()).toBe(stopped);
+  await button(page, 'Done').tap();
+  await expect.poll(clock).not.toBe(stopped);
+  // Left alone, it goes away and nothing has waited for it.
+  await offer();
+  await expect(page.locator('.why')).toHaveCount(0, { timeout: 8000 });
+});
+
 test('settings are remembered, and can be reached from a match', async ({ page }) => {
   await startMatch(page);
   await page.evaluate(() => window.person.playFor(5));

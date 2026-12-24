@@ -4,6 +4,7 @@ import { usualChoice, type GameEvent } from '../sim/events';
 import type { LogEntry, Match, MatchState } from '../sim/match';
 import { substitute } from '../sim/team';
 import type { LivePlay } from '../sim/play';
+import { reasonFor, RULE_FOR, type Reason } from '../sim/rulebook';
 import { isFull } from '../sim/vibes';
 import { write, type MatchSave } from '../state/save';
 import { change, settings } from '../state/settings';
@@ -22,6 +23,9 @@ export class MatchFlow {
   auto = false;
   /** The captain wants to stop batting once this batter is done. */
   private asked = false;
+  /** What the last pitch was called, and which rules have been pointed out this match. */
+  private lastCall: string | null = null;
+  private readonly told = new Set<Reason>();
   /** How things stood before this batter, and before the one before. */
   private now: MatchState | null = null;
   private last: MatchState | null = null;
@@ -65,6 +69,7 @@ export class MatchFlow {
     if (match.state.phase === 'break') return this.takeBreak();
     const { event } = match;
     if (event) return this.happen(event);
+    if (match.state.inning > match.innings) this.why('extra');
     this.now = match.snapshot();
     this.offerRewind();
     const form = match.userIsBatting ? match.form(match.batter.id) : 0;
@@ -116,6 +121,7 @@ export class MatchFlow {
     const { match, app } = this;
     app.scene.rest('us', match.fielders);
     app.say('');
+    this.lastCall = null;
     this.commentary(match.simulateAtBat());
   }
   private offerRewind() {
@@ -202,6 +208,7 @@ export class MatchFlow {
       on: match.state.bases.map((id) => (id ? match.batting.players[id] : null)),
       startPlay: (ball) => match.startPlay(ball, this.auto ? undefined : role === 'bat' ? 'running' : 'fielding'),
       onPitch: (o, why) => {
+        this.lastCall = o.call;
         app.hud.showCount(o.count);
         if (o.result) return;
         const [big, small] = text.calls[role][o.call as keyof typeof text.calls.bat];
@@ -218,6 +225,7 @@ export class MatchFlow {
   private show(entry: LogEntry, role: Role) {
     this.played();
     this.app.say(...resultText(entry, role));
+    this.why(reasonFor(entry, this.lastCall));
     this.app.hud.showMatch(this.match);
     if (this.wasFull !== isFull(this.match.state.vibes)) this.fullVibes();
     if (entry.result === 'homeRun' && role === 'bat') {
@@ -228,6 +236,12 @@ export class MatchFlow {
     this.app.scene.after(flow.afterPlay, () => this.next());
   }
 
+  /** Points to the rule behind what just happened, the first time it comes up in a match. */
+  private why(reason: Reason | null) {
+    if (!reason || this.told.has(reason) || this.auto) return;
+    this.told.add(reason);
+    this.app.hud.showRule(text.rules.why[reason], () => this.app.lookUp(RULE_FOR[reason]));
+  }
   /** The play is over, so from now on it is the one a rewind would take back. */
   private played() {
     this.last = this.now;
@@ -283,6 +297,7 @@ export class MatchFlow {
         });
       }
     }
+    this.lastCall = outcome.call;
     const entry =
       outcome.result === 'walk' ? match.finishWalk() : outcome.result === 'strikeout' ? match.finishStrikeout() : match.finishPlay(match.startPlay(outcome.ball!).finish());
     this.commentary(entry);
@@ -291,6 +306,7 @@ export class MatchFlow {
     const { match, app } = this;
     this.played();
     app.tick(tickerText(match, entry));
+    this.why(reasonFor(entry, this.lastCall));
     app.hud.showMatch(match);
     if (this.wasFull !== isFull(match.state.vibes)) this.fullVibes();
     for (const id of entry.traits ?? []) app.hud.showTrait(id);

@@ -81,6 +81,14 @@ for (const q of quiz.questions) {
   const same = want && typeof want === 'object' ? Object.entries(want).every(([k, v]) => now[k] === v) : now === want;
   check(same, `The rules no longer say so: ${q.ask}`);
 }
+const book = load('rulebook');
+const written = book.sections.flatMap((s) => s.rules);
+unique(written.map((r) => r.n), 'rule number');
+for (const r of written) {
+  check(book.pages.some((p) => p.id === r.page), `Rule ${r.n} does not say which page it is from`);
+  for (const [fact, path] of Object.entries(r.from ?? {})) check(r.facts?.[fact] === path.reduce((at, key) => at?.[key], rules), `Rule ${r.n} and rules.json disagree about ${fact}`);
+}
+check(!JSON.stringify(book).includes('\u2014'), 'There is an em dash in the rule book');
 const prep = load('prep');
 for (const [part, list] of Object.entries(prep.options)) {
   unique(list.map((x) => x.id), `${part} id`);
