@@ -66,7 +66,7 @@ For anyone who could not make it: we played The BearOs in the league at Hyde Par
 
 We got going on ground that was green and soft, and by the time both sides had batted once we were 5-0 down.
 
-A good part of that first innings belonged to The BearOs. Wes's single scored two, they made five runs, and I remember looking at the scorebook and hoping I had added it up wrong.
+A good part of that first innings belonged to The BearOs. Wes's single scored two runners, they made five runs, and I remember looking at the scorebook and hoping I had added it up wrong.
 
 So, the third. We were level at 5-5, with Milly and Aarnav on base, one out, and Maddy batting. What came next was a double of 141 feet, and when everyone had stopped running we were 7-5 up.
 
@@ -99,7 +99,7 @@ A Basemaker
 
 We had this one and let it go. Foodfighters beat us 10-9 in the league at Hyde Park, having been five runs behind in the second. It was far too hot, and I was grateful to everyone who still ran for things.
 
-We batted first and made four runs. The best of it was a fumble that let Dan and Aarnav home. Bea's double scored one, and that was all they got, so we were still three runs ahead.
+We batted first and made four runs. The best of it was a fumble that let Dan and Aarnav home. Bea's double scored a runner, and that was all they got, so we were still three runs ahead.
 
 We were not finished. In the second Keith hit one 154 feet and got all the way round, and there was a bit more daylight at 6-1. Then it all came undone. Bea hit a triple to bring two home, there were seven runs in the end, and we were 8-6 down.
 
@@ -107,7 +107,7 @@ The third was a quiet one, with one run between the two sides, and we came out o
 
 *Picture: Zoe C, under one from Nell in the third.*
 
-The fourth put us in front: two runs, a beamer from Aarnav with Gavin on base among them, and we were one run ahead. They came straight back at us with two. Wes hit a double to bring two home, and we were 10-9 down. They got the winning run in the last play of the match, and there was nothing left for us to do about it.
+The fourth put us in front. We made two runs, helped by a beamer from Aarnav with Gavin on base, and we were one run ahead. They came straight back at us with two. Wes hit a double to bring two runners home, and we were 10-9 down. They got the winning run in the last play of the match, and there was nothing left for us to do about it.
 
 *Picture: Wes hits it, and we go after it, in the fourth.*
 
@@ -126,7 +126,7 @@ We have one win from three in the league, with two matches left to add to that. 
 | Us | 3 | 7 | 4 | 0 | **14** |
 | Them | 7 | 3 | 6 | 8 | **24** |
 
-DT Underdogs beat us 24-14 in the league at Hyde Park. We had our moments, but they had more of them. DT Underdogs turned up with seven players, and it was good of them to turn up at all.
+DT Underdogs beat us 24-14 in the league at Hyde Park. We had our moments, but they had more of them. DT Underdogs were a few players short, so thank you to all seven who came and gave us a match.
 
 They batted first and went off like a train. Ellis got all the way round on a misfield, following one home, and we had seven runs to chase before we had touched a bat. Emily hit a double to bring Zoe C and Gavin home as we got three back, to leave it 7-3.
 
@@ -199,7 +199,7 @@ NEXT ISSUE: another league night, another set of secrets
 
 The Cup is ours. We beat Age Against the Machine 25-7 in the Cup final at Finsbury Park last night, and I have read the scorebook twice this morning to make sure.
 
-It started badly. They batted first and made five runs, a single from Callum that scored one among them. We got four back, thanks to a triple from Aarnav that emptied the bases, which left us one run behind.
+It started badly. They batted first and made five runs, helped by a single from Callum that scored a runner. We got four back, thanks to a triple from Aarnav that emptied the bases, which left us one run behind.
 
 We held them in the second. Sara caught Remi, and they did not score. Then we had our best spell of the night. Keith hit a triple to bring Jamie home, Tom hit a beamer that brought Aarnav and Maddy in too, and seven runs later we were 11-5 up. Ten people got a bat before they could get the third out. From there we stayed ahead.
 

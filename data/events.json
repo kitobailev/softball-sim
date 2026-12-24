@@ -43,7 +43,7 @@
     },
     {
       "id": "oppo-short", "name": "Short of players", "basis": "Several matches, 2025 and 2026", "phase": "preMatch", "weight": 6,
-      "text": "{opponent} have seven players and a hopeful look.",
+      "text": "{opponent} are three players short tonight. It is good to see them.",
       "choices": [
         { "id": "lend", "label": "Lend them three", "usual": true, "outcomes": [{ "say": "A full match for everyone, and some new friends.", "effects": { "vibes": 4, "fairPlay": 2 } }] },
         { "id": "seven", "label": "Play their seven", "outcomes": [{ "say": "There is a lot of grass out there with nobody on it.", "effects": { "boosts": [{ "who": "them", "skill": "catching", "by": -1, "when": "all" }, { "who": "them", "skill": "speed", "by": -1, "when": "all" }] } }] },
@@ -52,7 +52,7 @@
     },
     {
       "id": "oppo-kit-late", "name": "Their kit is late", "basis": "Feministas, 2025", "phase": "preMatch", "weight": 3,
-      "text": "{opponent} are here. Their kit bag is on a train, going the other way.",
+      "text": "{opponent} are here. Their kit bag is on the wrong train. It could have been us.",
       "choices": [
         { "id": "share", "label": "Lend them ours", "usual": true, "outcomes": [{ "say": "One set of gloves between two teams. It works fine.", "effects": { "vibes": 2, "fairPlay": 1 } }] },
         { "id": "warm", "label": "Wait and warm up", "outcomes": [{ "say": "We start properly warm. We will finish in the gloom.", "effects": { "boosts": [{ "who": "us", "skill": "contact", "by": 1, "when": "first" }, { "who": "both", "skill": "contact", "by": -1, "when": "last" }] } }] }
@@ -104,7 +104,7 @@
       "choices": [
         { "id": "replay", "label": "Replay it", "usual": true, "outcomes": [{ "say": "No ball, no strike. Everyone nods.", "effects": { "fairPlay": 1 } }] },
         { "id": "own", "label": "Take the strike", "outcomes": [{ "say": "A strike it is. {opponent} are impressed.", "effects": { "vibes": 2, "fairPlay": 2, "count": { "balls": 0, "strikes": 1 } } }] },
-        { "id": "quiet", "label": "Say nothing", "outcomes": [{ "say": "One ball. {opponent} are saying quite a lot.", "effects": { "vibes": "disputedCall", "fairPlay": -1, "count": { "balls": 1, "strikes": 0 } } }] }
+        { "id": "quiet", "label": "Say nothing", "outcomes": [{ "say": "One ball. None of us can quite look at {opponent}.", "effects": { "vibes": "disputedCall", "fairPlay": -1, "count": { "balls": 1, "strikes": 0 } } }] }
       ]
     },
     {

@@ -255,6 +255,15 @@ describe('the story of a match', () => {
       expect(runs / all, format).toBeLessThan(0.03);
     }
   });
+  it('makes it plain what a big play did', () => {
+    // A play named halfway through a sentence is hard to follow if the sentence then carries on about it.
+    const carriesOn = Object.values(reports.lines).flat().filter((line) => /[^\]] \{mainN\}(?![,.])|\{mainN\},? (among|included|in there)/.test(line));
+    expect(carriesOn).toEqual([]);
+    // Their runners have no names, so they have to be called runners.
+    const theirs = played.flatMap(({ match }) => arcOf(match).halves.filter((h) => !h.ours).flatMap((h) => h.plays.flatMap((p) => (p.facts.in ? [p.facts.in] : []))));
+    expect(new Set(theirs)).toEqual(new Set(['a runner', 'two runners', 'three runners'].filter((x) => theirs.includes(x))));
+    expect(theirs).toContain('a runner');
+  });
   it('sounds like the result', () => {
     const glad = /\bwe won\b|\bwin over\b|enjoying themselves|never looked back|only one side dancing|so we are still perfect/i;
     const sad = /\bwe lost\b|beat us|chins up|got away from us for good|long faces/i;

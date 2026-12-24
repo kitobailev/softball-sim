@@ -173,7 +173,7 @@ function scoring(e: LogEntry, at: number, ours: boolean, name: (id: string) => s
   const round = others.length < e.runs.length;
   const n = e.runs.length;
   // Their runners are strangers to whoever is reading, so they are only counted.
-  const who = others.length ? (ours && others.length < 3 ? listed(others.map(name)) : spelled(others.length)) : undefined;
+  const who = others.length ? (ours && others.length < 3 ? listed(others.map(name)) : others.length === 1 ? 'a runner' : `${spelled(others.length)} runners`) : undefined;
   const facts: Facts = { b: e.outs.length ? outName(e.batter, name) : name(e.batter), runs: n, ...(who && { in: who }), ...(e.feet && { feet: e.feet }), ...((e.feet ?? 0) >= text.tuning.farHit && { far: true as const }) };
   const kind = e.result === 'homeRun' ? (n === 4 ? 'slam' : n > 1 ? 'beamer' : 'solo')
     : HITS.includes(e.result) ? (n === 3 ? 'clear' : 'hit')
