@@ -62,7 +62,7 @@
     {
       "id": "runner-carries-on", "when": "theyBat", "needs": "runnerOnFirst", "mistake": true, "rule": "3.7.1", "fact": "afterCatch", "is": "runners go back", "happened": "caught", "right": "out", "wrong": "outAndOn",
       "text": "{batter} hits our first pitch high. {runner} runs from first and gets to second, and then {fielder} catches it.",
-      "call": "{batter} is out, and {runner} stays on second!",
+      "call": "{batter} is out, {runner} stays on!",
       "reasons": ["Runners must go back", "The runner is out too", "It was a foul"],
       "why": "Play is dead on a catch. The batter is out, and every runner goes back to where they started."
     },
@@ -76,7 +76,7 @@
     {
       "id": "runner-goes-back", "when": "theyBat", "needs": "runnerOnFirst", "mistake": false, "rule": "3.7.1", "fact": "afterCatch", "is": "runners go back", "happened": "caught", "right": "out",
       "text": "{batter} hits our first pitch high. {runner} runs from first and is nearly at second when {fielder} catches it.",
-      "call": "{batter} is out, and {runner} goes back to first!",
+      "call": "{batter} is out, {runner} goes back!",
       "reasons": ["The runner is out too", "The runner may go on", "It should be replayed"],
       "why": "Play is dead on a catch. The batter is out, and every runner goes back to where they started."
     }
