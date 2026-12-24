@@ -40,7 +40,15 @@ Ten seasons each with `npm run balance 10`, which is a small sample:
 | Water Raiders | 56% | 57% | 9.7 to 8.9 | 10.1 to 9.7 | 0, then 1 |
 | Team Sally Army | 43% | 52% | 10.4 to 9.4 | 10.9 to 10.0 | 0, then 0 |
 
-PLAYED
+Played through the real buttons by a stand-in for a person, 60 matches at each level on League (`npm run played -- 60 league`):
+
+| Player | Won before | Won after | Runs before | Runs after | Minutes before | Minutes after |
+| --- | --- | --- | --- | --- | --- | --- |
+| Weak | 35% | 25% | 9.3 to 12.8 | 9.1 to 12.2 | 7.6 | 7.0 |
+| Middling | 57% | 54% | 14.3 to 12.5 | 13.7 to 12.9 | 7.8 | 7.5 |
+| Strong | 73% | 71% | 19.4 to 14.4 | 17.7 to 11.9 | 7.8 | 7.3 |
+
+With 60 matches a win rate can be 12 points out by chance, so the fall for a weak player may not be real. Worth watching when people play.
 
 ## 24 December 2026: what the umpire's calls do to a match
 
