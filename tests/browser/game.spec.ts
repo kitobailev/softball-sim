@@ -1161,7 +1161,9 @@ test('the umpire can be appealed to, once a match, and never early on or when sw
   await expect(page.locator('.why')).toContainText('That call was wrong');
   expect((await state(page)).count).toEqual({ balls: 0, strikes: 1 });
 
-  await page.evaluate(() => window.softball.parts.settings.change({ appeals: false }));
+  await page.evaluate(() => window.softball.app.settings(() => window.softball.app.close()));
+  await page.getByRole('switch', { name: "Umpire's calls" }).tap();
+  await button(page, 'Done').tap();
   await call(true);
   await expect(page.locator('.appeal')).toHaveCount(0);
 });
