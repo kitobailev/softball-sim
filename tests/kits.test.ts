@@ -16,7 +16,17 @@ describe('kits', () => {
       expect(PALETTE[k.sleeves as Colour], id).toBeTruthy();
       expect(k.sleeves, id).not.toBe(k.shirt);
     }
-    expect(new Set(ids.map((id) => JSON.stringify(kitOf(id)))).size).toBe(48);
+    // Two charities can share a colour, but nobody is given a made-up kit that somebody else wears.
+    const worn = ids.map((id) => JSON.stringify(kitOf(id)));
+    for (const id of ids) if (!kits.charityColours.includes(id)) expect(worn.filter((k) => k === JSON.stringify(kitOf(id))), id).toHaveLength(1);
+  });
+  it('twelve teams start in their charity\'s main colour', () => {
+    const shirts = Object.fromEntries(kits.charityColours.map((id) => [id, (kits.teams as Record<string, { shirt: string }>)[id].shirt]));
+    expect(shirts).toEqual({
+      'mighty-cruks': 'pink', 'fairtrade-tea-rexes': 'sky', 'msf-manta-rays': 'red', shablamnesty: 'yellow', 'team-sally-army': 'red', 'dt-underdogs': 'gold',
+      girlguiding: 'navy', 'nspcc-narwhals': 'white', 'geckos-and-only-st-john': 'charcoal', 'parkinsons-peacocks': 'blue', 'crisis-catastrophes': 'red', goshtriches: 'blue',
+    });
+    for (const id of ['nspcc-narwhals', 'geckos-and-only-st-john']) expect(kitOf(id).sleeves).toBe(PALETTE.green);
   });
   it('nobody shares a shirt with a team from their own league', () => {
     for (let l = 1; l <= 8; l++) {
@@ -42,7 +52,7 @@ describe('kits', () => {
     expect(clear(kitOf('the-crabs'), real)).toBe(false);
     const [ours] = kitsFor(kitOf('the-crabs'), DEFAULT_TEAM);
     expect([ours.body, ours.sleeves]).toEqual([PALETTE.navy, kitOf('the-crabs').sleeves]);
-    expect(kitsFor(kitOf('mighty-cruks'), DEFAULT_TEAM)[0]).toEqual(kitOf('mighty-cruks'));
+    expect(kitsFor(kitOf('goshtriches'), DEFAULT_TEAM)[0]).toEqual(kitOf('goshtriches'));
   });
   it('red and green are close for some, and black and white never are', () => {
     expect(apart('#B04A30', '#6E7A2F')).toBeLessThan(25);
