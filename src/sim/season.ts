@@ -253,7 +253,9 @@ export function createMatch(s: SeasonState, f: Fixture, o: { batFirst?: 0 | 1; u
   const level = difficulty(o.difficulty ?? null);
   const user = f.teams.indexOf(s.us);
   const tougher: Record<string, number> = matchTuning.opponentSkillTotal.laterRounds;
-  const sheet = (id: string) => (id === s.us ? whoIsHere(o.us ?? ourSquad(id), ready!.away) : user < 0 ? opposition(id, undefined, matchTuning.opponentSkillTotal.withoutUs, s.strengths[id]) : o.watched && !o.solo ? opposition(id, level.opponentBoost, tougher[f.stage], s.strengths[id]) : opposition(id, level.simulatedBoost, 0, s.strengths[id]));
+  // Real opponents take turns: different people each time we meet, starting further on each season.
+  const turn = s.number - 1 + s.results.filter((r) => f.teams.every((t) => r.teams.includes(t))).length;
+  const sheet = (id: string) => (id === s.us ? whoIsHere(o.us ?? ourSquad(id), ready!.away) : user < 0 ? opposition(id, undefined, matchTuning.opponentSkillTotal.withoutUs, s.strengths[id]) : o.watched && !o.solo ? opposition(id, level.opponentBoost, tougher[f.stage], s.strengths[id], turn) : opposition(id, level.simulatedBoost, 0, s.strengths[id], turn));
   const event = eventBefore(s, f);
   if (event) chooseBefore(s, f, event, usualChoice(event).id);
   const ready = user < 0 ? undefined : readyFor(s, f);

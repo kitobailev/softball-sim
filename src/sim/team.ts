@@ -53,14 +53,53 @@ function realSquad({ squad }: Edition): TeamSheet {
 const VISITOR = 'vs-';
 /** Who a real opponent is, or null for anybody else. */
 export const visitorOf = (id: string) => (id.startsWith(VISITOR) ? id.slice(VISITOR.length) : null);
-/** A real team met as opponents: the usual ten, each as good at one thing next to another as they really are. */
-function visitors(edition: Edition, total: number, boost: { batting: number; fielding: number }): TeamSheet {
-  const { id, name, players, batting, fielding } = realSquad(edition);
+const OUTFIELD: Position[] = ['LF', 'LC', 'RC', 'RF'];
+/** Who plays where, with whoever is earliest in the list getting a game first. Outfielders can play anywhere in the outfield, and everyone else only where they really play. */
+function fielded(edition: Edition, order: string[]): Partial<Record<Position, string>> {
+  const can = new Map(edition.squad.players.map((p) => {
+    const own = p.positions as Position[];
+    return [p.id, POSITIONS.filter((pos) => own.includes(pos) || (OUTFIELD.includes(pos) && own.some((x) => OUTFIELD.includes(x))))];
+  }));
+  const at: Partial<Record<Position, string>> = {};
+  // Finds somebody a place, moving others to another of theirs if that makes room.
+  const place = (who: string, tried: Set<Position>): boolean => can.get(who)!.some((pos) => {
+    if (tried.has(pos)) return false;
+    tried.add(pos);
+    if (at[pos] && !place(at[pos], tried)) return false;
+    at[pos] = who;
+    return true;
+  });
+  for (const who of order) place(who, new Set());
+  return at;
+}
+/** The ten who come along on a given turn. The usual ten come first, and after that whoever has played least, so everyone gets a game. */
+function whoseTurn(edition: Edition, turn: number): { batting: string[]; fielding: Record<Position, string> } {
+  const { players, batting, fielding } = realSquad(edition);
+  const games = new Map(Object.keys(players).map((id) => [id, 0]));
+  let now = fielding;
+  for (let n = 0; n <= turn; n++) {
+    if (n) {
+      const order = shuffled([...games.keys()], n).sort((a, b) => games.get(a)! - games.get(b)!);
+      const next = fielded(edition, order);
+      // With too few people for every position, the usual ten play.
+      now = POSITIONS.every((pos) => next[pos]) ? (next as Record<Position, string>) : fielding;
+    }
+    for (const id of Object.values(now)) games.set(id, games.get(id)! + 1);
+  }
+  // Everyone bats where whoever usually plays their position does.
+  return { fielding: now, batting: batting.map((id) => now[POSITIONS.find((pos) => fielding[pos] === id)!]) };
+}
+/** A real team met as opponents: ten of them, each as good at one thing next to another as they really are. */
+function visitors(edition: Edition, total: number, boost: { batting: number; fielding: number }, turn: number): TeamSheet {
+  const { id, name, players } = realSquad(edition);
+  const { batting, fielding } = whoseTurn(edition, turn);
   const as = (who: string) => `${VISITOR}${who}`;
+  // Every other batter gets the point that keeps a different ten as hard to beat as the usual one.
+  const points = (slot: number) => total + (turn && slot % 2 === 0 && slot / 2 < matchTuning.opponentSkillTotal.standIns ? 1 : 0);
   return {
     id,
     name,
-    players: Object.fromEntries(batting.map((who) => [as(who), { id: as(who), name: players[who].name, skills: boosted(scaled(players[who].skills, total), boost) }])),
+    players: Object.fromEntries(batting.map((who, slot) => [as(who), { id: as(who), name: players[who].name, skills: boosted(scaled(players[who].skills, points(slot)), boost) }])),
     batting: batting.map(as),
     fielding: Object.fromEntries(POSITIONS.map((pos) => [pos, as(fielding[pos])])) as Record<Position, string>,
     bench: [],
@@ -125,8 +164,8 @@ function madeUpSquad(id: string): TeamSheet {
 export const boosted = (skills: Skills, boost: { batting: number; fielding: number }) =>
   Object.fromEntries((Object.keys(skills) as (keyof Skills)[]).map((k) => [k, Math.min(skillData.max, Math.max(1, skills[k] + boost[FIELDING_SKILLS.includes(k) ? 'fielding' : 'batting']))])) as unknown as Skills;
 
-/** A team as good as its record. Everybody in it is made up unless it has an edition. The same team always gets the same players. boost raises or lowers every skill, and extra is points to share between them. Their strength moves from season to season, and who they are does not. */
-export function opposition(id: string, boost = { batting: 0, fielding: 0 }, extra = 0, strength?: number): TeamSheet {
+/** A team as good as its record. Everybody in it is made up unless it has an edition. The same team always gets the same players. boost raises or lowers every skill, and extra is points to share between them. Their strength moves from season to season, and who they are does not. A real team has more people than places, so turn says which of them come. */
+export function opposition(id: string, boost = { batting: 0, fielding: 0 }, extra = 0, strength?: number, turn = 0): TeamSheet {
   const team = [...teams.teams, history.rival].find((t) => t.id === id)!;
   // Whoever has this team as their own meets the same people.
   const who = teams.teams.some((t) => t.id === id) ? Object.values(madeUpSquad(id).players) : [];
@@ -134,7 +173,7 @@ export function opposition(id: string, boost = { batting: 0, fielding: 0 }, extr
   const other = createRng(seedOf(id) ^ 0x3a3e);
   const total = Math.round(matchTuning.opponentSkillTotal.base + matchTuning.opponentSkillTotal.perStrength * (strength ?? team.strength)) + extra;
   const edition = editionOf(id);
-  if (edition) return visitors(edition, total, boost);
+  if (edition) return visitors(edition, total, boost, turn);
   const rng = createRng(seedOf(id));
   const list = POSITIONS.map((pos, i): Player => {
     const name = who[i]?.name ?? pool.splice(Math.floor(other.next() * pool.length), 1)[0];

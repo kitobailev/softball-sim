@@ -91,23 +91,51 @@ describe('a team with no edition', () => {
     for (const { id } of FORMATS) expect(JSON.stringify(writeReport(m.state, id, { recent: {} }).blocks), id).not.toMatch(/undefined|\{\w+\}/);
   });
   it('meets the real Basemakers, as they are and as they look, without their traits', () => {
-    const met = opposition(DEFAULT_TEAM);
-    expect(met.batting).toHaveLength(10);
-    for (const p of Object.values(met.players)) {
+    const turns = [0, 1, 2, 3, 4, 5, 6, 7].map((turn) => opposition(DEFAULT_TEAM, undefined, 0, undefined, turn));
+    for (const p of turns.flatMap((met) => Object.values(met.players))) {
       const real = squad.players.find((r) => r.id === visitorOf(p.id))!;
       expect([real.name, real.agreedToAppear]).toEqual([p.name, true]);
       expect(lookOf(p.id)).toEqual(lookOf(real.id));
       expect(traitOf(p.id)).toBeUndefined();
-      expect(Object.values(p.skills).reduce((a, b) => a + b, 0)).toBe(38);
       expect(Math.min(...Object.values(p.skills))).toBeGreaterThan(0);
     }
-    expect(new Set(Object.values(met.fielding))).toEqual(new Set(met.batting));
-    expect(Object.values(met.players).filter((p) => p.skills.pitching > 4).length).toBeGreaterThan(0);
+    for (const met of turns) {
+      expect(new Set(met.batting).size).toBe(10);
+      expect(new Set(Object.values(met.fielding))).toEqual(new Set(met.batting));
+      // A few of the stand-ins get a point more, to be as hard to beat as the usual ten
+      expect(Object.values(met.players).reduce((sum, p) => sum + Object.values(p.skills).reduce((a, b) => a + b, 0), 0)).toBe(met === turns[0] ? 380 : 385);
+      expect(met.players[met.fielding.P].skills.pitching).toBeGreaterThan(4);
+    }
+  });
+  it('gives every Basemaker a game, where they really play', () => {
+    const outfield = ['LF', 'LC', 'RC', 'RF'];
+    const area = (pos: string) => (outfield.includes(pos) ? 'outfield' : pos);
+    const come = (turn: number) => opposition(DEFAULT_TEAM, undefined, 0, undefined, turn);
+    expect(Object.values(come(0).fielding).map(visitorOf).sort()).toEqual(Object.values(squad.defaultLineup.fielding).sort());
+    // Any three matches running bring nearly everyone, and the first three bring them all.
+    const willing = squad.players.filter((p) => p.agreedToAppear === true).map((p) => p.id);
+    expect(new Set([0, 1, 2].flatMap((n) => come(n).batting.map(visitorOf)))).toEqual(new Set(willing));
+    for (let turn = 0; turn < 20; turn++) {
+      expect(come(turn)).toEqual(come(turn));
+      for (const [pos, id] of Object.entries(come(turn).fielding)) expect(squad.players.find((p) => p.id === visitorOf(id))!.positions.map(area), `${id} at ${pos}`).toContain(area(pos));
+    }
+  });
+  it('meets different Basemakers next time, and the same ones all through a match', () => {
+    const [s, ours] = firstMatch('the-crabs', ourSquad('the-crabs'));
+    const f = { ...ours, teams: ['the-crabs', DEFAULT_TEAM] as [string, string] };
+    const them = () => createMatch(s, f, { batFirst: 0 }).state.teams[1].batting;
+    const first = them();
+    expect(them()).toEqual(first);
+    const m = createMatch(s, f, { batFirst: 0 });
+    m.simulate();
+    expect(m.state.teams[1].batting).toEqual(first);
+    s.results.push({ ...f, score: [5, 4] } as (typeof s.results)[number]);
+    expect(them().filter((id) => first.includes(id))).toEqual([]);
   });
   it('never puts a real Basemaker down in a report, and does say when they play well', () => {
     let praised = 0;
     for (let seed = 1; seed <= 25; seed++) {
-      const m = Match.create(ourSquad('the-crabs'), opposition(DEFAULT_TEAM), seed, { user: 0 });
+      const m = Match.create(ourSquad('the-crabs'), opposition(DEFAULT_TEAM, undefined, 0, undefined, seed), seed, { user: 0 });
       m.simulate();
       const facts = matchFacts(m.state);
       for (const f of [facts.match, ...facts.innings.map((i) => i.facts)]) {
