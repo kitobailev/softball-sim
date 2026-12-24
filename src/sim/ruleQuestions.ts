@@ -1,6 +1,6 @@
 import data from '../../data/rule-questions.json';
 import { mix } from './pub';
-import { ruleBy, type Rule } from './rulebook';
+import { ruleBy, SECTIONS, type Rule } from './rulebook';
 
 /** A play to draw. Bases are 0 (home), 1, 2, 3 and 4 (home again), and 1.5 is halfway from first to second. */
 export interface Drawing {
@@ -52,3 +52,14 @@ export function playsFor(level: number, n: number, seen: string[], seed: number)
   const far = (q: RuleQuestion) => Math.abs(q.level! - level);
   return fresh.sort((a, b) => far(a) - far(b)).slice(0, n).map((q, i) => asked(q, seed ^ Math.imul(i + 1, 0x9e3779b1)));
 }
+
+/** Three about one section, for a test or a round at the pub. */
+export const sectionTest = (section: string, seed: number, n = 3): Asked[] =>
+  mix(RULE_QUESTIONS.filter((q) => sectionOf(q) === section), seed).slice(0, n).map((q, i) => asked(q, seed ^ Math.imul(i + 1, 0x9e3779b1)));
+/** What the next rules round is about: the sections still to be got right, in turn, and then any of them. */
+export function roundTonight(done: string[], evening: number): string {
+  const left = SECTIONS.map((s) => s.id).filter((id) => !done.includes(id));
+  const list = left.length ? left : SECTIONS.map((s) => s.id);
+  return list[evening % list.length];
+}
+export const knowsThemAll = (done: string[]) => SECTIONS.every((s) => done.includes(s.id));

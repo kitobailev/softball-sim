@@ -159,7 +159,7 @@
             "Safety bases go beside first, second, third and home, with a gap of about one foot.",
             "Both teams should be happy with the field, or change it together."
           ],
-          "game": "The game draws one set of bases, 65 feet apart.",
+          "game": "The bases are 65 feet apart, with no safety bases except at home in Regent's Park.",
           "picture": "field",
           "facts": {"pacesBetweenBases": 20, "pacesFromPlate": 15, "safetyBaseGap": 1}
         },
@@ -174,7 +174,7 @@
           "n": "2.3.2",
           "page": "before",
           "text": "Safety bases are there to make it less likely that runners and fielders collide. See 3.6.6 and 3.6.9.",
-          "game": "Safety bases are not drawn, and nobody collides.",
+          "game": "Runners use the ordinary bases, and nobody collides. The only safety base drawn is the orange one beside home at Regent's Park.",
           "picture": "safety",
           "facts": {"safetyBases": true},
           "from": {"safetyBases": ["running", "safetyBases"]}

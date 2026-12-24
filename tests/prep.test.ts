@@ -12,7 +12,9 @@ const start = (o: Parameters<typeof Match.create>[3] = {}) => Match.create(team(
 describe('getting ready', () => {
   it('every choice makes a different match', () => {
     for (const part of PARTS) {
-      const all = optionsFor(part).map(({ id }) => JSON.stringify({ ...start({ ready: ready({ [part]: id }) }).snapshot(), costume: null }));
+      // A prize changes how we look, and nothing else.
+      for (const o of optionsFor(part)) if (o.prize) expect(o.effects).toEqual({});
+      const all = optionsFor(part).filter((o) => !o.prize).map(({ id }) => JSON.stringify({ ...start({ ready: ready({ [part]: id }) }).snapshot(), costume: null }));
       expect(new Set(all).size, part).toBe(all.length);
     }
     const drills = [null, { id: 'batting', level: 1 }, { id: 'batting', level: 2 }, { id: 'catching', level: 2 }] as Ready['drill'][];

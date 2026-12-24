@@ -83,20 +83,24 @@ export function tipScreen(o: { mentor: string; skills: (keyof Skills)[]; pupils:
   );
 }
 
-export function quizScreen(questions: Question[], onDone: (right: number) => void) {
+/** General questions, or some about one part of the rule book. Both are worth the same. */
+export function roundScreen(o: { section: string; onGeneral(): void; onRules(): void; onBack(): void }) {
+  return placed('pub', 'home evening asking', backdrop('pub'), h('div', { class: 'card' }, h('h2', {}, words.quiz), h('p', {}, put(words.round, { section: o.section }))), h('div', { class: 'answers three' }, small('Back', o.onBack), small(words.rulesRound, o.onRules), small(words.general, o.onGeneral)));
+}
+export function quizScreen(questions: Question[], onDone: (right: number) => void, /** Such as which part of the rule book. */ title?: string) {
   let at = 0;
   let right = 0;
   const card = h('div', { class: 'card', 'aria-live': 'polite' });
   const answers = h('div', { class: 'answers three' });
   const ask = () => {
     const q = questions[at];
-    card.replaceChildren(h('h2', {}, put(words.question, { n: `${at + 1}`, of: `${questions.length}` })), h('p', {}, q.ask));
+    card.replaceChildren(h('h2', {}, `${title ? `${title}: ` : ''}${put(words.question, { n: `${at + 1}`, of: `${questions.length}` })}`), h('p', {}, q.ask));
     answers.replaceChildren(...q.answers.map((a) => small(a, () => {
       const good = a === q.right;
       if (good) right++;
       sound.play(good ? 'run' : 'drop');
       at++;
-      card.replaceChildren(h('h2', {}, good ? words.right : words.wrong), h('p', {}, good ? q.ask : put(words.answer, { answer: q.right })));
+      card.replaceChildren(h('h2', {}, good ? words.right : words.wrong), h('p', {}, good ? (q.why ? '' : q.ask) : put(words.answer, { answer: q.right })), ...(q.why ? [h('p', { class: 'blurb' }, `${q.why} ${put(text.call.rule, { n: q.rule!.split(' ')[0] })}.`)] : []));
       answers.replaceChildren(big(at < questions.length ? words.next : words.finish, () => (at < questions.length ? ask() : onDone(right))));
     })));
   };

@@ -42,7 +42,7 @@ function confetti(colours: string[]) {
 
 const shared = (names: string[]) => (names.length < 3 ? names.join(' and ') : `${names[0]} and ${names.length - 1} more`);
 /** One season's medals, and everything the team has won. */
-export function medalsScreen(list: MedalList, honours: Honour[], o: { label: string; onDone(): void }) {
+export function medalsScreen(list: MedalList, honours: Honour[], o: { label: string; /** Whether they have the medal for knowing the rules. */ ruleBook?: boolean; onDone(): void }) {
   const won = honours.slice(-1);
   return screen(
     'board medals',
@@ -51,6 +51,6 @@ export function medalsScreen(list: MedalList, honours: Honour[], o: { label: str
       const { name, said } = awardBy(m.id);
       return h('div', { class: 'choice cell' }, h('small', {}, name), h('b', {}, shared(m.names)), h('span', {}, put(said, { n: `${m.n}` })));
     })),
-    won.length > 0 && h('p', { class: 'cabinet' }, won.map((x) => `${put(words.season, { n: `${x.number}` })}: ${honourText(x)}`).join('. ')),
+    (won.length > 0 || o.ruleBook) && h('p', { class: 'cabinet' }, [...won.map((x) => `${put(words.season, { n: `${x.number}` })}: ${honourText(x)}`), ...(o.ruleBook ? [text.rules.medal] : [])].join('. ')),
   );
 }

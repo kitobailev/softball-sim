@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 24 December 2026: what the umpire's calls do to a match
+
+Simulated only, nobody has played these by hand. 3,000 matches as the Basemakers against everyone in turn, the same matches each time, and about half of them had a call.
+
+| Us | Won | Runs for and against | Vibes at the end |
+| --- | --- | --- | --- |
+| No calls at all | 76.9% | 15.89 to 9.18 | 77.1 |
+| Every mistake spotted, never a wrong appeal | 76.8% | 15.84 to 9.12 | 78.3 |
+| Every mistake missed | 76.5% | 15.84 to 9.19 | 77.0 |
+| Always appealing for the wrong reason | 76.5% | 15.84 to 9.19 | 76.2 |
+
+So a call makes a moment and not a difference. A match nobody is playing has none, and is exactly the match it was before. A rules round at the pub is worth the same Vibes as a general one, the umpire's shirt changes nothing, and answers for the captain add at most 5 to a career's standing, where a place in the team takes 10.
+
 ## 24 December 2026: simulated seasons as other teams
 
 Simulated only, nobody has played these by hand. Ten seasons each on League difficulty, with `npm run balance 10`.
@@ -56,7 +69,7 @@ Each has a neutral default in the game for now.
 - **Catches:** the league stops play on a catch and sends runners back safely (3.7.1). In the game, a runner who left early can be put out, and runners can move up afterwards. A foul cannot be caught either. Should the game change to match? It would change how many runs are scored, so it is not a small job.
 - **Running:** the league does not let a runner who has stopped set off again (3.6.5), turn back (3.6.10) or leave late (3.6.8), and forced runners go as soon as the ball is hit (3.6.7). The game is easier going on all four. Should it be stricter?
 - **Runs on the third out:** the league only says that points scored after the third out do not count (3.6.15). The game also takes away a run scored just before it, if the third out was a catch or a force out. Which do umpires go by?
-- **Teams level on points:** the league's pages do not give an order for separating teams. Is there one written down anywhere?
+- **Appeals when we are batting:** rule 3.8.4 only mentions the fielding captain disagreeing with a call. In the game our captain can also ask when we bat. Is that how it works on the night?
 - **How many players is too few:** one league page says that 8 or fewer needs the other captain to agree (1.7), and another says fewer than 8 (2.2.2). Which is right? Nothing in the game asks about it.
 - **Group size:** the overview says groups of 8 and the 2026 page says leagues of 6. The game has 6.
 - **Fielding every batter:** a match takes about 12 minutes that way. Is that right for a big game, or should the time between batters be shorter?

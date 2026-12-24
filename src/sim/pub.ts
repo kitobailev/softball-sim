@@ -57,6 +57,9 @@ export interface Question {
   ask: string;
   answers: string[];
   right: string;
+  /** For one about the rules, the reason and where it is written. */
+  why?: string;
+  rule?: string;
 }
 /** A few questions for one evening. None comes round twice until all of them have been asked. */
 export function questionsFor(seasonSeed: number, evening: number): Question[] {

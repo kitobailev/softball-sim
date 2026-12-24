@@ -579,3 +579,11 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .appeal .said { color: #ffd75e; }
 .appeal .answers.three { grid-auto-flow: row; }
 .appeal .answers.three .choice { min-height: calc(26 * var(--u)); }
+
+/* Tests on the rule book */
+.testing { display: flex; justify-content: space-between; align-items: center; gap: calc(5 * var(--u)); padding-bottom: calc(4 * var(--u)); }
+.rulebook .testing .choice { flex: none; color: #fff; font-family: 'Press Start 2P', monospace; touch-action: pan-y; font-size: calc(5.5 * var(--u)); min-height: calc(20 * var(--u)); }
+.rulebook .rules-tabs .choice { display: flex; justify-content: space-between; align-items: center; gap: calc(3 * var(--u)); }
+.tick { flex: none; width: calc(3 * var(--u)); height: calc(6 * var(--u)); border: solid #ffd75e; border-width: 0 calc(1.6 * var(--u)) calc(1.6 * var(--u)) 0; transform: rotate(40deg) translateY(calc(-1 * var(--u))); }
+.medal-row { display: flex; align-items: center; gap: calc(8 * var(--u)); }
+.rule-medal { width: calc(32 * var(--u)); }

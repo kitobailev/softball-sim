@@ -71,6 +71,17 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
           break;
         }
       }
+      for (const q of parts.ruleQuestions.RULE_QUESTIONS) for (let i = 0; i < 3; i++) {
+        const el = look('rules round', afterScreens.quizScreen([parts.ruleQuestions.asked(q, 1)], nothing, 'Innings and scoring'));
+        (el.querySelectorAll('.answers button')[i] as HTMLElement).click();
+        look('rules round answer', el);
+      }
+      const every = parts.rulebook.SECTIONS.map((s: any) => s.id);
+      for (const s of parts.rulebook.SECTIONS) {
+        look('round', afterScreens.roundScreen({ section: s.name, onGeneral: nothing, onRules: nothing, onBack: nothing }));
+        for (const done of [[], every.slice(1), every]) for (const news of [undefined, text.rules.passed, text.rules.result]) look('rules tests', parts.rulesScreen.rulesScreen({ section: s.id, done, news, onTest: nothing, onBack: nothing }));
+      }
+      look('rule medal', parts.rulesScreen.ruleMedalScreen(nothing));
       for (const at of parts.rulebook.SECTIONS.flatMap((s: any) => s.rules)) look('rules', parts.rulesScreen.rulesScreen({ at: at.n, onBack: nothing }));
       for (const q of parts.ruleQuestions.PLAYS) for (let i = 0; i < 3; i++) {
         const el = parts.callScreen.callScreen([parts.ruleQuestions.asked(q, 1)], { onRule: nothing, onAnswer: nothing, onResult: () => text.call.full, onDone: nothing });

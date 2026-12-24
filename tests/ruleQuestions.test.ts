@@ -4,7 +4,7 @@ import { callsFor, creditCalls, newCareer, RUNGS, rungOf, type Career } from '..
 import { SECTIONS } from '../src/sim/rulebook';
 import { read } from '../src/state/save';
 import version10 from './saves/version10.json';
-import { asked, PLAYS, RULE_QUESTIONS, ruleOf, sectionOf } from '../src/sim/ruleQuestions';
+import { asked, knowsThemAll, PLAYS, roundTonight, RULE_QUESTIONS, ruleOf, sectionOf, sectionTest } from '../src/sim/ruleQuestions';
 
 const NUMBERS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const career = () => newCareer('the-crabs', { name: 'Robin', style: 'all', look: 3 });
@@ -80,4 +80,24 @@ it('a career saved before the captain asked anything carries on', () => {
   expect(lost).toEqual([]);
   expect(c).toEqual({ ...saved.data, calls: { seen: [], standing: 0 } });
   expect(callsFor(c, 1).length).toBeGreaterThan(1);
+});
+
+describe('getting every section right', () => {
+  it('a test is three different questions, all on the one section', () => {
+    for (const s of SECTIONS) for (let seed = 0; seed < 20; seed++) {
+      const list = sectionTest(s.id, seed);
+      expect(new Set(list.map((q) => q.id)).size).toBe(3);
+      for (const q of list) expect([sectionOf(q), q.answers.includes(q.right)]).toEqual([s.id, true]);
+    }
+  });
+  it('rounds at the pub go through the sections still to do, then through them all', () => {
+    const done: string[] = [];
+    for (let week = 0; !knowsThemAll(done); week++) {
+      const next = roundTonight(done, week);
+      expect(done).not.toContain(next);
+      done.push(next);
+    }
+    expect(done).toHaveLength(SECTIONS.length);
+    expect(new Set(SECTIONS.map((_, week) => roundTonight(done, week))).size).toBe(SECTIONS.length);
+  });
 });

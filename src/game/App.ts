@@ -1,6 +1,9 @@
 import type { Career } from '../sim/career';
 import { PARKS } from '../sim/config';
+import { sectionTest } from '../sim/ruleQuestions';
+import { SECTIONS } from '../sim/rulebook';
 import { hasPlayed, read, write } from '../state/save';
+import { sectionsDone, tickSection } from '../state/rules';
 import { change, isCalm, settings } from '../state/settings';
 import { moveTo, squad, us } from '../state/team';
 import { Controls } from '../ui/Controls';
@@ -9,8 +12,10 @@ import type { FieldScene } from '../ui/FieldScene';
 import { sound, type TuneName } from '../ui/Sound';
 import { Hud } from '../ui/Hud';
 import { looksScreen } from '../ui/looksScreen';
-import { rulesScreen } from '../ui/rulesScreen';
+import { quizScreen } from '../ui/afterScreens';
+import { ruleMedalScreen, rulesScreen } from '../ui/rulesScreen';
 import { howScreen, pauseScreen, settingsScreen, walkScreen } from '../ui/screens';
+import { put } from '../ui/seasonWords';
 import { teamScreen } from '../ui/teamScreens';
 import { stage } from '../ui/view';
 import { text } from '../ui/words';
@@ -131,8 +136,18 @@ export class App {
   }
 
   /** The rule book, open at one rule if there is one to look up. */
-  rules(back: () => void, at?: string) {
-    this.open(rulesScreen({ at, onBack: back }));
+  rules(back: () => void, at?: string, section?: string, news?: string) {
+    this.open(rulesScreen({ at, section, news, done: sectionsDone(), onBack: back, onTest: (id) => this.testRules(id, (right) => this.rules(back, undefined, id, right === 3 ? text.rules.passed : put(text.rules.result, { n: `${right}` }))) }));
+  }
+  /** Three questions on one section. Getting them all right ticks it off, and the last tick wins a medal. */
+  testRules(section: string, then: (right: number) => void) {
+    const name = SECTIONS.find((s) => s.id === section)!.name;
+    this.open(quizScreen(sectionTest(section, Date.now() | 0), (right) => {
+      const all = right === 3 && tickSection(section);
+      if (!all) return then(right);
+      sound.play('win');
+      this.open(ruleMedalScreen(() => then(right)));
+    }, name));
   }
   /** Looks up what decided a play. The match waits, and carries on from exactly where it was. */
   lookUp(n: string) {

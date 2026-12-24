@@ -9,7 +9,7 @@ import { text } from './words';
 const words = text.ready;
 type Field = { id: string; name: string; about: string };
 /** Everything there is to settle before a match. Each has an answer already, so one tap on the big button is enough. */
-export function readyScreen(o: { ready: Ready; names: Record<string, string>; fields: Field[]; field: string; /** Something someone was told at the pub. */ tip: string | null; onAsk(): string | null; onField(id: string): void; onChange(): void; onTrain(): void; onBack(): void; onDone(): void }) {
+export function readyScreen(o: { /** Whether they have won the prize for knowing the rules. */ knowsRules?: boolean; ready: Ready; names: Record<string, string>; fields: Field[]; field: string; /** Something someone was told at the pub. */ tip: string | null; onAsk(): string | null; onField(id: string): void; onChange(): void; onTrain(): void; onBack(): void; onDone(): void }) {
   const { ready, names } = o;
   const cell = (label: string, name: string, about: string, tap: (() => void) | null) =>
     h('button', { class: 'choice cell', disabled: !tap, onclick: tap ?? undefined }, h('small', {}, label), h('b', {}, name), h('span', {}, about));
@@ -19,7 +19,7 @@ export function readyScreen(o: { ready: Ready; names: Record<string, string>; fi
   const option = (part: Part) => {
     const now = chosen(part, ready[part]);
     return cell(words.parts[part], now.name, now.about, () => {
-      ready[part] = next(optionsFor(part), now.id).id;
+      ready[part] = next(optionsFor(part).filter((x) => !x.prize || o.knowsRules), now.id).id;
       if (part === 'tunes') sound.tune(ready.tunes as TuneName);
       o.onChange();
       draw();

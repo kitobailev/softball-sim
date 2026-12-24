@@ -23,7 +23,10 @@ import { legendScreen, oldFacesScreen } from '../ui/legendScreens';
 import { matchTuning } from '../sim/config';
 import { drillBy, whoIsHere } from '../sim/prep';
 import { pub } from '../sim/pub';
-import { chickenScreen, photoScreen, pubScreen, quizScreen, skillName, tipScreen } from '../ui/afterScreens';
+import { roundTonight } from '../sim/ruleQuestions';
+import { SECTIONS } from '../sim/rulebook';
+import { hasRuleBook, sectionsDone } from '../state/rules';
+import { chickenScreen, photoScreen, pubScreen, quizScreen, roundScreen, skillName, tipScreen } from '../ui/afterScreens';
 import { readyScreen, trainScreen } from '../ui/readyScreen';
 import { dayOf, put } from '../ui/seasonWords';
 import { afterMatch, callsFor, careerSheet, creditCalls, drillGrowth, grow, tipGrowth, type Career, type CareerNews } from '../sim/career';
@@ -192,7 +195,7 @@ export class SeasonFlow {
   };
   private medals = () => read<MedalList[]>(this.at('season.medals')) ?? [];
   private showMedals(label: string, onDone: () => void) {
-    this.app.open(medalsScreen(this.medals().at(-1)!, this.honours(), { label, onDone }));
+    this.app.open(medalsScreen(this.medals().at(-1)!, this.honours(), { label, onDone, ruleBook: hasRuleBook() }));
   }
   private honours = () => read<Honour[]>(this.at('season.honours')) ?? [];
 
@@ -225,6 +228,7 @@ export class SeasonFlow {
     if (!back) this.save();
     this.openHere(
       readyScreen({
+        knowsRules: hasRuleBook(),
         ready,
         names: Object.fromEntries(Object.values(this.team().players).map((p) => [p.id, p.name])),
         fields: matchTuning.alignments,
@@ -372,10 +376,14 @@ export class SeasonFlow {
             },
             onBack: back,
           })),
-        onQuiz: () => app.open(quizScreen(quizTonight(s), (right) => {
-          finishQuiz(s, f, right);
-          done();
-        })),
+        onQuiz: () => {
+          const finish = (right: number) => {
+            finishQuiz(s, f, right);
+            done();
+          };
+          const section = roundTonight(sectionsDone(), s.week);
+          app.open(roundScreen({ section: SECTIONS.find((x) => x.id === section)!.name, onGeneral: () => app.open(quizScreen(quizTonight(s), finish)), onRules: () => app.testRules(section, finish), onBack: back }));
+        },
         onChicken: () => app.open(chickenScreen({
           names: ['', ...team.batting.filter((id) => id !== career?.player.id).slice(0, pub.chicken.others).map(name)],
           onDone: (place) => {

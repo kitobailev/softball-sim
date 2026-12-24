@@ -22,6 +22,8 @@ export interface Option {
   about: string;
   usual?: boolean;
   effects: Effects;
+  /** Has to be won first, and changes nothing about a match. */
+  prize?: 'rules';
   kit?: { body: string; pinstripe: string; sleeves: string; shoulders: string };
 }
 export type Part = keyof typeof data.options;

@@ -73,6 +73,7 @@
     "waiting": "{name} has a {skill} tip to try",
     "quiz": "Quiz", "quizAbout": "{n} questions", "quizDone": "{n} out of {of}",
     "question": "Question {n} of {of}", "right": "Right!", "wrong": "Not this time", "answer": "The answer is {answer}.", "next": "Next", "finish": "Hand it in",
+    "round": "General knowledge, or the rules? Tonight's rules are on: {section}.", "general": "General", "rulesRound": "The rules",
     "chicken": "Chicken", "chickenAbout": "Cluck in turn. Last one in wins",
     "chickenHow": "The cluck goes round the table. Tap when it reaches you, and only then. Watch out: it can turn round.",
     "you": "You", "start": "Start", "cluck": "Cluck!", "out": "Out", "lost": "{name} is out", "turned": "Other way!",
@@ -221,6 +222,8 @@
     "source": "In our own words, from the league's pages as they were on {read}. The league always has the final word:",
     "found": "{n} rules", "foundOne": "1 rule", "none": "Nothing found",
     "read": "Read the rule",
+    "test": "Test me: 3 questions", "again": "Test me again", "done": "Every answer right", "result": "{n} out of 3. Get all three for a tick.", "passed": "3 out of 3! That section is ticked off.", "progress": "{n} of {of} ticked. Tick them all for a medal and an umpire's shirt.", "all": "You have the Rule Book medal.",
+    "medal": "Rule Book medal", "won": "Every section, every answer right. The umpires would like a word, and it is thank you.", "prize": "Umpire's blues are now in the costume box for season matches.",
     "why": { "foulOut": "Foul on two strikes: out", "forcedHome": "Walked home from third", "extra": "Level, so extra innings", "runOut": "Run out at the base", "tagged": "Tagged off the base" }
   },
   "settings": {

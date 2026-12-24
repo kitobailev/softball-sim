@@ -15,7 +15,8 @@
     "costume": [
       { "id": "none", "name": "Usual kit", "about": "No surprises", "usual": true, "effects": {} },
       { "id": "loud", "name": "Loud shirts", "about": "Vibes, but hard to see past", "kit": { "body": "#F08A3C", "pinstripe": "#FFE08A", "sleeves": "#2FA39A", "shoulders": "#E0457E" }, "effects": { "vibes": "costume", "boosts": [{ "who": "us", "skill": "catching", "by": -1, "when": "first" }] } },
-      { "id": "jackets", "name": "Dinner jackets", "about": "Vibes, but slow at first", "kit": { "body": "#2B2D3A", "pinstripe": "#2B2D3A", "sleeves": "#2B2D3A", "shoulders": "#F2EDE2" }, "effects": { "vibes": "costume", "boosts": [{ "who": "us", "skill": "speed", "by": -1, "when": "first" }] } }
+      { "id": "jackets", "name": "Dinner jackets", "about": "Vibes, but slow at first", "kit": { "body": "#2B2D3A", "pinstripe": "#2B2D3A", "sleeves": "#2B2D3A", "shoulders": "#F2EDE2" }, "effects": { "vibes": "costume", "boosts": [{ "who": "us", "skill": "speed", "by": -1, "when": "first" }] } },
+      { "id": "umpires", "name": "Umpire's blues", "about": "For knowing the rules", "prize": "rules", "kit": { "body": "#8FB8DE", "pinstripe": "#8FB8DE", "sleeves": "#1E2A4A", "shoulders": "#1E2A4A" }, "effects": {} }
     ]
   },
   "drills": {

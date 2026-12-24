@@ -715,6 +715,10 @@ test('after a match: the photo, a tip, the quiz and chicken all count towards th
   await expect(cell('Pass on a tip')).toBeDisabled();
 
   await cell('Quiz').tap();
+  // General knowledge or the rules, for the same Vibes. Every rules answer says why.
+  await expect(page.locator('.asking')).toContainText('General knowledge, or the rules?');
+  expect(await findMisfits(page)).toEqual([]);
+  await button(page, 'The rules').tap();
   for (let i = 0; i < 3; i++) {
     await page.locator('.answers .choice').first().tap();
     await page.locator('.answers .go').tap();
@@ -1111,6 +1115,37 @@ test('the rules can be read and searched in the middle of a match, and from Sett
   await button(page, 'Done').tap();
   await button(page, 'Carry on').tap();
   await expect(page.locator('.screen')).toHaveCount(0);
+});
+
+test('getting every section of the rule book right wins a medal and a costume', async ({ page }) => {
+  await open(page);
+  await button(page, 'Settings').tap();
+  await button(page, 'Rules').tap();
+  /** Answers three questions, all of them right or none of them. */
+  const answer = async (right: boolean) => {
+    for (let i = 0; i < 3; i++) {
+      const ask = await page.locator('.asking .card p').first().innerText();
+      const answers = await page.evaluate((ask) => window.softball.parts.ruleQuestions.RULE_QUESTIONS.find((q: any) => q.ask === ask).answers, ask);
+      await button(page, answers[right ? 0 : 1]).tap();
+      await expect(page.locator('.asking .card')).toContainText(/Rule \d/);
+      await page.locator('.answers .go').tap();
+    }
+  };
+  await button(page, 'Test me: 3 questions').tap();
+  await answer(false);
+  await expect(page.locator('.testing')).toContainText('0 out of 3');
+  await expect(page.locator('.tick')).toHaveCount(0);
+  const names = await page.getByRole('tab').allInnerTexts();
+  for (const [i, name] of names.entries()) {
+    await page.getByRole('tab', { name }).tap();
+    await button(page, 'Test me: 3 questions').tap();
+    await answer(true);
+    if (i < names.length - 1) await expect(page.locator('.testing')).toContainText('ticked off');
+  }
+  await expect(page.getByRole('heading', { name: 'Rule Book medal' })).toBeVisible();
+  await button(page, 'Carry on').tap();
+  await expect(page.locator('.tick')).toHaveCount(names.length);
+  expect(await findMisfits(page)).toEqual([]);
 });
 
 test('the umpire can be appealed to, once a match, and never early on or when switched off', async ({ page }) => {

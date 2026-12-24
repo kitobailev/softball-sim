@@ -93,3 +93,11 @@ const PICTURES: Record<string, () => SVGElement> = {
 };
 export const pictureNames = Object.keys(PICTURES);
 export const picture = (name: string) => PICTURES[name]();
+
+/** An open book on a ribbon. */
+export function medal() {
+  return s('svg', { class: 'rule-medal', viewBox: '0 0 32 34', 'aria-hidden': 'true', 'shape-rendering': 'crispEdges' },
+    s('path', { d: 'M8 0h6l4 12h-6z', fill: '#c52f2f' }), s('path', { d: 'M24 0h-6l-4 12h6z', fill: '#8f1f22' }),
+    s('path', { d: 'M11 11h10v2h3v2h2v3h2v8h-2v3h-2v2h-3v2H11v-2H8v-2H6v-3H4v-8h2v-3h2v-2h3z', fill: '#e8b52c' }),
+    s('path', { d: 'M8 18h7v1h2v-1h7v9h-7v1h-2v-1H8z', fill: '#f7f1e2' }), s('path', { d: 'M15.5 19h1v8h-1zM10 20h4v1h-4zM10 22h4v1h-4zM10 24h4v1h-4zM18 20h4v1h-4zM18 22h4v1h-4zM18 24h4v1h-4z', fill: '#2b3041' }));
+}
