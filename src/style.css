@@ -563,3 +563,11 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .rule-art .fielder { fill: #2a365c; stroke: #fff; stroke-width: 0.5; } .rule-art .runner { fill: #c52f2f; stroke: #fff; stroke-width: 0.5; }
 .rule-art .ball { fill: #f7e84a; stroke: #20242f; stroke-width: 0.6; } .rule-art .landed { fill: none; stroke: #fff; }
 .rule-art .zone { fill: #ffd75e55; stroke: #ffd75e; stroke-width: 0.8; }
+
+/* Make the call */
+.call-it .split { flex: 1; min-height: 0; grid-template-columns: calc(150 * var(--u)) minmax(0, 1fr); align-items: center; }
+.call-play .rule-art { max-width: none; max-height: calc(134 * var(--u)); }
+.call-it .col { gap: calc(4 * var(--u)); }
+.call-it .card { font-size: calc(6 * var(--u)); }
+.call-it .good { color: #ffd75e; }
+.call-it .col > .choice { min-height: calc(21 * var(--u)); font-size: calc(6 * var(--u)); }

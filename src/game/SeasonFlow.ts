@@ -26,9 +26,10 @@ import { pub } from '../sim/pub';
 import { chickenScreen, photoScreen, pubScreen, quizScreen, skillName, tipScreen } from '../ui/afterScreens';
 import { readyScreen, trainScreen } from '../ui/readyScreen';
 import { dayOf, put } from '../ui/seasonWords';
-import { afterMatch, careerSheet, drillGrowth, grow, tipGrowth, type Career, type CareerNews } from '../sim/career';
+import { afterMatch, callsFor, careerSheet, creditCalls, drillGrowth, grow, tipGrowth, type Career, type CareerNews } from '../sim/career';
 import type { Skills } from '../sim/config';
 import type { TeamSheet } from '../sim/team';
+import { callScreen } from '../ui/callScreen';
 import { restartScreen, sheetScreen, youScreen } from '../ui/careerScreens';
 import { drill } from './Drill';
 import { chosenField, chosenLevel, prepare } from './prepare';
@@ -302,9 +303,34 @@ export class SeasonFlow {
     if (ceremony?.won) this.openHere(cupScreen(match, ceremony, { onDone: photo, onSkip: buttons[0].run }));
     else photo();
   }
+  /** Whether the captain has asked about the rules since the last match. */
+  private called = false;
+  /** The captain has a play or two to talk through. Skipping it, or getting it wrong, costs nothing. */
+  private makeTheCall(career: Career, news: CareerNews, then: () => void) {
+    const words = text.call;
+    const el: HTMLElement = callScreen(callsFor(career, seed()), {
+      onRule: (n, back) => this.app.rules(() => this.app.open(back), n),
+      onAnswer: (q) => {
+        career.calls.seen.push(q.id);
+        this.keepCareer();
+      },
+      onResult: (right) => {
+        const { added, rung } = creditCalls(career, right);
+        news.rung = rung ?? news.rung;
+        this.keepCareer();
+        return added ? words.helps : right ? words.full : words.none;
+      },
+      onDone: then,
+    });
+    this.app.open(el);
+  }
   /** If anyone has a reason to come back, they walk in now. */
   private arrivals(then: () => void): void {
     const { career, news } = this;
+    if (career && news && !this.called) {
+      this.called = true;
+      return this.makeTheCall(career, news, () => this.arrivals(then));
+    }
     if (career && news) {
       this.news = null;
       return this.app.open(youScreen(career, news, { label: 'Carry on', onDone: () => this.arrivals(then), onRestart: null, onQuit: null }));
@@ -372,6 +398,7 @@ export class SeasonFlow {
     write(this.at('season.album'), album);
     if (this.career) {
       this.news = afterMatch(this.career, entry.match);
+      this.called = false;
       this.keepCareer();
     }
     const book = legendBook();

@@ -14,6 +14,8 @@
     "catch": { "each": 1, "most": 2 },
     "mvp": { "each": 3, "most": 3 }
   },
+  "callsNote": "Make the call, after a match. ask is how many, and level how hard, for each rung in turn. each is what a right answer adds to someone's standing, up to most in one go and ever in a career. That is well short of a place in the team, so it can never replace playing well.",
+  "calls": { "ask": [2, 2, 3, 3], "level": [1, 2, 2, 3], "each": 0.5, "most": 1, "ever": 5 },
   "rungsNote": "needs is the standing to reach it. after is the innings they come on after, and 0 is a start. bats is their place in the order, if it is a promise.",
   "rungs": [
     { "id": "bench", "name": "On the bench", "needs": 0, "after": 2 },

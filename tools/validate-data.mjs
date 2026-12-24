@@ -88,7 +88,18 @@ for (const r of written) {
   check(book.pages.some((p) => p.id === r.page), `Rule ${r.n} does not say which page it is from`);
   for (const [fact, path] of Object.entries(r.from ?? {})) check(r.facts?.[fact] === path.reduce((at, key) => at?.[key], rules), `Rule ${r.n} and rules.json disagree about ${fact}`);
 }
-check(!JSON.stringify(book).includes('\u2014'), 'There is an em dash in the rule book');
+check(!JSON.stringify([book, load('rule-questions')]).includes('\u2014'), 'There is an em dash in the rule book');
+const asks = load('rule-questions').questions;
+unique(asks.map((q) => q.id), 'rule question');
+for (const q of asks) {
+  const rule = written.find((r) => r.n === q.rule);
+  check(rule?.facts?.[q.fact] === q.is, `The rule book does not back up the answer to ${q.id}`);
+  check(q.answers.length === 3 && new Set(q.answers).size === 3, `Needs three different answers: ${q.id}`);
+  check(!q.play || [1, 2, 3].includes(q.level), `How hard is ${q.id}?`);
+}
+for (const s of book.sections) check(asks.filter((q) => s.rules.some((r) => r.n === q.rule)).length >= 4, `Not enough questions about ${s.name}`);
+const ladder = load('career');
+check(ladder.calls.ask.length === ladder.rungs.length && ladder.calls.level.length === ladder.rungs.length, 'Every rung needs a number of calls and a level');
 const prep = load('prep');
 for (const [part, list] of Object.entries(prep.options)) {
   unique(list.map((x) => x.id), `${part} id`);

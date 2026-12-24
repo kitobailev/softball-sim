@@ -39,6 +39,11 @@
     "standing": "Next: {rung}", "top": "Nowhere higher to go.", "record": "Matches: {played}. {lift}: {mvps}.",
     "again": "Start again", "sure": "Start again with someone new? {name} and this career will be gone for good.", "keep": "Keep {name}", "yes": "Start again"
   },
+  "call": {
+    "title": "Make the call", "asks": "The captain asks: {n} of {of}", "skip": "Skip", "drawing": "The play, drawn from above",
+    "right": "Good call!", "wrong": "It is: {answer}", "rule": "Rule {n}", "next": "Next", "done": "Carry on",
+    "helps": "The captain likes someone who knows the rules.", "full": "The captain knows you know the rules by now.", "none": "Worth knowing for next time."
+  },
   "medals": {
     "title": "Season {n} medals", "season": "Season {n}", "list": "Medals", "winners": "{cup} winners", "finalists": "{cup} finalists",
     "ready": "MVP {name} gets to lift it.", "lift": "Lift it!", "cheers": "Up it goes!", "photo": "Banner photo"

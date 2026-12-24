@@ -1,22 +1,7 @@
+import type { Drawing } from '../sim/ruleQuestions';
+
 /** Small drawings for the rule book, all in code. Everything is on a field 100 wide, with home at the bottom. */
 type Spot = [number, number];
-/** A play to draw. Bases are 0 (home), 1, 2, 3 and 4 (home again), and 1.5 is halfway from first to second. */
-export interface Drawing {
-  /** Who is on base when the ball is hit. */
-  on?: number[];
-  /** Who runs where. */
-  run?: [number, number][];
-  /** Where the ball goes, from the bat. */
-  hit?: Spot[];
-  /** Where the ball is thrown. */
-  thrown?: [Spot | number, Spot | number];
-  /** Anyone in the field who matters. */
-  field?: Spot[];
-  /** Colours in fair and foul. */
-  fair?: boolean;
-  /** Shows the safety bases. */
-  safety?: boolean;
-}
 const NS = 'http://www.w3.org/2000/svg';
 function s(tag: string, props: Record<string, string | number>, ...children: (Node | string)[]) {
   const el = document.createElementNS(NS, tag);
@@ -39,6 +24,11 @@ const frame = (label: string, box: string, ...children: (Node | string)[]) => s(
 
 /** A head and shoulders, so that nobody is mistaken for a ball. */
 const person = ([x, y]: Spot, cls: string) => s('g', { class: cls }, s('circle', { cx: x, cy: y - 3.4, r: 1.9 }), s('path', { d: `M${x - 3} ${y + 2.6}q0 -4 3 -4t3 4z` }));
+/** Sends something drawn at 0, 0 along a path, once. */
+const along = (el: SVGElement, d: string, seconds: number, wait = 0) => {
+  el.append(s('animateMotion', { path: d, dur: `${seconds}s`, begin: `${wait}s`, fill: 'freeze' }), s('set', { attributeName: 'visibility', to: 'hidden', begin: '0s', dur: `${wait || 0.01}s` }));
+  return el;
+};
 export function drawPlay(d: Drawing, label: string) {
   const parts: Node[] = [];
   parts.push(s('path', { class: 'grass', d: 'M0 0H100V90H0z' }));
@@ -56,13 +46,16 @@ export function drawPlay(d: Drawing, label: string) {
     const [ux, uy] = [(bx - ax) / long, (by - ay) / long];
     // Stops short of the base, so the base can still be seen
     stops[stops.length - 1] = [bx - ux * 4, by - uy * 4];
-    parts.push(s('path', { class: 'run', d: path(stops) }), s('path', { class: 'tip', d: `M${bx - ux * 2} ${by - uy * 2}l${-ux * 4 - uy * 2.4} ${-uy * 4 + ux * 2.4}l${uy * 4.8} ${-ux * 4.8}z` }));
+    const runner = d.moving && along(person([0, 0], 'runner'), path(stops), 1.8);
+    parts.push(s('path', { class: 'run', d: path(stops) }), s('path', { class: 'tip', d: `M${bx - ux * 2} ${by - uy * 2}l${-ux * 4 - uy * 2.4} ${-uy * 4 + ux * 2.4}l${uy * 4.8} ${-ux * 4.8}z` }), ...(runner ? [runner] : []));
   }
-  for (const b of new Set([...(d.on ?? []), ...running])) parts.push(person(spot(b), 'runner'));
+  for (const b of new Set([...(d.on ?? []), ...running])) if (!d.moving || !running.has(b)) parts.push(person(spot(b), 'runner'));
   if (d.thrown) parts.push(s('path', { class: 'flight', d: path(d.thrown.map(place)) }));
   if (d.hit) parts.push(s('path', { class: 'flight', d: path([[50, 76], ...d.hit]) }));
-  const ball = d.thrown ? place(d.thrown[1]) : d.hit?.at(-1);
-  if (ball) parts.push(s('circle', { class: 'ball', cx: ball[0], cy: ball[1], r: 2.2 }));
+  const flight: Spot[] | null = d.thrown ? d.thrown.map(place) : d.hit ? [[50, 76], ...d.hit] : null;
+  const ball = flight?.at(-1);
+  if (ball && d.moving) parts.push(along(s('circle', { class: 'ball', r: 2.2 }), path(flight!), d.thrown ? 0.9 : 1.2));
+  else if (ball) parts.push(s('circle', { class: 'ball', cx: ball[0], cy: ball[1], r: 2.2 }));
   return frame(label, '0 0 100 90', ...parts);
 }
 

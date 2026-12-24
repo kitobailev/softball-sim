@@ -69,6 +69,12 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         }
       }
       for (const at of parts.rulebook.SECTIONS.flatMap((s: any) => s.rules)) look('rules', parts.rulesScreen.rulesScreen({ at: at.n, onBack: nothing }));
+      for (const q of parts.ruleQuestions.PLAYS) for (let i = 0; i < 3; i++) {
+        const el = parts.callScreen.callScreen([parts.ruleQuestions.asked(q, 1)], { onRule: nothing, onAnswer: nothing, onResult: () => text.call.full, onDone: nothing });
+        look('call', el);
+        (el.querySelectorAll('.col > .choice')[i] as HTMLElement).click();
+        look('call answer', el);
+      }
       look('paused', screens.pauseScreen({ onResume: nothing, onHow: nothing, onRules: nothing, onSettings: nothing, onQuit: nothing, quitLabel: 'Save and quit' }));
       for (const onTeam of [nothing, undefined]) look(`settings ${!!onTeam}`, screens.settingsScreen({ now: { effects: true, music: true, calm: false }, onChange: nothing, onLooks: nothing, onRules: nothing, onTeam, onBack: nothing }));
       const { legends, legendScreens } = parts;

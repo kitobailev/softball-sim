@@ -5,6 +5,7 @@ import type { Player, Skills } from './config';
 import { editionOf } from './edition';
 import { mvpOf, ourSide } from './facts';
 import type { MatchState } from './match';
+import { PLAYS, playsFor, type Asked } from './ruleQuestions';
 import { substitute, type TeamSheet } from './team';
 import { ownId } from './traits';
 
@@ -19,6 +20,8 @@ export interface Career {
   played: number;
   /** How many times they have been MVP, and so lifted up in the photo. */
   mvps: number;
+  /** Which plays the captain has asked them about lately, and how much standing the answers have been worth. */
+  calls: { seen: string[]; standing: number };
 }
 export interface Rung {
   id: string;
@@ -55,7 +58,7 @@ export const newId = (team: string, look: number) => ownId(team, FIRST_LOOK + ((
 export const isNewStarter = (id: string) => Number(id.split(':')[1]) >= FIRST_LOOK;
 export function newCareer(team: string, o: { name: string; style: string; look: number }): Career {
   const style = data.styles.find((s) => s.id === o.style) ?? data.styles[0];
-  return { team, player: { id: newId(team, o.look), name: o.name, skills: { ...style.skills } }, progress: {}, standing: 0, played: 0, mvps: 0 };
+  return { team, player: { id: newId(team, o.look), name: o.name, skills: { ...style.skills } }, progress: {}, standing: 0, played: 0, mvps: 0, calls: { seen: [], standing: 0 } };
 }
 
 export const rungOf = (c: Career): Rung => [...RUNGS].reverse().find((r) => c.standing >= r.needs)!;
@@ -111,6 +114,24 @@ export function afterMatch(c: Career, m: MatchState): CareerNews {
   c.mvps += did.mvp;
   const now = rungOf(c);
   return { up, rung: now.id === before.id ? null : now, mvp: did.mvp > 0 };
+}
+
+/** The next few plays the captain has for them, harder as they climb. Once they have had them all, they come round again. */
+export function callsFor(c: Career, seed: number): Asked[] {
+  const at = RUNGS.findIndex((r) => r.id === rungOf(c).id);
+  const n = data.calls.ask[at];
+  if (PLAYS.length - c.calls.seen.length < n) c.calls.seen = [];
+  return playsFor(data.calls.level[at], n, c.calls.seen, seed);
+}
+/** What knowing the rules does for their place. A wrong answer never costs anything. Returns what it added, and any new spot. */
+export function creditCalls(c: Career, right: number): { added: number; rung: Rung | null } {
+  const { each, most, ever } = data.calls;
+  const before = rungOf(c);
+  const added = Math.max(0, Math.min(most, each * right, ever - c.calls.standing));
+  c.calls.standing += added;
+  c.standing += added;
+  const now = rungOf(c);
+  return { added, rung: now.id === before.id ? null : now };
 }
 
 /** The captain's team for one match: whoever is here, with a place for the new starter if they have earned one. */

@@ -885,6 +885,17 @@ test('a career starts on the bench, is saved, grows, and can be started again', 
   // Now and then the order ends just before they get a turn.
   expect((await page.evaluate(() => (window as any).asked as string[])).filter((x) => x !== id)).toEqual([]);
   await button(page, 'Head home').tap();
+  // The captain has a couple of plays to go over: one looked up and answered, the next skipped.
+  await expect(page.locator('.call-it')).toContainText('The captain asks: 1 of 2');
+  expect(await findMisfits(page)).toEqual([]);
+  await page.locator('.call-it .col > .choice').first().tap();
+  await page.getByRole('button', { name: /^Rule \d/ }).tap();
+  await expect(page.locator('.rule.here')).toBeVisible();
+  await button(page, 'Done').tap();
+  expect((await store(page, 'career')).calls.seen).toHaveLength(1);
+  await button(page, 'Next').tap();
+  await expect(page.locator('.call-it')).toContainText('2 of 2');
+  await button(page, 'Skip').tap();
   await expect(page.locator('.you')).toContainText('Matches: 1');
   expect(await findMisfits(page)).toEqual([]);
   expect((await store(page, 'career')).standing).toBeGreaterThan(0);

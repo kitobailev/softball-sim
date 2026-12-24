@@ -24,7 +24,8 @@ export interface Evening {
 }
 export const newEvening = (stage: string): Evening => ({ stage, tip: false, quiz: null, chicken: null });
 
-const mix = <T,>(list: readonly T[], seed: number) => {
+/** A list in any order, always the same one for a seed. */
+export const mix = <T,>(list: readonly T[], seed: number) => {
   const rng = createRng(seed);
   const out = [...list];
   for (let i = out.length - 1; i > 0; i--) {
