@@ -20,19 +20,28 @@ describe('kits', () => {
     const worn = ids.map((id) => JSON.stringify(kitOf(id)));
     for (const id of ids) if (!kits.charityColours.includes(id)) expect(worn.filter((k) => k === JSON.stringify(kitOf(id))), id).toHaveLength(1);
   });
-  it('twelve teams start in their charity\'s main colour', () => {
-    const shirts = Object.fromEntries(kits.charityColours.map((id) => [id, (kits.teams as Record<string, { shirt: string }>)[id].shirt]));
+  it('teams with a confirmed colour start in it', () => {
+    const shirts = Object.fromEntries([...kits.charityColours, ...kits.ownColours].map((id) => [id, (kits.teams as Record<string, { shirt: string }>)[id].shirt]));
     expect(shirts).toEqual({
       'mighty-cruks': 'pink', 'fairtrade-tea-rexes': 'sky', 'msf-manta-rays': 'red', shablamnesty: 'yellow', 'team-sally-army': 'red', 'dt-underdogs': 'gold',
       girlguiding: 'navy', 'nspcc-narwhals': 'white', 'geckos-and-only-st-john': 'charcoal', 'parkinsons-peacocks': 'blue', 'crisis-catastrophes': 'red', goshtriches: 'blue',
+      'age-against-the-machine': 'navy', 'kings-2-be': 'red', 'water-raiders': 'sky', 'london-raiders': 'pink',
     });
     for (const id of ['nspcc-narwhals', 'geckos-and-only-st-john']) expect(kitOf(id).sleeves).toBe(PALETTE.green);
   });
-  it('nobody shares a shirt with a team from their own league', () => {
+  it('nobody shares a shirt with a team from their own league, except two red charities', () => {
+    const reds = ['crisis-catastrophes', 'kings-2-be'];
     for (let l = 1; l <= 8; l++) {
-      const shirts = teams.teams.filter((t) => t.league === l).map((t) => kitOf(t.id).body);
-      expect(new Set(shirts).size, `League ${l}`).toBe(6);
+      const league = teams.teams.filter((t) => t.league === l).map((t) => t.id);
+      const pair = reds.every((id) => league.includes(id));
+      expect(new Set(league.map((id) => kitOf(id).body)).size, `League ${l}`).toBe(pair ? 5 : 6);
     }
+    // They are not in the same kit, and whoever is the opposition changes shirt when they meet
+    const [a, b] = reds.map(kitOf);
+    expect(a).not.toEqual(b);
+    expect(a.body).toBe(b.body);
+    expect(theirKit(reds[0], b).body).not.toBe(b.body);
+    expect(theirKit(reds[1], a).body).not.toBe(a.body);
   });
   it('any two sides can be told apart, by anyone, whatever we have come as', () => {
     const costumes = optionsFor('costume').flatMap((c) => (c.kit ? [c.kit] : []));

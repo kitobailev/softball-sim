@@ -1,6 +1,8 @@
 {
-  "note": "Kit colours for teams with no edition, all from our own palette. The teams in charityColours wear the nearest we have to their charity's main colour, which is not the same as the team's actual kit. Every other team's colours are made up. Teams that shared a league in 2026 all have different shirts. If two match, the made-up one moves.",
-  "charityColours": ["mighty-cruks", "fairtrade-tea-rexes", "msf-manta-rays", "shablamnesty", "team-sally-army", "dt-underdogs", "girlguiding", "nspcc-narwhals", "geckos-and-only-st-john", "parkinsons-peacocks", "crisis-catastrophes", "goshtriches"],
+  "note": "Kit colours for teams with no edition, all from our own palette. The teams in charityColours wear the nearest we have to their charity's main colour, which is not the same as the team's actual kit. The teams in ownColours wear their own. Every other team's colours are made up. Teams that shared a league in 2026 all have different shirts, except crisis-catastrophes and kings-2-be, whose charities are both red: one changes when they meet. If a made-up shirt matches another, the made-up one moves.",
+  "charityColours": ["mighty-cruks", "fairtrade-tea-rexes", "msf-manta-rays", "shablamnesty", "team-sally-army", "dt-underdogs", "girlguiding", "nspcc-narwhals", "geckos-and-only-st-john", "parkinsons-peacocks", "crisis-catastrophes", "goshtriches", "age-against-the-machine", "kings-2-be", "water-raiders"],
+  "ownColours": ["london-raiders"],
+  "ownColoursNote": "Teams in their own team colour, not a charity's, as confirmed by the Basemakers.",
   "charityColoursNote": "Chosen by the team as defaults. Two are green charities with green sleeves, because shirts are never green. dt-underdogs are gold, because the brighter yellow is too near white for a team they share a league with.",
   "palette": {
     "white": "#FFFFFF", "cream": "#EFE3C4", "yellow": "#F7DA3A", "gold": "#E3B02F", "orange": "#DE7527",
@@ -23,8 +25,8 @@
     "wombatters": { "shirt": "gold", "sleeves": "charcoal" },
     "ams-cobras": { "shirt": "charcoal", "sleeves": "pink" },
     "the-bearos": { "shirt": "sky", "sleeves": "green", "stripe": "green" },
-    "age-against-the-machine": { "shirt": "orange", "sleeves": "white" },
-    "st-sluggers": { "shirt": "navy", "sleeves": "orange" },
+    "age-against-the-machine": { "shirt": "navy", "sleeves": "pink" },
+    "st-sluggers": { "shirt": "orange", "sleeves": "navy" },
     "hits-creek": { "shirt": "maroon", "sleeves": "cream" },
     "foodfighters": { "shirt": "cream", "sleeves": "red", "stripe": "red" },
     "fairtrade-tea-rexes": { "shirt": "sky", "sleeves": "lime" },
@@ -39,7 +41,7 @@
     "the-comix": { "shirt": "charcoal", "sleeves": "orange" },
     "rescue-pitches": { "shirt": "blue", "sleeves": "pink" },
     "spankies": { "shirt": "teal", "sleeves": "navy", "stripe": "navy" },
-    "london-raiders": { "shirt": "grey", "sleeves": "white" },
+    "london-raiders": { "shirt": "pink", "sleeves": "charcoal" },
     "team-sally-army": { "shirt": "red", "sleeves": "navy" },
     "dt-underdogs": { "shirt": "gold", "sleeves": "white" },
     "the-globetrotters": { "shirt": "sky", "sleeves": "maroon", "stripe": "maroon" },
@@ -57,12 +59,12 @@
     "homing-pigeons": { "shirt": "sky", "sleeves": "navy", "stripe": "navy" },
     "crisis-catastrophes": { "shirt": "red", "sleeves": "white" },
     "green-pandas": { "shirt": "gold", "sleeves": "blue" },
-    "kings-2-be": { "shirt": "grey", "sleeves": "purple" },
+    "kings-2-be": { "shirt": "red", "sleeves": "white", "stripe": "white" },
     "charlies-angels": { "shirt": "maroon", "sleeves": "grey", "stripe": "grey" },
     "cells-angels": { "shirt": "pink", "sleeves": "red" },
     "sparks-of-fury": { "shirt": "orange", "sleeves": "maroon" },
     "goshtriches": { "shirt": "blue", "sleeves": "white" },
-    "water-raiders": { "shirt": "teal", "sleeves": "cream", "stripe": "cream" },
+    "water-raiders": { "shirt": "sky", "sleeves": "white" },
     "the-trusty-ducks": { "shirt": "navy", "sleeves": "white" }
   }
 }

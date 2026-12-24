@@ -53,7 +53,7 @@ From a check by another Claude session, not from Keith.
 Each has a neutral default in the game for now.
 
 - **Fielding every batter:** a match takes about 12 minutes that way. Is that right for a big game, or should the time between batters be shorter?
-- **Kit colours:** twelve teams now start in their charity's main colour. Which charities do the other 35 belong to? Their colours are made up until then.
+- **Kit colours:** 15 teams now start in their charity's main colour, and London Raiders in their own pink. What is the main colour for the Academy of Medical Sciences (AMS Cobras) and the Institute of Cancer Research (The Crabs)? And which charities do the other 29 belong to? Their colours are made up until then.
 - **Knockout ties:** the pattern for the Plate and Shield is worked out from the Cup's. Is it right?
 - **Losers of the Cup last 16:** their competition is called "Second chance" in the game, so that no sponsor is named. What should it be called?
 - **Difficulty:** knockout opponents get stronger each round when you play by hand. Does the final feel hard but fair?
