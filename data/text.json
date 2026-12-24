@@ -44,6 +44,16 @@
     "right": "Good call!", "wrong": "It is: {answer}", "rule": "Rule {n}", "next": "Next", "done": "Done",
     "helps": "The captain likes someone who knows the rules.", "full": "The captain knows you know the rules by now.", "none": "Worth knowing for next time."
   },
+  "appeal": {
+    "title": "The umpire's call", "umpire": "Umpire: {call}", "appeal": "Appeal", "on": "Play on",
+    "why": "Our captain asks politely. What is wrong with it?", "never": "Never mind", "done": "Carry on",
+    "results": {
+      "right": ["Call changed!", "Well spotted. The umpire thanks our captain and puts it right."],
+      "wrongReason": ["The call stands", "There was something wrong, but that was not it."],
+      "noMistake": ["The call stands", "The umpire had it right all along."]
+    },
+    "missed": "That call was wrong: rule {n}"
+  },
   "medals": {
     "title": "Season {n} medals", "season": "Season {n}", "list": "Medals", "winners": "{cup} winners", "finalists": "{cup} finalists",
     "ready": "MVP {name} gets to lift it.", "lift": "Lift it!", "cheers": "Up it goes!", "photo": "Banner photo"
@@ -218,6 +228,7 @@
     "music": ["Music", "At the office and in the pub"],
     "musicAnywhere": ["Music", "Between matches and in the pub"],
     "calm": ["Less movement", "No shaking, dust or confetti"],
+    "appeals": ["Umpire's calls", "Spot a mistake and appeal"],
     "note": "Everything stays on this phone.",
     "looks": "How we look"
   },

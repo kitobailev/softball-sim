@@ -98,6 +98,15 @@ for (const q of asks) {
   check(!q.play || [1, 2, 3].includes(q.level), `How hard is ${q.id}?`);
 }
 for (const s of book.sections) check(asks.filter((q) => s.rules.some((r) => r.n === q.rule)).length >= 4, `Not enough questions about ${s.name}`);
+const umpires = load('appeals').calls;
+check(!JSON.stringify(umpires).includes('\u2014'), 'There is an em dash in the appeals');
+unique(umpires.map((c) => c.id), 'umpire call');
+for (const c of umpires) {
+  check(written.find((r) => r.n === c.rule)?.facts?.[c.fact] === c.is, `The rule book does not back up the call ${c.id}`);
+  check(c.reasons.length === 3 && new Set(c.reasons).size === 3, `Needs three different reasons: ${c.id}`);
+  check(c.when === 'leadOff' || (c.mistake ? c.wrong && c.wrong !== c.right : !c.wrong), `Is ${c.id} a mistake or not?`);
+}
+for (const mistake of [true, false]) for (const when of ['weBat', 'theyBat']) check(umpires.some((c) => c.mistake === mistake && c.when === when), `No umpire call for ${when}`);
 const ladder = load('career');
 check(ladder.calls.ask.length === ladder.rungs.length && ladder.calls.level.length === ladder.rungs.length, 'Every rung needs a number of calls and a level');
 const prep = load('prep');

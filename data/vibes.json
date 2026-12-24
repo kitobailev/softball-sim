@@ -9,6 +9,8 @@
     "blooper": 4,
     "strikeout": -2,
     "disputedCall": -4,
+    "goodAppeal": 6,
+    "wrongAppeal": -2,
     "goodSnacks": 8,
     "rightTunes": 6,
     "costume": 5,

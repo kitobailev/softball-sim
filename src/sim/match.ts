@@ -1,3 +1,4 @@
+import { countAfter, pickCall, umpireFor, type Appeal, type UmpireCall, type UmpireDue } from './appeals';
 import { AtBat } from './atBat';
 import { alignment, difficulty, groundAt, matchTuning, PARKS, POSITIONS, rules, tuning, type Alignment, type Player, type Position, type Skills } from './config';
 import { playOut } from './computer';
@@ -70,6 +71,8 @@ export interface MatchState {
   events: Happening[];
   /** The event still to come, if there is one. */
   due: { id: string; from: number; seed: number } | null;
+  /** A call by the umpire still to come. Left out in older saves and in simulated matches. */
+  umpire?: UmpireDue | null;
   /** Changes to skills from events and choices, each for certain innings. */
   boosts: Boost[];
   /** What the other side will make of how we played, above or below the usual. */
@@ -131,6 +134,7 @@ export class Match {
       for (const h of before) match.apply(h, seed);
       for (const e of options.ready ? effectsOf(options.ready) : []) match.applyEffects(e, seed);
       if (options.tip) match.state.boosts.push({ side: options.user, who: options.tip.who, skill: options.tip.skill, by: pub.tip.by, from: 1, to: 99 });
+      if (options.events !== false) match.state.umpire = umpireFor(seed);
       if (options.events !== false) match.state.due = duringMatch(seed, before.some((h) => outcomeOf(h).effects.wet));
     }
     match.betweenHalves();
@@ -333,6 +337,28 @@ export class Match {
     this.apply(h, 0);
     return outcomeOf(h);
   }
+  /** A call the umpire has just made, right or wrong. Never late in a match, so it never settles one. */
+  get umpireCall(): UmpireCall | null {
+    const { umpire, phase, log, count, inning, half, user, next, outs, bases } = this.state;
+    if (!umpire || phase !== 'atBat' || log.length < umpire.from || inning >= this.innings || count.balls || count.strikes) return null;
+    const last = log.at(-1);
+    const fresh = !outs && !bases.some(Boolean) && (last?.inning !== inning || last.half !== half);
+    return pickCall(umpire, { weBat: half === user, theyBat: half !== user, leadOff: half === user && fresh && inning > 1 && next[half] > 1 });
+  }
+  /** Plays on, or appeals for a reason. A call that is wrong stands unless it is put right. Returns what became of an appeal. */
+  answerUmpire(reason: string | null): Appeal | null {
+    const call = this.umpireCall;
+    if (!call) throw new Error('There is no call to answer');
+    const s = this.state;
+    s.umpire = null;
+    const right = call.mistake && reason === call.reasons[0];
+    const stands = call.mistake && !right;
+    if (call.when !== 'leadOff') s.count = countAfter(stands ? call.wrong : call.right);
+    else if (stands) s.next[s.half] = 0;
+    if (reason === null) return null;
+    s.vibes = changeVibes(s.vibes, right ? 'goodAppeal' : 'wrongAppeal');
+    return right ? 'right' : call.mistake ? 'wrongReason' : 'noMistake';
+  }
   /** How the other side found us, from 1 to 5. Letting them off a long innings counts too. */
   get fairPlay() {
     const { min, max } = rules.afterMatch.fairPlayScore;
@@ -463,7 +489,8 @@ export class Match {
   rewind(to: MatchState) {
     const who = this.rewinder;
     if (!who) throw new Error('Nobody here can do that');
-    Object.assign(this.state, structuredClone(to));
+    // The umpire is only ever asked about one call a match.
+    Object.assign(this.state, structuredClone(to), { umpire: this.state.umpire });
     this.rng = createRng(to.rng ^ 0x2e317);
     this.atBat = null;
     this.state.asides.push({ who, at: this.state.log.length });

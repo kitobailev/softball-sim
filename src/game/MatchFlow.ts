@@ -1,3 +1,4 @@
+import { appeals, type UmpireCall } from '../sim/appeals';
 import { matchTuning } from '../sim/config';
 import { playOut } from '../sim/computer';
 import { usualChoice, type GameEvent } from '../sim/events';
@@ -6,8 +7,9 @@ import { substitute } from '../sim/team';
 import type { LivePlay } from '../sim/play';
 import { reasonFor, RULE_FOR, type Reason } from '../sim/rulebook';
 import { isFull } from '../sim/vibes';
-import { write, type MatchSave } from '../state/save';
+import { read, write, type MatchSave } from '../state/save';
 import { change, settings } from '../state/settings';
+import { appealScreen } from '../ui/appealScreen';
 import type { AtBatView } from '../ui/FieldScene';
 import { sound } from '../ui/Sound';
 import { breakScreen, endInningsScreen, eventScreen, lineupScreen, pubScreen, summaryScreen } from '../ui/screens';
@@ -69,6 +71,8 @@ export class MatchFlow {
     if (match.state.phase === 'break') return this.takeBreak();
     const { event } = match;
     if (event) return this.happen(event);
+    const call = this.auto || !settings().appeals || (read<number>('seen.matches') ?? 0) < appeals.afterMatches ? null : match.umpireCall;
+    if (call) return this.umpireCalls(call);
     if (match.state.inning > match.innings) this.why('extra');
     this.now = match.snapshot();
     this.offerRewind();
@@ -169,6 +173,37 @@ export class MatchFlow {
         },
       }),
     );
+  }
+  /** The umpire has called one that is worth a thought. If a mistake is missed, a link afterwards says which rule it was. */
+  private umpireCalls(call: UmpireCall): void {
+    const { match, app } = this;
+    const { players, batting } = match.batting;
+    const next = match.state.next[match.state.half];
+    const name = (at: number) => players[batting[(at + batting.length) % batting.length]].name;
+    app.scene.rest(match.userIsBatting ? 'us' : 'them', match.fielders, match.batter);
+    app.clearTicker();
+    app.say('');
+    app.hud.showNow('');
+    app.hud.showEndInnings(null);
+    app.hud.showFielding(null);
+    const screen: HTMLElement = appealScreen({
+      call,
+      seed: match.state.umpire!.seed,
+      words: { batter: match.batter.name, last: name(next - 1), first: name(0) },
+      onAnswer: (reason) => {
+        const result = match.answerUmpire(reason);
+        this.store();
+        app.hud.showMatch(match);
+        return result;
+      },
+      onRule: () => app.rules(() => app.open(screen), call.rule),
+      onDone: (appealed) => {
+        app.close();
+        if (!appealed && call.mistake) app.hud.showRule(put(text.appeal.missed, { n: call.rule }), () => app.lookUp(call.rule));
+        this.next();
+      },
+    });
+    app.open(screen);
   }
   /** Asks at once if nothing has been thrown to this batter, or else as soon as the batter is done. Never during a pitch. */
   private askToEnd() {
@@ -361,6 +396,7 @@ export class MatchFlow {
     if (this.auto) carryOn();
   }
   private finish() {
+    write('seen.matches', (read<number>('seen.matches') ?? 0) + 1);
     this.leave.finished?.(this.match);
     this.save.clear();
     this.app.playing(null);

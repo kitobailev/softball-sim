@@ -342,7 +342,7 @@ export function pauseScreen(o: { onResume(): void; onHow(): void; onRules(): voi
   return screen('paused', h('h1', {}, 'Paused'), big('Carry on', o.onResume), h('div', { class: 'pair' }, small('How to play', o.onHow), small(text.rules.title, o.onRules), small('Settings', o.onSettings), small(o.quitLabel, o.onQuit)));
 }
 
-type Switch = 'effects' | 'music' | 'calm';
+type Switch = 'effects' | 'music' | 'calm' | 'appeals';
 export function settingsScreen(o: { now: Record<Switch, boolean>; onChange(what: Partial<Record<Switch, boolean>>): void; onLooks(): void; onRules(): void; /** Left out in the middle of a match. */ onTeam?(): void; onBack(): void }) {
   const row = (id: Switch) => {
     const [name, about] = id === 'music' && isMadeUp() ? text.settings.musicAnywhere : text.settings[id];
@@ -353,7 +353,7 @@ export function settingsScreen(o: { now: Record<Switch, boolean>; onChange(what:
       h('b', {}, o.now[id] ? 'On' : 'Off'),
     );
   };
-  return screen('board settings', h('div', { class: 'top' }, h('h1', {}, 'Settings'), small(text.rules.title, o.onRules), big('Done', o.onBack)), h('div', { class: 'switches' }, row('effects'), row('music'), row('calm')), h('div', { class: 'end' }, h('div', {}, h('p', { class: 'blurb' }, text.settings.note), o.onTeam && h('button', { class: 'quiet', onclick: o.onTeam }, text.team.title)), small(isMadeUp() ? text.looks.own : text.settings.looks, o.onLooks)));
+  return screen('board settings', h('div', { class: 'top' }, h('h1', {}, 'Settings'), small(text.rules.title, o.onRules), big('Done', o.onBack)), h('div', { class: 'switches' }, row('effects'), row('music'), row('calm'), row('appeals')), h('div', { class: 'end' }, h('div', {}, h('p', { class: 'blurb' }, text.settings.note), o.onTeam && h('button', { class: 'quiet', onclick: o.onTeam }, text.team.title)), small(isMadeUp() ? text.looks.own : text.settings.looks, o.onLooks)));
 }
 /** The session so far, best first. */
 export type Tally = Record<Rating | 'miss', number>;

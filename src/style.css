@@ -573,3 +573,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .call-it .top .blurb { margin-left: auto; font-size: calc(5 * var(--u)); text-align: right; }
 .call-it .good { color: #ffd75e; }
 .call-it .col > .choice { min-height: calc(21 * var(--u)); font-size: calc(6 * var(--u)); }
+
+/* The umpire's call */
+.appeal .said { color: #ffd75e; }
+.appeal .answers.three .choice { min-height: calc(26 * var(--u)); }

@@ -7,8 +7,10 @@ export interface Settings {
   calm: boolean | null;
   /** Fields every batter by hand, instead of only the key moments. */
   everyBatter: boolean;
+  /** Now and then the umpire makes a call to think about. */
+  appeals: boolean;
 }
-const usual: Settings = { effects: true, music: true, calm: null, everyBatter: false };
+const usual: Settings = { effects: true, music: true, calm: null, everyBatter: false, appeals: true };
 let current: Settings | null = null;
 export const settings = (): Settings => (current ??= { ...usual, ...read<Settings>('settings') });
 export function change(what: Partial<Settings>) {
