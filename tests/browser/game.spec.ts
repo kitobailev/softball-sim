@@ -451,6 +451,25 @@ test('a made-up team can have names and colours of its own, and a name is only e
   await expect(page.getByRole('radio', { name: 'Team kit' })).toHaveCount(0);
 });
 
+test('anyone else who plays the Basemakers meets them as they are', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.goto('/?debug&team=the-crabs');
+  await button(page, 'Yes').tap();
+  await expect(page.locator('.title')).toContainText('The Crabs');
+  await page.evaluate(async () => {
+    const { parts, scene, play } = window.softball;
+    await scene.setPark('regents-park', 'grass');
+    document.querySelector('.screen')?.remove();
+    play(parts.Match.create(parts.team.opposition('basemakers'), parts.team.ourSquad('the-crabs'), 4, { user: 1, venue: 'regents-park' }));
+  });
+  await atThePark(page);
+  const names = JSON.parse(readFileSync('data/basemakers.json', 'utf8')).players.map((p: { name: string }) => p.name);
+  const { teams } = await state(page);
+  expect(teams[0].batting).toHaveLength(10);
+  for (const p of Object.values<{ name: string }>(teams[0].players)) expect(names).toContain(p.name);
+  await expect(page.locator('.hud')).toContainText(teams[0].players[teams[0].batting[0]].name);
+});
+
 test('turning the phone on the way to the park still gets there', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 360 });
   await open(page);

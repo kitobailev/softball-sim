@@ -22,8 +22,11 @@ export const realPeople = [...EDITIONS.values()].flatMap((e) => [...e.squad.play
 
 /** What a team wears, who sits on the cool box, and where it goes before and after a match. */
 export const kitOf = (team: string): Shirt => editionOf(team)?.squad.kit.home ?? madeOf(wornBy(team));
-/** What the other side wears against a kit of ours. They change if it is too close. */
-export const theirKit = (them: string | null, ours: Shirt) => changeFor(kitOf(them ?? ''), ours);
+/** What both sides wear when they meet, ours first. If the two are too close the opposition change, unless theirs is a real kit, and then we do. */
+export function kitsFor(ours: Shirt, them: string | null): [Shirt, Shirt] {
+  const theirs = kitOf(them ?? '');
+  return editionOf(them ?? '') ? [changeFor(ours, theirs), theirs] : [ours, changeFor(theirs, ours)];
+}
 export const mascotOf = (team: string) => editionOf(team)?.squad.mascot.id ?? null;
 export const placesOf = (team: string) => editionOf(team)?.squad.places ?? general.places;
 /** What a team calls its MVP, and how they are lifted for the photo. */

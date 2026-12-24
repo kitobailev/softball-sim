@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import kits from '../data/kits.json';
 import teams from '../data/teams.json';
-import { DEFAULT_TEAM, kitOf, theirKit } from '../src/sim/edition';
-import { apart, clear, dressIn, madeOf, PALETTE, SHIRTS, type Colour } from '../src/sim/kits';
+import { DEFAULT_TEAM, kitOf, kitsFor } from '../src/sim/edition';
+import { apart, clear, dressIn, madeOf, PALETTE, SHIRTS, type Colour, type Shirt } from '../src/sim/kits';
 import { optionsFor } from '../src/sim/prep';
 import { byLeague, byLetter, strengthOf } from '../src/sim/teams';
 
 const ids = teams.teams.map((t) => t.id);
+const theirKit = (them: string, us: Shirt) => kitsFor(us, them)[1];
 describe('kits', () => {
   it('there is one for every team without an edition, made from the palette', () => {
     expect(Object.keys(kits.teams).sort()).toEqual(ids.filter((id) => id !== DEFAULT_TEAM).sort());
@@ -26,13 +27,22 @@ describe('kits', () => {
   it('any two sides can be told apart, by anyone, whatever we have come as', () => {
     const costumes = optionsFor('costume').flatMap((c) => (c.kit ? [c.kit] : []));
     const ours = [...ids.map(kitOf), ...costumes, ...SHIRTS.map((shirt) => madeOf({ shirt, sleeves: 'white' }))];
-    for (const us of ours) for (const them of [...ids, 'old-faces', null]) expect(clear(us, theirKit(them, us)), `${us.body} v ${them}`).toBe(true);
+    for (const us of ours) for (const them of [...ids, 'old-faces', null]) expect(clear(...kitsFor(us, them)), `${us.body} v ${them}`).toBe(true);
   });
   it('the other side keep their own shirts unless they are too much like ours', () => {
     expect(theirKit('dt-underdogs', kitOf(DEFAULT_TEAM))).toEqual(kitOf('dt-underdogs'));
     const same = kitOf('dt-underdogs');
     expect(theirKit('dt-underdogs', same).body).not.toBe(same.body);
     expect(theirKit('dt-underdogs', same).sleeves).toBe(same.sleeves);
+  });
+  it('a real kit is never changed, so whoever meets it changes instead', () => {
+    const real = kitOf(DEFAULT_TEAM);
+    for (const id of ids) expect(theirKit(DEFAULT_TEAM, kitOf(id))).toEqual(real);
+    // White against pale grey, which is what showed that the two had to be further apart
+    expect(clear(kitOf('the-crabs'), real)).toBe(false);
+    const [ours] = kitsFor(kitOf('the-crabs'), DEFAULT_TEAM);
+    expect([ours.body, ours.sleeves]).toEqual([PALETTE.navy, kitOf('the-crabs').sleeves]);
+    expect(kitsFor(kitOf('mighty-cruks'), DEFAULT_TEAM)[0]).toEqual(kitOf('mighty-cruks'));
   });
   it('red and green are close for some, and black and white never are', () => {
     expect(apart('#B04A30', '#6E7A2F')).toBeLessThan(25);

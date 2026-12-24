@@ -1,5 +1,5 @@
 import { groundAt, PARKS } from '../../sim/config';
-import { kitOf, mascotOf, mvpLiftOf } from '../../sim/edition';
+import { kitOf, kitsFor, mascotOf, mvpLiftOf } from '../../sim/edition';
 import { mvpOf, ourSide } from '../../sim/facts';
 import type { MatchState } from '../../sim/match';
 import { costumeKit } from '../../sim/prep';
@@ -43,7 +43,7 @@ function group(s: MatchState, ceremony?: Ceremony): GroupOrder {
   return {
     looks: [...(mvp ? [mvp] : []), ...others.slice(turn), ...others.slice(0, turn)].map(lookOf),
     lift: mvp ? (mvpLiftOf(team.id).how as Lift) : null,
-    kit: costumeKit(s.costume) ?? kitOf(team.id),
+    kit: kitsFor(costumeKit(s.costume) ?? kitOf(team.id), s.teams[1 - ourSide(s)].id)[0],
     seed,
     mascot: mascotOf(team.id),
     medal: ceremony ? (ceremony.won ? METAL.gold : METAL.silver) : null,

@@ -7,7 +7,7 @@ import { pitchPosition, type Pitch } from '../sim/pitch';
 import { baseSpot, type Fielders, type LivePlay } from '../sim/play';
 import { traitTuning } from '../sim/traits';
 import { costumeKit } from '../sim/prep';
-import { kitOf, mascotOf, theirKit } from '../sim/edition';
+import { kitOf, kitsFor, mascotOf } from '../sim/edition';
 import { us } from '../state/team';
 import { isCalm } from '../state/settings';
 import { faced, facing, lightFrom, WAYS } from './art/figure';
@@ -133,9 +133,13 @@ export class FieldScene extends Phaser.Scene {
   them: string | null = null;
   private kitFor(side: Side): Kit {
     const ours = costumeKit(this.costume) ?? kitOf(us());
-    return side === 'us' ? ours : theirKit(this.them, ours);
+    const key = [this.them, ...Object.values(ours)].join();
+    if (this.dressed?.key !== key) this.dressed = { key, kits: kitsFor(ours, this.them) };
+    return this.dressed.kits[side === 'us' ? 0 : 1];
   }
-  private wears = (side: Side) => (side === 'us' ? `us-${this.costume}` : `${this.them}-${this.costume}`);
+  /** Worked out once for each pair of sides, as it is asked for with every figure. */
+  private dressed: { key: string; kits: [Kit, Kit] } | null = null;
+  private wears = (side: Side) => Object.values(this.kitFor(side)).join('');
   private names = Object.fromEntries(POSITIONS.map((p) => [p, `fielder-${p}`])) as Record<Position, string>;
   /** How fast the live play is running, and everyone in it as drawn. */
   private pace = new Pace(1);

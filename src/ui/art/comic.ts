@@ -1,5 +1,5 @@
 import formats from '../../../data/report-formats.json';
-import { kitOf, mascotOf } from '../../sim/edition';
+import { kitOf, kitsFor, mascotOf } from '../../sim/edition';
 import { ourSide } from '../../sim/facts';
 import type { MatchState } from '../../sim/match';
 import { Brush, mix, ramp, rgb } from './paint';
@@ -30,11 +30,12 @@ export function comicPanel(kind: PanelArt, match: MatchState, who?: string): HTM
       b.dot(x, y, dot ? dark : ray ? mix(light, dark, 0.35) : light);
     }
   const team = match.teams[ourSide(match)];
+  const [kit] = kitsFor(kitOf(team.id), match.teams[1 - ourSide(match)].id);
   const look = lookOf(Object.values(team.players).find((p) => p.name === who)?.id ?? 'anyone');
   const arty = mascotOf(team.id) === 'arty';
   const stand = (pose: Pose, x: number, size = 9) => {
     b.shape(mix(grass[1], [0, 0, 0], 0.3), Array.from({ length: 12 }, (_, i): [number, number] => [x + Math.cos((i / 6) * Math.PI) * size * 1.5, FLOOR + 1 + Math.sin((i / 6) * Math.PI) * size * 0.25]));
-    drawPerson(b, x, FLOOR, size, pose, kitOf(team.id), look);
+    drawPerson(b, x, FLOOR, size, pose, kit, look);
   };
   const ball = (x: number, y: number, r: number, from?: [number, number]) => {
     if (from) for (const o of [-1.6, 0, 1.6]) b.line(rgb('#FFFFFF'), from[0], from[1] + o, x, y + o, 0.7, 0.8);
