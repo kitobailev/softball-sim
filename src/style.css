@@ -365,6 +365,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .cell { text-align: center; display: grid; align-content: center; justify-items: center; gap: calc(3 * var(--u)); padding: calc(3 * var(--u)); line-height: 1.35; font-size: calc(5 * var(--u)); background: #383c4ef2; }
 .cell small { color: #aeb4c8; }
 .cell b { font-weight: 400; font-size: calc(6.5 * var(--u)); color: #ffd75e; }
+.ready .cell { gap: calc(2 * var(--u)); padding: calc(1.5 * var(--u)) calc(3 * var(--u)); line-height: 1.25; }
 .cell:disabled { opacity: 1; background: #2b3041e6; }
 .break .choice small, .hub .choice.swap small { display: block; margin-top: calc(1.5 * var(--u)); color: #ffd75e; }
 .tip { font-size: calc(5 * var(--u)); color: #fff; text-shadow: var(--u) var(--u) 0 #20242f; }

@@ -55,6 +55,9 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         const pick = (part: string) => prep.optionsFor(part)[i % 3].id;
         look('ready', parts.readyScreens.readyScreen({ ready: { snacks: pick('snacks'), tunes: pick('tunes'), costume: pick('costume'), drill, away: long.slice(0, i), asked: i > 2 }, names, fields, field: fields[i].id, tip: i ? `${names[long[0]]} has a discipline tip to try` : null, onAsk: nothing, onField: nothing, onChange: nothing, onTrain: nothing, onBack: nothing, onDone: nothing }));
       }
+      // Every costume with every way to stand, and every number of people away, since the tallest of each can come together.
+      for (const costume of prep.optionsFor('costume')) for (const snack of prep.optionsFor('snacks')) for (const field of fields) for (const away of [1, 2, 3]) for (const tip of [null, `${names[long[0]]} has a discipline tip to try`])
+        look('ready', parts.readyScreens.readyScreen({ ready: { snacks: snack.id, tunes: 'entrance', costume: costume.id, drill: null, away: long.slice(0, away), asked: false }, names, fields, field: field.id, tip, onAsk: nothing, onField: nothing, onChange: nothing, onTrain: nothing, onBack: nothing, onDone: nothing }));
       for (const level of [0, 1, 2]) look('trained', parts.readyScreens.trainedScreen({ level, skill: 'Catching', onDone: nothing }));
       const { pub, afterScreens } = parts;
       const evening = (tip: boolean, quiz: number | null, chicken: number | null) => ({ stage: 'round1', tip, quiz, chicken });
