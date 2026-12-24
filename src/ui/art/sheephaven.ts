@@ -57,7 +57,10 @@ export function sheephaven(b: Brush, { width: W, height: H }: { width: number; h
   };
 
   // Sky, and a tree behind the railings of the garden next door
-  sky({ b, art: a, W, hor: Y(76) });
+  // Only a strip of it shows, so only that is painted.
+  const strip = new Brush(X(28), Y(78), d);
+  sky({ b: strip, art: a, W, hor: Y(76) });
+  for (let y = 0; y < strip.h; y++) b.data.set(strip.data.subarray(y * strip.w * 4, (y + 1) * strip.w * 4), y * b.w * 4);
   tree({ b, art: a, W }, X(3), Y(139), 92, 58, a.leaves.map(rgb), 31);
   bricks(a.brick, 0, 15.5, 76, 140);
   box(rgb('#E9DEC2'), 0, 74.6, 9, 77);
@@ -112,7 +115,7 @@ export function sheephaven(b: Brush, { width: W, height: H }: { width: number; h
   const lead = rgb('#6D7386');
   box(lead, 25, 37, 296, 41);
   box(mix(lead, WHITE, 0.25), 25, 37, 296, 37.6);
-  wood(frame, 15, 58, 300.5, 137);
+  box(frame, 15, 58, 300.5, 137);
   box(steel, 27, 136.4, 293, 140);
   box(rgb('#22242E'), 27, 138.6, 293, 140);
 
