@@ -154,6 +154,8 @@ export class FieldScene extends Phaser.Scene {
   private venue = tuning.venue;
   private ground?: string;
   private worker = new ParkWorker();
+  /** Everyone waiting for a park. If it is asked for again, such as when a phone is turned, they wait for that one instead. */
+  private arriving: (() => void)[] = [];
   private order = 0;
   private painted: { key: string; ready: Promise<void> } | null = null;
 
@@ -193,13 +195,14 @@ export class FieldScene extends Phaser.Scene {
     this.ground = ground;
     const id = ++this.order;
     const ready = new Promise<void>((done) => {
+      this.arriving.push(done);
       this.worker.onmessage = ({ data: p }: MessageEvent<ParkPicture>) => {
         if (p.id !== this.order) return;
         this.addTexture(`park-${p.view}`, p.w, p.h, (c) => c.putImageData(new ImageData(p.data, p.w, p.h), 0, 0));
         if (p.view === 'field') {
           this.park.setVisible(true);
           this.setView(this.cam === CLOSE ? FIELDING : this.cam);
-          done();
+          this.arriving.splice(0).forEach((go) => go());
         }
       };
     });
