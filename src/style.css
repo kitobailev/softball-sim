@@ -576,4 +576,5 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 
 /* The umpire's call */
 .appeal .said { color: #ffd75e; }
+.appeal .answers.three { grid-auto-flow: row; }
 .appeal .answers.three .choice { min-height: calc(26 * var(--u)); }

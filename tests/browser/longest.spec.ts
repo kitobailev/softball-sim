@@ -75,14 +75,6 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         (el.querySelectorAll('.col > .choice')[i] as HTMLElement).click();
         look('call answer', el);
       }
-      for (const call of parts.appeals.CALLS) for (const result of ['right', 'wrongReason', 'noMistake']) {
-        const el = parts.appealScreen.appealScreen({ call, seed: 1, words: { batter: wide, last: wide, first: wide }, onAnswer: () => result, onRule: nothing, onDone: nothing });
-        look('appeal', el);
-        (el.querySelector('.answers .choice') as HTMLElement).click();
-        look('appeal why', el);
-        (el.querySelector('.answers .choice') as HTMLElement).click();
-        look('appeal result', el);
-      }
       look('paused', screens.pauseScreen({ onResume: nothing, onHow: nothing, onRules: nothing, onSettings: nothing, onQuit: nothing, quitLabel: 'Save and quit' }));
       for (const onTeam of [nothing, undefined]) look(`settings ${!!onTeam}`, screens.settingsScreen({ now: { effects: true, music: true, calm: false }, onChange: nothing, onLooks: nothing, onRules: nothing, onTeam, onBack: nothing }));
       const { legends, legendScreens } = parts;
@@ -176,6 +168,14 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         }
       }
       const wide = 'Wwwwwwwwww';
+      for (const call of parts.appeals.CALLS) for (const result of ['right', 'wrongReason', 'noMistake']) {
+        const el = parts.appealScreen.appealScreen({ call, seed: 1, words: { batter: wide, last: wide, first: wide }, onAnswer: () => result, onRule: nothing, onDone: nothing });
+        look('appeal', el);
+        (el.querySelector('.answers .choice') as HTMLElement).click();
+        look('appeal why', el);
+        (el.querySelector('.answers .choice') as HTMLElement).click();
+        look('appeal result', el);
+      }
       const longSquad = team.ourSquad(US);
       for (const c of career.RUNGS) {
         const who = { ...career.newCareer(US, { name: wide, style: 'all', look: 3 }), standing: c.needs, played: 120, mvps: 34 };

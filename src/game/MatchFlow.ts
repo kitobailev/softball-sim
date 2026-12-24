@@ -178,7 +178,7 @@ export class MatchFlow {
   private umpireCalls(call: UmpireCall): void {
     const { match, app } = this;
     const { players, batting } = match.batting;
-    const last = match.state.log.findLast((e) => e.half === match.state.half)?.batter ?? batting[0];
+    const last = match.state.log.filter((e) => e.half === match.state.half).at(-1)?.batter ?? batting[0];
     app.scene.rest(match.userIsBatting ? 'us' : 'them', match.fielders, match.batter);
     app.clearTicker();
     app.say('');

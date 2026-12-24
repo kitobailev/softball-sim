@@ -69,7 +69,7 @@ describe("the umpire's calls", () => {
   });
   it('never come in the last innings or in extra innings', () => {
     for (let seed = 0; seed < 40; seed++) {
-      const m = Match.create(ourSquad('basemakers'), opposition('the-crabs'), seed, { user: 0, stage: 'semiFinal' as never });
+      const m = Match.create(ourSquad('basemakers'), opposition('the-crabs'), seed, { user: 0, stage: 'knockout' });
       m.state.umpire = { from: 0, mistake: true, seed };
       while (m.state.phase !== 'over') {
         if (m.state.inning >= m.innings) expect(m.umpireCall).toBeNull();
