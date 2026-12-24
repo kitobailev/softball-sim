@@ -353,7 +353,7 @@ export function settingsScreen(o: { now: Record<Switch, boolean>; onChange(what:
       h('b', {}, o.now[id] ? 'On' : 'Off'),
     );
   };
-  return screen('board settings', h('div', { class: 'top' }, h('h1', {}, 'Settings'), small(text.rules.title, o.onRules), big('Done', o.onBack)), h('div', { class: 'switches' }, row('effects'), row('music'), row('calm'), row('appeals')), h('div', { class: 'end' }, h('div', {}, h('p', { class: 'blurb' }, text.settings.note), o.onTeam && h('button', { class: 'quiet', onclick: o.onTeam }, text.team.title)), small(isMadeUp() ? text.looks.own : text.settings.looks, o.onLooks)));
+  return screen('board settings', h('div', { class: 'top' }, h('h1', {}, 'Settings'), small(text.rules.title, o.onRules), big('Done', o.onBack)), h('div', { class: 'switches' }, row('effects'), row('music'), row('calm'), row('appeals')), h('div', { class: 'end' }, h('div', {}, h('p', { class: 'blurb' }, text.settings.note), h('p', { class: 'version' }, text.settings.version.replace('{when}', __BUILD__)), o.onTeam && h('button', { class: 'quiet', onclick: o.onTeam }, text.team.title)), small(isMadeUp() ? text.looks.own : text.settings.looks, o.onLooks)));
 }
 /** The session so far, best first. */
 export type Tally = Record<Rating | 'miss', number>;

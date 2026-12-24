@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import text from './data/text.json' with { type: 'json' };
@@ -34,5 +35,15 @@ const offline = (): Plugin => ({
   },
 });
 
+/** The commit this is built from, and when that was made in London. The same commit always builds the same game. */
+const built = () => {
+  try {
+    const [id, at] = execFileSync('git', ['log', '-1', '--format=%h %cI', '--abbrev=7'], { encoding: 'utf8' }).trim().split(' ');
+    return `${new Date(at).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date(at).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} (${id})`;
+  } catch {
+    return 'unknown';
+  }
+};
+
 // A relative base lets the same build work locally and under /softball-sim/ on GitHub Pages.
-export default defineConfig({ base: './', build: { chunkSizeWarningLimit: 2000 }, plugins: [named(), offline()] });
+export default defineConfig({ base: './', define: { __BUILD__: JSON.stringify(built()) }, build: { chunkSizeWarningLimit: 2000 }, plugins: [named(), offline()] });

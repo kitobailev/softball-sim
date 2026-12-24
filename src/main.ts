@@ -20,6 +20,7 @@ import { isCalm } from './state/settings';
 import { legendBook, loadKit, moveTo, ourTeam, squad, teamInLink, us } from './state/team';
 import { CAREER_KEYS, isNew, matchSave, read, remove, write, type MatchSave } from './state/save';
 import './style.css';
+import { theSite, Updates } from './update';
 import { FieldScene } from './ui/FieldScene';
 import { homeScreen, practiceScreen } from './ui/screens';
 import { starterScreen } from './ui/careerScreens';
@@ -62,6 +63,10 @@ addEventListener('resize', () => {
 });
 const app = new App(document.getElementById('ui')!, scene, () => unit);
 let current: MatchFlow | null = null;
+const updates = import.meta.env.PROD ? new Updates(theSite()) : null;
+addEventListener('notsaved', () => updates && (updates.stuck = true));
+addEventListener('visibilitychange', () => !document.hidden && void updates?.look());
+addEventListener('pageshow', (e) => e.persisted && void updates?.look());
 document.body.append(turnScreen(() => app.pause()));
 
 function play(match: Match, save: MatchSave, leave: ConstructorParameters<typeof MatchFlow>[3]) {
@@ -97,7 +102,9 @@ function home() {
     return true;
   };
   const resume = saved && saved.state.teams.map((t, i) => `${t.name} ${saved.score[i]}`).join(', ');
-  app.open(homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home, true), onSeason: () => season(null), onCareer: career, onPractice: practice, secret: code ? { bases: code.bases, onBase } : undefined }));
+  const title = homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home, true), onSeason: () => season(null), onCareer: career, onPractice: practice, secret: code ? { bases: code.bases, onBase } : undefined });
+  app.open(title);
+  updates?.atTitle(title);
 }
 const season = (who: Career | null) => new SeasonFlow(app, desk, who, { home, play, restart: newStarter }).show();
 function career() {

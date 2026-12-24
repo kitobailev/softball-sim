@@ -501,6 +501,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .looks .styles .choice, .looks .extras .choice { font-size: calc(4.4 * var(--u)); min-height: calc(22 * var(--u)); padding-inline: 0; }
 .looks .col { gap: calc(4 * var(--u)); padding: 0; }
 .looks .col .col { width: 100%; }
+.settings .version { color: #aeb5ca; font-size: calc(4.6 * var(--u)); margin: calc(2 * var(--u)) 0 0; }
 .settings .end { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: calc(6 * var(--u)); }
 .settings .end .choice { padding-inline: calc(8 * var(--u)); }
 .quiet { background: none; padding: calc(4 * var(--u)) calc(6 * var(--u)) calc(4 * var(--u)) 0; font-size: calc(5 * var(--u)); color: #aeb4c8; text-decoration: underline; }

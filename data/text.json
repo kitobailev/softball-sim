@@ -248,6 +248,7 @@
     "calm": ["Less movement", "No shaking, dust or confetti"],
     "appeals": ["Umpire's calls", "Spot a mistake and appeal"],
     "note": "Everything stays on this phone.",
+    "version": "Version: {when}",
     "looks": "How we look"
   },
   "looks": {
