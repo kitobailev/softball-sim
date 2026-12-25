@@ -9,7 +9,16 @@ export interface Crowd { ours: { kit: Kit; looks: Look[] }; theirs: { kit: Kit; 
 /** A picture to lay over the pub, at a place in art pixels. */
 export interface Cut { x: number; y: number; w: number; h: number; data: Uint8ClampedArray<ArrayBuffer> }
 /** Someone who moves: one picture for each part of a round of beats. */
-export interface Mover { beats: number; frames: Cut[] }
+export interface Mover {
+  beats: number;
+  frames: Cut[];
+  /** For a turn at the microphone, the crowd has more in it the better it goes: nodding, clapping, then arms in the air. */
+  levels?: Cut[][];
+  /** How the singer ends. */
+  finish?: Cut;
+}
+/** Somebody has the microphone. arty is the mascot, and anyone else comes first among ours. */
+export interface OnStage { arty: boolean }
 export interface Karaoke {
   /** From the back to the front. */
   movers: Mover[];
@@ -40,6 +49,7 @@ export function speakerSpots({ width: W, height: H }: Size) {
 const cut = (b: Brush, x: number, y: number): Cut => ({ x, y, w: b.w, h: b.h, data: b.data as Uint8ClampedArray<ArrayBuffer> });
 
 const LOOSE: Pose = { ...POSES.stand, glove: false, mood: 'grin' };
+const LIME = '#A6E22E';
 /** One hand on the microphone and the other in the air. */
 const SING: Pose = {
   ...LOOSE, mood: 'laugh', holds: ['mic', undefined], does: [undefined, 'point'],
@@ -69,6 +79,19 @@ const PINT: Partial<Pose> = { holds: ['pint', undefined], hands: [[0.62, 0.85, 4
 const RAISED: Partial<Pose> = { holds: ['pint', undefined], mood: 'laugh', hands: [[0.95, 0.7, 5.7], [-0.62, 0.12, 3.35]], elbows: [[1, 0.1, -0.5], [-1, -0.55, 0.1]] };
 const WAVING: Partial<Pose> = { does: ['wave', undefined], mood: 'laugh', hands: [[1.2, 0.35, 5.9], [-0.8, 0.2, 3]], elbows: [[1, 0.1, -0.5], [-0.5, -1, 0]] };
 
+const FINISH: Pose = { ...SING, mood: 'laugh', hip: [0, -0.1, 3], chest: 0.1, tilt: -0.12, nod: -0.25, hands: [[1.15, 0.5, 6.1], [-1.5, 0.35, 6.2]], feet: [[0.8, 0.1, 0.29], [-0.8, 0, 0.29]] };
+/** What someone in the crowd does, two pictures to a beat, for each of the three levels. */
+function livelier(pose: Pose, seated: boolean): Pose[][] {
+  const { face } = pose;
+  const pint = pose.holds?.[0] === 'pint';
+  const nod: Pose[] = [pose, { ...pose, nod: 0.22, ...(seated ? {} : { hip: [0, -0.05, 3.02] as const }) }];
+  const up = [HANDS_UP[1], HANDS_UP[3]].map((p) => ({ ...p, face }));
+  const both = { ...LOOSE, face };
+  if (pint) return [nod, [{ ...both, ...PINT }, { ...both, ...RAISED }], up.map((p) => ({ ...p, does: undefined, holds: ['pint', undefined] as const }))];
+  const clap = seated ? CLAP.map((p) => ({ ...pose, mood: p.mood, hands: p.hands.map(([r, f, u]) => [r, f, u - 1.7]) as unknown as Pose['hands'], elbows: p.elbows, fingers: p.fingers })) : CLAP.map((p) => ({ ...p, face }));
+  return [nod, clap, up];
+}
+
 const LIGHT = evening(0.9);
 const TIP = 0.12;
 
@@ -78,7 +101,7 @@ function footing(b: Brush, x: number, y: number, s: number) {
 }
 
 /** Puts everybody outside the pub who stays where they are straight on to the picture, and gives back everyone and everything that moves. */
-export function karaoke(b: Brush, size: Size, { ours, theirs, mascot }: Crowd): Karaoke {
+export function karaoke(b: Brush, size: Size, { ours, theirs, mascot }: Crowd, stage?: OnStage): Karaoke {
   const { d } = b;
   const { width: W, height: H } = size;
   const k = W / 320;
@@ -105,10 +128,12 @@ export function karaoke(b: Brush, size: Size, { ours, theirs, mascot }: Crowd): 
   const side = { ours, theirs };
   const lookOf = ({ from, n }: Place) => side[from].looks[n];
   const singer = { x: middle, y: foot - 7, s: 12.4 };
-  footing(b, singer.x, singer.y, singer.s);
+  if (stage?.arty) box(b, middle, foot - 6, 21, 27);
+  else footing(b, singer.x, singer.y, singer.s);
   for (const p of [...still, ...dancers]) if (lookOf(p)) footing(b, p.x, p.y, p.s);
   if (ours.looks[3]) crate(b, seat, H - 25);
-  for (const p of still.sort((p, q) => p.y - q.y)) if (lookOf(p)) drawPerson(b, p.x, p.y, p.s, p.pose, side[p.from].kit, lookOf(p), { light: LIGHT, tip: TIP });
+  still.sort((p, q) => p.y - q.y);
+  if (!stage) for (const p of still) if (lookOf(p)) drawPerson(b, p.x, p.y, p.s, p.pose, side[p.from].kit, lookOf(p), { light: LIGHT, tip: TIP });
 
   const film = (x: number, y: number, s: number, poses: Pose[], beats: number, kit: Kit, look: Look): Mover => {
     // Two pictures to a beat, and one on the way between them
@@ -120,8 +145,18 @@ export function karaoke(b: Brush, size: Size, { ours, theirs, mascot }: Crowd): 
       return cut(own, left, up);
     }) };
   };
-  const movers = [
-    film(singer.x, singer.y, singer.s, SINGING, 4, ours.kit, { ...ours.looks[0], shades: '#A6E22E' }),
+  const shot = (x: number, y: number, s: number, pose: Pose, kit: Kit, look: Look) => {
+    const [left, up] = [Math.round((x - 2.2 * s) * d), Math.round((y - 7.4 * s) * d)];
+    const own = new Brush(4.4 * s, 7.9 * s, d);
+    drawPerson(own, (Math.round(x * d) - left) / d, (Math.round(y * d) - up) / d, s, pose, kit, look, { light: LIGHT, tip: TIP });
+    return cut(own, left, up);
+  };
+  const lively = (p: Place): Mover => ({ beats: 2, frames: [], levels: livelier(p.pose, p.y === H - 27).map((poses) => poses.map((pose) => shot(p.x, p.y, p.s, pose, side[p.from].kit, lookOf(p)))) });
+  const movers: Mover[] = stage ? [
+    stage.arty ? artySings(middle, foot - 33, d) : { ...film(singer.x, singer.y, singer.s, SINGING, 4, ours.kit, { ...ours.looks[0], shades: LIME }), finish: shot(singer.x, singer.y, singer.s, FINISH, ours.kit, { ...ours.looks[0], shades: LIME }) },
+    ...[...still, ...dancers.map((p) => ({ ...p, pose: { ...LOOSE, face: p.poses[0].face } }))].filter(lookOf).map(lively),
+  ] : [
+    film(singer.x, singer.y, singer.s, SINGING, 4, ours.kit, { ...ours.looks[0], shades: LIME }),
     ...dancers.filter((p) => lookOf(p)).map((p) => film(p.x, p.y, p.s, p.poses, p.beats, side[p.from].kit, lookOf(p))),
   ];
 
@@ -130,7 +165,7 @@ export function karaoke(b: Brush, size: Size, { ours, theirs, mascot }: Crowd): 
   const own = new Brush(wide, H - up, d);
   speakers.forEach((s, i) => speaker(own, s.left - left, s.top - up, i));
   cable(own, speakers[0].left + SPEAKER.wide - left, speakers[1].left - left, foot - up);
-  if (mascot) drawArty(own, speakers[1].left + SPEAKER.wide + 12 - left, foot + 3 - up, 7.4);
+  if (mascot && !stage?.arty) drawArty(own, speakers[1].left + SPEAKER.wide + 12 - left, foot + 3 - up, 7.4);
   const rings = speakers.map((s) => ({ top: ring(s.left + SPEAKER.wide / 2, s.top + 12.6, 7.6, BLUE, d), bottom: ring(s.left + SPEAKER.wide / 2, s.top + 31.8, 9.8, PURPLE, d) }));
   return { movers, front: cut(own, left * d, up * d), rings };
 }
@@ -175,13 +210,40 @@ function speaker(b: Brush, x: number, y: number, n: number) {
     b.rect(rgb('#F6F2E8'), c - 0.6, my - 3.4 + hash(i, n + 9) * 1.7, 1.3, 0.7);
   }
 }
+/** The mascot with the microphone, up on a crate so that everyone can see. */
+function artySings(x: number, y: number, d: number): Mover {
+  const s = 15;
+  const [wide, high] = [44, 48];
+  const [left, up] = [Math.round((x - wide / 2) * d), Math.round((y - high + 3) * d)];
+  const one = (dx: number, hop: number, tall = 0) => {
+    const b = new Brush(wide, high, d);
+    const [cx, cy] = [wide / 2 + dx, high - 3 - hop];
+    drawArty(b, cx, cy, s + tall);
+    // The shutter shades, on whoever sings
+    const lime = rgb(LIME);
+    for (const a of [-0.31, 0.31]) {
+      const [l, t] = [cx + (a - 0.29) * s, cy - 1.5 * s];
+      b.rect(rgb('#20242F'), l, t, 0.58 * s, 0.5 * s);
+      for (let i = 0; i < 3; i++) b.rect(lime, l, t + i * 0.19 * s, 0.58 * s, 0.11 * s);
+      b.rect(lime, l, t, 0.08 * s, 0.5 * s);
+      b.rect(lime, l + 0.5 * s, t, 0.08 * s, 0.5 * s);
+    }
+    // A stand, as there are no hands
+    b.line(rgb('#3A3D49'), wide / 2 + 9, high - 3, wide / 2 + 6, cy - 0.72 * s, 0.9);
+    b.line(rgb('#3A3D49'), wide / 2 + 6, cy - 0.72 * s, wide / 2 + 2, cy - 0.8 * s, 1.1);
+    b.limb(['#2A2A31', '#4C4C58', '#8A8A98'].map(rgb), wide / 2 + 1, cy - 0.82 * s, 1.7, wide / 2 + 1, cy - 0.82 * s, 1.7);
+    return cut(b, left, up);
+  };
+  return { beats: 4, frames: [one(0, 0), one(1.5, 2.4), one(0, 0), one(-1.5, 2.4)], finish: one(0, 5, 1) };
+}
 /** Something low to sit on. */
-function crate(b: Brush, x: number, y: number) {
+const crate = (b: Brush, x: number, y: number) => box(b, x, y, 15, 11);
+function box(b: Brush, x: number, y: number, wide: number, high: number) {
   const wood = ['#5C3A28', '#8A5A38', '#AB7748'].map(rgb);
-  b.rect(wood[0], x - 7.5, y - 11, 15, 11);
-  for (let i = 0; i < 3; i++) {
-    b.rect(wood[1], x - 7.5, y - 10.6 + i * 3.6, 15, 2.8);
-    b.rect(wood[2], x - 7.5, y - 10.6 + i * 3.6, 15, 0.7);
+  b.rect(wood[0], x - wide / 2, y - high, wide, high);
+  for (let up = 3.6; up <= high; up += 3.6) {
+    b.rect(wood[1], x - wide / 2, y - up, wide, 2.8);
+    b.rect(wood[2], x - wide / 2, y - up, wide, 0.7);
   }
 }
 /** The lead from one to the other, lying on the paving. */

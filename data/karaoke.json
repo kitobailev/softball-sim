@@ -1,0 +1,88 @@
+{
+  "note": "A turn at the karaoke outside the Tattersalls. Every song was written for this game, with a made-up title and no words. In sung, each word is one step and eight steps make a bar: a note such as D5, a dot to hold it, - for a rest. ! after a note means tap it, and = means tap and hold it. chords has one for each bar. band picks how the backing plays, from quiet to full. An improv part is always two bars: one to fill, then one for the crowd to answer.",
+  "judging": {
+    "note": "Seconds either side of a note. forgive is how far behind a phone's sound can be before it counts, which is learned from the first few taps by itself. early is the same the other way. Under about 0.05 nobody can tell.",
+    "windows": { "perfect": 0.06, "excellent": 0.1, "good": 0.15, "ok": 0.21 },
+    "first": { "notes": 4, "window": 0.4 },
+    "forgive": 0.25,
+    "early": 0.04,
+    "learnFrom": 3,
+    "release": 0.2,
+    "leaving": 0.35
+  },
+  "points": { "perfect": 1, "excellent": 0.9, "good": 0.7, "ok": 0.45 },
+  "improv": { "note": "Taps that fill a bar, and how many notes a filled bar counts as.", "taps": 3, "worth": 2 },
+  "help": { "note": "After this many misses running, the crowd sings along until you are back.", "after": 2 },
+  "results": [
+    { "id": "perfect", "from": 0.85, "vibes": 6 },
+    { "id": "excellent", "from": 0.65, "vibes": 5 },
+    { "id": "good", "from": 0.35, "vibes": 4 },
+    { "id": "ok", "from": 0, "vibes": 2 }
+  ],
+  "report": { "note": "Results from the top of the list down to this one, counting from 0, are mentioned in the match report.", "upTo": 1 },
+  "syllables": ["la", "na", "oh", "hey", "da", "ooh"],
+  "holdSyllables": ["ohhh", "laaa", "ahhh"],
+  "band": {
+    "note": "In bass, 1 is the bottom of the chord and 5 the fifth. In stab, x plays the chord.",
+    "count": { "bass": "- - - - - - - -", "stab": "- - - - - - - -", "drums": "S - S - S - S -" },
+    "quiet": { "bass": "1 - - - 5 - - -", "stab": "- - x - - - x -", "drums": "K - - - S - - H" },
+    "walking": { "bass": "1 - 1 - 5 - 1 -", "stab": "- x - x - x - x", "drums": "K - H - S - H H" },
+    "full": { "bass": "1 1 5 1 1 1 5 5", "stab": "x x - x x x - x", "drums": "K H S K K H S H" },
+    "claps": { "bass": "1 - - - - - 5 -", "stab": "- - - - - - - -", "drums": "K - S - K - S -" },
+    "sway": { "bass": "1 - - 5 - - 1 -", "stab": "x - - - x - - -", "drums": "K - - H S - - H" },
+    "swell": { "bass": "1 - 5 - 1 - 5 -", "stab": "x - x - x - x -", "drums": "K - H H S - H K" },
+    "strut": { "bass": "1 - - 1 - 5 1 -", "stab": "- - x - - - - x", "drums": "K - S - - K S -" },
+    "end": { "bass": "1 - - - - - - -", "stab": "x - - - - - - -", "drums": "K - - - - - - -" }
+  },
+  "songs": [
+    {
+      "id": "second-verse",
+      "title": "No Second Verse",
+      "mood": "A big daft anthem",
+      "stepsPerMinute": 248,
+      "scale": ["D4", "E4", "F#4", "A4", "B4", "D5", "E5"],
+      "parts": [
+        { "name": "intro", "band": "count", "chords": "D", "sung": "- - - - - - - -" },
+        { "name": "intro", "band": "quiet", "chords": "D", "sung": "- - - - - - - -" },
+        { "name": "verse", "band": "quiet", "chords": "D Bm G A", "sung": "F#4! . . A4 B4! . A4 .  F#4! . . E4 D4! . . -  G4! . . A4 B4! . D5 .  C#5= . . . . . - -" },
+        { "name": "improv", "band": "claps", "chords": "D D" },
+        { "name": "verse", "band": "walking", "chords": "G A F#m Bm", "sung": "B4! . A4! . G4! . B4 .  A4! . E4 . A4! . . -  A4! . C#5! . A4! . F#4 .  B4= . . . . - F#4! ." },
+        { "name": "improv", "band": "claps", "chords": "A A" },
+        { "name": "chorus", "band": "full", "chords": "G A Bm G A D", "sung": "D5! . B4! . D5! . E5! .  C#5! . A4! . C#5= . . -  D5! . C#5! B4! F#4! . B4! .  B4! . D5! . G4! A4! B4! .  C#5! . E5! . C#5! D5! E5! .  D5= . . . . . . -" },
+        { "name": "end", "band": "end", "chords": "D", "sung": "- - - - - - - -" }
+      ]
+    },
+    {
+      "id": "slow-walk",
+      "title": "Slow Walk to First",
+      "mood": "A big slow one, arms in the air",
+      "stepsPerMinute": 184,
+      "scale": ["C4", "D4", "E4", "G4", "A4", "C5", "D5"],
+      "parts": [
+        { "name": "intro", "band": "count", "chords": "Am", "sung": "- - - - - - - -" },
+        { "name": "verse", "band": "sway", "chords": "Am F C G", "sung": "A4! . . . C5! . . -  A4! . . . F4! . . -  G4= . . . . . - -  D4! . . . G4! . . -" },
+        { "name": "improv", "band": "sway", "chords": "C C" },
+        { "name": "lift", "band": "swell", "chords": "Dm E", "sung": "F4! . A4! . D5! . A4 .  G#4= . . . . . - -" },
+        { "name": "chorus", "band": "swell", "chords": "C G Am F G C", "sung": "E5= . . . D5! . C5! .  B4! . D5! . G4= . . -  C5! . B4! . A4! . C5! .  A4= . . . C5! . A4! .  B4! . C5! . D5! . B4! .  C5= . . . . . . -" },
+        { "name": "end", "band": "end", "chords": "C", "sung": "- - - - - - - -" }
+      ]
+    },
+    {
+      "id": "extension-lead",
+      "title": "Extension Lead",
+      "mood": "A strut with a sly bit",
+      "stepsPerMinute": 226,
+      "scale": ["E4", "G4", "A4", "B4", "D5", "E5"],
+      "parts": [
+        { "name": "intro", "band": "count", "chords": "Em", "sung": "- - - - - - - -" },
+        { "name": "intro", "band": "strut", "chords": "Em", "sung": "- - - - - - - -" },
+        { "name": "verse", "band": "strut", "chords": "Em Em Am Bm", "sung": "E4! . G4 . B4! . . -  A4! . G4 . E4! . . -  A4! . C5 . A4! . E4 .  B4= . . . . . - -" },
+        { "name": "improv", "band": "strut", "chords": "Em Em" },
+        { "name": "verse", "band": "strut", "chords": "C D Em Bm", "sung": "G4! . E4! . G4! . C5 .  A4! . F#4! . A4! . . -  B4! . A4 G4! E4! . G4! .  F#4= . . . B4! . - -" },
+        { "name": "improv", "band": "strut", "chords": "Em Em" },
+        { "name": "chorus", "band": "full", "chords": "C D Em C B Em", "sung": "E5! . D5! . C5! . G4! .  D5! . C5! . A4= . . -  B4! . D5! E5! . B4! . -  C5! . E5! . C5! B4! G4! .  F#4! . A4! . B4! . D#5! .  E5= . . . . . . -" },
+        { "name": "end", "band": "end", "chords": "Em", "sung": "- - - - - - - -" }
+      ]
+    }
+  ]
+}

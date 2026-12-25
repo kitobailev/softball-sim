@@ -8,7 +8,7 @@ import { vibesData } from '../sim/vibes';
  * Saves stay on this device. Every save carries a version number. When the format changes, raise VERSION
  * and add a step to MIGRATIONS that turns the previous version into the new one. Never edit an old step.
  */
-export const VERSION = 13;
+export const VERSION = 14;
 const MIGRATIONS: Record<number, (data: never) => unknown> = {
   // Matches gained a park. Everything before that was played at Hyde Park.
   1: (data: unknown) => (data && typeof data === 'object' && 'half' in data ? { ...data, venue: 'hyde-park' } : data),
@@ -54,6 +54,11 @@ const MIGRATIONS: Record<number, (data: never) => unknown> = {
     // The album is a list of matches with their fixtures.
     if (Array.isArray(data)) return data.map((x) => (x?.match?.log ? { ...x, match: retold(x.match) } : x));
     return 'half' in data ? retold(data as Played) : data;
+  },
+  // Evenings at the pub gained a turn at the karaoke.
+  13: (data: unknown) => {
+    const evening = data && typeof data === 'object' && 'leagues' in data && (data as { evening?: object | null }).evening;
+    return evening ? { ...(data as object), evening: { ...evening, karaoke: null } } : data;
   },
 };
 

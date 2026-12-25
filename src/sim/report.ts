@@ -4,6 +4,7 @@ import general from '../../data/general.json';
 import rules from '../../data/rules.json';
 import { matchTuning, PARKS } from './config';
 import { editionOf, hasKaraoke } from './edition';
+import { titleOf } from './karaoke';
 import { eventBy } from './events';
 import { matchFacts, ordinal, ourSide, spelled, type Facts, type MatchFacts, type Moment } from './facts';
 import type { MatchState } from './match';
@@ -163,7 +164,14 @@ export function writeReport(s: MatchState, format: string, o: { fixture?: Fixtur
     const heading = part.heading && fill(part.heading, facts);
     return made.length && heading ? [{ kind: 'heading', text: heading } as Placed, ...made] : made;
   });
-  return { format, title, blocks: illustrate(blocks, format, w, all, s) };
+  return { format, title, blocks: [...illustrate(blocks, format, w, all, s), ...encore(s)] };
+}
+/** A last line about a turn at the karaoke that went down well. It can be added to a report that was written before anyone got to the pub. */
+export function encore(s: MatchState): Block[] {
+  const song = s.sang && titleOf(s.sang);
+  if (!song) return [];
+  const lines = linesFor(s.teams[ourSide(s)].id)['karaoke.encore'].map((line) => fill(line, { song })!);
+  return [{ kind: 'small', text: lines[Math.floor(createRng(s.rng ^ 0x2b7d).next() * lines.length)] }];
 }
 
 /** The play that settled it, for telling slowly. */

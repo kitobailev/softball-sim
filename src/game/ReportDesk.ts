@@ -1,5 +1,5 @@
 import type { MatchState } from '../sim/match';
-import { FORMATS, formOf, unlockedBy, writeReport, type Recent, type Report } from '../sim/report';
+import { encore, FORMATS, formOf, unlockedBy, writeReport, type Recent, type Report } from '../sim/report';
 import type { Fixture } from '../sim/season';
 import { read, write } from '../state/save';
 import { reportScreen, stylesScreen } from '../ui/reportScreens';
@@ -43,6 +43,11 @@ export class ReportDesk {
     write('reports.recent', recent);
     write('reports.formats', { ...read<Record<string, number>>('reports.formats'), [format]: Date.now() });
     return report;
+  }
+  /** Adds a turn at the karaoke to whatever has been written, and to anything written from now on. */
+  sang(story: Story, song: string) {
+    story.match.sang = song;
+    for (const report of Object.values(story.reports ?? {})) report.blocks.push(...encore(story.match));
   }
   /** keep is called whenever the story changes, so the album can save it. */
   show(story: Story, back: () => void, keep: () => void = () => {}, earlier?: Earlier) {

@@ -1,10 +1,14 @@
 import { Match } from '../sim/match';
 import { choicesFor } from '../sim/events';
-import { askOnceMore, chooseBefore, claimWin, eveningOf, finishChicken, finishQuiz, passOn, quizTonight, tipsTonight, createMatch, createRivalMatch, eventBefore, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, pastOf, readyFor, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
+import { askOnceMore, chooseBefore, claimWin, eveningOf, finishChicken, finishKaraoke, finishQuiz, passOn, quizTonight, tipsTonight, createMatch, createRivalMatch, eventBefore, groundFor, isDone, isOver, keepVibes, newSeason, nextWeek, ourFinish, ourFixture, pastOf, readyFor, record, scoreFor, simulateFixture, toPlay, fixtures, venueFor, weekOf, type Fixture, type SeasonState } from '../sim/season';
 import type { Past } from '../sim/draw';
 import { change, isCalm, settings } from '../state/settings';
 import { careerMatchSave, read, remove, seasonMatchSave, write, type MatchSave } from '../state/save';
-import { comeFrom } from '../ui/pubTonight';
+import { hasKaraoke, mascotNameOf } from '../sim/edition';
+import { SONGS, wentDownWell } from '../sim/karaoke';
+import { karaokeScreen } from '../ui/karaokeScreens';
+import { comeFrom, whoIsOut } from '../ui/pubTonight';
+import { MASCOT } from '../ui/tavern';
 import { eventScreen, summaryScreen } from '../ui/screens';
 import { aroundScreen, drawScreen, endSeasonScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Extra, type Honour } from '../ui/seasonScreens';
 import history from '../../data/history.json';
@@ -27,7 +31,7 @@ import { pub } from '../sim/pub';
 import { roundTonight } from '../sim/ruleQuestions';
 import { SECTIONS } from '../sim/rulebook';
 import { hasRuleBook, sectionsDone } from '../state/rules';
-import { arriveScreen, chickenScreen, photoScreen, pubHasFront, pubScreen, quizScreen, roundScreen, skillName, tipScreen } from '../ui/afterScreens';
+import { arriveScreen, chickenScreen, photoScreen, pubHasFront, pubName, pubScreen, quizScreen, roundScreen, skillName, tipScreen } from '../ui/afterScreens';
 import { readyScreen, trainScreen } from '../ui/readyScreen';
 import { dayOf, put } from '../ui/seasonWords';
 import { afterMatch, callsFor, careerSheet, creditCalls, drillGrowth, grow, tipGrowth, type Career, type CareerNews } from '../sim/career';
@@ -349,12 +353,46 @@ export class SeasonFlow {
   }
   /** Seen once, straight after a match. Coming back from the quiz or a tip is already inside. */
   private outside(f: Fixture) {
-    if (pubHasFront()) this.app.open(arriveScreen({ onIn: () => this.pub(f), onHome: this.show }));
+    if (pubHasFront()) this.app.open(arriveScreen({ onIn: () => this.pub(f), onHome: this.show, onSing: this.canSing(f) && eveningOf(this.season, f).karaoke === null ? () => this.sing(f) : undefined }));
     else this.pub(f);
+  }
+  private canSing = (f: Fixture) => hasKaraoke(this.season.us, venueFor(f.stage));
+  private storyOf = (f: Fixture) => this.album().find((x) => x.fixture.stage === f.stage);
+  /** A turn at the microphone, for anyone who played, or the mascot. */
+  private sing(f: Fixture) {
+    const { season: s, app, career } = this;
+    const story = this.storyOf(f);
+    comeFrom(venueFor(f.stage), story?.match ?? f.teams.find((t) => t !== s.us));
+    const people = { ...this.team().players, ...story?.match.teams.find((t) => t.id === s.us)?.players };
+    const singers = whoIsOut().ours.ids.filter((id) => people[id]).map((id) => ({ id, name: people[id].name }));
+    // In a career, it is their night
+    const me = singers.findIndex((x) => x.id === career?.player.id);
+    if (me > 0) singers.unshift(...singers.splice(me, 1));
+    const mascot = mascotNameOf(s.us);
+    if (mascot) singers.push({ id: MASCOT, name: mascot });
+    const back = () => this.pub(f);
+    app.open(karaokeScreen({
+      singers,
+      song: SONGS[s.week % SONGS.length].id,
+      pub: pubName(),
+      open: (el) => app.open(el),
+      onBack: back,
+      onSung: (place, song) => {
+        finishKaraoke(s, f, place);
+        const album = this.album();
+        const entry = album.find((x) => x.fixture.stage === f.stage);
+        if (entry && wentDownWell(place)) {
+          this.desk.sang(entry, song);
+          write(this.at('season.album'), album);
+        }
+        this.save();
+      },
+      onDone: back,
+    }));
   }
   private pub = (f: Fixture): void => {
     const { season: s, app } = this;
-    comeFrom(venueFor(f.stage), f.teams.find((t) => t !== s.us));
+    comeFrom(venueFor(f.stage), this.storyOf(f)?.match ?? f.teams.find((t) => t !== s.us));
     const team = this.team();
     const { career } = this;
     const name = (id: string) => team.players[id].name;
@@ -384,6 +422,7 @@ export class SeasonFlow {
             },
             onBack: back,
           })),
+        onSing: this.canSing(f) ? () => this.sing(f) : undefined,
         onQuiz: () => {
           const finish = (right: number) => {
             finishQuiz(s, f, right);

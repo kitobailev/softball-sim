@@ -76,6 +76,11 @@
   }
  },
  "lines": {
+    "karaoke.encore": [
+      "P.S. {song} brought the house down at the karaoke afterwards, and there is not even a house. It was a pavement.",
+      "P.S. There was karaoke afterwards. {song} went down so well that nobody wanted to go on next.",
+      "P.S. If {song} is stuck in your head, it was sung outside the pub straight after this match."
+    ],
   "play.slam.past": [
    "{b} hit a beamer with the bases loaded",
    "[far] {b} hit one {feet} feet with the bases loaded and all four came home"

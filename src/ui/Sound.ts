@@ -1,7 +1,7 @@
 import data from '../../data/sound.json';
 import { settings } from '../state/settings';
 
-interface Layer { wave: string; from: number; to: number; time: number; gain: number; at?: number; rise?: number }
+export interface Layer { wave: string; from: number; to: number; time: number; gain: number; at?: number; rise?: number }
 interface Tune { stepsPerMinute: number; /** Comes out of a pair of speakers on a pavement, instead of from nowhere. */ speakers?: boolean; parts: { wave: string; gain: number; notes: string }[] }
 export type Effect = keyof typeof data.effects;
 export type TuneName = keyof typeof data.tunes;
@@ -11,7 +11,7 @@ export function pitchOf(note: string) {
   const [, letter, sharp, octave] = /^([A-G])(#?)(\d)~?$/.exec(note)!;
   return 440 * 2 ** ((SEMITONES[letter] + (sharp ? 1 : 0)) / 12 + Number(octave) - 4);
 }
-const DRUMS: Record<string, Layer> = {
+export const DRUMS: Record<string, Layer> = {
   K: { wave: 'triangle', from: 150, to: 50, time: 0.1, gain: 2.4 },
   S: { wave: 'noise', from: 1800, to: 900, time: 0.09, gain: 0.8 },
   H: { wave: 'noise', from: 6000, to: 6000, time: 0.03, gain: 0.35 },
@@ -27,7 +27,7 @@ function noise(ctx: BaseAudioContext) {
   return hiss;
 }
 /** Adds one simple sound, starting at `when`. */
-function layer(ctx: BaseAudioContext, to: AudioNode, l: Layer, when: number, strength = 1) {
+export function layer(ctx: BaseAudioContext, to: AudioNode, l: Layer, when: number, strength = 1) {
   const start = when + (l.at ?? 0);
   const end = start + l.time;
   const gain = ctx.createGain();
@@ -57,8 +57,8 @@ function layer(ctx: BaseAudioContext, to: AudioNode, l: Layer, when: number, str
   source.start(start);
   source.stop(end + 0.02);
 }
-/** Someone singing one note with no words. A wobbly one starts well under the note and has to find it. */
-function sing(ctx: BaseAudioContext, to: AudioNode, pitch: number, when: number, time: number, strength: number, wobbly: boolean, vowel: readonly [number, number]) {
+/** Someone singing one note with no words. A wobbly one starts well under the note and has to find it. Gives back what bends the note, for anyone who wants to. */
+export function sing(ctx: BaseAudioContext, to: AudioNode, pitch: number, when: number, time: number, strength: number, wobbly: boolean, vowel: readonly [number, number]) {
   const end = when + time;
   const voice = ctx.createOscillator();
   voice.type = 'sawtooth';
@@ -95,9 +95,10 @@ function sing(ctx: BaseAudioContext, to: AudioNode, pitch: number, when: number,
     o.start(when);
     o.stop(end + 0.02);
   }
+  return { bend: voice.detune, shake: depth.gain };
 }
 /** Oh, ah and la, more or less. */
-const VOWELS = [[430, 880], [720, 1180], [600, 1500]] as const;
+export const VOWELS = [[430, 880], [720, 1180], [600, 1500]] as const;
 
 export function playEffect(ctx: BaseAudioContext, to: AudioNode, name: Effect, when: number, strength = 1) {
   for (const l of data.effects[name] as Layer[]) layer(ctx, to, l, when, strength);
@@ -221,6 +222,11 @@ class Sound {
     if (ctx.currentTime - (this.last[name] ?? -1) < data.gap) return;
     this.last[name] = ctx.currentTime;
     playEffect(ctx, this.effects, name, ctx.currentTime, strength);
+  }
+  /** The way to the speakers, for whoever has the microphone. null when nothing would be heard. */
+  get microphone(): { ctx: AudioContext; to: AudioNode } | null {
+    const { ctx } = this;
+    return ctx && ctx.state === 'running' && settings().music ? { ctx, to: this.speakers } : null;
   }
   /** Changes the tune, or stops it. */
   tune(name: TuneName | null) {

@@ -33,6 +33,7 @@ export function kitsFor(ours: Shirt, them: string | null): [Shirt, Shirt] {
   return editionOf(them ?? '') ? [changeFor(ours, theirs), theirs] : [ours, changeFor(theirs, ours)];
 }
 export const mascotOf = (team: string) => editionOf(team)?.squad.mascot.id ?? null;
+export const mascotNameOf = (team: string) => editionOf(team)?.squad.mascot.name ?? null;
 export const placesOf = (team: string) => editionOf(team)?.squad.places ?? general.places;
 /** The pub a team goes to after a match, which can depend on the park. */
 export function pubFor(team: string, venue: string | null): string {

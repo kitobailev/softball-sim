@@ -4,6 +4,7 @@ import { difficulty, matchTuning, PARKS, rules, type Player } from './config';
 import { beforeMatch, decide, outcomeOf, usualChoice, type GameEvent, type Happening } from './events';
 import { Match, type Stage } from './match';
 import { askAgain, usualReady, whoIsHere, type Ready } from './prep';
+import { karaokeVibes } from './karaoke';
 import { chickenVibes, mentoring, newEvening, pub, questionsFor, type Evening, type Tip } from './pub';
 import { createRng, shuffled } from './rng';
 import { drifted, freshPast, makeDraw, worth, type Finish, type LastSeason, type Meeting, type Past } from './draw';
@@ -311,6 +312,10 @@ export function finishQuiz(s: SeasonState, f: Fixture, right: number) {
 export function finishChicken(s: SeasonState, f: Fixture, place: number) {
   eveningOf(s, f).chicken = place;
   s.vibes = changeVibes(s.vibes, chickenVibes(place));
+}
+export function finishKaraoke(s: SeasonState, f: Fixture, place: number) {
+  eveningOf(s, f).karaoke = place;
+  s.vibes = changeVibes(s.vibes, karaokeVibes(place));
 }
 /** A match's score in the order the fixture lists the teams. */
 export const scoreFor = (f: Fixture, m: Match): [number, number] => (m.state.teams[0].id === f.teams[0] ? m.score : [m.score[1], m.score[0]]);

@@ -61,6 +61,8 @@ export interface MatchState {
   venue: string;
   /** How baked the ground is. */
   ground: string;
+  /** The song from a turn at the karaoke afterwards that went down well. */
+  sang?: string;
   /** How the person's team is feeling, from data/vibes.json. */
   vibes: number;
   /** Traits already at work for whoever is batting. */

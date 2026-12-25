@@ -21,8 +21,10 @@ export interface Evening {
   quiz: number | null;
   /** Where the person finished. 1 is the winner. */
   chicken: number | null;
+  /** How a turn at the karaoke went, as its place in the results, best first. */
+  karaoke: number | null;
 }
-export const newEvening = (stage: string): Evening => ({ stage, tip: false, quiz: null, chicken: null });
+export const newEvening = (stage: string): Evening => ({ stage, tip: false, quiz: null, chicken: null, karaoke: null });
 
 /** A list in any order, always the same one for a seed. */
 export const mix = <T,>(list: readonly T[], seed: number) => {

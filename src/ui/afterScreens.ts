@@ -12,6 +12,9 @@ import { sharePicture } from './reportImage';
 import { pubTonight } from './pubTonight';
 import { big, placed, radios, small, vibesRow } from './screens';
 import { put } from './seasonWords';
+import { karaokeData } from '../sim/karaoke';
+import { speakerSpots } from './tavern';
+import { stage } from './view';
 import { sound } from './Sound';
 import { text } from './words';
 
@@ -48,33 +51,49 @@ export function photoScreen(match: MatchState, buttons: { label: string; run(): 
 
 const localPub = () => venues.venues.find((v) => v.id === pubTonight())!;
 /** As people say it, and short enough for a heading. */
-const pubName = () => localPub().name.replace(/^The /, '');
+export const pubName = () => localPub().name.replace(/^The /, '');
 /** Whether the pub has a front worth stopping to look at on the way in. */
 export const pubHasFront = () => 'arrive' in localPub();
 /** Outside, on the way in from a match. */
-export function arriveScreen(o: { onIn(): void; onHome(): void }) {
+export function arriveScreen(o: { onIn(): void; onHome(): void; onSing?(): void }) {
   return placed(
     'pub',
     'home split front arrive',
     backdrop('pub'),
+    o.onSing && speakersButton(o.onSing),
     h('div', { class: 'title' }, h('h1', {}, text.title), h('p', {}, pubName())),
     h('div', { class: 'col' }, big(words.goIn, o.onIn), small(words.goHome, o.onHome)),
   );
 }
+/** The speakers themselves, for anyone who goes straight for them. */
+function speakersButton(run: () => void) {
+  const el = h('button', { class: 'to-mic', 'aria-label': text.karaoke.about, onclick: run });
+  const put = () => {
+    const { speakers: [a, b], singer } = speakerSpots(stage);
+    for (const [name, n] of Object.entries({ x: a.left, y: singer.top, w: b.left + b.width - a.left, h: b.top + b.height - singer.top })) el.style.setProperty(`--${name}`, `calc(${n.toFixed(1)} * var(--u))`);
+  };
+  put();
+  const again = () => (el.isConnected ? put() : removeEventListener('stagechange', again));
+  addEventListener('stagechange', again);
+  return el;
+}
 /** Three things to do, each once a night, and a way home. */
-export function pubScreen(o: { evening: Evening; vibes: number; mentor: string | null; onTip(): void; onQuiz(): void; onChicken(): void; onDone(): void }) {
-  const { evening: e } = o;
+export function pubScreen(o: { evening: Evening; vibes: number; mentor: string | null; onTip(): void; onQuiz(): void; onChicken(): void; /** Where there is a microphone, it takes the place of the chicken game. */ onSing?(): void; onDone(): void }) {
+  const { evening: e, onSing } = o;
+  const { results } = karaokeData;
   const cell = (name: string, about: string, run: (() => void) | null) => h('button', { class: 'choice cell', disabled: !run, onclick: run ?? undefined }, h('b', {}, name), h('span', {}, about));
   return placed(
     'pub',
     'home evening pub-inside',
     backdrop('pub'),
+    onSing && e.karaoke === null && speakersButton(onSing),
     h('div', { class: 'top' }, h('h1', {}, pubName()), big(words.home, o.onDone)),
     h('div', { class: 'mood' }, vibesRow(o.vibes)),
     h('div', { class: 'cells' },
+      onSing && cell(text.karaoke.name, e.karaoke === null ? text.karaoke.about : text.karaoke.done[results[e.karaoke].id as keyof typeof text.karaoke.done], e.karaoke === null ? onSing : null),
       o.mentor ? cell(words.tip, e.tip ? words.tipDone : put(words.tipAbout, { name: o.mentor }), e.tip ? null : o.onTip) : cell(words.tip, words.noTip, null),
       cell(words.quiz, e.quiz === null ? put(words.quizAbout, { n: `${pub.quiz.questions}` }) : put(words.quizDone, { n: `${e.quiz}`, of: `${pub.quiz.questions}` }), e.quiz === null ? o.onQuiz : null),
-      cell(words.chicken, e.chicken === null ? words.chickenAbout : words.places[e.chicken - 1], e.chicken === null ? o.onChicken : null),
+      !onSing && cell(words.chicken, e.chicken === null ? words.chickenAbout : words.places[e.chicken - 1], e.chicken === null ? o.onChicken : null),
     ),
   );
 }

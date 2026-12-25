@@ -203,7 +203,7 @@ export async function shareReport(report: Report, match: MatchState) {
   return share(await reportImage(report, match), nameFor(report.format), report.title);
 }
 /** Shares a print on a plain mount, a whole number of times bigger so its pixels stay square. words go with it, for apps that show them. */
-export async function sharePicture(print: HTMLCanvasElement, words: string) {
+export async function sharePicture(print: HTMLCanvasElement, words: string, what = 'team-photo') {
   const canvas = document.createElement('canvas');
   const c = canvas.getContext('2d')!;
   const k = Math.max(1, Math.round((W * 1.4) / print.width));
@@ -223,7 +223,7 @@ export async function sharePicture(print: HTMLCanvasElement, words: string) {
   c.textBaseline = 'middle';
   c.fillText(footer(), canvas.width / 2, canvas.height - mount * 0.9);
   const blob = await new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('Could not make the picture'))), 'image/png'));
-  return share(blob, nameFor('team-photo'), words);
+  return share(blob, nameFor(what), words);
 }
 /** Offers the picture to the phone's own share menu, or saves it where there isn't one. */
 async function share(picture: Blob, name: string, title: string): Promise<'shared' | 'saved' | 'cancelled'> {

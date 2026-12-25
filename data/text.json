@@ -87,6 +87,35 @@
     "carry": "Carry on", "list": "Old faces", "locked": "Someone you know", "met": "Has come back",
     "guest": "Guest", "nobody": "Nobody", "place": "Tap who makes way", "rewind": "Rewind"
   },
+  "karaoke": {
+    "name": "Karaoke",
+    "about": "Take a turn at the microphone",
+    "who": "Who is singing?",
+    "before": "The one before", "after": "The next one",
+    "song": "Which song?",
+    "sing": "Sing",
+    "ready": "Finding the microphone",
+    "how": "Tap anywhere as each note reaches the ring",
+    "hold": "Keep hold of the long ones",
+    "yours": "Your turn!",
+    "yoursHow": "Tap any rhythm you like",
+    "crowd": "The crowd sings it back",
+    "helping": "Everyone joins in",
+    "chorus": "Last chorus! Everybody!",
+    "quiet": "Music is off, so follow the notes",
+    "paused": "Hold that note",
+    "carryOn": "Carry on",
+    "stop": "Leave it for now",
+    "vibes": "+{n} Vibes",
+    "share": "{song}, outside {pub}",
+    "results": {
+      "perfect": ["What a night!", ["They could hear that chorus on the other side of the park.", "The whole pavement wants another one.", "People have come out of the pub to see what they missed."]],
+      "excellent": ["Encore!", ["Even the bus queue was clapping along.", "Both teams are still humming it.", "Somebody has asked where they can buy the record. There is no record."]],
+      "good": ["That went down well", ["The crowd made up a harmony, and most of them made up the same one.", "Nobody knew how it went, and everybody joined in.", "A song that did not exist five minutes ago has just had a big finish."]],
+      "ok": ["Everybody joined in", ["By the last chorus the whole pavement was singing.", "It went somewhere nobody expected, and the crowd went with it.", "The best songs are the ones that have never been heard before. Or since."]]
+    },
+    "done": { "perfect": "What a night!", "excellent": "They want an encore", "good": "It went down well", "ok": "Everybody joined in" }
+  },
   "after": {
     "karaokeOdds": 0.45,
     "karaoke": [
