@@ -54,9 +54,12 @@ const store = (page: Page, key: string) => page.evaluate((k) => JSON.parse(local
  * The saved match is as it was left, apart from the workings of an at bat that had only just begun, which starts again.
  * Once it reopens, the other side may bat on straight away, so after that only the past is compared.
  */
-async function carriesOn(page: Page, key: string, before: { log: unknown[]; keyMomentsUsed: number; rng: number }) {
-  const { keyMomentsUsed, rng, ...left } = before;
-  expect(await store(page, key)).toMatchObject(left);
+async function carriesOn(page: Page, key: string, before: { log: unknown[]; keyMomentsUsed: number; rng: number; aimedAt?: number[] }) {
+  const { keyMomentsUsed, rng, aimedAt = [], ...left } = before;
+  const saved = await store(page, key);
+  expect(saved).toMatchObject(left);
+  // Nothing aimed yet is the same as no list
+  expect(saved.aimedAt ?? []).toEqual(aimedAt);
   await button(page, 'Carry on').tap();
   await atThePark(page);
   expect((await state(page)).log.slice(0, before.log.length)).toEqual(before.log);
