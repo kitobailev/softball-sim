@@ -1723,14 +1723,14 @@ test('someone who knows how to field is told about aiming once, and a newcomer i
 
 test('an out is called where it happens, by the umpire too, and the notes keep out of the way', async ({ page }) => {
   await startMatch(page);
-  await page.addScriptTag({ content: 'window.personIs = { sends: false }' });
+  await page.addScriptTag({ content: 'window.personIs = { catches: false }' });
   await page.addScriptTag({ path: 'tests/browser/person.js' });
-  await hitThis(page, 'bat', { speed: 55, launch: -4, spray: -22, height: 2.5, quality: 0.4 }, 'inPlay');
+  await hitThis(page, 'pitch', { speed: 72, launch: -4, spray: -22, height: 2.5, quality: 0.4 }, 'inPlay');
   await run(page, 20, "s.phase === 'play' && s.clock > 0.5");
   await page.evaluate(() => window.softball.app.hud.showNotice(['Somebody', 'did something']));
   await expect(page.locator('.notes p')).toHaveCount(0);
   await expect(page.locator('.map')).toBeVisible();
-  await run(page, 20, "s.shouts.all.some((w) => w.word.text === 'Out!') || s.play.over");
+  await run(page, 20, "s.shouts.all.some((w) => w.word.text === 'Out!') || s.play?.over");
   expect(await page.evaluate(() => { const s = window.softball.scene; return [s.shouts.all.map((w: { word: { text: string } }) => w.word.text), s.signal?.pose]; })).toEqual([expect.arrayContaining(['Out!']), 'signalOut']);
   await run(page, 20, 's.play.over');
   await expect(page.locator('.map')).toBeHidden();
