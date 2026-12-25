@@ -64,7 +64,19 @@ export class App {
     if (kind !== this.showing && !isCalm()) screen.classList.add('entering');
     this.showing = kind;
     this.screens.replaceChildren(screen);
+    this.doze(getComputedStyle(screen).backgroundColor.startsWith('rgb('));
     screen.querySelector<HTMLElement>('.go')?.focus({ preventScroll: true });
+  }
+  private dozing = false;
+  /** Stops drawing the park while a page covers all of it, which saves a phone's battery. */
+  private doze(covered: boolean) {
+    const loop = this.scene.game?.loop;
+    // The title screen is up before anything is running.
+    if (!loop?.started) return void setTimeout(() => this.doze(covered && !!this.showing), 300);
+    if (covered === this.dozing || (covered && !loop.running)) return;
+    this.dozing = covered;
+    if (covered) loop.sleep();
+    else loop.wake();
   }
   /** Goes to a park. Shows a short message if it is not painted yet. */
   async atPark(venue: string, ground: string | undefined, then: () => void) {
@@ -78,10 +90,14 @@ export class App {
   /** Opens a screen with a park behind it, as soon as the park is ready. */
   openAt(venue: string, ground: string | undefined, screen: HTMLElement) {
     this.open(screen);
-    void this.scene.setPark(venue, ground).then(() => screen.classList.add('scenic'));
+    void this.scene.setPark(venue, ground).then(() => {
+      screen.classList.add('scenic');
+      if (screen.isConnected) this.doze(false);
+    });
   }
   close() {
     this.showing = '';
+    this.doze(false);
     this.screens.replaceChildren();
   }
 
