@@ -21,6 +21,18 @@
       ["Mix it up:", "batters get used to the same spot."]
     ]
   },
+  "lessons": {
+    "note": "Said one at a time during the first few plays, to anyone who has not played before.",
+    "skip": "Skip",
+    "aim": ["Left thumb", "Drag to move the gold ring."],
+    "swing": ["Right thumb", "Tap SWING as the white ring closes on the ball."],
+    "more": ["Leave the bad ones", "Or hold SWING early to bunt."],
+    "run": ["It's yours to run", "Tap a name to send them on a base."],
+    "pitch": ["Your pitch", "Hold the PITCH button."],
+    "release": ["Slide to aim", "Then let go in the gold."],
+    "catch": ["High ball", "Tap CATCH as the ring closes."],
+    "throw": ["Tap a base to throw", "A star means someone is running there."]
+  },
   "howTitles": { "batting": "Batting", "fielding": "In the field", "aiming": "New: aim your pitches" },
   "pitching": { "hold": "Hold, slide to aim", "letGo": "Let go in the gold", "off": "Off the plate" },
   "missedPlate": { "wide": "Wide", "high": "Too high", "low": "Too low", "over": "Over {max} feet", "under": "Under {min} feet" },

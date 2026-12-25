@@ -84,7 +84,6 @@ test('a match can be closed and carried on later', async ({ page }) => {
 
 test('pausing stops the game, and carrying on restarts it', async ({ page }) => {
   await startMatch(page);
-  for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();
   await button(page, 'Pause').tap();
   await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
   const clock = () => page.evaluate(() => window.softball.scene.clock);
@@ -154,7 +153,7 @@ test('batting practice runs in real time with real touches', async ({ page }) =>
   await button(page, 'Practice').tap();
   await expect(page.locator('.skills.titled li')).toHaveCount(4);
   await button(page, 'Bat').tap();
-  await button(page, 'Play ball').tap();
+  await atThePark(page);
   // Swing at everything until the at bat is over.
   await expect(async () => {
     if (await page.locator('.main').isVisible()) await page.locator('.main').tap({ timeout: 500 }).catch(() => {});
@@ -170,7 +169,7 @@ for (const calm of [false, true]) test(`a swing is rated beside the ball${calm ?
   await open(page);
   await button(page, 'Practice').tap();
   await button(page, 'Bat').tap();
-  await button(page, 'Play ball').tap();
+  await atThePark(page);
   const swing = (late: number, low: number) => page.evaluate(([late, low]) => {
     const { scene, game } = window.softball;
     game.loop.sleep();
@@ -281,7 +280,6 @@ test('live play runs at a steady speed, moves smoothly, and never hurries a deci
 
 test('holding the phone upright pauses and asks you to turn it', async ({ page }) => {
   await startMatch(page);
-  for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();
   await page.setViewportSize({ width: 390, height: 750 });
   await expect(page.getByText('Turn your phone sideways')).toBeVisible();
   expect(await page.evaluate(() => window.softball.scene.paused)).toBe(true);
@@ -322,7 +320,6 @@ test('someone new lands in the Basemakers Edition, with no mention of any other 
   await button(page, 'Heads').tap();
   await page.locator('.toss .go').first().tap();
   await atThePark(page);
-  for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();
   await button(page, 'Pause').tap();
   await button(page, 'Settings').tap();
   await expect(button(page, 'Change team')).toHaveCount(0);
@@ -558,7 +555,6 @@ test('another team can be chosen in Settings, and played from the title to the m
 
 test('the picture survives being repainted while it is on screen', async ({ page }) => {
   await startMatch(page);
-  for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();
   // Draw a frame straight after each piece arrives, which is what a slow phone does.
   await page.evaluate(() => {
     const { scene, game } = window.softball;
@@ -578,7 +574,7 @@ test('one thumb can aim while the other holds the button', async ({ page }) => {
   await open(page);
   await button(page, 'Practice').tap();
   await button(page, 'Bat').tap();
-  await button(page, 'Play ball').tap();
+  await atThePark(page);
   const moved = await page.evaluate(() => {
     const { scene, game } = window.softball;
     game.loop.sleep();
@@ -1127,7 +1123,6 @@ test('a report can be read, told another way, played through and saved as a pict
 
 test('the rules can be read and searched in the middle of a match, and from Settings', async ({ page }) => {
   await startMatch(page);
-  for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();
   await button(page, 'Pause').tap();
   await button(page, 'Rules').tap();
   await expect(page.getByRole('heading', { name: 'Rules', exact: true })).toBeVisible();
@@ -1178,7 +1173,6 @@ test('getting every section of the rule book right wins a medal and a costume', 
 
 test('the umpire can be appealed to, once a match, and never early on or when switched off', async ({ page }) => {
   await startMatch(page);
-  for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();
   /** Back to the start of an at bat of ours, with a call waiting. */
   const call = async (mistake: boolean) => {
     await page.evaluate((mistake) => {
@@ -1239,7 +1233,6 @@ test('the umpire can be appealed to, once a match, and never early on or when sw
 
 test('the rule behind a play can be looked up without losing the match', async ({ page }) => {
   await startMatch(page);
-  for (const name of ['Play ball', 'Got it']) if (await button(page, name).isVisible()) await button(page, name).tap();
   const clock = () => page.evaluate(() => window.softball.scene.clock);
   const offer = () => page.evaluate(() => window.softball.app.hud.showRule('Run out at the base', () => window.softball.app.lookUp('3.7.1')));
   await offer();
@@ -1714,11 +1707,11 @@ test('someone who knows how to field is told about aiming once, and a newcomer i
   await expect(page.locator('.main[data-look=pitch]')).toBeVisible({ timeout: 15_000 });
   await expect(title).toHaveCount(0);
 
+  // Anyone who has never fielded is taught it all as they play instead
   await field(['batting']);
-  await expect(title).toHaveText('In the field');
-  await button(page, 'Got it').tap();
   await expect(page.locator('.main[data-look=pitch]')).toBeVisible({ timeout: 15_000 });
   await expect(title).toHaveCount(0);
+  await expect(page.locator('.lesson')).toContainText('Your pitch');
 });
 
 test('an out is called where it happens, by the umpire too, and the notes keep out of the way', async ({ page }) => {
@@ -1760,4 +1753,34 @@ test('a match ends with everyone together and the final score, before anything e
     await expect(page.locator('.screen')).toHaveCount(1);
     if (ours) await page.goto('?debug').then(() => startMatch(page)).then(() => page.addScriptTag({ path: 'tests/browser/person.js' }));
   }
+});
+
+test('someone new is taught one thing at a time as they play, and can skip it', async ({ page }) => {
+  await open(page);
+  await button(page, 'Practice').tap();
+  await button(page, 'Bat').tap();
+  const lesson = page.locator('.lesson');
+  await expect(lesson).toContainText('Left thumb', { timeout: 15_000 });
+  await expect(page.locator('.screen')).toHaveCount(0);
+  expect(await findMisfits(page)).toEqual([]);
+  await page.evaluate(() => { window.softball.game.loop.sleep(); window.person.at = performance.now(); });
+  const step = (seconds: number) => page.evaluate((n) => { for (let i = 0; i < n * 60; i++) window.softball.game.step((window.person.at += 1000 / 60), 1000 / 60); }, seconds);
+  // The pitcher waits for them to try it, but not for ever
+  await step(3);
+  expect(await page.evaluate(() => window.softball.scene.phase)).toBe('ready');
+  await page.evaluate(() => { window.softball.scene.aim.x += 0.3; });
+  await step(0.3);
+  await expect(lesson).toContainText('Right thumb');
+  await lesson.getByRole('button', { name: 'Skip' }).tap();
+  await expect(lesson).toBeHidden();
+  await step(1);
+  await expect(lesson).toBeHidden();
+  expect(await store(page, 'seen.batting')).toBe(true);
+  expect(await store(page, 'seen.fielding')).toBeUndefined();
+  // Next time there is nothing to say
+  await page.reload();
+  await button(page, 'Practice').tap();
+  await button(page, 'Bat').tap();
+  await expect(page.locator('.main')).toBeVisible({ timeout: 15_000 });
+  await expect(lesson).toBeHidden();
 });

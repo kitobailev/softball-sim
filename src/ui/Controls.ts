@@ -30,9 +30,7 @@ export class Controls {
   private shown = '';
   /** Every finger that is down, so one thumb can aim while the other swings. */
   private fingers = new Map<number, { x: number; y: number }>();
-  private hint = h('p', { class: 'hint', hidden: true }, 'Drag here to aim');
-  private aimed = 0;
-  readonly el = h('div', { class: 'controls' }, this.hint, this.button, this.grid);
+  readonly el = h('div', { class: 'controls' }, this.button, this.grid);
 
   constructor(
     private readonly events: ControlEvents,
@@ -64,7 +62,6 @@ export class Controls {
       if (!d) return;
       const [dx, dy] = [(e.clientX - d.x) / this.unit(), (e.clientY - d.y) / this.unit()];
       events.drag(dx, dy);
-      this.aimed += Math.hypot(dx, dy);
       d.x = e.clientX;
       d.y = e.clientY;
     });
@@ -101,8 +98,6 @@ export class Controls {
     const button = mode.kind === 'button' ? mode : mode.kind === 'choices' && mode.catching ? CATCH : null;
     this.button.hidden = !button;
     this.grid.hidden = mode.kind !== 'choices';
-    // Goes away for good once they have the idea.
-    this.hint.hidden = !(mode.kind === 'button' && mode.look === 'swing' && this.aimed < 150);
     if (button) {
       this.button.dataset.look = button.look;
       setText(this.label, button.label);

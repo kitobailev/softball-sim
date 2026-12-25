@@ -69,7 +69,7 @@ export function howScreen(part: keyof typeof text.how, onDone: () => void) {
     'how',
     h('h1', {}, text.howTitles[part]),
     h('div', { class: 'tips' }, ...text.how[part].map(([a, b]) => h('p', {}, h('b', {}, a), ` ${b}`))),
-    big(part === 'batting' ? 'Play ball' : 'Got it', onDone),
+    big(part === 'batting' ? 'Next' : 'Got it', onDone),
   );
 }
 

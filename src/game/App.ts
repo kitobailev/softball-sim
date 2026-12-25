@@ -6,6 +6,7 @@ import { hasPlayed, read, write } from '../state/save';
 import { sectionsDone, tickSection } from '../state/rules';
 import { change, isCalm, settings } from '../state/settings';
 import { moveTo, squad, us } from '../state/team';
+import { Coach } from './Coach';
 import { Controls } from '../ui/Controls';
 import { h } from '../ui/dom';
 import type { FieldScene } from '../ui/FieldScene';
@@ -24,6 +25,8 @@ import { text } from '../ui/words';
 export class App {
   readonly hud: Hud;
   readonly controls: Controls;
+  /** Teaches anyone new as they play. */
+  readonly coach: Coach;
   private call = h('div', { class: 'call', role: 'status', 'aria-live': 'polite' });
   private rating = h('div', { class: 'rating', role: 'status' });
   private ticker = h('ol', { class: 'ticker', hidden: true });
@@ -40,9 +43,13 @@ export class App {
       { press: (t) => scene.press(t), release: () => scene.release(), choose: (k) => scene.choose(k), drag: (x, y) => scene.drag(x, y) },
       unit,
     );
-    scene.output = { controls: (mode) => this.controls.show(mode), clearCall: () => this.say(''), rated: (what) => this.rate(what), cut: () => this.rating.classList.add('aside'), trait: (id) => this.hud.showTrait(id), live: (what) => this.hud.live(what), bases: (runners) => this.hud.showRunners(runners) };
+    this.coach = new Coach(scene);
+    scene.output = { controls: (mode) => {
+      this.controls.show(mode);
+      this.coach.watch(performance.now());
+    }, clearCall: () => this.say(''), rated: (what) => this.rate(what), cut: () => this.rating.classList.add('aside'), trait: (id) => this.hud.showTrait(id), live: (what) => this.hud.live(what), bases: (runners) => this.hud.showRunners(runners) };
     ui.addEventListener('click', (e) => (e.target as HTMLElement).closest?.('.screen button') && sound.play('tap'));
-    ui.append(this.hud.el, this.call, this.rating, this.ticker, this.controls.el, this.screens);
+    ui.append(this.hud.el, this.call, this.rating, this.ticker, this.controls.el, this.coach.el, this.screens);
     addEventListener('notsaved', () => this.warn(text.team.notSaved), { once: true });
     addEventListener('visibilitychange', () => document.hidden && this.pause());
   }
@@ -105,6 +112,7 @@ export class App {
   /** While something is being played, pausing offers this way out. */
   playing(quit: { label: string; run: () => void } | null) {
     this.quit = quit;
+    this.coach.begin();
     if (!quit) {
       this.scene.stop();
       this.scene.costume = null;
@@ -175,8 +183,6 @@ export class App {
     this.open(
       howScreen(part, () => {
         write(`seen.${part}`, true);
-        // Anyone new reads about aiming here, so the tip for old hands is not for them.
-        if (part === 'fielding') write('seen.aiming', true);
         this.close();
         this.scene.paused = false;
         then();

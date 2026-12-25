@@ -86,7 +86,7 @@ export class MatchFlow {
     if (match.userIsBatting) {
       app.clearTicker();
       if (this.asked) return this.confirmEnd();
-      return app.explainOnce('batting', () => this.playAtBat('bat'));
+      return this.playAtBat('bat');
     }
     if (settings().everyBatter || match.isKeyMoment()) return this.takeTheField();
     this.watch();
@@ -321,14 +321,17 @@ export class MatchFlow {
     const on = s.bases.filter(Boolean).length;
     const why = on === 3 ? 'loaded' : s.outs === 2 && on > 0 ? 'twoOut' : on === 0 && s.outs === 0 && s.inning < this.match.innings ? 'first' : 'tight';
     this.app.clearTicker();
-    this.app.explainOnce('fielding', () => this.app.explainOnce('aiming', () => {
+    const go = () => {
       if (!key) {
         this.app.say('');
         return this.playAtBat('pitch');
       }
       s.keyMomentsUsed++;
       this.announce(text.keyMoment[why], () => this.playAtBat('pitch'));
-    }));
+    };
+    // Anyone who learnt to field before pitches could be aimed is told once. Anyone new is taught it as they go.
+    if (read<boolean>('seen.fielding')) this.app.explainOnce('aiming', go);
+    else go();
   }
   /** Quick commentary, unless the ball goes up and there is a catch to be had. */
   private watch(atBat = this.match.startAtBat()): void {
@@ -363,15 +366,13 @@ export class MatchFlow {
   private getUnder(live: LivePlay, atBat: AtBat, fell?: () => void) {
     const { match, app } = this;
     app.clearTicker();
-    app.explainOnce('fielding', () => {
-      match.state.keyMomentsUsed++;
-      this.announce(live.foul ? text.keyMoment.foul : text.keyMoment.chance, () =>
-        app.scene.playBall(this.view('pitch', atBat), live, () => {
-          app.hud.showCount(atBat.count);
-          app.say(text.calls.pitch.foul[0], text.calls.foulDropped);
-          app.scene.after(flow.afterPitch, fell!);
-        }));
-    });
+    match.state.keyMomentsUsed++;
+    this.announce(live.foul ? text.keyMoment.foul : text.keyMoment.chance, () =>
+      app.scene.playBall(this.view('pitch', atBat), live, () => {
+        app.hud.showCount(atBat.count);
+        app.say(text.calls.pitch.foul[0], text.calls.foulDropped);
+        app.scene.after(flow.afterPitch, fell!);
+      }));
   }
   private commentary(entry: LogEntry) {
     const { match, app } = this;

@@ -111,6 +111,8 @@ export class FieldScene extends Phaser.Scene {
   paused = false;
   /** How far through the match it is, from 0 to 1. Shadows lengthen and the light fades. */
   progress = 0;
+  /** The pitcher holds on to the ball, while something is being explained. */
+  hold = false;
   /** Runs faster than real time. Used for testing. */
   speed = 1;
 
@@ -427,6 +429,12 @@ export class FieldScene extends Phaser.Scene {
   expect(batting: Side, batter: Player) {
     this.paintBatter(batter.id, When.Soon, batting);
   }
+  /** What the person can see and has done, for whoever is teaching them. */
+  get lesson() {
+    const { view, play } = this;
+    if (!view || view.auto || view.nets) return null;
+    return { role: view.role, phase: this.phase, aimed: this.aim.x !== MIDDLE.x || this.aim.h !== MIDDLE.h, swung: this.tapTime !== null || this.bunting, holding: this.meterStart !== null, catching: !!play?.canCatch(), chosen: play?.chosen ?? null, sent: !!play?.sentOn };
+  }
   /** Whether the pitcher still has the ball. */
   get waiting() {
     return this.phase === 'ready';
@@ -436,7 +444,7 @@ export class FieldScene extends Phaser.Scene {
     this.play = null;
     this.view = null;
     this.timers = [];
-    this.paused = false;
+    this.paused = this.hold = false;
     this.bunting = this.held = false;
     this.progress = 0;
     this.effects.clear();
@@ -493,7 +501,10 @@ export class FieldScene extends Phaser.Scene {
     }
     else {
       const runner = this.play.runners.find((r) => r.player.id === key);
-      if (runner) this.play.send(runner);
+      if (runner) {
+        this.play.sentOn = true;
+        this.play.send(runner);
+      }
     }
   }
 
@@ -559,6 +570,7 @@ export class FieldScene extends Phaser.Scene {
         this.heldUp += this.clock - (flow.readyTime - WIND_UP);
         this.clock = flow.readyTime - WIND_UP;
       }
+      if (this.hold && !v.auto) this.clock = Math.min(this.clock, flow.readyTime - WIND_UP);
       if (this.clock >= flow.readyTime) this.throwBall();
     }
   }

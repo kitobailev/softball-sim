@@ -280,6 +280,8 @@ export class LivePlay {
     this.fired.add(this.setup.voice);
     return this.margin(r, next);
   }
+  /** Whether the person has sent anybody on. */
+  sentOn = false;
   /** Sends a runner on. Anyone standing in the way is sent on too. */
   send(r: Runner) {
     const next = this.nextBase(r);

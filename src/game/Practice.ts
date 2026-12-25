@@ -50,5 +50,5 @@ export function practise(app: App, batter: Player, pitcher: PitcherPreset, leave
       },
     });
   };
-  void app.atPark(matchTuning.practiceVenue, undefined, () => app.explainOnce('batting', go));
+  void app.atPark(matchTuning.practiceVenue, undefined, go);
 }
