@@ -48,7 +48,7 @@ export class App {
     this.coach = new Coach(scene);
     scene.output = { controls: (mode) => {
       this.controls.show(mode);
-      this.coach.watch(performance.now());
+      this.coach.watch(scene.now);
     }, clearCall: () => this.say(''), rated: (what) => this.rate(what), cut: () => this.rating.classList.add('aside'), trait: (id) => this.hud.showTrait(id), live: (what) => this.hud.live(what), bases: (runners) => this.hud.showRunners(runners) };
     ui.addEventListener('click', (e) => (e.target as HTMLElement).closest?.('.screen button') && sound.play('tap'));
     ui.append(this.hud.el, this.call, this.rating, this.ticker, this.controls.el, this.coach.el, this.screens);

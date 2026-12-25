@@ -304,6 +304,8 @@ export class FieldScene extends Phaser.Scene {
     let key = this.person(pose, way, step, side, id, when);
     let size = SIZE_STEP ** step;
     if (!key) {
+      // Nobody misses someone who is only watching, so they wait until they can be seen properly.
+      if (when !== When.Now) return void image.setVisible(false);
       // Until it is drawn, whatever they were last seen doing will do, or anything else they have done.
       const like = `${this.wears(side)}:${this.look(id).key}:`;
       const last = image.texture.key;
@@ -444,6 +446,10 @@ export class FieldScene extends Phaser.Scene {
     const { view, play } = this;
     if (!view || view.auto || view.nets) return null;
     return { role: view.role, phase: this.phase, aimed: this.aim.x !== MIDDLE.x || this.aim.h !== MIDDLE.h, swung: this.tapTime !== null || this.bunting, holding: this.meterStart !== null, catching: !!play?.canCatch(), chosen: play?.chosen ?? null, sent: !!play?.sentOn };
+  }
+  /** The time of this frame, in milliseconds. */
+  get now() {
+    return this.lastFrame;
   }
   /** Whether the pitcher still has the ball. */
   get waiting() {
@@ -891,7 +897,7 @@ export class FieldScene extends Phaser.Scene {
     const [x, y] = moments.umpireAt;
     if (this.together || this.view?.nets || !this.park.visible) return void this.umpire.setVisible(false);
     // Side on to the plate, so a signal shows from the front as well as behind
-    this.showPerson(this.umpire, x, y, this.signal?.pose ?? (this.phase === 'idle' ? 'rest' : 'umpire'), 0, UMPIRE, UMPIRE);
+    this.showPerson(this.umpire, x, y, this.signal?.pose ?? (this.phase === 'idle' ? 'rest' : 'umpire'), 0, UMPIRE, UMPIRE, 1, When.Soon);
   }
   /** Whoever is batting soon, by the bags. They are drawn last of all, so they never hold up anyone in the game. */
   private drawBench() {

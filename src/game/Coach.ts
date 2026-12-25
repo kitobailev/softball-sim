@@ -11,7 +11,7 @@ interface Lesson {
   when(now: Now): boolean;
   /** When they have got it. */
   done(now: Now): boolean;
-  /** The pitcher waits for them, but only for this many seconds. */
+  /** The pitcher waits for them, but only for this many seconds. Then it goes away, unless brief says it stays longer. */
   waits?: number;
   /** Goes away by itself after this many seconds. */
   brief?: number;
@@ -20,7 +20,7 @@ interface Lesson {
 const LESSONS: Record<Role, Lesson[]> = {
   bat: [
     { id: 'aim', when: (n) => n.phase === 'ready', done: (n) => n.aimed, waits: 7 },
-    { id: 'swing', when: (n) => n.phase === 'ready' || n.phase === 'flight', done: (n) => n.swung, waits: 1.6 },
+    { id: 'swing', when: (n) => n.phase === 'ready' || n.phase === 'flight', done: (n) => n.swung, waits: 1.6, brief: 9 },
     { id: 'more', when: (n) => n.phase === 'ready', done: () => false, brief: 4 },
     { id: 'run', when: (n) => n.phase === 'play', done: (n) => n.sent, brief: 6, middle: true },
   ],
@@ -39,7 +39,7 @@ const NEEDED: LessonId[] = ['aim', 'swing', 'pitch', 'release'];
 /** Teaches by doing: one line at a time, next to the thumb it is about, and gone as soon as they have done it. */
 export class Coach {
   private words = h('p');
-  readonly el = h('div', { class: 'lesson', role: 'status', hidden: true }, this.words, h('button', { onclick: () => this.skip() }, text.lessons.skip));
+  readonly el = h('div', { class: 'lesson', role: 'status', hidden: true }, this.words, h('button', { 'aria-label': text.lessons.skipAll, onclick: () => this.skip() }, text.lessons.skip));
   private now: { lesson: Lesson; age: number } | null = null;
   private last = 0;
   /** Kept to hand, as it is asked for on every frame. */
@@ -88,7 +88,9 @@ export class Coach {
       this.now.age += dt * this.scene.speed;
       const { lesson, age } = this.now;
       if (!lessons.includes(lesson)) return this.show(null);
-      if (lesson.done(now) || (lesson.brief && age > lesson.brief)) {
+      const enough = lesson.brief ?? lesson.waits;
+      // Said once is enough. Nobody is held up over the same thing twice.
+      if (lesson.done(now) || (enough && age > enough)) {
         this.finish(now.role, lesson.id);
         this.show(null);
       } else if (!lesson.when(now)) this.show(null);

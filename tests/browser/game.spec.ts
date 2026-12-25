@@ -1694,6 +1694,7 @@ test('someone who knows how to field is told about aiming once, and a newcomer i
     if (!s.line[half].length) s.line[half].push(0);
     Object.assign(s, { phase: 'atBat', half, outs: 0, keyMomentsUsed: 0, bases: [s.teams[half].batting[8], null, s.teams[half].batting[7]], next: [0, 0], due: null, umpire: null });
     softball.app.close();
+    softball.app.coach.begin();
     softball.scene.stop();
     if (!JSON.parse(localStorage.getItem('softball.settings') ?? 'null')?.data?.everyBatter) softball.app.hud.onFielding();
     softball.flow().next();
@@ -1771,7 +1772,7 @@ test('someone new is taught one thing at a time as they play, and can skip it', 
   await page.evaluate(() => { window.softball.scene.aim.x += 0.3; });
   await step(0.3);
   await expect(lesson).toContainText('Right thumb');
-  await lesson.getByRole('button', { name: 'Skip' }).tap();
+  await lesson.getByRole('button', { name: 'Skip the tips' }).tap();
   await expect(lesson).toBeHidden();
   await step(1);
   await expect(lesson).toBeHidden();

@@ -24,6 +24,7 @@
   "lessons": {
     "note": "Said one at a time during the first few plays, to anyone who has not played before.",
     "skip": "Skip",
+    "skipAll": "Skip the tips",
     "aim": ["Left thumb", "Drag to move the gold ring."],
     "swing": ["Right thumb", "Tap SWING as the white ring closes on the ball."],
     "more": ["Leave the bad ones", "Or hold SWING early to bunt."],
@@ -31,7 +32,7 @@
     "pitch": ["Your pitch", "Hold the PITCH button."],
     "release": ["Slide to aim", "Then let go in the gold."],
     "catch": ["High ball", "Tap CATCH as the ring closes."],
-    "throw": ["Tap a base to throw", "A star means someone is running there."]
+    "throw": ["Your throw", "Tap a base. A star means a runner is coming."]
   },
   "howTitles": { "batting": "Batting", "fielding": "In the field", "aiming": "New: aim your pitches" },
   "pitching": { "hold": "Hold, slide to aim", "letGo": "Let go in the gold", "off": "Off the plate" },
