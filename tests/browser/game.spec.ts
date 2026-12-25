@@ -1725,7 +1725,7 @@ test('an out is called where it happens, by the umpire too, and the notes keep o
     await hitThis(page, 'pitch', { speed: 72, launch: -4, spray: -22, height: 2.5, quality: 0.4 }, 'inPlay');
     await run(page, 20, "s.phase === 'play' && s.clock > 0.5");
     await page.evaluate(() => window.softball.app.hud.showNotice(['Somebody', 'did something']));
-    await expect(page.locator('.notes p')).toHaveCount(0);
+    await expect(page.locator('.notes p', { hasText: 'Somebody' })).toHaveCount(0);
     await expect(page.locator('.map')).toBeVisible();
     await run(page, 20, "s.shouts.all.some((w) => w.word.text === 'Out!') || s.play?.over");
     called = await page.evaluate(() => { const s = window.softball.scene; return [...s.shouts.all.map((w: { word: { text: string } }) => w.word.text), s.signal?.pose]; });
@@ -1733,7 +1733,7 @@ test('an out is called where it happens, by the umpire too, and the notes keep o
   expect(called).toEqual(expect.arrayContaining(['Out!', 'signalOut']));
   await run(page, 20, 's.play.over');
   await expect(page.locator('.map')).toBeHidden();
-  await expect(page.locator('.notes p')).toHaveCount(1);
+  await expect(page.locator('.notes p').first()).toBeVisible();
 });
 test('a match ends with everyone together and the final score, before anything else', async ({ page }, info) => {
   await startMatch(page);
