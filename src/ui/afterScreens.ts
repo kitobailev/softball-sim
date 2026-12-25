@@ -1,16 +1,15 @@
 import skillData from '../../data/skills.json';
 import venues from '../../data/venues.json';
 import type { Skills } from '../sim/config';
-import { placesOf } from '../sim/edition';
 import { mvpOf, ourSide } from '../sim/facts';
 import type { MatchState } from '../sim/match';
 import { Chicken, chickenVibes, pub, type Evening, type Question } from '../sim/pub';
 import { createRng } from '../sim/rng';
-import { us } from '../state/team';
 import { backdrop } from './art/places';
 import { teamPhoto, type Ceremony } from './art/teamPhoto';
 import { h } from './dom';
 import { sharePicture } from './reportImage';
+import { pubTonight } from './pubTonight';
 import { big, placed, radios, small, vibesRow } from './screens';
 import { put } from './seasonWords';
 import { sound } from './Sound';
@@ -47,7 +46,9 @@ export function photoScreen(match: MatchState, buttons: { label: string; run(): 
   return placed('pub', 'print', photo, h('div', { class: 'beside' }, h('h1', {}, title), share, ...buttons.slice(0, -1).map((b) => small(b.label, b.run)), big(last.label, last.run)));
 }
 
-const localPub = () => venues.venues.find((v) => v.id === placesOf(us()).pub)!;
+const localPub = () => venues.venues.find((v) => v.id === pubTonight())!;
+/** As people say it, and short enough for a heading. */
+const pubName = () => localPub().name.replace(/^The /, '');
 /** Whether the pub has a front worth stopping to look at on the way in. */
 export const pubHasFront = () => 'arrive' in localPub();
 /** Outside, on the way in from a match. */
@@ -56,7 +57,7 @@ export function arriveScreen(o: { onIn(): void; onHome(): void }) {
     'pub',
     'home split front arrive',
     backdrop('pub'),
-    h('div', { class: 'title' }, h('h1', {}, text.title), h('p', {}, localPub().name.replace(/^The /, ''))),
+    h('div', { class: 'title' }, h('h1', {}, text.title), h('p', {}, pubName())),
     h('div', { class: 'col' }, big(words.goIn, o.onIn), small(words.goHome, o.onHome)),
   );
 }
@@ -64,12 +65,11 @@ export function arriveScreen(o: { onIn(): void; onHome(): void }) {
 export function pubScreen(o: { evening: Evening; vibes: number; mentor: string | null; onTip(): void; onQuiz(): void; onChicken(): void; onDone(): void }) {
   const { evening: e } = o;
   const cell = (name: string, about: string, run: (() => void) | null) => h('button', { class: 'choice cell', disabled: !run, onclick: run ?? undefined }, h('b', {}, name), h('span', {}, about));
-  const place = localPub().name;
   return placed(
     'pub',
     'home evening pub-inside',
     backdrop('pub'),
-    h('div', { class: 'top' }, h('h1', {}, place), big(words.home, o.onDone)),
+    h('div', { class: 'top' }, h('h1', {}, pubName()), big(words.home, o.onDone)),
     h('div', { class: 'mood' }, vibesRow(o.vibes)),
     h('div', { class: 'cells' },
       o.mentor ? cell(words.tip, e.tip ? words.tipDone : put(words.tipAbout, { name: o.mentor }), e.tip ? null : o.onTip) : cell(words.tip, words.noTip, null),

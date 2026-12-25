@@ -729,6 +729,37 @@
       }
     },
     {
+      "id": "tattersalls",
+      "edition": "basemakers",
+      "name": "The Tattersalls Tavern",
+      "type": "hub",
+      "use": ["morale", "mentoring", "quiz", "chicken game"],
+      "features": ["teal front with cream lettering", "black lamps on swan necks above the name", "hanging baskets and clipped trees by the door", "terracotta tiles above", "a hanging sign with a horse", "on the corner by Knightsbridge Green"],
+      "note": "The pub after a match at Hyde Park, from Keith on 25 December 2026. Drawn in our own way from public pictures of the front as it was in 2025. No brewery name or badge.",
+      "arrive": true,
+      "featuresConfirmed": false,
+      "art": {
+        "front": "#1F7396",
+        "shade": "#0E3F5A",
+        "letters": "#EDE6D6",
+        "tiles": "#D9824F",
+        "beam": "#3B3540",
+        "plinth": "#1A1C24",
+        "lamp": "#FFD68A",
+        "brass": "#D2A65A",
+        "leaves": "#3F7A42",
+        "basket": "#8A5A36",
+        "stone": "#BDB3A6",
+        "paving": "#A9A2A0",
+        "kerb": "#8B8481",
+        "road": "#62636E",
+        "concrete": "#77706B",
+        "brick": "#A9694C",
+        "horse": "#8A4B2A",
+        "signs": { "name": "TATTERSALLS TAVERN", "door": "WELCOME", "hanging": ["TATTERSALLS", "TAVERN"] }
+      }
+    },
+    {
       "id": "summer-park",
       "name": "The park, on a summer evening",
       "type": "hub",

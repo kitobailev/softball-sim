@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-test('every screen at the pub has the new Sheephaven Bay behind it', async ({ page }, info) => {
+for (const [park, pubName, colour] of [['regents-park', 'The Sheephaven Bay', 'green'], ['hyde-park', 'The Tattersalls Tavern', 'teal']] as const) test(`after a match at ${park}, every screen at the pub has ${pubName} behind it`, async ({ page }, info) => {
   await page.goto('/?debug');
   await expect(page.getByRole('heading', { name: 'LCSL 27/28' })).toBeVisible();
-  const found = await page.evaluate(async () => {
+  const found = await page.evaluate(async ({ park, colour }) => {
     const { parts: P, app } = (window as any).softball;
     const none = () => {};
     const { afterScreens: A, screens: S, legendScreens: L, legends, seasonScreens, pub, season: Y, squad, ruleQuestions, rulebook } = P;
+    P.pubTonight.comeFrom(park);
     const [us, them] = [P.team.ourSquad('basemakers'), P.team.opposition(P.matchTuning.opponents[0])];
     const match = P.Match.create(us, them, 5, { user: 0 }).simulate();
     const evening = { stage: 'round1', tip: false, quiz: null, chicken: null };
@@ -30,14 +31,17 @@ test('every screen at the pub has the new Sheephaven Bay behind it', async ({ pa
       ...Object.fromEntries(legends.legendsOf('basemakers').map((l: any) => [`legend: ${l.id}`, () => L.legendScreen(l, none)])),
       ...Object.fromEntries(legends.legendsOf('basemakers').map((l: any) => [`league MVP: ${l.id}`, () => L.legendScreen({ ...l, leagueMvp: ['2024'] }, none)])),
     };
-    /** The shares of the picture that are the new green front, and the exact picture. */
+    /** The share of the picture that is the colour of the front, and the exact picture. */
     const front = async (el: HTMLElement) => {
       const c = el.querySelector('canvas.backdrop') as HTMLCanvasElement;
       const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height);
-      let green = 0;
-      for (let i = 0; i < data.length; i += 4) if (data[i + 1] > data[i] + 60 && data[i + 1] > data[i + 2] + 40 && data[i + 1] > 110) green++;
+      let painted = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const [r, g, b] = data.slice(i, i + 3);
+        if (colour === 'green' ? g > r + 60 && g > b + 40 && g > 110 : b > r + 60 && b > g + 15 && b > 110) painted++;
+      }
       const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', data))].map((b) => b.toString(16)).join('');
-      return { label: c.getAttribute('aria-label'), green: green / (c.width * c.height), sum };
+      return { label: c.getAttribute('aria-label'), painted: painted / (c.width * c.height), sum };
     };
     const out: [string, Awaited<ReturnType<typeof front>>][] = [];
     // Once for the lettering, so that the picture is finished and kept.
@@ -51,10 +55,10 @@ test('every screen at the pub has the new Sheephaven Bay behind it', async ({ pa
     }
     app.open(looks.arrival());
     return out;
-  });
+  }, { park, colour });
   await page.screenshot({ path: info.outputPath('front.png') });
   expect(found.length).toBeGreaterThan(20);
   const [, arrival] = found[0];
-  expect(arrival.green).toBeGreaterThan(0.1);
-  for (const [name, f] of found) expect(f, name).toEqual({ ...arrival, label: 'The Sheephaven Bay' });
+  expect(arrival.painted).toBeGreaterThan(0.1);
+  for (const [name, f] of found) expect(f, name).toEqual({ ...arrival, label: pubName });
 });

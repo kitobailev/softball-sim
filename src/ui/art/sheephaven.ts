@@ -1,6 +1,7 @@
 import { drawArty } from './people';
 import { Brush, clamp, hash, mix, noise, ramp, rgb, step, type Rgb } from './paint';
 import { sky, tree } from './parks';
+import { shopfront, TALL, WIDE, type Size, type Write } from './shopfront';
 
 /** Colours and words for the pub, from data/venues.json. */
 export interface PubArt {
@@ -9,40 +10,16 @@ export interface PubArt {
   brick: string; redBrick: string; shopfront: string; topiary: string; paving: string; kerb: string; road: string; curtain: string; sash: string;
   signs: { number: string; board: string[]; banner: string[] };
 }
-/** Puts words on the picture, once the lettering has loaded. serif is for a painted sign. */
-export type Write = (text: string, x: number, y: number, size: number, colour: string, serif?: boolean) => void;
-
 const WHITE = rgb('#F6F2E8');
-/** How far up the picture the pavement starts. Everything else is measured from it, so a taller phone sees more of the wall. */
-const TALL = 180;
-const WIDE = 320;
-
 /** The Sheephaven Bay from across the road on a bright day: a green front with two open doors, tall brick above, and tables outside. */
-export function sheephaven(b: Brush, { width: W, height: H }: { width: number; height: number }, a: PubArt, name: string, write: Write, mascot: boolean) {
+export function sheephaven(b: Brush, { width: W, height: H }: Size, a: PubArt, name: string, write: Write, mascot: boolean) {
   const { d } = b;
-  const k = W / WIDE;
   const up = H - TALL;
-  const X = (x: number) => x * k;
-  const Y = (y: number) => y + up;
-  const box = (c: Rgb, x0: number, y0: number, x1: number, y1: number, alpha = 1) => b.rect(c, X(x0), Y(y0), X(x1) - X(x0), y1 - y0, alpha);
   const [front, pillar, frame, shade, navy, cream, lamp, dark] = [a.front, a.pillars, a.frames, a.shade, a.fascia, a.letters, a.lamp, a.dark].map(rgb);
   const deep = mix(shade, dark, 0.45);
-  const light = mix(front, WHITE, 0.3);
+  const { X, Y, box, wood, panel, light } = shopfront(b, { width: W, height: H }, front, shade);
   const steel = rgb('#3A3F4A');
 
-  /** Painted wood, worn a little, so no part of the front is quite flat. */
-  const wood = (c: Rgb, x0: number, y0: number, x1: number, y1: number) => {
-    const tones = [mix(c, shade, 0.42), c, mix(c, WHITE, 0.09)];
-    for (let y = Math.round(Y(y0) * d); y < Math.round(Y(y1) * d); y++) for (let x = Math.round(X(x0) * d); x < Math.round(X(x1) * d); x++)
-      b.dot(x, y, step(tones, 0.5 + noise(x / d / 3.2, y / d / 9) * 1.05, x, y));
-  };
-  /** A sunken panel: shaded under its top edge, and catching the light along the bottom. */
-  const panel = (x0: number, y0: number, x1: number, y1: number, c = front) => {
-    box(shade, x0, y0, x1, y1);
-    wood(c, x0 + 0.7, y0 + 0.9, x1 - 0.5, y1 - 0.5);
-    box(light, x0, y1 - 0.5, x1, y1);
-    box(mix(light, front, 0.4), x1 - 0.5, y0 + 0.5, x1, y1);
-  };
   const bricks = (colour: string, x0: number, x1: number, y0: number, y1: number, across = 7.6, high = 3) => {
     const t = ramp(colour);
     for (let y = Math.max(0, Math.round(Y(y0) * d)); y < Math.round(Y(y1) * d); y++) for (let x = Math.max(0, Math.round(X(x0) * d)); x < Math.min(b.w, Math.round(X(x1) * d)); x++) {

@@ -29,6 +29,11 @@ export function kitsFor(ours: Shirt, them: string | null): [Shirt, Shirt] {
 }
 export const mascotOf = (team: string) => editionOf(team)?.squad.mascot.id ?? null;
 export const placesOf = (team: string) => editionOf(team)?.squad.places ?? general.places;
+/** The pub a team goes to after a match, which can depend on the park. */
+export function pubFor(team: string, venue: string | null): string {
+  const places: { pub: string; pubAfter?: Record<string, string> } = placesOf(team);
+  return (venue && places.pubAfter?.[venue]) || places.pub;
+}
 /** What a team calls its MVP, and how they are lifted for the photo. */
 export const mvpLiftOf = (team: string) => editionOf(team)?.squad.mvpLift ?? general.mvpLift;
 export const editionName = (team: string) => editionOf(team)?.squad.edition ?? null;

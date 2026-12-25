@@ -31,7 +31,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .diamond { position: relative; width: calc(20 * var(--u)); height: calc(12 * var(--u)); }
 .base { position: absolute; width: calc(6 * var(--u)); height: calc(6 * var(--u)); border: var(--u) solid #fff; transform: rotate(45deg); }
 .base.on { background: #ffd75e; border-color: #ffd75e; }
-.b2 { left: calc(7 * var(--u)); top: 0; } .b3 { left: calc(1 * var(--u)); top: calc(6 * var(--u)); } .b1 { left: calc(13 * var(--u)); top: calc(6 * var(--u)); }
+.diamond .b2 { left: calc(7 * var(--u)); top: 0; } .diamond .b3 { left: calc(1 * var(--u)); top: calc(6 * var(--u)); } .diamond .b1 { left: calc(13 * var(--u)); top: calc(6 * var(--u)); }
 .count { display: grid; gap: calc(2 * var(--u)); }
 .row { display: flex; gap: calc(2 * var(--u)); align-items: center; }
 .pip { width: calc(5 * var(--u)); height: calc(5 * var(--u)); border: var(--u) solid #fff; }

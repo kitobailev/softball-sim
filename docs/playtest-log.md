@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 25 December 2026: the base map and the Hyde Park pub, Keith
+
+- **The small map of the bases** was a weird shape. First, second and third base were each being pushed out of place. It is now a true diamond, and a test measures it.
+- **The pub after Hyde Park** is the Tattersalls Tavern in Knightsbridge, not the Sheephaven Bay. Every match there now ends at the Tattersalls, drawn in our own way from public pictures of its front. Regent's Park and Finsbury Park still lead to the Sheephaven Bay. Other teams still go to The Home Plate. The brewery's name and badge are left off.
+
 ## 25 December 2026: a night of polish
 
 Keith was happy with how it looked and asked for a full pass to make it look, play and generally be better. No new modes. Nobody has played any of this by hand yet.

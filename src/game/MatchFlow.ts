@@ -12,6 +12,7 @@ import { read, write, type MatchSave } from '../state/save';
 import { change, settings } from '../state/settings';
 import { appealScreen } from '../ui/appealScreen';
 import type { AtBatView } from '../ui/FieldScene';
+import { comeFrom } from '../ui/pubTonight';
 import { sound } from '../ui/Sound';
 import { breakScreen, endInningsScreen, eventScreen, lineupScreen, pubScreen, summaryScreen } from '../ui/screens';
 import { caughtText, resultText, text, tickerText, type Role } from '../ui/words';
@@ -463,6 +464,7 @@ export class MatchFlow {
     app.scene.after(flow.moments.end, () => this.afterwards());
   }
   private afterwards() {
+    comeFrom(this.match.state.venue);
     this.app.playing(null);
     const summary = (): void => this.app.open(summaryScreen({ match: this.match, next: this.leave.next, onReport: () => this.leave.report(this.match, summary), onHome: this.leave.skip ?? { label: 'Home', run: this.leave.home } }));
     if (this.leave.first) return this.leave.first(this.match, summary);

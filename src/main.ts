@@ -7,6 +7,7 @@ import { App } from './game/App';
 import { MatchFlow } from './game/MatchFlow';
 import { practise } from './game/Practice';
 import { chosenField, prepare } from './game/prepare';
+import { comeFrom } from './ui/pubTonight';
 import { parts } from './debug';
 import { ReportDesk, type Story } from './game/ReportDesk';
 import { SeasonFlow } from './game/SeasonFlow';
@@ -88,6 +89,7 @@ function begin() {
 }
 function home() {
   app.playing(null);
+  comeFrom(null);
   const state = matchSave.load();
   const saved = state && new Match(state);
   const code = secretCode(us());

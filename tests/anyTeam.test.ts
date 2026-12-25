@@ -20,7 +20,7 @@ import { stakes, standing, verdict } from '../src/ui/seasonWords';
 
 const others = teams.teams.map((t) => t.id).filter((id) => id !== DEFAULT_TEAM);
 // Things that belong to one team and must never reach another
-const PRIVATE = /Catch of the Day|basemaker|\barty\b|sheephaven|pinstripe(?!")|\bcats?\b|dr dan|sideways|mornington/i;
+const PRIVATE = /Catch of the Day|basemaker|\barty\b|sheephaven|tattersalls|pinstripe(?!")|\bcats?\b|dr dan|sideways|mornington/i;
 
 const firstMatch = (us: string, sheet: TeamSheet): Parameters<typeof createMatch> => {
   const s = newSeason(5, 1, us);

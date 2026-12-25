@@ -546,7 +546,7 @@ test('another team can be chosen in Settings, and played from the title to the m
   await button(page, 'To the pub').tap();
   // Their pub is as it was, and they go straight in.
   await expect(page.locator('.arrive')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'The Home Plate' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Home Plate' })).toBeVisible();
   await look();
   await page.locator('.cell', { hasText: 'Pass on a tip' }).tap();
   await look();
@@ -1830,4 +1830,26 @@ for (const [width, height] of [[640, 360], [915, 412]]) test(`three runners with
   });
   await expect(page.locator('.choices button')).toHaveCount(3);
   expect(await findMisfits(page)).toEqual([]);
+});
+
+test('the small map of the bases is a true diamond, with each runner on their base', async ({ page }) => {
+  await startMatch(page);
+  const { bags, dots } = await page.evaluate(() => {
+    const { softball } = window;
+    softball.game.loop.sleep();
+    softball.app.hud.showRunners([0, 1, 2, 3]);
+    const middles = (what: string) => [...document.querySelectorAll(`.map ${what}`)].map((e) => {
+      const r = e.getBoundingClientRect();
+      return [r.x + r.width / 2, r.y + r.height / 2];
+    });
+    return { bags: middles('.bag'), dots: middles('.dot') };
+  });
+  const [home, first, second, third] = bags;
+  const side = first[0] - home[0];
+  expect(side).toBeGreaterThan(10);
+  for (const [bag, x, y] of [[first, side, -side], [second, 0, -2 * side], [third, -side, -side]] as const) {
+    expect(Math.abs(bag[0] - home[0] - x)).toBeLessThan(1);
+    expect(Math.abs(bag[1] - home[1] - y)).toBeLessThan(1);
+  }
+  dots.forEach((dot, i) => dot.forEach((v, n) => expect(Math.abs(v - bags[i][n])).toBeLessThan(1)));
 });

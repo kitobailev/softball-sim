@@ -2,10 +2,13 @@ import venues from '../../../data/venues.json';
 import { kitOf, mascotOf, placesOf } from '../../sim/edition';
 import { groundAt } from '../../sim/config';
 import { squad, us } from '../../state/team';
+import { pubTonight } from '../pubTonight';
 import { stage } from '../view';
 import { Brush, clamp, hash, mix, noise, ramp, rgb, step } from './paint';
 import { sky, tree } from './parks';
-import { sheephaven, type PubArt, type Write } from './sheephaven';
+import { sheephaven, type PubArt } from './sheephaven';
+import type { Write } from './shopfront';
+import { tattersalls, type TavernArt } from './tattersalls';
 import { paint } from './momentPicture';
 import { BATTER_POSES, drawArty, drawPerson, lookOf, POSES, type Pose } from './people';
 import type { Scene } from './scene';
@@ -459,7 +462,7 @@ function pub(b: Brush, id: string, write: Write) {
 let drawn: { key: string; picture: HTMLCanvasElement } | null = null;
 /** A picture of a place, filling the screen behind a menu. Redrawn if the phone is turned. */
 export function backdrop(where: 'home' | 'pub'): HTMLCanvasElement {
-  const id = placesOf(us())[where];
+  const id = where === 'pub' ? pubTonight() : placesOf(us()).home;
   const canvas = document.createElement('canvas');
   canvas.className = 'backdrop';
   canvas.setAttribute('role', 'img');
@@ -491,6 +494,7 @@ export function backdrop(where: 'home' | 'pub'): HTMLCanvasElement {
       });
     if (id === 'office') office(b);
     else if (id === 'pub') sheephaven(b, stage, place(id).art as unknown as PubArt, place(id).name, write, mascotOf(us()) === 'arty');
+    else if (id === 'tattersalls') tattersalls(b, stage, place(id).art as unknown as TavernArt, write, mascotOf(us()) === 'arty');
     else pub(b, id, write);
     b.to(c);
     void Promise.all([document.fonts.load("8px 'Press Start 2P'"), document.fonts.load("700 8px 'PT Serif'")]).then(() => {

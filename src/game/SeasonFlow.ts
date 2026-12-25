@@ -4,6 +4,7 @@ import { askOnceMore, chooseBefore, claimWin, eveningOf, finishChicken, finishQu
 import type { Past } from '../sim/draw';
 import { change, isCalm, settings } from '../state/settings';
 import { careerMatchSave, read, remove, seasonMatchSave, write, type MatchSave } from '../state/save';
+import { comeFrom } from '../ui/pubTonight';
 import { eventScreen, summaryScreen } from '../ui/screens';
 import { aroundScreen, drawScreen, endSeasonScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Extra, type Honour } from '../ui/seasonScreens';
 import history from '../../data/history.json';
@@ -148,6 +149,7 @@ export class SeasonFlow {
         onPlay: () => (match ? this.play(ours!, match) : this.prepare(ours!)),
         onSimulate: () => {
           const played = simulateFixture(s, ours!, { us: this.team(ours!), difficulty: chosenLevel().id });
+          comeFrom(played.state.venue);
           this.remember(ours!, played);
           const summary = (): void => app.open(summaryScreen({ match: played, next: { label: 'Carry on', run: () => (this.ceremony(ours!, played.state) ? this.celebrate(ours!, played, [{ label: text.after.home, run: () => this.arrivals(this.show) }]) : this.arrivals(this.show)) }, onReport: () => this.report(ours!, summary) }));
           summary();
@@ -351,6 +353,7 @@ export class SeasonFlow {
     else this.pub(f);
   }
   private pub = (f: Fixture): void => {
+    comeFrom(venueFor(f.stage));
     const { season: s, app } = this;
     const team = this.team();
     const { career } = this;
@@ -525,6 +528,8 @@ export class SeasonFlow {
     };
   }
   private end() {
+    // Looking back on the season, in the usual place.
+    comeFrom(null);
     this.app.open(
       seasonEndScreen(this.season, this.honours(), {
         ...this.links,
