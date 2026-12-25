@@ -7,13 +7,15 @@ test.beforeEach(async ({ page }) => {
   errors.length = 0;
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  // Everything put on the small picture, in order
+  // Every change to the small picture, in order. The same one again, as when the phone has been turned, is not a change.
   await page.addInitScript(() => {
     window.pictures = [];
     const put = CanvasRenderingContext2D.prototype.putImageData;
     CanvasRenderingContext2D.prototype.putImageData = function (this: CanvasRenderingContext2D, ...a: any) {
       put.apply(this, a);
-      if ((this.canvas as HTMLCanvasElement).className === 'waiting') window.pictures.push((this.canvas as HTMLCanvasElement).toDataURL());
+      if ((this.canvas as HTMLCanvasElement).className !== 'waiting') return;
+      const now = (this.canvas as HTMLCanvasElement).toDataURL();
+      if (now !== window.pictures.at(-1)) window.pictures.push(now);
     };
   });
 });
@@ -60,8 +62,10 @@ test('nothing moves with less movement, or while the screen is hidden, upright o
   const nothing = async (why: string) => {
     await page.clock.runFor(300);
     const before = await count(page);
+    const tall = () => page.evaluate(() => document.querySelector<HTMLCanvasElement>('.waiting')?.height);
+    const was = await tall();
     await page.clock.runFor(40_000);
-    expect(await count(page), why).toBe(before);
+    expect({ pictures: await count(page), tall: await tall() }, why).toEqual({ pictures: before, tall: was });
   };
   const hidden = (is: boolean) => page.evaluate((v) => {
     Object.defineProperty(document, 'hidden', { value: v, configurable: true });
@@ -73,11 +77,19 @@ test('nothing moves with less movement, or while the screen is hidden, upright o
   const before = await count(page);
   await page.clock.runFor(20_000);
   expect(await count(page)).toBeGreaterThan(before + 20);
+  const size = () => page.evaluate(() => document.querySelector<HTMLCanvasElement>('.waiting')!.height);
+  const across = await size();
   await page.setViewportSize({ width: 360, height: 640 });
+  await expect.poll(size).not.toBe(across);
   await nothing('upright');
   await page.setViewportSize({ width: 640, height: 360 });
+  // The page hears about being turned a moment later, and draws the same thing at its new size.
+  await expect.poll(size).toBe(across);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await nothing('less movement');
+  const turned = await count(page);
+  await page.evaluate(() => dispatchEvent(new Event('stagechange')));
+  expect(await count(page)).toBe(turned);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await nothing('another screen');
