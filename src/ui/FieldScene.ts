@@ -699,7 +699,12 @@ export class FieldScene extends Phaser.Scene {
   private runPlay(dt: number) {
     const play = this.play!;
     if (this.clock >= CUT) this.chooseCamera(play, dt);
-    if (play.over && !play.goingBack) return;
+    if (play.over && !play.goingBack) {
+      // The ball comes back in while the result is up
+      const left = dt * this.pace.toward(flow.pace.running, dt);
+      if (play.unwind(left)) this.motion!.advance(left);
+      return;
+    }
     const { role, auto } = this.view!;
     const waiting = role === 'pitch' && !auto;
     const drifting = waiting && play.slow && play.ball.mode === 'hit' && play.meetTime - play.t < traitTuning.slowMotion.lead;
@@ -710,8 +715,8 @@ export class FieldScene extends Phaser.Scene {
     const dead = auto ? play.t > flow.pace.fastAfter : !play.undecided && !play.caught && !play.foul;
     const passed = dt * this.pace.toward(dead ? flow.pace.fast : slow, dt);
     play.advance(passed);
-    if (play.resting) play.finish();
     this.motion!.advance(passed);
+    if (play.resting) play.wrapUp();
     if (play.outs.length > outs) sound.play(play.outs.at(-1)!.how === 'caught' ? 'catch' : 'out');
     this.callIt(play, were);
     if (play.over && !over) this.ended = 0;

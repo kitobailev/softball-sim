@@ -98,7 +98,7 @@ export class Match {
     this.rng = createRng(state.rng);
   }
 
-  static create(first: TeamSheet, second: TeamSheet, seed: number, options: { user?: 0 | 1; stage?: Stage; difficulty?: string; venue?: string; ground?: string; vibes?: number; before?: Happening[]; ready?: Ready; tip?: Tip | null; field?: string; events?: boolean } = {}) {
+  static create(first: TeamSheet, second: TeamSheet, seed: number, options: { user?: 0 | 1; stage?: Stage; difficulty?: string; venue?: string; ground?: string; vibes?: number; before?: Happening[]; ready?: Ready; tip?: Tip | null; field?: string; events?: boolean; /** Events that have happened lately. */ seen?: string[] } = {}) {
     const stage = options.stage ?? 'league';
     const match = new Match({
       stage,
@@ -139,7 +139,7 @@ export class Match {
       for (const e of options.ready ? effectsOf(options.ready) : []) match.applyEffects(e, seed);
       if (options.tip) match.state.boosts.push({ side: options.user, who: options.tip.who, skill: options.tip.skill, by: pub.tip.by, from: 1, to: 99 });
       if (options.events !== false) match.state.umpire = umpireFor(seed);
-      if (options.events !== false) match.state.due = duringMatch(seed, before.some((h) => outcomeOf(h).effects.wet));
+      if (options.events !== false) match.state.due = duringMatch(seed, before.some((h) => outcomeOf(h).effects.wet), options.seen);
     }
     match.betweenHalves();
     return match;

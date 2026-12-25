@@ -322,10 +322,31 @@ export class LivePlay {
     return { spots, runners: this.runners.map(runnerSpot), ball: this.ballSpot() };
   }
   between(): Picture {
+    const { tail, tailAt } = this;
+    if (tail.length) return this.mixed(tail[Math.floor(tailAt)], tail[Math.min(tail.length - 1, Math.floor(tailAt) + 1)], tailAt % 1);
     const now = this.picture();
     const { was } = this;
     if (!was || (this.over && !this.caught)) return now;
-    const share = Math.min(1, this.leftover / STEP);
+    return this.mixed(was, now, Math.min(1, this.leftover / STEP));
+  }
+  /** What happened after the play was cut short, still to be shown. */
+  private tail: Picture[] = [];
+  private tailAt = 0;
+  /** Finishes a play that is only waiting for the ball to come back in, and keeps the rest of it to be watched while the result is up. */
+  wrapUp() {
+    this.tail = [this.picture()];
+    while (!this.over) {
+      this.step();
+      this.tail.push(this.picture());
+    }
+  }
+  /** Shows a little more of what was left. Returns whether there was any. */
+  unwind(dt: number) {
+    if (this.tailAt >= this.tail.length - 1) return false;
+    this.tailAt = Math.min(this.tail.length - 1, this.tailAt + dt / STEP);
+    return true;
+  }
+  private mixed(was: Picture, now: Picture, share: number): Picture {
     const part = (a: number, b: number) => a + (b - a) * share;
     const spots = {} as Picture['spots'];
     for (const pos of POSITIONS) spots[pos] = { x: part(was.spots[pos].x, now.spots[pos].x), y: part(was.spots[pos].y, now.spots[pos].y) };

@@ -28,7 +28,7 @@ import { looksScreen } from './ui/looksScreen';
 import { legendScreen } from './ui/legendScreens';
 import { playEffect, playStep, sound } from './ui/Sound';
 import { linkScreen } from './ui/teamScreens';
-import { teamBy } from './sim/teams';
+import { teamBy, TEAMS } from './sim/teams';
 import { turnScreen } from './ui/turn';
 import { MIN, stage } from './ui/view';
 
@@ -128,16 +128,21 @@ function newStarter() {
     });
   app.open(start);
 }
-/** Who a one-off match is against. */
-const rivals = () => matchTuning.opponents.find((id) => id !== us())!;
+/** Who a one-off match is against: somebody new each time, all as good as each other. */
+const [USUAL] = matchTuning.opponents;
+function rivals() {
+  const others = [USUAL, ...TEAMS.map((t) => t.id).filter((id) => id !== USUAL)].filter((id) => id !== us());
+  // A step that visits everybody before anybody comes round again
+  return others[((read<number>('seen.matches') ?? 0) * matchTuning.opponentStep) % others.length];
+}
 function newMatch() {
   prepare(app, {
     opponent: opposition(rivals()).name,
     kind: 'friendly',
     onReady: ({ team, level, venue, batFirst }) => {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-      const them = opposition(rivals(), level.opponentBoost);
-      quick(Match.create(batFirst ? team : them, batFirst ? them : team, seed, { user: batFirst ? 0 : 1, difficulty: level.id, venue, field: chosenField() }));
+      const them = opposition(rivals(), level.opponentBoost, 0, teamBy(USUAL)!.strength);
+      quick(Match.create(batFirst ? team : them, batFirst ? them : team, seed, { user: batFirst ? 0 : 1, difficulty: level.id, venue, field: chosenField(), seen: read<string[]>('seen.events') ?? [] }));
     },
   });
 }

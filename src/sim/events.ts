@@ -99,11 +99,13 @@ export function beforeMatch(seed: number, o: { stage: string; competition: strin
   const possible = EVENTS.filter((e) => e.phase === 'preMatch' && !o.seen.some((id) => eventBy(id) === e) && (!e.months || e.months.includes(month)) && (!e.competitions || e.competitions.includes(o.competition)));
   return weighted(possible, (e) => e.weight, rng);
 }
-/** What will happen during a match, if anything, and the at bat it waits for. */
-export function duringMatch(seed: number, wet: boolean): { id: string; from: number; seed: number } | null {
+/** What will happen during a match, if anything, and the at bat it waits for. Nothing that has been seen lately, unless there is nothing else. */
+export function duringMatch(seed: number, wet: boolean, seen: string[] = []): { id: string; from: number; seed: number } | null {
   const rng = createRng(seed ^ 0x0e7e);
   if (rng.next() >= data.chancePerMatch.inMatch) return null;
-  const event = weighted(EVENTS.filter((e) => e.phase === 'inMatch' && (!e.wetOnly || wet)), (e) => e.weight, rng);
+  const possible = EVENTS.filter((e) => e.phase === 'inMatch' && (!e.wetOnly || wet));
+  const fresh = possible.filter((e) => !seen.some((id) => eventBy(id) === e));
+  const event = weighted(fresh.length ? fresh : possible, (e) => e.weight, rng);
   return event && { id: event.id, from: 6 + Math.floor(rng.next() * 30), seed };
 }
 /** Chance decides between a choice's outcomes, always the same way for the same match. */

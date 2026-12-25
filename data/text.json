@@ -151,6 +151,25 @@
     "safe": "Safe!",
     "home": "Home!"
   },
+  "also": {
+    "note": "Said under a result when there is nothing more important to say. They take turns, so the same one does not come up twice running.",
+    "bat": {
+      "caught": ["{fielder} was waiting", "Straight to {fielder}", "{fielder} got under it", "Good contact, good catch", "{fielder} held on"],
+      "strikeout": ["Next one is yours", "Tip of the cap to {pitcher}", "It happens to everyone", "{pitcher} won that one"],
+      "forceOut": ["By a step", "Quick work from {fielder}", "The throw got there first", "{fielder} was quick"],
+      "walk": ["Take first base", "Good eye", "Four wide ones"],
+      "error": ["They dropped it", "Take it and run", "We will have that"],
+      "single": ["Through the gap", "Good running", "Beat the throw", "That will do nicely"]
+    },
+    "pitch": {
+      "caught": ["{fielder} holds on", "Safe hands, {fielder}", "{fielder} all the way", "{fielder} makes it look easy", "Right into {fielder}'s hands"],
+      "strikeout": ["Out on strikes", "{pitcher} takes a bow", "Swing and a miss", "Nothing to hit there"],
+      "forceOut": ["{fielder} to first", "By a step", "Lovely throw, {fielder}", "Quick hands, {fielder}"],
+      "runOut": ["Great throw, {fielder}", "Nowhere to go", "{fielder} saw it early"],
+      "walk": ["They take first base", "On to the next one", "Shake it off"],
+      "single": ["Back in quickly", "Just the one", "Found a gap"]
+    }
+  },
   "thirdOut": "Three out",
   "end": {
     "won": ["We've won!", "{us} {a}, {them} {b}"],

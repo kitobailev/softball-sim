@@ -213,6 +213,9 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .line { border-collapse: collapse; width: 100%; font-size: calc(6 * var(--u)); }
 .line th, .line td { font-weight: 400; padding: calc(4 * var(--u)) calc(2 * var(--u)); text-align: center; border-bottom: var(--u) solid #454c64; }
 .line th[scope='row'] { text-align: left; }
+/* Everything after a match has to fit above the road, however long it went on. */
+.summary .line th, .summary .line td { padding-block: calc(2.6 * var(--u)); }
+.summary > .col { gap: calc(4 * var(--u)); }
 .line .total { color: #ffd75e; font-size: calc(8 * var(--u)); }
 .score { table-layout: fixed; }
 .score tr:first-child th:last-child { width: calc(28 * var(--u)); }

@@ -151,6 +151,7 @@ export class MatchFlow {
       match.choose(usualChoice(event).id);
       return this.next();
     }
+    write('seen.events', [event.id, ...(read<string[]>('seen.events') ?? []).filter((id) => id !== event.id)].slice(0, flow.rememberEvents));
     app.scene.rest(match.userIsBatting ? 'us' : 'them', match.fielders, match.batter);
     app.clearTicker();
     app.say('');
@@ -244,7 +245,7 @@ export class MatchFlow {
       on: match.state.bases.map((id) => (id ? match.batting.players[id] : null)),
       foulChance: (ball) => match.foulChance(ball, role === 'pitch' && !this.auto ? 'fielding' : undefined),
       foulFell: (play) => match.foulFell(play),
-      onCatch: (play) => this.app.say(...caughtText(play, role)),
+      onCatch: (play) => this.app.say(...caughtText(play, role, match.state.log.length, { fielder: match.fielders[play.chaser].name })),
       startPlay: (ball) => match.startPlay(ball, this.auto ? undefined : role === 'bat' ? 'running' : 'fielding'),
       onPitch: (o, why) => {
         this.lastCall = o.call;
@@ -261,10 +262,14 @@ export class MatchFlow {
       },
     };
   }
+  private namesIn(entry: LogEntry) {
+    const { players } = this.match.state.teams[1 - entry.half];
+    return { fielder: entry.fielder && players[entry.fielder]?.name, pitcher: players[entry.pitcher]?.name };
+  }
   private show(entry: LogEntry, role: Role) {
     const on = this.someoneOn;
     this.played();
-    const [what, more] = resultText(entry, role, on);
+    const [what, more] = resultText(entry, role, on, this.match.state.log.length - 1, this.namesIn(entry));
     // The end of a half is worth marking, whatever ended it.
     const third = this.match.state.phase === 'break' && entry.outs.length > 0;
     this.app.say(what, third ? [more, text.thirdOut].filter(Boolean).join('. ') : more);

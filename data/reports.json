@@ -498,6 +498,10 @@
    "[drew] Thank you, everyone. See you at the next one."
   ],
   "dispatch.event": [
+   "[event-dog-ball] Our thanks to the dog who took charge of the ball in the {eventNth}, and gave it back.",
+   "[event-ice-cream] An ice cream van stopped behind the outfield in the {eventNth}, and it took a moment to get everyone looking the right way again.",
+   "[event-what-game] In the {eventNth} we explained the rules to two people having a picnic, and we believe they enjoyed the rest of it.",
+   "[event-frisbee] A frisbee joined us in the {eventNth}. It was not used in any plays.",
    "[event-duck-or-goose] Play also stopped in the {eventNth} while a large bird stood on second base. It was put to a vote.",
    "[event-crow-fox] In the {eventNth} everyone stopped to watch a crow chase a fox across the outfield.",
    "[event-volleyball] We also owe an apology to the volleyball match that one of our balls landed in during the {eventNth}.",
@@ -665,6 +669,10 @@
    "[drew] Final score: {final}."
   ],
   "innings.event": [
+   "[event-dog-ball] A dog runs off with the ball, and play waits until it has finished.",
+   "[event-ice-cream] An ice cream van parks behind the outfield, and several people lose their place.",
+   "[event-what-game] Two people with a picnic ask what the game is, and it takes some explaining.",
+   "[event-frisbee] A frisbee lands by the pitcher, and there is a short pause while we work out whose it is.",
    "[event-duck-or-goose] We also lose a few minutes to a large bird on second base.",
    "[event-crow-fox] Play waits while a crow chases a fox across the outfield.",
    "[event-volleyball] One ball lands in the middle of a volleyball match, and we go over to say sorry.",
@@ -827,6 +835,10 @@
    "[event-captain-gig] It turned out that the captain of {opponent} had a gig that night, and I do not think any of us has ever been that interesting."
   ],
   "email.event": [
+   "[event-dog-ball] I should also mention the dog, who picked up the ball in the {eventNth} and was in no hurry at all to stop playing.",
+   "[event-ice-cream] In the {eventNth} an ice cream van pulled up behind the outfield, and I have never seen ten people try so hard to look at a pitcher.",
+   "[event-what-game] Two people with a picnic asked me in the {eventNth} what we were playing, and by the end of my answer I was not completely sure either.",
+   "[event-frisbee] Somebody's frisbee came down next to the pitcher in the {eventNth}, and I am pleased to say it was treated as a guest.",
    "[event-duck-or-goose] I nearly left out the bird. In the {eventNth} a very large one landed on second base and would not move, and we stopped the match to vote on what it was.",
    "[event-crow-fox] I nearly left out the crow. In the {eventNth} it chased a fox right across the outfield while two softball teams stood and watched.",
    "[event-volleyball] I also need to own up, on behalf of us all, to the ball that landed in somebody's volleyball match in the {eventNth}.",

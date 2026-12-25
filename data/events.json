@@ -122,6 +122,38 @@
         { "id": "one", "label": "Pick one voice", "usual": true, "outcomes": [{ "say": "One voice. The runner looks relieved. The other five are a little hurt.", "effects": { "vibes": -2 } }] },
         { "id": "all", "label": "Keep shouting", "outcomes": [{ "say": "Louder, but no clearer. Our runners hesitate for the rest of this innings.", "effects": { "vibes": 4, "boosts": [{ "who": "us", "skill": "speed", "by": -1, "when": "now" }] } }] }
       ]
+    },
+    {
+      "id": "dog-ball", "name": "A dog has the ball", "basis": "Made up", "phase": "inMatch", "weight": 3,
+      "text": "A dog has picked up the ball and would very much like to be chased.",
+      "choices": [
+        { "id": "wait", "label": "Ask its owner", "usual": true, "outcomes": [{ "say": "The ball comes back, a little damp.", "effects": { "vibes": 2, "fairPlay": 1 } }] },
+        { "id": "chase", "label": "Chase it", "outcomes": [{ "say": "Three laps of the outfield. The dog won.", "effects": { "vibes": 5 } }] }
+      ]
+    },
+    {
+      "id": "ice-cream", "name": "Ice cream van", "basis": "Made up", "phase": "inMatch", "weight": 3,
+      "text": "An ice cream van has pulled up behind the outfield. The outfield has noticed.",
+      "choices": [
+        { "id": "later", "label": "After the match", "usual": true, "outcomes": [{ "say": "Everyone agrees. The van drives off, playing its tune very slowly.", "effects": { "vibes": -1 } }] },
+        { "id": "now", "label": "Quick, now", "outcomes": [{ "say": "Play carries on with one hand each. Catching will be harder this innings.", "effects": { "vibes": 7, "boosts": [{ "who": "us", "skill": "catching", "by": -1, "when": "now" }] } }] }
+      ]
+    },
+    {
+      "id": "what-game", "name": "What game is this?", "basis": "Made up", "phase": "inMatch", "weight": 3,
+      "text": "Two people with a picnic want to know who is winning. Then they want to know what the game is.",
+      "choices": [
+        { "id": "explain", "label": "Explain", "usual": true, "outcomes": [{ "say": "It takes a while. They are now on our side.", "effects": { "vibes": 3 } }] },
+        { "id": "score", "label": "Ask them to score", "outcomes": [{ "say": "They have given both teams extra points for effort. None of them count.", "effects": { "vibes": 4 } }] }
+      ]
+    },
+    {
+      "id": "frisbee", "name": "Stray frisbee", "basis": "Made up", "phase": "inMatch", "weight": 3,
+      "text": "A frisbee has landed next to our pitcher. Its owners are a long way off, waving.",
+      "choices": [
+        { "id": "walk", "label": "Walk it back", "usual": true, "outcomes": [{ "say": "Very kind. There is a round of applause.", "effects": { "vibes": 2, "fairPlay": 1 } }] },
+        { "id": "throw", "label": "Throw it", "outcomes": [{ "say": "A perfect throw. Nobody will ever do that again.", "chance": 0.4, "effects": { "vibes": 6 } }, { "say": "It is in a tree. Everyone looks at the tree.", "chance": 0.6, "effects": { "vibes": -2 } }] }
+      ]
     }
   ]
 }

@@ -3,6 +3,7 @@
   "reports": { "deepFeet": 180, "longFeet": 100 },
   "note": "Running, fielding, computer players and match flow. Feet and seconds. Pairs in \"skill\" blocks are the values at skill 1 and skill 10.",
   "opponents": ["dt-underdogs", "girlguiding"],
+  "opponentStep": 17,
   "practiceVenue": "regents-park",
   "opponentSkillTotal": {
     "base": 28,
@@ -172,6 +173,7 @@
       "benchAt": [[-14.8, 12], [-25, 15.5], [-28.5, 13]],
       "glad": 1.5
     },
+    "rememberEvents": 6,
     "readyTime": 0.85,
     "holdForBatter": 2,
     "afterPitch": 0.65,

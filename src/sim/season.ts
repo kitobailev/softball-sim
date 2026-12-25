@@ -274,6 +274,7 @@ export function createMatch(s: SeasonState, f: Fixture, o: { batFirst?: 0 | 1; u
     before: user < 0 ? undefined : s.before!.events,
     ready,
     field: o.field,
+    seen: s.seen,
   });
 }
 /** The secret final boss, for anyone who has won the Cup. Not part of the season's results. */
