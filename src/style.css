@@ -533,6 +533,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 /* Big enough for a thumb wherever there is room for it. */
 .settings .choice, .settings .go, .settings .quiet, .starter .top button, .hub .choice, .front .choice, .rulebook :is(.choice, input), .lineup-side .choice, .tables .choice { min-height: calc(22.5 * var(--u)); }
 .starter .top button { min-width: calc(44 * var(--u)); }
+.looks .top button { min-height: calc(18 * var(--u)); }
 .quiet { background: none; padding: calc(4 * var(--u)) calc(6 * var(--u)) calc(4 * var(--u)) 0; font-size: calc(5 * var(--u)); color: #aeb4c8; text-decoration: underline; }
 .warn { position: absolute; inset: auto calc(20 * var(--u)) calc(6 * var(--u) + var(--foot)); padding: calc(5 * var(--u)); background: #20242f; border-left: calc(1.5 * var(--u)) solid #ffd75e; font-size: calc(6 * var(--u)); line-height: 1.5; pointer-events: none; animation: note 7s both; }
 
