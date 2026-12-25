@@ -25,6 +25,11 @@ async function open(page: Page) {
 }
 async function startMatch(page: Page) {
   await open(page);
+  // Someone who has played before, so nobody waits to be taught
+  await page.evaluate(() => {
+    const { version } = JSON.parse(localStorage.getItem('softball.settings') ?? 'null') ?? { version: 13 };
+    for (const key of ['batting', 'fielding', 'aiming']) localStorage.setItem(`softball.seen.${key}`, JSON.stringify({ version, data: true }));
+  });
   await button(page, 'Play a match').tap();
   await button(page, 'To the toss').tap();
   await button(page, 'Heads').tap();
@@ -1810,4 +1815,16 @@ test('nothing is drawn behind a page that covers the whole park, and play carrie
   const clock = () => page.evaluate(() => window.softball.scene.now);
   const before = await clock();
   await expect.poll(clock).toBeGreaterThan(before);
+});
+
+for (const [width, height] of [[640, 360], [915, 412]]) test(`three runners with seconds to spare fit beside the field at ${width} x ${height}`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  await startMatch(page);
+  await page.evaluate(() => {
+    const { softball } = window;
+    softball.game.loop.sleep();
+    softball.app.controls.show({ kind: 'choices', layout: 'runners', choices: ['Gemma', 'Will Jr', 'Aarnav'].map((label, i) => ({ key: `${i}`, label, note: 'Home: 9.9s to spare', tone: 'safe' })) });
+  });
+  await expect(page.locator('.choices button')).toHaveCount(3);
+  expect(await findMisfits(page)).toEqual([]);
 });
