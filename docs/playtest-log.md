@@ -18,6 +18,14 @@ Keith was happy with how it looked and asked for a full pass to make it look, pl
 
 At real speed on a computer, one League match by the stand-in: frames took 17.6 ms before and after, with 95% under 18.2. The time with nothing to do went from about 1.8 to 1.7 seconds for each batter, which is less than hoped: most of what is left is people running.
 
+Balance over 150 matches a row, share won by a weak, middling and strong stand-in:
+
+| Level | Before | After |
+|---|---|---|
+| Friendly | 86 / 94 / 99 | 83 / 94 / 99 |
+| League | 32 / 56 / 74 | 31 / 56 / 75 |
+| Finals Night | 12 / 27 / 53 | 11 / 27 / 53 |
+
 Known limits: names in the line-up are still smaller than an ideal touch target, as all 26 people are on one page.
 
 ## 24 December 2026: the old pub picture, and updates that arrive by themselves
