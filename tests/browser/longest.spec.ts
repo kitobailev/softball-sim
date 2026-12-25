@@ -60,8 +60,9 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         look('ready', parts.readyScreens.readyScreen({ ready: { snacks: snack.id, tunes: 'entrance', costume: costume.id, drill: null, away: long.slice(0, away), asked: false }, names, fields, field: field.id, tip, onAsk: nothing, onField: nothing, onChange: nothing, onTrain: nothing, onBack: nothing, onDone: nothing }));
       for (const level of [0, 1, 2]) look('trained', parts.readyScreens.trainedScreen({ level, skill: 'Catching', onDone: nothing }));
       const { pub, afterScreens } = parts;
-      const evening = (tip: boolean, quiz: number | null, chicken: number | null) => ({ stage: 'round1', tip, quiz, chicken });
+      const evening = (tip: boolean, quiz: number | null, chicken: number | null, karaoke: number | null = null) => ({ stage: 'round1', tip, quiz, chicken, karaoke });
       for (const e of [evening(false, null, null), evening(true, 3, 4)]) for (const mentor of [names[long[0]], null]) look('pub', afterScreens.pubScreen({ evening: e, vibes: 70, mentor, onTip: nothing, onQuiz: nothing, onChicken: nothing, onDone: nothing }));
+      for (const sung of [null, 0, 1, 2, 3]) for (const mentor of [names[long[0]], null]) look('pub with a microphone', afterScreens.pubScreen({ evening: evening(sung !== null, sung && 3, sung === null ? null : 6, sung), vibes: 70, mentor, onTip: nothing, onQuiz: nothing, onChicken: nothing, onSing: nothing, onDone: nothing }));
       look('arriving', afterScreens.arriveScreen({ onIn: nothing, onHome: nothing }));
       look('tip', afterScreens.tipScreen({ mentor: names[long[0]], skills: ['discipline', 'throwing'], pupils: long.map((id: string) => ({ id, name: names[id] })), onDone: nothing, onBack: nothing }));
       for (let i = 0; i < 13; i++) for (const q of pub.questionsFor(1, i)) {

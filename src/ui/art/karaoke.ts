@@ -1,4 +1,4 @@
-import { Brush, clamp, hash, mix, noise, rgb, step, type Rgb } from './paint';
+import { Brush, clamp, hash, mix, noise, ramp, rgb, step, type Rgb } from './paint';
 import { evening } from './group';
 import { drawArty, drawPerson, POSES, type Kit, type Look, type Pose } from './people';
 import { between } from './pose';
@@ -215,10 +215,10 @@ function artySings(x: number, y: number, d: number): Mover {
   const s = 15;
   const [wide, high] = [44, 48];
   const [left, up] = [Math.round((x - wide / 2) * d), Math.round((y - high + 3) * d)];
-  const one = (dx: number, hop: number, tall = 0) => {
+  const one = (dx: number, hop: number) => {
     const b = new Brush(wide, high, d);
     const [cx, cy] = [wide / 2 + dx, high - 3 - hop];
-    drawArty(b, cx, cy, s + tall);
+    drawArty(b, cx, cy, s);
     // The shutter shades, on whoever sings
     const lime = rgb(LIME);
     for (const a of [-0.31, 0.31]) {
@@ -231,10 +231,10 @@ function artySings(x: number, y: number, d: number): Mover {
     // A stand, as there are no hands
     b.line(rgb('#3A3D49'), wide / 2 + 9, high - 3, wide / 2 + 6, cy - 0.72 * s, 0.9);
     b.line(rgb('#3A3D49'), wide / 2 + 6, cy - 0.72 * s, wide / 2 + 2, cy - 0.8 * s, 1.1);
-    b.limb(['#2A2A31', '#4C4C58', '#8A8A98'].map(rgb), wide / 2 + 1, cy - 0.82 * s, 1.7, wide / 2 + 1, cy - 0.82 * s, 1.7);
+    b.limb(ramp('#5A5A68'), wide / 2 + 1, cy - 0.82 * s, 1.7, wide / 2 + 1, cy - 0.82 * s, 1.7);
     return cut(b, left, up);
   };
-  return { beats: 4, frames: [one(0, 0), one(1.5, 2.4), one(0, 0), one(-1.5, 2.4)], finish: one(0, 5, 1) };
+  return { beats: 4, frames: [one(0, 0), one(1.5, 2.4), one(0, 0), one(-1.5, 2.4)], finish: one(0, 5) };
 }
 /** Something low to sit on. */
 const crate = (b: Brush, x: number, y: number) => box(b, x, y, 15, 11);

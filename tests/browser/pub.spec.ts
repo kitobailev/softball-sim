@@ -77,7 +77,7 @@ async function outside(page: Page, which: 'result' | 'arrival' | 'evening') {
     const none = () => {};
     const match = P.Match.create(P.team.ourSquad('basemakers'), P.team.opposition(P.matchTuning.opponents[0]), 5, { user: 0, venue: 'hyde-park' }).simulate();
     P.pubTonight.comeFrom('hyde-park', match.state);
-    app.open(which === 'result' ? P.screens.pubScreen({ match, onDone: none }) : which === 'arrival' ? P.afterScreens.arriveScreen({ onIn: none, onHome: none }) : P.afterScreens.pubScreen({ evening: { stage: 'round1', tip: false, quiz: null, chicken: null }, vibes: 50, mentor: 'Tom', onTip: none, onQuiz: none, onChicken: none, onDone: none }));
+    app.open(which === 'result' ? P.screens.pubScreen({ match, onDone: none }) : which === 'arrival' ? P.afterScreens.arriveScreen({ onIn: none, onHome: none }) : P.afterScreens.pubScreen({ evening: { stage: 'round1', tip: false, quiz: null, chicken: null, karaoke: null }, vibes: 50, mentor: 'Tom', onTip: none, onQuiz: none, onChicken: none, onSing: none, onDone: none }));
   }, which);
   await expect(page.locator('.tavern[data-ready]')).toBeVisible({ timeout: 60_000 });
 }
@@ -96,7 +96,7 @@ test('nothing is ever in front of the karaoke speakers or whoever is singing, on
         const bad: string[] = [];
         for (const area of [...speakers, singer]) {
           if (area.left < 2 || area.top + area.height > stage.height) bad.push('off the screen');
-          for (const el of document.querySelectorAll<HTMLElement>('.screen :is(button, .card, .mood, .title > *, h1)')) {
+          for (const el of document.querySelectorAll<HTMLElement>('.screen :is(button:not(.to-mic), .card, .mood, .title > *, h1)')) {
             const r = el.getBoundingClientRect();
             if (r.left < pub.left + (area.left + area.width) * u && r.right > pub.left + area.left * u && r.top < pub.top + (area.top + area.height) * u && r.bottom > pub.top + area.top * u) bad.push(`${el.className} ${el.innerText}`);
           }

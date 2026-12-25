@@ -152,3 +152,12 @@ export function answerTo(riff: number[], gap: Gap, step: number): number[] {
   const own = [0, 2, 3, 4, 6].map((s) => gap.answer + s * step);
   return riff.length ? riff.map((t) => t - gap.at + gap.answer).filter((t) => t < gap.end - 0.05) : own;
 }
+
+const LETTERS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+/** The notes of a chord such as F#m: the bottom one low down, its fifth, and all three in the middle. */
+export function chordNotes(name: string) {
+  const [, root, minor] = /^([A-G]#?)(m?)$/.exec(name)!;
+  const at = LETTERS.indexOf(root);
+  const note = (up: number, octave: number) => `${LETTERS[(at + up) % 12]}${octave}`;
+  return { bass: { 1: note(0, at > 8 ? 2 : 3), 5: note(7, 3) } as Record<string, string>, stab: [0, minor ? 3 : 4, 7].map((up) => note(up, 4)) };
+}

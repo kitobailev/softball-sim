@@ -100,6 +100,7 @@
     "yours": "Your turn!",
     "yoursHow": "Tap any rhythm you like",
     "crowd": "The crowd sings it back",
+    "any": "ANYTHING!", "theirs": "THE CROWD",
     "helping": "Everyone joins in",
     "chorus": "Last chorus! Everybody!",
     "quiet": "Music is off, so follow the notes",
@@ -112,7 +113,7 @@
       "perfect": ["What a night!", ["They could hear that chorus on the other side of the park.", "The whole pavement wants another one.", "People have come out of the pub to see what they missed."]],
       "excellent": ["Encore!", ["Even the bus queue was clapping along.", "Both teams are still humming it.", "Somebody has asked where they can buy the record. There is no record."]],
       "good": ["That went down well", ["The crowd made up a harmony, and most of them made up the same one.", "Nobody knew how it went, and everybody joined in.", "A song that did not exist five minutes ago has just had a big finish."]],
-      "ok": ["Everybody joined in", ["By the last chorus the whole pavement was singing.", "It went somewhere nobody expected, and the crowd went with it.", "The best songs are the ones that have never been heard before. Or since."]]
+      "ok": ["Everybody joined in", ["By the last chorus the whole pavement was singing.", "Nobody knew where it was going, so everybody went along with it.", "The best songs are the ones that have never been heard before. Or since."]]
     },
     "done": { "perfect": "What a night!", "excellent": "They want an encore", "good": "It went down well", "ok": "Everybody joined in" }
   },

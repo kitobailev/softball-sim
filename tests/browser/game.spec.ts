@@ -1298,6 +1298,15 @@ test('every sound and tune can be heard, and none is too loud', async ({ page })
       const step = 60 / tunes[name].stepsPerMinute;
       for (let i = 0; i * step < 12; i++) playStep(c, to, name, i, i * step);
     });
+    // Each karaoke song, sung well and with the crowd helping all the way, which is as loud as it gets
+    const { SONGS, sheetOf, Turn, BAR } = window.softball.parts.karaoke;
+    for (const { id } of SONGS) await render(`song ${id}`, 44, volume.music, (ctx, to) => {
+      const sheet = sheetOf(id);
+      const turn = new Turn(sheet);
+      turn.missed = 9;
+      const play = Object.assign(new window.softball.parts.Singalong(sheet, turn), { mic: { ctx, to }, bus: to });
+      for (let i = 0; i < sheet.bars.length * BAR; i++) play.play(i, i * sheet.step);
+    });
     return out;
   }, data);
   for (const [name, [peak, average]] of Object.entries(loudness)) {

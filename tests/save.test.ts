@@ -7,13 +7,14 @@ import version8 from './saves/version8.json';
 import version9 from './saves/version9.json';
 import version10 from './saves/version10.json';
 import version12 from './saves/version12.json';
+import version13 from './saves/version13.json';
 import { matchFacts, mostUseful, ourSide } from '../src/sim/facts';
 import { Match, type MatchState } from '../src/sim/match';
 import { isOver, newSeason, nextWeek, pastOf, ourFixture, record, scoreFor, simulateFixture, toPlay, type SeasonState } from '../src/sim/season';
 import { read, VERSION } from '../src/state/save';
 
 /** Seasons really saved by each earlier version of the game. Add one whenever the format changes, and never edit an old one. */
-const SAVES: Record<string, Record<string, unknown>> = { version4, version5, version6, version7, version8, version9, version10, version12 };
+const SAVES: Record<string, Record<string, unknown>> = { version4, version5, version6, version7, version8, version9, version10, version12, version13 };
 describe.each(Object.entries(SAVES))('a season saved by %s', (_, saved) => {
   const load = <T,>(key: string) => {
     const lost: string[] = [];
@@ -85,4 +86,9 @@ describe('MVPs already given', () => {
   it('are chosen the new way for a match still being played', () => {
     expect(read<MatchState>('season.match', { getItem: () => JSON.stringify(version9['season.match']), setItem: () => {} })!.judging).toBe('byPosition');
   });
+});
+
+it('an evening already under way can still have a turn at the karaoke', () => {
+  const s = read<SeasonState>('season', { getItem: () => JSON.stringify(version13.season), setItem: () => {} })!;
+  expect(s.evening).toEqual({ ...version13.season.data.evening, karaoke: null });
 });

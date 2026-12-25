@@ -1,18 +1,10 @@
-import { answerTo, BAR, karaokeData, type Sheet, type Sung, type Turn } from '../sim/karaoke';
+import { answerTo, BAR, chordNotes, karaokeData, type Sheet, type Sung, type Turn } from '../sim/karaoke';
 import { DRUMS, layer, pitchOf, sing, sound, VOWELS } from './Sound';
 
 /** How far ahead the music is lined up, in seconds. */
 const AHEAD = 0.25;
 /** How loud everything is, before the volume for music. */
 const GAIN = { voice: 0.36, crowd: 0.13, bass: 0.9, stab: 0.055, drums: 0.3 };
-const LETTERS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-/** The notes of a chord such as F#m: the bottom one low down, its fifth, and all three in the middle. */
-export function chordNotes(name: string) {
-  const [, root, minor] = /^([A-G]#?)(m?)$/.exec(name)!;
-  const at = LETTERS.indexOf(root);
-  const note = (up: number, octave: number) => `${LETTERS[(at + up) % 12]}${octave}`;
-  return { bass: { 1: note(0, at > 8 ? 2 : 3), 5: note(7, 3) } as Record<string, string>, stab: [0, minor ? 3 : 4, 7].map((up) => note(up, 4)) };
-}
 const patterns = Object.fromEntries(Object.entries(karaokeData.band).flatMap(([k, v]) => (typeof v === 'string' ? [] : [[k, { bass: v.bass.split(' '), stab: v.stab.split(' '), drums: v.drums.split(' ') }]])));
 
 /**

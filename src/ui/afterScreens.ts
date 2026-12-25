@@ -77,23 +77,23 @@ function speakersButton(run: () => void) {
   addEventListener('stagechange', again);
   return el;
 }
-/** Three things to do, each once a night, and a way home. */
-export function pubScreen(o: { evening: Evening; vibes: number; mentor: string | null; onTip(): void; onQuiz(): void; onChicken(): void; /** Where there is a microphone, it takes the place of the chicken game. */ onSing?(): void; onDone(): void }) {
+/** Three or four things to do, each once a night, and a way home. */
+export function pubScreen(o: { evening: Evening; vibes: number; mentor: string | null; onTip(): void; onQuiz(): void; onChicken(): void; /** Where there is a microphone. */ onSing?(): void; onDone(): void }) {
   const { evening: e, onSing } = o;
   const { results } = karaokeData;
   const cell = (name: string, about: string, run: (() => void) | null) => h('button', { class: 'choice cell', disabled: !run, onclick: run ?? undefined }, h('b', {}, name), h('span', {}, about));
   return placed(
     'pub',
-    'home evening pub-inside',
+    onSing ? 'home evening pub-inside with-mic' : 'home evening pub-inside',
     backdrop('pub'),
     onSing && e.karaoke === null && speakersButton(onSing),
     h('div', { class: 'top' }, h('h1', {}, pubName()), big(words.home, o.onDone)),
     h('div', { class: 'mood' }, vibesRow(o.vibes)),
-    h('div', { class: 'cells' },
+    h('div', { class: onSing ? 'cells four' : 'cells' },
       onSing && cell(text.karaoke.name, e.karaoke === null ? text.karaoke.about : text.karaoke.done[results[e.karaoke].id as keyof typeof text.karaoke.done], e.karaoke === null ? onSing : null),
       o.mentor ? cell(words.tip, e.tip ? words.tipDone : put(words.tipAbout, { name: o.mentor }), e.tip ? null : o.onTip) : cell(words.tip, words.noTip, null),
       cell(words.quiz, e.quiz === null ? put(words.quizAbout, { n: `${pub.quiz.questions}` }) : put(words.quizDone, { n: `${e.quiz}`, of: `${pub.quiz.questions}` }), e.quiz === null ? o.onQuiz : null),
-      !onSing && cell(words.chicken, e.chicken === null ? words.chickenAbout : words.places[e.chicken - 1], e.chicken === null ? o.onChicken : null),
+      cell(words.chicken, e.chicken === null ? words.chickenAbout : words.places[e.chicken - 1], e.chicken === null ? o.onChicken : null),
     ),
   );
 }

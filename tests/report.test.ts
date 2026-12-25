@@ -167,8 +167,8 @@ describe('reports', () => {
   });
   it('can use every line we have written', () => {
     const recent: Recent = {};
-    // The plain ones are only for when there is nothing else left to say.
-    const wanted = lineNames(US).filter(({ id }) => !id.includes('.spare#'));
+    // The plain ones are only for when there is nothing else left to say, and an encore needs a turn at the karaoke. See karaoke.test.ts.
+    const wanted = lineNames(US).filter(({ id }) => !id.includes('.spare#') && !id.startsWith('karaoke.encore#'));
     const unused = () => wanted.filter(({ id }) => !(id in recent)).map((x) => `${x.id} ${x.line}`);
     const usual = [...played, ...played.slice(0, 20).map(patient), ...played.slice(0, 20).map(early), ...EVENTS.map(eventful)];
     const league = (n: number, result: 'won' | 'lost') => Array.from({ length: n }, () => ({ competition: 'league' as const, result }));

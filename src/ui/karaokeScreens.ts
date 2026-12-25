@@ -277,8 +277,10 @@ function draw(c: CanvasRenderingContext2D, el: HTMLCanvasElement, sheet: Sheet, 
     }
     c.restore();
     box(COLOURS.crowd, b, 1, e - b - 1, H - 2);
-    word('ANYTHING!', (a + b) / 2, COLOURS.white, 6, 7);
-    word('THE CROWD', (b + e) / 2, COLOURS.white, 6, 7);
+    // Each name stays in sight for as long as there is room for it
+    const within = (from: number, to: number) => Math.max(from + 30, Math.min(to - 30, (Math.max(mark + 13, from) + Math.min(W, to)) / 2));
+    if (Math.min(W, b) - a > 58) word(words.any, within(a, b), COLOURS.white, 6, 7);
+    if (Math.min(W, e) - b > 58) word(words.theirs, within(b, e), COLOURS.white, 6, 7);
     const riff = turn.riffs[i];
     for (const at of riff) disc(X(at), mid + 5, 4, COLOURS.tap, COLOURS.edge);
     if (riff.length || t > gap.answer) for (const at of answerTo(riff, gap, sheet.step)) disc(X(at), mid + 5, 4, at < t ? COLOURS.tap : COLOURS.white, COLOURS.edge);

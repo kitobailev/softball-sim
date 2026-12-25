@@ -426,6 +426,12 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .pub-inside .top { grid-column: 1 / -1; }
 .pub-inside .cells { grid-column: 2; grid-template-columns: minmax(0, 1fr); align-self: end; gap: calc(3.5 * var(--u)); }
 .pub-inside .cells .cell { min-height: calc(40 * var(--u)); }
+/* Four of them make a square, still clear of the speakers. */
+.screen.with-mic { grid-template-columns: minmax(0, 1fr) calc(178 * var(--u)); }
+.with-mic .cells { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.with-mic .cells .cell { min-height: calc(46 * var(--u)); padding: calc(2 * var(--u)); }
+.with-mic .cell b { font-size: calc(6 * var(--u)); }
+.with-mic .cells .cell:first-child:not(:disabled) { box-shadow: 0 0 0 var(--u) #0ec0f0; }
 /* Tapping the speakers is another way to the microphone. Nothing is drawn, as they speak for themselves. */
 .screen > .to-mic { position: absolute; background: none; left: var(--x); top: var(--y); width: var(--w); height: var(--h); touch-action: manipulation; }
 /* A turn at the microphone. Everything keeps to the right or along the top, clear of the speakers and whoever is singing. */
