@@ -142,8 +142,16 @@
       "easePerSecond": 2,
       "follow": 0.09,
       "runEnds": 0.2,
-      "strideFeet": 11,
-      "zoomSeconds": 0.65
+      "strideFeet": 11
+    },
+    "camera": {
+      "note": "The view while the ball is in play. start is how close it is as it cuts to the field, play while following the ball and the runners, and high under a high ball somebody has to catch. calm is the one still view for anyone who has asked for less movement. ease is about how many seconds it takes to catch up with what it is following. aside is how far the field sits from the middle, in game pixels, to keep it clear of the buttons.",
+      "start": 1.15,
+      "play": 1.5,
+      "high": 1.75,
+      "calm": 1.25,
+      "ease": 0.4,
+      "aside": 16
     },
     "readyTime": 0.85,
     "holdForBatter": 2,

@@ -52,6 +52,16 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 /* Out of the way of the batter, the pitcher and the ball */
 .notes { position: absolute; right: 0; top: calc(29 * var(--u)); width: calc(92 * var(--u)); display: grid; justify-items: end; gap: calc(1.5 * var(--u)); }
 :is(.end-innings, .field-every):not([hidden]) ~ .notes { top: calc(52 * var(--u)); }
+.hud:is([data-live='pitch'], [data-live='play']) .notes { visibility: hidden; }
+.hud:is([data-live='pitch'], [data-live='play']) .notes > * { animation-play-state: paused !important; }
+.hud[data-live='play'] :is(.end-innings, .field-every, .rewind, .now) { visibility: hidden; }
+/* Everyone on the bases, while the camera follows the ball */
+.map { position: absolute; right: 0; top: calc(30 * var(--u)); width: calc(38 * var(--u)); height: calc(38 * var(--u)); background: #20242fcc; }
+.map div { position: absolute; left: 50%; top: 50%; }
+.map .bag, .map .spot { position: absolute; }
+.map .bag { width: calc(5 * var(--u)); height: calc(5 * var(--u)); margin: calc(-2.5 * var(--u)); rotate: 45deg; border: calc(0.8 * var(--u)) solid #d9dcea; }
+.map .b0 { top: calc(12 * var(--u)); } .map .b1 { left: calc(12 * var(--u)); } .map .b2 { top: calc(-12 * var(--u)); } .map .b3 { left: calc(-12 * var(--u)); }
+.map .spot { width: calc(5.5 * var(--u)); height: calc(5.5 * var(--u)); margin: calc(-2.75 * var(--u)); border-radius: 50%; background: #ffd75e; box-shadow: 0 0 0 calc(0.8 * var(--u)) #20242f; }
 .notes p { display: grid; font-size: calc(5.5 * var(--u)); line-height: 1.5; gap: calc(1.5 * var(--u)); padding: calc(3 * var(--u)) calc(4 * var(--u)); background: #20242fee; border-left: calc(1.5 * var(--u)) solid #ffd75e; animation: note 2.8s both; }
 .notes b { font-weight: 400; font-size: calc(5 * var(--u)); color: #ffd75e; }
 @keyframes note { 0% { opacity: 0; transform: translateY(calc(-3 * var(--u))); } 8%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }

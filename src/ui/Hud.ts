@@ -8,6 +8,10 @@ import { teamFace } from './art/places';
 import { h, setText } from './dom';
 import { text } from './words';
 
+/** How long something is still worth pointing out, in milliseconds. */
+const NEWS = 9000;
+/** Home, first, second and third on the small map, in game pixels. */
+const CORNERS = [[0, 12], [12, 0], [0, -12], [-12, 0]];
 const pips = (n: number) => Array.from({ length: n }, () => h('i', { class: 'pip' }));
 
 /** The strip along the top: score, innings, bases, count and outs. */
@@ -31,6 +35,12 @@ export class Hud {
   private known: Record<string, string> = {};
   private level = h('i');
   private vibes = h('div', { class: 'vibes', role: 'img', 'aria-label': text.vibes.name }, teamFace(us()), h('div', { class: 'meter' }, this.level));
+  /** The bases from above while a ball is in play, for whoever has run out of the picture. */
+  private spots = Array.from({ length: 4 }, () => h('i', { class: 'spot', hidden: true }));
+  private map = h('div', { class: 'map', hidden: true, 'aria-hidden': true }, h('div', {}, ...[0, 1, 2, 3].map((n) => h('i', { class: `bag b${n}` })), ...this.spots));
+  /** Notes waiting their turn, and when they stop being news. */
+  private queue: { note: HTMLElement; until: number }[] = [];
+  private watching: string | null = null;
   private notes = h('div', { class: 'notes', role: 'status' });
   /** What the small button for ending an innings early does. */
   onEndInnings = () => {};
@@ -50,6 +60,7 @@ export class Hud {
       this.end,
       this.field,
       this.back,
+      this.map,
       this.now,
       this.notes,
       this.spoken,
@@ -108,23 +119,54 @@ export class Hud {
     if (id === VIBES) this.showNotice(text.vibes.spent);
     else if (trait) this.showNotice([this.known[id] ?? '', trait.name]);
   }
-  /** A small note that goes away by itself. The last two stay up together. */
+  /** Clears the way while there is a pitch or a ball in play to watch. Notes wait, and pick up where they left off. */
+  live(what: 'pitch' | 'play' | null) {
+    if (what === this.watching) return;
+    this.watching = what;
+    this.el.dataset.live = what ?? '';
+    this.nextNote();
+  }
+  /** Dots on the way round the bases, from 0 at home to 4 at home again. */
+  showRunners(at: number[] | null) {
+    this.map.hidden = !at;
+    if (at) this.spots.forEach((spot, i) => {
+      spot.hidden = i >= at.length;
+      if (spot.hidden) return;
+      const leg = Math.min(3, Math.floor(at[i]));
+      const [from, to] = [CORNERS[leg], CORNERS[(leg + 1) % 4]];
+      const share = at[i] - leg;
+      spot.style.transform = `translate(calc(${(from[0] + (to[0] - from[0]) * share).toFixed(2)} * var(--u)), calc(${(from[1] + (to[1] - from[1]) * share).toFixed(2)} * var(--u)))`;
+    });
+  }
+  private wait(note: HTMLElement) {
+    note.addEventListener('animationend', () => {
+      note.remove();
+      this.nextNote();
+    });
+    this.queue = [...this.queue, { note, until: performance.now() + NEWS }].slice(-3);
+    this.nextNote();
+  }
+  private nextNote() {
+    if (this.watching || this.notes.childElementCount) return;
+    this.queue = this.queue.filter(({ until }) => until > performance.now());
+    const next = this.queue.shift();
+    if (next) this.notes.append(next.note);
+  }
+  /** A small note that goes away by itself. They are shown one at a time. */
   showNotice([who, what]: string[]) {
-    if ([...this.notes.children].some((n) => n.textContent === `${who}${what}`)) return;
+    if ([...this.notes.children, ...this.queue.map((q) => q.note)].some((n) => n.textContent === `${who}${what}`)) return;
     const note = h('p', {}, h('b', {}, who), h('span', {}, what));
-    note.addEventListener('animationend', () => note.remove());
-    this.notes.append(note);
-    while (this.notes.children.length > 2) this.notes.firstElementChild!.remove();
+    this.wait(note);
   }
   /** Offers the rule that decided a play. It goes away by itself, and nothing waits for it. */
   showRule(what: string, onRead: () => void) {
-    this.notes.querySelector('button')?.remove();
+    this.queue = this.queue.filter(({ note }) => !note.matches('button'));
     const link = h('button', { class: 'why', onclick: () => {
       link.remove();
+      this.nextNote();
       onRead();
     } }, h('b', {}, what), h('span', {}, text.rules.read));
-    link.addEventListener('animationend', () => link.remove());
-    this.notes.append(link);
+    this.wait(link);
   }
   /** Offers to end the innings early, or says that it has been asked for. */
   showEndInnings(state: 'offer' | 'asked' | null) {
@@ -143,6 +185,8 @@ export class Hud {
     this.showRewind(false);
     this.showFielding(null);
     this.notes.replaceChildren();
+    this.queue = [];
+    this.showRunners(null);
     this.showEndInnings(null);
     this.el.hidden = true;
   }

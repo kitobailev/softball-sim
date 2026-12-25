@@ -100,6 +100,16 @@
       }
       return t;
     },
+    /** Plays along at real speed, for as long as the page is open. Used for watching and timing the game as a person has it. */
+    live(each = () => {}) {
+      const step = (t) => {
+        now = t;
+        act();
+        each(t);
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    },
     finished: () => !!document.querySelector('.summary'),
     score: () => match()?.score,
   };

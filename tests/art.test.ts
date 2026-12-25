@@ -13,7 +13,7 @@ import { faced, facing, paintFigure } from '../src/ui/art/figure';
 import { arrange, groupInto, MOST, settle, STANDING } from '../src/ui/art/group';
 import { BONE, skeleton, turned } from '../src/ui/art/pose';
 import { asDescribed, capColours, lookKey, wear, BATTER_BOX, BATTER_POSES, drawPerson, FILM, lookOf, PERSON_BOX, POSES } from '../src/ui/art/people';
-import { BATTING, CLOSE, FIELDING, follow, project, stage } from '../src/ui/view';
+import { BATTING, FIELDING, project } from '../src/ui/view';
 
 const drawn = (b: Brush, x: number, y: number) => b.data[(y * b.w + x) * 4 + 3] > 0;
 
@@ -294,22 +294,6 @@ describe('parks', () => {
       // Finsbury's pale clay is the hardest, so there the dark ring round the ball does most of the work.
       const usual = arrives.sort((m, n) => m - n)[Math.floor(arrives.length * 0.05)];
       if (cam === BATTING) expect(usual).toBeGreaterThan(id === 'finsbury-park' ? 1.4 : 2.5);
-    }
-  });
-  it('the close camera never shows past the edge of the picture', () => {
-    for (const [x, y, z] of [[0, 0, 0], [-200, 200, 60], [200, 200, 0], [0, 300, 90]]) {
-      follow(CLOSE, x, y, z);
-      expect(CLOSE.panX).toBeGreaterThanOrEqual(0);
-      expect(CLOSE.panY).toBeGreaterThanOrEqual(0);
-      expect(CLOSE.panX + stage.width / CLOSE.zoom).toBeLessThanOrEqual(stage.width + 0.01);
-      expect(CLOSE.panY + stage.height / CLOSE.zoom).toBeLessThanOrEqual(stage.height + 0.01);
-    }
-  });
-  it('the catcher of a high ball stays in the close view', () => {
-    for (const [x, y] of [[-100, 170], [100, 170], [0, 40], [-46, 46]]) {
-      follow(CLOSE, x, y, 10);
-      const p = project(x, y, 0, CLOSE);
-      expect(p.x > 0 && p.x < stage.width && p.y > 0 && p.y <= stage.height).toBe(true);
     }
   });
   it('the ball runs further on clay and baked ground than on grass', () => {

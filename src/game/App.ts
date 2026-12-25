@@ -40,7 +40,7 @@ export class App {
       { press: (t) => scene.press(t), release: () => scene.release(), choose: (k) => scene.choose(k), drag: (x, y) => scene.drag(x, y) },
       unit,
     );
-    scene.output = { controls: (mode) => this.controls.show(mode), clearCall: () => this.say(''), rated: (what) => this.rate(what), cut: () => this.rating.classList.add('aside'), trait: (id) => this.hud.showTrait(id) };
+    scene.output = { controls: (mode) => this.controls.show(mode), clearCall: () => this.say(''), rated: (what) => this.rate(what), cut: () => this.rating.classList.add('aside'), trait: (id) => this.hud.showTrait(id), live: (what) => this.hud.live(what), bases: (runners) => this.hud.showRunners(runners) };
     ui.addEventListener('click', (e) => (e.target as HTMLElement).closest?.('.screen button') && sound.play('tap'));
     ui.append(this.hud.el, this.call, this.rating, this.ticker, this.controls.el, this.screens);
     addEventListener('notsaved', () => this.warn(text.team.notSaved), { once: true });
