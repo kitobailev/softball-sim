@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 25 December 2026: karaoke outside the Tattersalls, from Keith and a friend's mock-up
+
+Keith asked for the friend's picture of the pub to be worked in, and for the outdoor improvised karaoke speakers to get their due. It was drawn from a written description of the picture. The picture itself is not in this repo.
+
+- **The front** now has its windows folded open, with lamps, shelves and a crowd inside, a television showing nobody's match, lanterns, two bikes, and evening light on the paving.
+- **The speakers** stand bottom left, clear of every button on the result, arrival and evening screens. The blue rings follow the singing and the purple ones follow the drums. With no music they breathe gently, and with Less movement on they stay lit and still. Arty sits beside them.
+- **The crowd** is whoever played in the match just finished, in the kit they wore, with made-up players from the other side. Who sings is drawn at random from ours each time, and gets the shutter shades. Nothing in the game says who it is or how they sound. Only made-up players are drawn holding a pint.
+- **The song** is new, with no words, and comes from the speakers. The singer takes a moment to find some of the long notes.
+- **The evening menu** at both pubs is now a column on the right, so the pub can be seen. The game's title and the pub's name go in one line above the pub's own sign.
+- **Results and reports** mention the singing now and then after Hyde Park.
+- **An announcement in the field**, such as "You're in the field", ran under the button for fielding every batter. It now goes below it.
+- **The batter missing during a pitch** when we field was looked for at real speed, and with the computer slowed four times. The batter was there in every frame. It only happens when frames are stepped by hand, as the batter is painted in the background.
+
+Nobody has heard the song or seen this on a phone yet.
+
 ## 25 December 2026: the base map and the Hyde Park pub, Keith
 
 - **The small map of the bases** was a weird shape. First, second and third base were each being pushed out of place. It is now a true diamond, and a test measures it.

@@ -1,6 +1,7 @@
 import squad from '../../data/basemakers.json';
 import basemakersReports from '../../data/basemakers-reports.json';
 import general from '../../data/general.json';
+import venues from '../../data/venues.json';
 import { changeFor, madeOf, wornBy, type Shirt } from './kits';
 
 /**
@@ -18,7 +19,11 @@ export const DEFAULT_TEAM = squad.teamId;
 export const editionOf = (team: string) => EDITIONS.get(team) ?? null;
 
 /** Real people from every edition who are happy to appear. */
-export const realPeople = [...EDITIONS.values()].flatMap((e) => [...e.squad.players, ...e.squad.legends]).filter((p) => p.agreedToAppear === true);
+const everyone = [...EDITIONS.values()].flatMap((e) => [...e.squad.players, ...e.squad.legends]);
+export const realPeople = everyone.filter((p) => p.agreedToAppear === true);
+const shy = new Set(everyone.filter((p) => p.agreedToAppear !== true).map((p) => p.id));
+/** Whether someone can be drawn: anyone made up, and anyone real who has said yes. */
+export const mayAppear = (id: string) => !shy.has(id);
 
 /** What a team wears, who sits on the cool box, and where it goes before and after a match. */
 export const kitOf = (team: string): Shirt => editionOf(team)?.squad.kit.home ?? madeOf(wornBy(team));
@@ -34,6 +39,8 @@ export function pubFor(team: string, venue: string | null): string {
   const places: { pub: string; pubAfter?: Record<string, string> } = placesOf(team);
   return (venue && places.pubAfter?.[venue]) || places.pub;
 }
+/** Whether there is singing outside the pub a team goes to after a match somewhere. */
+export const hasKaraoke = (team: string, venue: string | null) => venues.venues.some((v) => v.id === pubFor(team, venue) && 'karaoke' in v);
 /** What a team calls its MVP, and how they are lifted for the photo. */
 export const mvpLiftOf = (team: string) => editionOf(team)?.squad.mvpLift ?? general.mvpLift;
 export const editionName = (team: string) => editionOf(team)?.squad.edition ?? null;

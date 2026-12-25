@@ -11,6 +11,8 @@
       "{mvp} was MVP, with {mvpDid}, and was lifted up sideways for the photo like everyone before them."
     ],
     "dispatch.signoff": [
+      "[karaoke] There was outdoor karaoke at the Tattersalls afterwards, with the words made up on the spot. Up the Basemakers.",
+      "[karaoke] Then we all went to the Tattersalls and sang on the pavement until the speakers needed a rest.",
       "Up the Basemakers.",
       "[won] Well played, all of you. Up the Basemakers.",
       "[lost] Well played all the same. Up the Basemakers."
@@ -19,6 +21,8 @@
       "We are {where}, the ground is {ground}, and {opponent} are the visitors. Arty is on the cool box and has a good view."
     ],
     "innings.close": [
+      "[karaoke won] Final score: {final} to us. The speakers are out at the Tattersalls, and everyone is on next.",
+      "[karaoke lost] Final score: {final} to {opponent}. The speakers are out at the Tattersalls, and the next song is about something else entirely.",
       "[won] Final score: {final} to us. Up the Basemakers.",
       "[lost] Final score: {final} to {opponent}. Up the Basemakers all the same."
     ],
@@ -30,9 +34,11 @@
       "[lost] Dear Basemakers,\nWe lost to {opponent}, {final}, and I would sooner you heard it from me. Here is how it happened."
     ],
     "email.aside": [
+      "[karaoke] One last thing. If you were anywhere near Knightsbridge this evening and heard a crowd singing a song you did not know, nor did we. We were making it up.",
       "One last thing. Arty has now sat through {runs} runs in one evening without blinking, and if that is not commitment to the team I do not know what is."
     ],
     "magazine.next": [
+      "[karaoke] NEXT ISSUE: Pavement karaoke, and how to write a song while you are already singing it",
       "[friendly] NEXT ISSUE: Arty, unravelled! And the league begins"
     ],
     "adventure.title": [

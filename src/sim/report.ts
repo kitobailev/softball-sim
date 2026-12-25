@@ -3,7 +3,7 @@ import data from '../../data/reports.json';
 import general from '../../data/general.json';
 import rules from '../../data/rules.json';
 import { matchTuning, PARKS } from './config';
-import { editionOf } from './edition';
+import { editionOf, hasKaraoke } from './edition';
 import { eventBy } from './events';
 import { matchFacts, ordinal, ourSide, spelled, type Facts, type MatchFacts, type Moment } from './facts';
 import type { MatchState } from './match';
@@ -149,7 +149,7 @@ export function writeReport(s: MatchState, format: string, o: { fixture?: Fixtur
   const arc = arcOf(s);
   const all: Known = { ...matchFacts(s, o.fixture), arc, shots: choosePictures(s, arc) };
   const facts = all.match;
-  Object.assign(facts, arc.facts, settingOf(s, o.fixture), sumsOf(facts), o.fixture && meaningOf(o.fixture, facts, o.form), general.reports, editionOf(team)?.reports.words);
+  Object.assign(facts, arc.facts, settingOf(s, o.fixture), singingAfter(s), sumsOf(facts), o.fixture && meaningOf(o.fixture, facts, o.form), general.reports, editionOf(team)?.reports.words);
   if (facts.champions) for (const shot of all.shots) if (shot.type === 'team') shot.type = 'cup';
   if (arc.decider) Object.assign(facts, momentOf(arc, s), { decided: w.phrase(arc.decider, 'past', arc.turn.ours), decidedBy: w.phrase(arc.decider, 'noun', arc.turn.ours) });
   if (arc.also) {
@@ -186,6 +186,8 @@ function sumsOf({ longFeet, ourScore }: Facts): Facts {
   return { lap, ...(trip && { trip: trip.say }), ...(longFeet && { buses: spelled(Math.round((longFeet as number) / data.busFeet)) }) };
 }
 
+/** Now and then there is something to say about the singing afterwards. The same match always says the same. */
+const singingAfter = (s: MatchState): Facts => (hasKaraoke(s.teams[ourSide(s)].id, s.venue) && createRng(s.rng ^ 0x51f6).next() < data.tuning.karaoke ? { karaoke: true } : {});
 /** Where a match was played and what for. */
 function settingOf(s: MatchState, fixture?: Fixture): Facts {
   const venue = PARKS.find((p) => p.id === s.venue)!.name;

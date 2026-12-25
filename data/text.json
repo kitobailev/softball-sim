@@ -88,6 +88,13 @@
     "guest": "Guest", "nobody": "Nobody", "place": "Tap who makes way", "rewind": "Rewind"
   },
   "after": {
+    "karaokeOdds": 0.45,
+    "karaoke": [
+      "The speakers are out on the pavement, and the next song has not been written yet.",
+      "Outdoor karaoke tonight. Nobody knows the words, because there are none.",
+      "Both teams are singing along, which is quite something for a song made up a minute ago.",
+      "The pavement is full, the speakers are lit up and everyone gets a turn."
+    ],
     "toPub": "To the pub", "home": "Head home", "goIn": "Go in", "goHome": "Go home", "how": "How it went",
     "results": ["You win!", "Beaten this time.", "A draw."],
     "mvp": "MVP: {name}",

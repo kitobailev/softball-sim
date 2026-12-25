@@ -149,7 +149,7 @@ export class SeasonFlow {
         onPlay: () => (match ? this.play(ours!, match) : this.prepare(ours!)),
         onSimulate: () => {
           const played = simulateFixture(s, ours!, { us: this.team(ours!), difficulty: chosenLevel().id });
-          comeFrom(played.state.venue);
+          comeFrom(played.state.venue, played.state);
           this.remember(ours!, played);
           const summary = (): void => app.open(summaryScreen({ match: played, next: { label: 'Carry on', run: () => (this.ceremony(ours!, played.state) ? this.celebrate(ours!, played, [{ label: text.after.home, run: () => this.arrivals(this.show) }]) : this.arrivals(this.show)) }, onReport: () => this.report(ours!, summary) }));
           summary();
@@ -353,8 +353,8 @@ export class SeasonFlow {
     else this.pub(f);
   }
   private pub = (f: Fixture): void => {
-    comeFrom(venueFor(f.stage));
     const { season: s, app } = this;
+    comeFrom(venueFor(f.stage), f.teams.find((t) => t !== s.us));
     const team = this.team();
     const { career } = this;
     const name = (id: string) => team.players[id].name;

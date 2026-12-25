@@ -45,6 +45,6 @@ describe('tunes', () => {
   it.each(Object.entries(sounds.tunes))('%s has only real notes, and its parts loop together', (_, tune) => {
     const lengths = tune.parts.map((p) => p.notes.trim().split(/\s+/).length);
     for (const l of lengths) expect(Math.max(...lengths) % l).toBe(0);
-    for (const p of tune.parts) for (const n of p.notes.trim().split(/\s+/)) expect(n).toMatch(p.wave === 'noise' ? /^[KSH.]$/ : /^([A-G]#?[1-7]|\.)$/);
+    for (const p of tune.parts) for (const n of p.notes.trim().split(/\s+/)) expect(n).toMatch(p.wave === 'noise' ? /^[KSH.]$/ : p.wave === 'voice' ? /^([A-G]#?[1-7]~?|\.)$/ : /^([A-G]#?[1-7]|\.)$/);
   });
 });

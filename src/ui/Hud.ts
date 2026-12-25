@@ -185,6 +185,13 @@ export class Hud {
     this.field.hidden = !now;
     if (now) setText(this.field, now === 'every' ? text.fielding.toKey : text.fielding.toEvery);
   }
+  /** Whether a button here is in the way of something. */
+  covers(area: DOMRect) {
+    return [this.field, this.end, this.back].some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.left < area.right && r.right > area.left && r.top < area.bottom && r.bottom > area.top;
+    });
+  }
   showRewind(on: boolean) {
     this.back.hidden = !on;
   }

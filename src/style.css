@@ -73,6 +73,8 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
   font-size: calc(11 * var(--u)); line-height: 1.4;
   text-shadow: var(--u) var(--u) 0 #20242f, calc(-1 * var(--u)) var(--u) 0 #20242f, var(--u) calc(-1 * var(--u)) 0 #20242f, calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #20242f;
 }
+/* Too long to go beside the button for fielding, so it goes underneath. */
+.call.low { top: calc(53 * var(--u)); }
 .call small { display: block; font-size: calc(7 * var(--u)); }
 .rating { position: absolute; pointer-events: none; }
 /* From above, the middle of the screen is where the ball is, so the word waits in the corner. */
@@ -148,8 +150,14 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .pub { justify-content: flex-end; }
 /* A strip along the bottom, so the pub can be seen. */
 .pub > .card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: calc(8 * var(--u)); background: #2b3041f2; box-shadow: 0 0 0 calc(1 * var(--u)) #20242f; }
+/* Where there is singing, the strip is a box on the right instead, clear of the speakers. */
+.pub > .tavern ~ .card { grid-template-columns: minmax(0, 1fr); width: calc(160 * var(--u)); margin-left: auto; row-gap: calc(5 * var(--u)); }
+.pub > .tavern ~ .card .col { gap: calc(4 * var(--u)); }
+.pub > .tavern ~ .card h1 { font-size: calc(9 * var(--u)); }
+.pub > .tavern ~ .card p { font-size: calc(6 * var(--u)); }
 .walk { justify-content: center; align-items: center; }
-/* Outside the pub: the name top left, and two ways to go bottom right. */
+/* Outside the pub: the name in one line above its own sign, and two ways to go bottom right. */
+.arrive .title { display: flex; align-items: center; gap: calc(7 * var(--u)); white-space: nowrap; }
 .front.arrive h1 { font-size: calc(11.5 * var(--u)); text-shadow: var(--u) 0 0 #20242f, calc(-1 * var(--u)) 0 0 #20242f, 0 calc(-1 * var(--u)) 0 #20242f, 0 var(--u) 0 #20242f, calc(1.5 * var(--u)) calc(2 * var(--u)) 0 #20242f; }
 .arrive .col { gap: 0; box-shadow: 0 0 0 var(--u) #20242f; }
 .front.arrive .choice { box-shadow: inset 0 calc(-3 * var(--u)) 0 #333a4f; }
@@ -413,8 +421,11 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .evening .top { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: calc(6 * var(--u)); }
 .evening h1 { font-size: calc(11 * var(--u)); align-self: center; }
 .pub-inside h1 { background: #2b3041e0; padding: calc(3 * var(--u)) calc(4 * var(--u)); justify-self: start; }
-.evening .cells { flex: none; margin-top: auto; }
-.evening .cells .cell { min-height: calc(50 * var(--u)); }
+/* What there is to do keeps to the right, so that whatever is going on outside can be seen. */
+.screen.pub-inside { display: grid; grid-template-columns: minmax(0, 1fr) calc(134 * var(--u)); grid-template-rows: auto minmax(0, 1fr); align-items: start; }
+.pub-inside .top { grid-column: 1 / -1; }
+.pub-inside .cells { grid-column: 2; grid-template-columns: minmax(0, 1fr); align-self: end; gap: calc(3.5 * var(--u)); }
+.pub-inside .cells .cell { min-height: calc(40 * var(--u)); }
 .asking { justify-content: center; }
 .asking .card { background: #2b3041f2; }
 .levels.two { grid-template-columns: 1fr 1fr; }

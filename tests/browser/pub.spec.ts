@@ -1,6 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { findMisfits } from './misfits';
+
+const SHAPES = [[844, 390], [640, 360], [667, 375], [932, 430], [915, 412], [780, 360], [1024, 768]] as const;
 
 for (const [park, pubName, colour] of [['regents-park', 'The Sheephaven Bay', 'green'], ['hyde-park', 'The Tattersalls Tavern', 'teal']] as const) test(`after a match at ${park}, every screen at the pub has ${pubName} behind it`, async ({ page }, info) => {
+  // Held still, so that the picture is the same each time it is looked at
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?debug');
   await expect(page.getByRole('heading', { name: 'LCSL 27/28' })).toBeVisible();
   const found = await page.evaluate(async ({ park, colour }) => {
@@ -38,7 +43,7 @@ for (const [park, pubName, colour] of [['regents-park', 'The Sheephaven Bay', 'g
       let painted = 0;
       for (let i = 0; i < data.length; i += 4) {
         const [r, g, b] = data.slice(i, i + 3);
-        if (colour === 'green' ? g > r + 60 && g > b + 40 && g > 110 : b > r + 60 && b > g + 15 && b > 110) painted++;
+        if (colour === 'green' ? g > r + 60 && g > b + 40 && g > 110 : b > r + 50 && g > r + 50 && Math.abs(b - g) < 45 && b > 80) painted++;
       }
       const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', data))].map((b) => b.toString(16)).join('');
       return { label: c.getAttribute('aria-label'), painted: painted / (c.width * c.height), sum };
@@ -46,6 +51,8 @@ for (const [park, pubName, colour] of [['regents-park', 'The Sheephaven Bay', 'g
     const out: [string, Awaited<ReturnType<typeof front>>][] = [];
     // Once for the lettering, so that the picture is finished and kept.
     app.open(looks.arrival());
+    const until = performance.now() + 60_000;
+    while (document.querySelector('.tavern:not([data-ready])') && performance.now() < until) await new Promise((r) => setTimeout(r, 50));
     await new Promise((r) => setTimeout(r, 1500));
     for (const [name, make] of Object.entries(looks)) {
       const el = make();
@@ -61,4 +68,131 @@ for (const [park, pubName, colour] of [['regents-park', 'The Sheephaven Bay', 'g
   const [, arrival] = found[0];
   expect(arrival.painted).toBeGreaterThan(0.1);
   for (const [name, f] of found) expect(f, name).toEqual({ ...arrival, label: pubName });
+});
+
+/** Opens the arrival or the evening at the Tattersalls, after a real match at Hyde Park. */
+async function outside(page: Page, which: 'result' | 'arrival' | 'evening') {
+  await page.evaluate(async (which) => {
+    const { parts: P, app } = (window as any).softball;
+    const none = () => {};
+    const match = P.Match.create(P.team.ourSquad('basemakers'), P.team.opposition(P.matchTuning.opponents[0]), 5, { user: 0, venue: 'hyde-park' }).simulate();
+    P.pubTonight.comeFrom('hyde-park', match.state);
+    app.open(which === 'result' ? P.screens.pubScreen({ match, onDone: none }) : which === 'arrival' ? P.afterScreens.arriveScreen({ onIn: none, onHome: none }) : P.afterScreens.pubScreen({ evening: { stage: 'round1', tip: false, quiz: null, chicken: null }, vibes: 50, mentor: 'Tom', onTip: none, onQuiz: none, onChicken: none, onDone: none }));
+  }, which);
+  await expect(page.locator('.tavern[data-ready]')).toBeVisible({ timeout: 60_000 });
+}
+test('nothing is ever in front of the karaoke speakers or whoever is singing, on any phone', async ({ page }, info) => {
+  await page.goto('/?debug');
+  await expect(page.getByRole('heading', { name: 'LCSL 27/28' })).toBeVisible();
+  for (const [width, height] of SHAPES) {
+    await page.setViewportSize({ width, height });
+    for (const which of ['result', 'arrival', 'evening'] as const) {
+      await outside(page, which);
+      const covered = await page.evaluate(() => {
+        const { parts: P, stage } = (window as any).softball;
+        const pub = document.querySelector('.tavern')!.getBoundingClientRect();
+        const u = pub.width / stage.width;
+        const { speakers, singer } = P.tavern.speakerSpots(stage);
+        const bad: string[] = [];
+        for (const area of [...speakers, singer]) {
+          if (area.left < 2 || area.top + area.height > stage.height) bad.push('off the screen');
+          for (const el of document.querySelectorAll<HTMLElement>('.screen :is(button, .card, .mood, .title > *, h1)')) {
+            const r = el.getBoundingClientRect();
+            if (r.left < pub.left + (area.left + area.width) * u && r.right > pub.left + area.left * u && r.top < pub.top + (area.top + area.height) * u && r.bottom > pub.top + area.top * u) bad.push(`${el.className} ${el.innerText}`);
+          }
+        }
+        return bad;
+      });
+      expect(covered, `${which} at ${width}x${height}`).toEqual([]);
+      expect(await page.evaluate(findMisfits), `${which} at ${width}x${height}`).toEqual([]);
+      await page.screenshot({ path: info.outputPath(`${which}-${width}.png`) });
+    }
+  }
+});
+test('the pub sign is clear of the title on the way in', async ({ page }) => {
+  await page.goto('/?debug');
+  for (const [width, height] of SHAPES) {
+    await page.setViewportSize({ width, height });
+    await outside(page, 'arrival');
+    const [title, sign] = await page.evaluate(() => {
+      const { stage } = (window as any).softball;
+      const pub = document.querySelector('.tavern')!.getBoundingClientRect();
+      return [Math.max(...[...document.querySelectorAll('.title > *')].map((e) => e.getBoundingClientRect().bottom)), pub.top + (stage.height - 180 + 38) * (pub.height / stage.height)];
+    });
+    expect(title, `${width}x${height}`).toBeLessThanOrEqual(sign);
+  }
+});
+test('the singer moves and the rings pulse, unless the phone asks for less movement', async ({ page }) => {
+  await page.goto('/?debug');
+  const pictures = () => page.evaluate(async () => {
+    const c = document.querySelector('.tavern') as HTMLCanvasElement;
+    const seen = new Set<string>();
+    for (let i = 0; i < 12; i++) {
+      seen.add(c.toDataURL());
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    return seen.size;
+  });
+  await outside(page, 'arrival');
+  // No music here, as nobody has touched the screen
+  expect(await pictures()).toBeGreaterThan(4);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await outside(page, 'arrival');
+  expect(await pictures()).toBe(1);
+});
+test('the rings follow the song that is playing', async ({ page }) => {
+  await page.goto('/?debug');
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await outside(page, 'evening');
+  await expect.poll(() => page.evaluate(() => (window as any).softball.audio.sound.hearing?.tune)).toBe('karaoke');
+  const levels = await page.evaluate(() => {
+    const { thump } = (window as any).softball.audio;
+    return [0, 1.5, 4, 5.9].map((at) => thump('karaoke', at)[1]);
+  });
+  // The drum on the first beat and the fifth, and quieter in between
+  expect(levels[0]).toBeGreaterThan(0.9);
+  expect(levels[2]).toBeGreaterThan(levels[1]);
+  expect(levels[1]).toBeLessThan(0.5);
+});
+test('a match played at Hyde Park ends at the Tattersalls, with whoever played outside and somebody singing', async ({ page }) => {
+  await page.goto('/?debug');
+  await expect(page.getByRole('heading', { name: 'LCSL 27/28' })).toBeVisible();
+  await page.addScriptTag({ path: 'tests/browser/person.js' });
+  await page.evaluate(() => {
+    const { parts: P, play } = (window as any).softball;
+    play(P.Match.create(P.team.ourSquad('basemakers'), P.team.opposition(P.matchTuning.opponents[0]), 5, { user: 0, venue: 'hyde-park' }));
+  });
+  await expect(page.locator('.hud')).toBeVisible({ timeout: 30_000 });
+  await page.evaluate(() => (window as any).person.playFor(2400, () => !!document.querySelector('.tavern')));
+  await expect(page.locator('.tavern[data-ready]')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('.pub.screen')).toHaveAttribute('data-tune', 'karaoke');
+  const { ours, strangers } = await page.evaluate(() => {
+    const { parts: P } = (window as any).softball;
+    const squad = P.team.ourSquad('basemakers').players;
+    const { ours } = P.pubTonight.whoIsOut();
+    return { ours: ours.ids.length, strangers: ours.ids.filter((id: string) => !squad[id]) };
+  });
+  expect(ours).toBeGreaterThanOrEqual(9);
+  expect(strangers).toEqual([]);
+});
+test('the result fits beside the speakers, whoever it was against and whatever is said', async ({ page }) => {
+  await page.goto('/?debug');
+  for (const [width, height] of [[640, 360], [667, 331], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await page.addScriptTag({ content: `window.misfits = ${findMisfits.toString()}` });
+    const bad = await page.evaluate(() => {
+      const { parts: P, app } = (window as any).softball;
+      const match = P.Match.create(P.team.ourSquad('basemakers'), P.team.opposition(P.matchTuning.opponents[0]), 5, { user: 0, venue: 'hyde-park' }).simulate();
+      P.pubTonight.comeFrom('hyde-park', match.state);
+      const out: string[] = [];
+      for (const { name } of P.teams) for (let n = 0; n < 8; n++) {
+        match.state.teams[1].name = name;
+        match.state.rng = n * 7919 + 1;
+        app.open(P.screens.pubScreen({ match, onDone: () => {} }));
+        out.push(...(window as any).misfits());
+      }
+      return [...new Set(out)];
+    });
+    expect(bad, `${width}x${height}`).toEqual([]);
+  }
 });

@@ -1,22 +1,24 @@
 import { Brush, clamp, hash, mix, noise, ramp, rgb, step, type Rgb } from './paint';
-import { drawArty } from './people';
 import { shopfront, TALL, WIDE, type Size, type Write } from './shopfront';
 
 /** Colours and words for the tavern, from data/venues.json. */
 export interface TavernArt {
   front: string; shade: string; letters: string; tiles: string; beam: string; plinth: string; lamp: string; brass: string; leaves: string; basket: string;
-  stone: string; paving: string; kerb: string; road: string; concrete: string; brick: string; horse: string;
+  stone: string; paving: string; ledge: string; bikes: string[]; concrete: string; brick: string; horse: string;
   signs: { name: string; door: string; hanging: string[] };
 }
 type Point = [number, number];
 const WHITE = rgb('#F6F2E8');
 const NIGHT = rgb('#12151E');
 
-/** The Tattersalls Tavern from across the road: a teal front under terracotta tiles, on the corner of a covered way. */
-export function tattersalls(b: Brush, { width: W, height: H }: Size, a: TavernArt, write: Write, mascot: boolean) {
+/** Where the windows, the door and the windowless walls are, across a front laid out 320 wide. */
+const WINDOWS = [[42, 112], [158, 213], [222, 255]] as const;
+const DOOR = [121, 149] as const;
+/** The Tattersalls Tavern on a warm evening: a teal front under brick-coloured tiles, on the corner of a covered way, with every window open and the pub full. Nobody is outside yet. */
+export function tattersalls(b: Brush, { width: W, height: H }: Size, a: TavernArt, write: Write) {
   const { d } = b;
   const up = H - TALL;
-  const [front, shade, cream, beam, plinth, lamp, brass, stone] = [a.front, a.shade, a.letters, a.beam, a.plinth, a.lamp, a.brass, a.stone].map(rgb);
+  const [front, shade, beam, plinth, lamp, brass, stone] = [a.front, a.shade, a.beam, a.plinth, a.lamp, a.brass, a.stone].map(rgb);
   const { X, Y, box, wood, panel, light } = shopfront(b, { width: W, height: H }, front, shade);
   const deep = mix(shade, NIGHT, 0.5);
   const [HEAD, FOOT] = [32, 146];
@@ -97,139 +99,18 @@ export function tattersalls(b: Brush, { width: W, height: H }: Size, a: TavernAr
   // A rail right across, with upright mouldings below
   box(light, 36, 60.6, 259, 61.2);
   box(shade, 36, 61.2, 259, 62.2);
-  for (const x of [120, 175.2, 237.6, 259]) { box(shade, x + 0.7, 62, x + 1.3, 140.6); box(light, x, 62, x + 0.5, 140.6); }
+  for (const x of [38, 115.6, 153.6, 217, 258.4]) { box(shade, x + 0.7, 62, x + 1.3, 140.6); box(light, x, 62, x + 0.5, 140.6); }
 
-  /** A flat panel with a moulded edge, for the walls between things. */
-  for (const [x0, y0, x1, y1] of [[38.6, 84, 58.6, 120], [38.6, 123.6, 58.6, 138], [88.6, 123.6, 117, 138], [242, 66, 255, 112], [242, 116, 255, 138]]) panel(x0, y0, x1, y1);
-  panel(184.6, 126.6, 234.8, 138);
-
-  // The side door
-  box(deep, 61.6, 82, 85.8, FOOT);
-  box(light, 62.4, 82.8, 85, FOOT);
-  box(shade, 63.2, 83.6, 84.2, FOOT);
-  box(rgb('#1C2634'), 65, 85, 82.4, 92.4);
-  b.shape(rgb('#4A6274'), [[X(68), Y(92.4)], [X(72.6), Y(85)], [X(76), Y(85)], [X(71.4), Y(92.4)]]);
-  wood(front, 64.4, 94.4, 83, FOOT);
-  for (const [x0, x1] of [[66, 73.2], [74.4, 81.6]]) { panel(x0, 97.6, x1, 113.6); panel(x0, 121, x1, 141); }
-  const door = X(73.8);
-  b.rect(brass, door - 3, Y(116.4), 6, 2.2);
-  b.rect(mix(brass, NIGHT, 0.5), door - 2.2, Y(117.2), 4.4, 0.8);
-  b.limb(ramp(a.brass), X(81.4), Y(118), 0.8, X(81.4), Y(118), 0.8);
-  box(stone, 61, 144.4, 86.4, FOOT + 0.6);
-
-  // A menu painted straight on the wall. Nobody can read it.
-  panel(91.6, 82.6, 103.2, 119.6);
-  for (let i = 0; i < 9; i++) {
-    const w = (i ? 2.4 + hash(i, 8) * 2.2 : 4.4) * 0.5;
-    const at = X(97.4);
-    b.rect(mix(cream, front, 0.15), at - w, Y(86 + i * 3.5 + (i ? 1 : 0)), w * 2, 0.9);
+  for (const [x0, x1] of WINDOWS) {
+    const many = Math.max(1, Math.round((x1 - x0) / 24));
+    for (let i = 0; i < many; i++) panel(x0 + ((x1 - x0) * i) / many + 0.8, 128.4, x0 + ((x1 - x0) * (i + 1)) / many - 0.8, 138.6);
   }
 
-  // The way in, set back from the front, with WELCOME over it
-  box(shade, 121.4, 62, 175, FOOT);
-  wood(front, 122.6, 63.4, 174, 78.6);
-  box(light, 122.6, 78, 174, 78.6);
-  box(deep, 124.6, 78.6, 172, FOOT);
-  wood(mix(front, shade, 0.55), 125.4, 80, 129.4, FOOT);
-  wood(mix(front, shade, 0.3), 168, 80, 171.6, FOOT);
-  const glass = (x0: number, y0: number, x1: number, y1: number, seed: number) => {
-    for (let y = Math.round(Y(y0) * d); y < Math.round(Y(y1) * d); y++) for (let x = Math.round(X(x0) * d); x < Math.round(X(x1) * d); x++) {
-      const [px, py] = [x / d, y / d - up];
-      const glow = clamp(1 - Math.hypot((px - X((x0 + x1) / 2)) / 16, (py - y0 - 7) / 10), 0, 1);
-      const streak = Math.abs(((px + py * 0.8 + seed * 7) % 37) - 12) < 2 ? 0.7 : 0;
-      b.dot(x, y, step([NIGHT, rgb('#2A2226'), rgb('#5B3A25'), rgb('#A66A35'), lamp], glow * 2.7 + noise(px / 4, py / 5 + seed) * 1.1 + streak, x, y));
-    }
-  };
-  glass(130, 80.6, 167.4, 87, 2);
-  box(front, 130, 87, 167.4, 89.4);
-  box(light, 130, 87, 167.4, 87.5);
-  for (const [x0, x1] of [[130, 144], [144.8, 158.8], [159.8, 167.4]]) {
-    wood(front, x0, 89.4, x1, 143);
-    glass(x0 + 2, 92, x1 - 2, 118, x0);
-    box(light, x0 + 2, 118, x1 - 2, 118.6);
-    panel(x0 + 2, 122, x1 - 2, 135.4);
-    if (x1 < 160) { box(brass, x0 + 1, 137.6, x1 - 1, 142); box(mix(brass, WHITE, 0.4), x0 + 1, 137.6, x1 - 1, 138.2); }
-  }
-  box(deep, 144, 89.4, 144.8, 143);
-  for (const x of [142.4, 146]) box(brass, x - 0.3, 108, x + 0.5, 122);
-  // Lamplight on the step
-  box(stone, 122, 143, 174.6, 145.4);
-  box(mix(stone, lamp, 0.45), 131, 143, 166, 144.2);
-  box(mix(stone, NIGHT, 0.4), 122, 145.4, 174.6, 147.4);
-
-  // A framed menu and a small plaque by the door
-  box(NIGHT, 177, 95, 183.4, 109);
-  box(WHITE, 177.8, 96, 182.6, 108);
-  for (let i = 0; i < 6; i++) box(rgb('#8C8A88'), 178.6, 97.6 + i * 1.7, 180 + hash(i, 2) * 1.8, 98.2 + i * 1.7);
-  box(mix(brass, NIGHT, 0.45), 177.4, 111.4, 183, 116.4);
-  box(brass, 178.2, 113, 182.2, 113.6);
-
-  // The big window, with the bar beyond it
-  const [w0, w1, wt, wb] = [187, 233, 80, 121.6];
-  box(shade, w0 - 1.8, wt - 1.8, w1 + 1.8, wb + 1);
-  box(light, w0 - 0.8, wt - 0.8, w1 + 0.8, wb);
-  for (let y = Math.round(Y(wt) * d); y < Math.round(Y(wb) * d); y++) for (let x = Math.round(X(w0) * d); x < Math.round(X(w1) * d); x++) {
-    const [px, py] = [x / d, y / d - up];
-    const lamps = Math.max(...[196, 210, 224].map((l) => 1 - Math.hypot((px - X(l)) / 1.2, (py - 92) / 1.1) / 13));
-    b.dot(x, y, step([NIGHT, rgb('#231C22'), rgb('#4A2F24'), rgb('#8A5630'), mix(lamp, WHITE, 0.1)], 0.5 + clamp(lamps, 0, 1) * 2.4 + noise(px / 5, py / 4) * 0.9, x, y));
-  }
-  // Shelves of bottles, then three lamps, and the bar with its taps
-  for (const [y, seed] of [[101.6, 3], [110, 9]]) {
-    box(rgb('#7A4A2A'), w0, y, w1, y + 0.8);
-    const many = Math.floor((X(w1) - X(w0)) / 2.7);
-    for (let i = 0; i < many; i++) {
-      const pick = hash(i, seed);
-      if (pick < 0.2) continue;
-      const t = ramp(['#3C8A5A', '#C98A3A', '#93402F', '#D9C9A0', '#5B87A8', '#6F4A2C'][Math.floor(hash(i, seed + 1) * 6)]);
-      const [bx, high] = [X(w0) + 1 + i * 2.7, 2.8 + pick * 1.8];
-      b.rect(t[2], bx, Y(y) - high, 1.6, high);
-      b.rect(t[4], bx, Y(y) - high, 0.5, high);
-      b.rect(t[1], bx + 0.5, Y(y) - high - 1.4, 0.7, 1.4);
-    }
-  }
-  for (const x of [196, 210, 224]) {
-    b.line(rgb('#0C0D12'), X(x), Y(wt), X(x), Y(88.6), 0.5);
-    b.shape(ramp('#E8DCC0'), [[X(x) - 1, Y(88)], [X(x) + 1, Y(88)], [X(x) + 3.6, Y(91.6)], [X(x) - 3.6, Y(91.6)]]);
-    b.rect(rgb('#FFF6D8'), X(x) - 1.4, Y(91.6), 2.8, 0.9);
-  }
-  box(rgb('#8A5630'), w0, 116.6, w1, 118);
-  box(rgb('#B9783F'), w0, 116.6, w1, 117.1);
-  box(shade, w0, 118, w1, wb);
-  for (const x of [203, 207, 211, 215]) { b.rect(brass, X(x), Y(112.6), 0.9, 4); b.rect(cream, X(x) - 0.4, Y(110.2), 1.7, 2.6); }
-  // The street in the glass
-  for (const [x, w] of [[193, 6], [201, 2], [222, 4]]) b.shape(rgb('#C9DCE2'), [[X(x) + 9, Y(wt)], [X(x) + 9 + w, Y(wt)], [X(x) + w - 7, Y(wb)], [X(x) - 7, Y(wb)]], undefined, 0.13);
-  box(stone, w0 - 3, wb + 1, w1 + 3, wb + 3);
-  box(WHITE, w0 - 3, wb + 1, w1 + 3, wb + 1.6, 0.7);
-  box(deep, w0 - 3, wb + 3, w1 + 3, wb + 3.8);
-
-  // The awning, rolled up over the left half
-  box(NIGHT, 36, 62.6, 178, 68.4);
-  box(rgb('#3A3B45'), 36, 62.6, 178, 63.4);
-  box(rgb('#262730'), 36, 65.4, 178, 68.4);
-  for (let x = 37; x < 177; x += 6) box(NIGHT, x, 68.4, x + 4.4, 69.4);
-  box(rgb('#4B4C56'), 176.4, 62, 179, 71);
-  box(deep, 36, 69.4, 121, 71.6, 0.45);
-
-  // Black lamps on swan necks, leaning out over the name
-  for (const x of [61, 111, 161, 211]) {
-    const cx = X(x);
-    const arm: Point[] = [[cx + 7, Y(35.6)], [cx + 4.4, Y(31)], [cx + 3, Y(26.4)], [cx + 0.6, Y(24.4)], [cx - 2, Y(25.4)], [cx - 2.6, Y(28)]];
-    for (let i = 1; i < arm.length; i++) b.line(rgb('#0E0F15'), ...arm[i - 1], ...arm[i], 1);
-    b.rect(rgb('#0E0F15'), cx + 5.6, Y(35), 3, 1.6);
-    b.shape(rgb('#FFF0C4'), [[cx - 6, Y(33)], [cx + 0.8, Y(33)], [cx + 9, Y(47)], [cx - 14, Y(47)]], undefined, 0.09);
-    b.shape(ramp('#2B2C37'), [[cx - 4.2, Y(27.4)], [cx - 1, Y(27.4)], [cx + 1.2, Y(32.4)], [cx - 6.4, Y(32.4)]]);
-    b.rect(lamp, cx - 5.4, Y(32.4), 5.6, 0.8);
-  }
-
-  // Lanterns either side of the way in
-  for (const x of [117.4, 179.6]) {
-    const [cx, cy] = [X(x), Y(87)];
-    for (const [r, alpha] of [[9, 0.07], [6, 0.1], [4, 0.14]]) b.shape(lamp, Array.from({ length: 16 }, (_, i): Point => [cx + Math.cos(i / 2.546) * r, cy + 2 + Math.sin(i / 2.546) * r]), undefined, alpha);
-    b.line(NIGHT, cx + 3.4, cy - 6, cx, cy - 7, 1);
-    b.line(NIGHT, cx, cy - 7, cx, cy - 4, 1);
-    b.shape(ramp('#23242E'), [[cx - 1, cy - 4.6], [cx + 1, cy - 4.6], [cx + 3.4, cy - 0.8], [cx - 3.4, cy - 0.8]]);
-    b.limb(ramp('#FFE2A0'), cx, cy + 1, 2.6, cx, cy + 2, 2.2);
-    b.rect(WHITE, cx - 0.6, cy, 1.4, 1.6);
+  // The sun has gone behind the roofs, so everything but the lamplight is a little blue.
+  const dusk = rgb('#2A2350');
+  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
+    const low = clamp((y / d - Y(24)) / 110, 0, 1);
+    b.dot(x, y, dusk, 0.13 + 0.13 * low);
   }
 
   const leaf = ramp(a.leaves);
@@ -241,8 +122,139 @@ export function tattersalls(b: Brush, { width: W, height: H }: Size, a: TavernAr
       b.rect(leaf[tone], cx + x - 0.5, cy + y - 0.5, 1, 1);
     }
   };
+  /** Lamplight spilling out over whatever is round it. */
+  const halo = (cx: number, cy: number, r: number, most: number) => {
+    for (let y = Math.max(0, Math.round((cy - r) * d)); y < Math.min(b.h, (cy + r) * d); y++) for (let x = Math.max(0, Math.round((cx - r) * d)); x < Math.min(b.w, (cx + r) * d); x++) {
+      const near = 1 - Math.hypot(x / d - cx, y / d - cy) / r;
+      if (near > 0) b.dot(x, y, lamp, near * near * most);
+    }
+  };
+
+  const WARM = ['#4A2420', '#8A4526', '#C97A32', '#F0AE55', '#FFE3A0'].map(rgb);
+  /** The inside of the pub, from top to bottom of an opening: lamps, shelves and a crowd. */
+  const inside = (x0: number, x1: number, top: number, foot: number, seed: number) => {
+    const [l, r] = [X(x0), X(x1)];
+    const many = Math.max(1, Math.round((r - l) / 19));
+    const lamps = Array.from({ length: many }, (_, i) => l + ((r - l) * (i + 0.5)) / many);
+    for (let y = Math.round(Y(top) * d); y < Math.round(Y(foot) * d); y++) for (let x = Math.round(l * d); x < Math.round(r * d); x++) {
+      const [px, py] = [x / d, y / d - up];
+      const near = Math.max(...lamps.map((c) => 1 - Math.hypot((px - c) / 1.15, py - top - 11) / 21));
+      b.dot(x, y, step(WARM, 1.45 + clamp(near, 0, 1) * 2.5 - ((py - top) / (foot - top)) * 0.7 + (noise(px / 6, py / 5 + seed) - 0.5) * 0.9, x, y));
+    }
+    // Shelves of bottles along the back
+    for (const y of [top + 19, top + 26]) {
+      box(rgb('#8A4E2A'), x0, y, x1, y + 0.7);
+      for (let i = 0; l + 1.5 + i * 2.6 < r - 1.5; i++) {
+        const pick = hash(i, seed + y);
+        if (pick < 0.3) continue;
+        const t = ramp(['#4C9A63', '#D59A48', '#A34A35', '#E6D3A4', '#6B97B0', '#7F5632'][Math.floor(hash(i, seed + y + 1) * 6)]);
+        const high = 2.4 + pick * 1.8;
+        b.rect(t[2], l + 1.5 + i * 2.6, Y(y) - high, 1.5, high);
+        b.rect(t[4], l + 1.5 + i * 2.6, Y(y) - high, 0.5, high);
+      }
+    }
+    // Domed lamps on long cords
+    lamps.forEach((cx, i) => {
+      const y = Y(top + 9 + (i % 2) * 2);
+      b.line(rgb('#33201E'), cx, Y(top), cx, y - 3, 0.5);
+      b.shape(ramp('#3A2A2E'), [[cx - 1.2, y - 3.4], [cx + 1.2, y - 3.4], [cx + 4, y - 1.4], [cx + 4.8, y + 1], [cx - 4.8, y + 1], [cx - 4, y - 1.4]]);
+      b.rect(rgb('#FEF3C6'), cx - 4.2, y + 1, 8.4, 1.2);
+      b.rect(rgb('#FEF3C6'), cx - 2.4, y + 2.2, 4.8, 0.8, 0.7);
+    });
+    // People, as shapes against the light. The nearer ones are bigger and darker.
+    for (const [tone, edge, base, size, gap] of [['#7E4328', '#B4703A', 35, 0.82, 8.4], ['#3A2022', '#8A5030', 41, 1.05, 11.6]] as const) {
+      for (let i = 0; l + 3 + i * gap < r - 1; i++) {
+        const pick = hash(i, seed + base);
+        if (pick < 0.16) continue;
+        const cx = l + 4 + i * gap + (hash(i, seed + base + 3) - 0.5) * 4;
+        const y = Y(top + base + (hash(i, seed + base + 5) - 0.5) * 5);
+        const [c, e] = [rgb(tone), rgb(edge)];
+        const clip = (x: number) => clamp(x, l, r);
+        const bottom = Y(foot);
+        b.shape(c, [[clip(cx - 5.6 * size), bottom], [clip(cx - 5.2 * size), y + 5.6 * size], [clip(cx - 2.4 * size), y + 3.2 * size], [clip(cx + 2.4 * size), y + 3.2 * size], [clip(cx + 5.2 * size), y + 5.6 * size], [clip(cx + 5.6 * size), bottom]]);
+        if (cx - 3 * size < l || cx + 3 * size > r) continue;
+        b.limb([e, c, c, c, e], cx, y - 0.6 * size, 2.5 * size, cx, y + 0.7 * size, 2.2 * size);
+        // Some with long hair, some with an arm up
+        if (pick > 0.7) b.shape(c, [[cx - 2.9 * size, y - 1], [cx + 2.9 * size, y - 1], [cx + 3.2 * size, y + 4 * size], [cx - 3.2 * size, y + 4 * size]]);
+        else if (pick < 0.34 && cx + 9 * size < r) b.line(c, cx + 4.4 * size, y + 6 * size, cx + 7.4 * size, y - 3.4 * size, 1.7 * size);
+      }
+    }
+  };
+  /** A window folded right back, with a wooden ledge to lean on. */
+  const open = ([x0, x1]: readonly [number, number], seed: number) => {
+    const [top, foot] = [64.6, 122];
+    const dark = mix(deep, NIGHT, 0.3);
+    box(dark, x0 - 1.8, top - 1.6, x1 + 1.8, foot + 5);
+    box(front, x0 - 1, top - 0.9, x1 + 1, foot);
+    inside(x0, x1, top, foot, seed);
+    // The panes, folded up at each side
+    for (const [at, way] of [[X(x0), 1], [X(x1), -1]]) for (let i = 0; i < 2; i++) {
+      const [p, q] = [at + way * i * 2.6, at + way * (i * 2.6 + 2.2)];
+      const [left, wide] = [Math.min(p, q), Math.abs(q - p)];
+      b.rect(i ? mix(front, WHITE, 0.16) : front, left, Y(top), wide, foot - top);
+      b.rect(rgb('#F4C878'), left + 0.7, Y(top + 3), wide - 1.4, foot - top - 6, 0.75);
+      b.rect(dark, left, Y(top + 27), wide, 1);
+    }
+    // Plants hanging in the top corners
+    for (const [x, n] of [[X(x0) + 7.4, 1], [X(x1) - 7.4, 2]]) foliage(x, Y(top + 1.6), 70, seed * 3 + n, (r, t) => [(t - 0.5) * 9, r * r * 9 * (1 - Math.abs(t - 0.5))]);
+    const ledge = ramp(a.ledge);
+    box(ledge[3], x0 - 2.6, foot, x1 + 2.6, foot + 0.9);
+    box(ledge[2], x0 - 2.6, foot + 0.9, x1 + 2.6, foot + 2.6);
+    box(ledge[0], x0 - 2.6, foot + 2.6, x1 + 2.6, foot + 3.8);
+  };
+  WINDOWS.forEach((w, i) => open(w, i * 11 + 3));
+  // A television with a match on it: grass, dirt and a ball, and nobody's name.
+  const [tx, ty] = [X(185.5), Y(83)];
+  b.rect(NIGHT, tx - 9, ty - 5.8, 18, 11);
+  b.rect(rgb('#5FA35A'), tx - 8, ty - 4.8, 16, 9);
+  b.shape(rgb('#C98F58'), [[tx, ty - 2.6], [tx + 5, ty + 0.8], [tx, ty + 4.2], [tx - 5, ty + 0.8]]);
+  b.shape(rgb('#5FA35A'), [[tx, ty - 1], [tx + 2.6, ty + 0.8], [tx, ty + 2.6], [tx - 2.6, ty + 0.8]]);
+  b.rect(WHITE, tx + 2.6, ty - 3.6, 1, 1);
+
+  // The way in, standing open, with WELCOME over it
+  const [e0, e1] = DOOR;
+  box(deep, e0 - 3, 62, e1 + 3, FOOT);
+  wood(mix(front, dusk, 0.14), e0 - 2, 63.4, e1 + 2, 77.4);
+  box(light, e0 - 2, 77, e1 + 2, 77.6);
+  box(front, e0 - 1.4, 78.6, e1 + 1.4, FOOT);
+  inside(e0, e1, 79.6, FOOT - 1, 47);
+  for (const [at, way] of [[X(e0), 1], [X(e1), -1]]) {
+    // Each half of the door folded back
+    const edge = Math.min(at, at + way * 5);
+    b.rect(shade, edge, Y(79.6), 5, FOOT - 80.6);
+    b.rect(front, edge + 0.7, Y(80.6), 3.6, FOOT - 82.6);
+    b.rect(rgb('#F4C878'), edge + 1.4, Y(83), 2.2, 33, 0.8);
+    b.rect(brass, edge + 1.2, Y(138), 2.6, 4.6);
+  }
+  box(stone, e0 - 3, 144, e1 + 3, 145.6);
+  box(mix(stone, lamp, 0.6), e0 + 2, 144, e1 - 2, 144.8);
+  box(mix(stone, NIGHT, 0.45), e0 - 3, 145.6, e1 + 3, 147.6);
+
+  // Black lamps on swan necks, leaning out over the name
+  for (const x of [61, 111, 161, 211]) {
+    const cx = X(x);
+    const arm: Point[] = [[cx + 7, Y(35.6)], [cx + 4.4, Y(31)], [cx + 3, Y(26.4)], [cx + 0.6, Y(24.4)], [cx - 2, Y(25.4)], [cx - 2.6, Y(28)]];
+    for (let i = 1; i < arm.length; i++) b.line(rgb('#0E0F15'), ...arm[i - 1], ...arm[i], 1);
+    b.rect(rgb('#0E0F15'), cx + 5.6, Y(35), 3, 1.6);
+    b.shape(rgb('#FFF0C4'), [[cx - 6, Y(33)], [cx + 0.8, Y(33)], [cx + 9, Y(47)], [cx - 14, Y(47)]], undefined, 0.13);
+    halo(cx - 2, Y(40), 21, 0.3);
+    b.shape(ramp('#2B2C37'), [[cx - 4.2, Y(27.4)], [cx - 1, Y(27.4)], [cx + 1.2, Y(32.4)], [cx - 6.4, Y(32.4)]]);
+    b.rect(lamp, cx - 5.4, Y(32.4), 5.6, 0.8);
+  }
+
+  // Lanterns either side of the way in
+  for (const x of [115.8, 154.2]) {
+    const [cx, cy] = [X(x), Y(92)];
+    halo(cx, cy + 1, 17, 0.6);
+    b.line(NIGHT, cx + 3.4, cy - 6, cx, cy - 7, 1);
+    b.line(NIGHT, cx, cy - 7, cx, cy - 4, 1);
+    b.shape(ramp('#23242E'), [[cx - 1, cy - 4.6], [cx + 1, cy - 4.6], [cx + 3.4, cy - 0.8], [cx - 3.4, cy - 0.8]]);
+    b.limb(ramp('#FFE2A0'), cx, cy + 1, 2.6, cx, cy + 2, 2.2);
+    b.rect(WHITE, cx - 0.6, cy, 1.4, 1.6);
+  }
+
   // Hanging baskets, spilling over
-  for (const [x, seed] of [[45, 2], [93.6, 5], [248.6, 8]]) {
+  for (const [x, seed] of [[38.4, 2], [217.4, 5], [259, 8]]) {
     const [cx, cy] = [X(x), Y(78.6)];
     for (const s of [-1, 1]) b.line(NIGHT, cx, Y(70), cx + s * 5, cy - 1, 0.4);
     b.shape(ramp(a.basket), [[cx - 6, cy - 1], [cx + 6, cy - 1], [cx + 4, cy + 3.6], [cx, cy + 5], [cx - 4, cy + 3.6]]);
@@ -252,33 +264,62 @@ export function tattersalls(b: Brush, { width: W, height: H }: Size, a: TavernAr
     for (let i = 0; i < 5; i++) b.rect(rgb(i % 2 ? '#F2E6EC' : '#E58FB0'), cx - 6 + hash(i, seed) * 12, cy - 3 + hash(i, seed + 7) * 3, 1, 1);
   }
 
-  // Setts, a kerb and the road
-  const [kerb, road] = [160, 166];
-  const slabs = ramp(a.paving);
-  const [edge, tar] = [ramp(a.kerb), ramp(a.road)];
+  // Paving right up to the viewer, warm where the light from the pub falls on it
+  const slabs = ramp(a.paving).map((c, i) => mix(c, dusk, 0.3 - i * 0.05));
+  const spill = [...WINDOWS, DOOR];
   for (let y = Math.round(Y(138.4) * d); y < b.h; y++) for (let x = 0; x < b.w; x++) {
     const [px, py] = [x / d, y / d - up];
     // Behind the corner the ground starts further off
     if (py < FOOT && !(px > X(262) && py > FOOT - ((px - X(262)) / (X(283) - X(262))) * 7.4)) continue;
-    if (py < kerb) {
-      const v = (py - 138) / (kerb - 138);
-      const row = Math.floor(v ** 0.8 * 9);
-      const across = (px - W / 2) / (0.7 + v * 0.5) + (row % 2) * 4;
-      const joint = (((across % 8) + 8) % 8) < 0.7 || (v ** 0.8 * 9) % 1 < 0.14;
-      const covered = px > X(268) ? clamp((px - X(268)) / 22, 0, 1) * clamp((152 - py) / 8, 0, 1) * 1.1 : 0;
-      const by = py < FOOT + 2.4 && px < X(262) ? 0.9 : 0;
-      b.dot(x, y, step(slabs, 2.2 - covered - by + (hash(Math.floor(across / 8), row) - 0.5) * 0.9 + (noise(px / 9, py / 3) - 0.5) * 1.2 - (joint ? 0.9 : 0), x, y));
-    } else if (py < road) {
-      const v = (py - kerb) / (road - kerb);
-      b.dot(x, y, (((px - W / 2 + 6) % 28) + 28) % 28 < 0.8 ? edge[0] : step(edge, (v < 0.35 ? 3 : 1.2) + noise(px / 1.1, py / 1.1) * 0.9 - (v > 0.86 ? 0.8 : 0), x, y));
-    } else {
-      const v = (py - road) / (TALL - road);
-      b.dot(x, y, v > 0.2 && v < 0.27 ? mix(tar[2], rgb('#E9C24E'), 0.6) : step(tar, 1.6 + noise(px / 2.6, py / 1.2) * 1.1, x, y));
-    }
+    const v = (py - 138) / (TALL - 138);
+    const row = Math.floor(v ** 0.8 * 9);
+    const across = (px - W / 2) / (0.7 + v * 0.75) + (row % 2) * 5;
+    const joint = (((across % 10) + 10) % 10) < 0.6 || (v ** 0.8 * 9) % 1 < 0.1;
+    const covered = px > X(268) ? clamp((px - X(268)) / 22, 0, 1) * clamp((152 - py) / 8, 0, 1) * 1.1 : 0;
+    const by = py < FOOT + 2 && px < X(262) ? 0.8 : 0;
+    const lit = Math.max(...spill.map(([p, q]) => clamp(1 - Math.max(0, X(p) - v * 9 - px, px - X(q) - v * 9) / 11, 0, 1))) * clamp(1.15 - v * 1.05, 0, 1);
+    const c = step(slabs, 2.1 - covered - by + lit * 0.9 + (hash(Math.floor(across / 10), row) - 0.5) * 0.8 + (noise(px / 9, py / 3) - 0.5) * 1.1 - (joint ? 0.9 : 0), x, y);
+    b.dot(x, y, mix(c, lamp, lit * 0.3));
   }
 
-  // Clipped trees in black planters
-  for (const [x, foot, seed] of [[108, 150, 11], [255, 151, 23]]) {
+  /** A bike leaning on the wall. */
+  const bike = (x: number, foot: number, colour: string, helmet: boolean) => {
+    const paint = ramp(colour);
+    const [dark, tyre, steel] = [rgb('#1B1B22'), rgb('#26262E'), rgb('#B9BCC6')];
+    const [back, fore, y] = [x - 11, x + 11, foot - 7.6];
+    b.shape(NIGHT, [[x - 18, foot - 0.6], [x + 18, foot - 0.6], [x + 14, foot + 2], [x - 23, foot + 2]], undefined, 0.35);
+    for (const cx of [back, fore]) {
+      for (let i = 0; i < 40; i++) {
+        const [p, q] = [(i / 40) * Math.PI * 2, ((i + 1) / 40) * Math.PI * 2];
+        b.line(tyre, cx + Math.cos(p) * 7.2, y + Math.sin(p) * 7.2, cx + Math.cos(q) * 7.2, y + Math.sin(q) * 7.2, 1.1);
+        if (i % 5 === 0) b.line(steel, cx, y, cx + Math.cos(p) * 6.4, y + Math.sin(p) * 6.4, 0.4, 0.55);
+      }
+      b.limb(ramp('#8D909C'), cx, y, 0.9, cx, y, 0.9);
+    }
+    const [crank, seat, head, bars] = [[x - 1, y + 0.6], [x - 4.6, y - 9.4], [x + 7, y - 9.8], [x + 6.4, y - 13]] as const;
+    const tube = (p: readonly [number, number], q: readonly [number, number], tone = 2) => b.line(paint[tone], p[0], p[1], q[0], q[1], 1.1);
+    tube([back, y], crank, 1);
+    tube([back, y], seat, 1);
+    tube(crank, seat);
+    tube(crank, head);
+    tube([seat[0] + 0.3, seat[1] + 1], head, 3);
+    tube(head, [fore, y]);
+    b.line(steel, seat[0], seat[1], seat[0] - 1, seat[1] - 3, 0.7);
+    b.line(dark, seat[0] - 3.6, seat[1] - 3.4, seat[0] + 1.8, seat[1] - 3, 1.5);
+    b.line(steel, head[0], head[1], bars[0], bars[1], 0.7);
+    b.line(dark, bars[0] - 0.6, bars[1], bars[0] + 3.6, bars[1] + 0.6, 1.1);
+    b.limb(ramp('#8D909C'), crank[0], crank[1], 1.5, crank[0], crank[1], 1.5);
+    b.line(dark, crank[0], crank[1], crank[0] + 1.6, crank[1] + 3.4, 0.7);
+    if (!helmet) return;
+    b.line(dark, bars[0] + 3, bars[1] + 1, bars[0] + 3.6, bars[1] + 4, 0.5);
+    b.limb(ramp('#E9E4D8'), bars[0] + 1.6, bars[1] + 6, 2.7, bars[0] + 5.6, bars[1] + 6.2, 2.5);
+    for (const dx of [2, 4, 6]) b.line(rgb('#7E7A78'), bars[0] + dx, bars[1] + 4.4, bars[0] + dx - 0.5, bars[1] + 7.6, 0.5);
+  };
+  bike(X(171), Y(149), a.bikes[0], true);
+  bike(X(204), Y(148.4), a.bikes[1], false);
+
+  // A clipped tree in a black planter
+  for (const [x, foot, seed] of [[257, 151, 23]]) {
     const [cx, y] = [X(x), Y(foot)];
     b.shape(rgb('#4A4350'), [[cx - 9, y - 1], [cx + 7, y - 1], [cx + 4, y + 2], [cx - 14, y + 2]], undefined, 0.5);
     b.shape(ramp('#23242C'), [[cx - 6.4, y - 15], [cx + 6.4, y - 15], [cx + 5.4, y], [cx - 5.4, y]]);
@@ -315,9 +356,7 @@ export function tattersalls(b: Brush, { width: W, height: H }: Size, a: TavernAr
   b.line(coat[0], hx - 7, hy - 1.6, hx - 8.6, hy + 5, 1.2);
   b.shape(front, [[hx - 5.4, hy - 3.8], [hx + 1.6, hy - 3.6], [hx + 2, hy + 1.6], [hx - 6, hy + 1.2]]);
 
-  if (mascot) drawArty(b, X(88), Y(156), 7);
-
   write(a.signs.name, X(137), Y(51.6), Math.min(16.4, X(13.8)), a.letters, true);
-  write(a.signs.door, X(148.3), Y(76), 6.4, a.letters, true);
+  write(a.signs.door, X(135), Y(73), Math.min(5.4, X(4.8)), a.letters, true);
   a.signs.hanging.forEach((line, i) => write(line, sx - 0.2, sy + 19.4 + i * 5, 3.6, a.letters, true));
 }

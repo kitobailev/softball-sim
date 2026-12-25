@@ -27,7 +27,7 @@ import { homeScreen, practiceScreen } from './ui/screens';
 import { starterScreen } from './ui/careerScreens';
 import { looksScreen } from './ui/looksScreen';
 import { legendScreen } from './ui/legendScreens';
-import { playEffect, playStep, sound } from './ui/Sound';
+import { playEffect, playStep, sound, thump } from './ui/Sound';
 import { linkScreen } from './ui/teamScreens';
 import { teamBy, TEAMS } from './sim/teams';
 import { turnScreen } from './ui/turn';
@@ -185,5 +185,5 @@ const game = new Phaser.Game({
 if (import.meta.env.PROD && 'serviceWorker' in navigator) addEventListener('load', () => void navigator.serviceWorker.register('./offline.js').catch(() => {}));
 
 if (new URLSearchParams(location.search).has('debug')) {
-  Object.assign(window, { softball: { app, parts, game, scene, stage, debug, match: () => current?.match, flow: () => current, play: quick, audio: { playEffect, playStep } } });
+  Object.assign(window, { softball: { app, parts, game, scene, stage, debug, match: () => current?.match, flow: () => current, play: quick, audio: { playEffect, playStep, sound, thump } } });
 }

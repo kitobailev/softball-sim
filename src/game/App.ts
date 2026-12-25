@@ -103,6 +103,11 @@ export class App {
 
   say(big: string, small = '') {
     this.call.replaceChildren(big, ...(small ? [h('small', {}, small)] : []));
+    this.call.classList.remove('low');
+    if (!big) return;
+    const words = document.createRange();
+    words.selectNodeContents(this.call);
+    this.call.classList.toggle('low', this.hud.covers(words.getBoundingClientRect()));
   }
   /** Something to know that has nothing to do with the screen it is on. */
   private warn(what: string) {

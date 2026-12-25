@@ -1308,6 +1308,32 @@ test('every sound and tune can be heard, and none is too loud', async ({ page })
   console.log(Object.entries(loudness).map(([n, v]) => `${n} ${v.map((x) => x.toFixed(3)).join('/')}`).join(', '));
 });
 
+test('no announcement in the field runs under a button', async ({ page }) => {
+  await open(page);
+  for (const [width, height] of [[844, 390], [640, 360], [932, 430]]) {
+    await page.setViewportSize({ width, height });
+    const hidden = await page.evaluate(() => {
+      const { app, parts: P } = window.softball;
+      const match = P.Match.create(P.team.ourSquad('basemakers'), P.team.opposition(P.matchTuning.opponents[0]), 5, { user: 1 });
+      app.close();
+      app.hud.showMatch(match);
+      app.hud.showFielding('key');
+      const button = document.querySelector('.field-every')!.getBoundingClientRect();
+      const bad = Object.values(P.text.keyMoment as Record<string, string[]>).filter(([big, small]) => {
+        app.say(big, small);
+        const words = document.createRange();
+        words.selectNodeContents(document.querySelector('.call')!);
+        const r = words.getBoundingClientRect();
+        return r.right > button.left && r.top < button.bottom;
+      });
+      app.say('');
+      app.hud.hide();
+      return bad;
+    });
+    expect(hidden, `${width}x${height}`).toEqual([]);
+  }
+});
+
 test('opens and plays with no signal, once it has been opened before', async ({ page, context }) => {
   await open(page);
   await page.evaluate(() => navigator.serviceWorker.ready);

@@ -3,7 +3,8 @@ import { add, joint, lerp, scale, square, unit, type Vec } from './body';
 
 /** Feet to the person's right, forwards and up, from the ground between their feet. */
 export type Spot = readonly [number, number, number];
-export type Hand = 'fist' | 'wave' | 'cap' | 'glove';
+export type Hand = 'fist' | 'wave' | 'cap' | 'glove' | 'point';
+export type Prop = 'mic' | 'pint';
 export interface Pose {
   /** Radians. 0 faces the viewer, a quarter turn faces right across the picture, and a half turn faces away. */
   face: number;
@@ -32,6 +33,8 @@ export interface Pose {
   mood?: 'smile' | 'grin' | 'laugh';
   /** What each hand is doing, right then left. Left out, it hangs open. */
   does?: readonly [Hand | undefined, Hand | undefined];
+  /** What is in each hand, right then left. */
+  holds?: readonly [Prop | undefined, Prop | undefined];
   /** Which way the fingers point, where that is not simply on from the arm. */
   fingers?: readonly [Spot | undefined, Spot | undefined];
   /** The head alone, tipped to their right. */
@@ -52,7 +55,7 @@ export function between(a: Pose, b: Pose, t: number): Pose {
     face: n(a.face, b.face), hip: mixSpot(a.hip, b.hip, t), hips: n(a.hips, b.hips), chest: n(a.chest, b.chest), lean: n(a.lean, b.lean), tilt: n(a.tilt, b.tilt),
     look: n(a.look, b.look), nod: n(a.nod, b.nod), hands: mixTwo(a.hands, b.hands, t), elbows: mixTwo(a.elbows, b.elbows, t), feet: mixTwo(a.feet, b.feet, t),
     toes: [0, 1].map((i) => [n(a.toes[i][0], b.toes[i][0]), n(a.toes[i][1], b.toes[i][1])] as const) as unknown as Pose['toes'],
-    knees: mixTwo(a.knees, b.knees, t), bat: a.bat && b.bat ? unit(lerp(a.bat, b.bat, t)) : t < 0.5 ? a.bat : b.bat, glove: a.glove, mood: a.mood,
+    knees: mixTwo(a.knees, b.knees, t), bat: a.bat && b.bat ? unit(lerp(a.bat, b.bat, t)) : t < 0.5 ? a.bat : b.bat, glove: a.glove, mood: a.mood, does: a.does, holds: a.holds,
   };
 }
 /** The other way round, left for right. */
@@ -61,7 +64,7 @@ export function mirrored(p: Pose): Pose {
   const swap = ([a, b]: readonly [Spot, Spot]) => [flip(b), flip(a)] as const;
   const other = <T,>(two?: readonly [T, T]) => two && ([two[1], two[0]] as const);
   const [r, l] = p.fingers ?? [];
-  return { ...p, cock: p.cock && -p.cock, one: p.one === undefined ? undefined : p.one ? 0 : 1, does: other(p.does), fingers: p.fingers && [l && flip(l), r && flip(r)], hip: flip(p.hip), hips: -p.hips, chest: -p.chest, tilt: -p.tilt, look: -p.look, hands: swap(p.hands), elbows: swap(p.elbows), feet: swap(p.feet), knees: swap(p.knees), toes: [[-p.toes[1][0], p.toes[1][1]], [-p.toes[0][0], p.toes[0][1]]], bat: p.bat && flip(p.bat) };
+  return { ...p, holds: other(p.holds), cock: p.cock && -p.cock, one: p.one === undefined ? undefined : p.one ? 0 : 1, does: other(p.does), fingers: p.fingers && [l && flip(l), r && flip(r)], hip: flip(p.hip), hips: -p.hips, chest: -p.chest, tilt: -p.tilt, look: -p.look, hands: swap(p.hands), elbows: swap(p.elbows), feet: swap(p.feet), knees: swap(p.knees), toes: [[-p.toes[1][0], p.toes[1][1]], [-p.toes[0][0], p.toes[0][1]]], bat: p.bat && flip(p.bat) };
 }
 
 /** Three directions that belong together: right, forwards and up. */

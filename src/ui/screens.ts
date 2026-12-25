@@ -5,11 +5,13 @@ import type { Match } from '../sim/match';
 import { invite, type Legend } from '../sim/legends';
 import { positionOf, substitute, swapBatting, swapFielding, type Substitution, type TeamSheet } from '../sim/team';
 import { vibesAtEnd, vibesData } from '../sim/vibes';
-import { editionName } from '../sim/edition';
+import { editionName, hasKaraoke } from '../sim/edition';
+import { createRng } from '../sim/rng';
 import { teamBy } from '../sim/teams';
 import { isMadeUp, us } from '../state/team';
 import { backdrop, officeSpots, teamFace } from './art/places';
 import { h } from './dom';
+import { pubTune } from './pubTonight';
 import type { TuneName } from './Sound';
 import { canFillScreen, fillScreen } from './turn';
 import { skillList, text } from './words';
@@ -18,7 +20,7 @@ export const screen = (name: string, ...children: Parameters<typeof h>[2][]) => 
 /** A screen set somewhere with its own tune. */
 export function placed(tune: TuneName, ...rest: Parameters<typeof screen>) {
   const el = screen(...rest);
-  el.dataset.tune = tune;
+  el.dataset.tune = tune === 'pub' ? pubTune() : tune;
   return el;
 }
 export const col = (...children: Parameters<typeof h>[2][]) => h('div', { class: 'col' }, ...children);
@@ -298,7 +300,10 @@ export function vibesRow(vibes: number) {
 export function pubScreen(o: { match: Match; onDone(): void }) {
   const { match } = o;
   const { teams } = match.state;
-  return placed('pub', 'pub', backdrop('pub'), h('div', { class: 'card' }, h('div', { class: 'col' }, h('h1', {}, outcome(match)), h('p', {}, teams.map((t, i) => `${t.name} ${match.score[i]}`).join(', '))), h('div', { class: 'col' }, match.ours !== null && vibesRow(vibesAtEnd(match)), big('How it went', o.onDone))));
+  const { karaoke, karaokeOdds } = text.after;
+  const dice = createRng(match.state.rng + match.state.log.length);
+  const singing = hasKaraoke(us(), match.state.venue) && dice.next() < karaokeOdds ? karaoke[Math.floor(dice.next() * karaoke.length)] : null;
+  return placed('pub', 'pub', backdrop('pub'), h('div', { class: 'card' }, h('div', { class: 'col' }, h('h1', {}, outcome(match)), h('p', {}, teams.map((t, i) => `${t.name} ${match.score[i]}`).join(', ')), singing && h('p', { class: 'blurb' }, singing)), h('div', { class: 'col' }, match.ours !== null && vibesRow(vibesAtEnd(match)), big('How it went', o.onDone))));
 }
 export const outcome = (match: Match) => (match.winner === null ? 'A draw' : match.winner === match.state.user ? 'You win!' : 'Beaten this time');
 

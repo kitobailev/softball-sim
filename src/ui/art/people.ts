@@ -3,7 +3,7 @@ import { realPeople } from '../../sim/edition';
 import { visitorOf } from '../../sim/team';
 import { add, Body, DAYLIGHT, dot, lerp, long, scale, square, sub, unit, type Light, type Paint, type Vec } from './body';
 import { clamp, hash, mix, ramp, rgb, type Brush, type Pattern, type Rgb } from './paint';
-import { BATTER_POSES, BONE, FILM, POSES, RUN_FRAMES, skeleton, turned, type BatterPose, type Frame, type PersonPose, type Pose } from './pose';
+import { BATTER_POSES, BONE, FILM, POSES, RUN_FRAMES, skeleton, turned, type BatterPose, type Frame, type PersonPose, type Pose, type Prop } from './pose';
 
 export { BATTER_POSES, FILM, POSES, RUN_FRAMES, type BatterPose, type PersonPose, type Pose };
 
@@ -31,6 +31,8 @@ export interface Look {
   backwards?: boolean;
   beard?: boolean;
   glasses?: boolean;
+  /** Shutter shades, in this colour. */
+  shades?: string;
   shorts?: boolean;
 }
 const usual = looks.default as Look;
@@ -224,10 +226,15 @@ function dress(body: Body, bone: ReturnType<typeof skeleton>, pose: Pose, kit: K
     const does = pose.does?.[i];
     const point = pose.fingers?.[i];
     const along = point ? unit(add(add(scale(root.r, point[0]), root.f, point[1]), root.u, point[2])) : unit(fore);
-    if (does && fine >= 14 && pose.one !== i) {
+    const held = pose.holds?.[i];
+    if (held) {
+      if (fine >= 14) fist(body, arm.hand, along, chest.k, side, skin);
+      hold(body, held, add(arm.hand, along, 0.13), root, bone.head);
+    } else if (does && fine >= 14 && pose.one !== i) {
       if (does === 'glove') mitt(body, arm.hand, along, chest.k, fine);
       else if (does === 'wave' || (does === 'cap' && !look.cap)) wave(body, arm.hand, along, chest.k, side, skin);
       else fist(body, arm.hand, along, chest.k, side, skin);
+      if (does === 'point') body.tube([{ at: add(arm.hand, along, 0.18), r: 0.045 }, { at: add(arm.hand, along, 0.36), r: 0.042 }, { at: add(arm.hand, along, 0.5), r: 0.036 }], chest.k.f, skin, { round: 10, along: 3 });
       if (does === 'cap' && look.cap) heldCap(body, add(arm.hand, along, 0.2), along, chest.k, capCloth(look, kit), fine);
     } else if (pose.one === i) grasp(body, arm, bone.bat!, skin, fine);
     else if ((!pose.bat || pose.one !== undefined) && !(pose.glove && side < 0)) openHand(body, arm.hand, along, chest.k, side, skin, fine, w);
@@ -346,7 +353,7 @@ function head(body: Body, bone: ReturnType<typeof skeleton>, kit: Kit, look: Loo
     if (look.beard && v < 0.4 + 0.06 * smooth((Math.abs(a) - 1.05) / 0.3) && !(Math.abs(across) < (mood ? 0.095 : 0.07) && Math.abs(v - 0.205) < (mood ? 0.045 : 0.018)) && v < 0.2 + Math.abs(across) * 1.15 + (Math.abs(across) < 0.1 && v > 0.235 && v < 0.285 ? 1 : 0)) return hair;
     if (fine < 7) return skin;
     if (fine < 22) return Math.abs(dx) < 0.034 && Math.abs(dy) < 0.045 ? ink : skin;
-    if (look.glasses) {
+    if (look.glasses && !look.shades) {
       const rim = Math.max(Math.abs(dx) / 0.078, Math.abs(dy) / 0.062);
       if ((rim > 0.8 && rim < 1.12) || (Math.abs(across) < 0.035 && Math.abs(dy - 0.02) < 0.012)) return ink;
     }
@@ -386,6 +393,16 @@ function head(body: Body, bone: ReturnType<typeof skeleton>, kit: Kit, look: Loo
     }, skin);
     body.egg(add(tip, k.f, -0.018), scale(k.r, 0.047), scale(k.f, 0.036), scale(k.u, 0.03), skin);
     for (const side of [-1, 1]) if (!['long', 'curly'].includes(look.style)) body.egg(add(add(spot(side * 1.62, 0.44), k.r, side * 0.012), k.f, -0.02), scale(k.r, 0.03), scale(k.f, 0.055), scale(k.u, 0.085), mix(skin, rgb('#9A4A3A'), 0.08));
+  }
+
+  if (look.shades) {
+    // Two big lenses made of slats, joined over the nose
+    const [bright, slat] = [rgb(look.shades), mix(rgb(look.shades), rgb('#12141C'), 0.82)];
+    body.surface(26, 10, (u, v) => spot((u - 0.5) * 2.7, eyeY - 0.135 + v * 0.31, 1.12, 0), (u, v) => {
+      const across = Math.abs(u - 0.5);
+      if (across < 0.045 && (v < 0.5 || v > 0.8)) return null;
+      return across > 0.42 || across < 0.075 || v < 0.1 || v > 0.9 || (fine < 36 ? Math.abs(v - 0.5) > 0.14 : Math.floor(v * 6.99) % 2 === 0) ? bright : slat;
+    }, 0.3, true);
   }
 
   // Hair is a second, slightly larger skull with the face left out of it.
@@ -472,6 +489,19 @@ function openHand(body: Body, wrist: Vec, way: Vec, k: Frame, side: number, skin
   body.tube([{ at: add(wrist, way, -0.04), r: 0.072 * w, flat: 0.8 }, { at: add(wrist, way, 0.15), r: 0.132 * w, flat: 0.46 }, { at: add(wrist, way, 0.33), r: 0.136 * w, flat: 0.44 }, { at: end, r: 0.112 * w, flat: 0.5 }], across,
     (u, v) => (fine > 26 && v > 0.62 && Math.abs((((Math.cos(u * Math.PI * 2) * 2 + 4) % 1) + 1) % 1 - 0.5) > 0.42 ? line : skin), { round: 16 });
   body.tube([{ at: add(add(wrist, way, 0.1), across, 0.07), r: 0.05 * w }, { at: add(add(wrist, way, 0.24), across, 0.16), r: 0.046 * w }, { at: add(add(wrist, way, 0.32), across, 0.165), r: 0.042 * w }], thick, skin, { round: 9, along: 3 });
+}
+/** Something in a closed hand. A glass stays upright, and a microphone points at the mouth. */
+function hold(body: Body, what: Prop, at: Vec, root: Frame, { at: chin, k }: { at: Vec; k: Frame }) {
+  if (what === 'pint') {
+    const foot = add(add(at, root.f, 0.05), root.u, -0.24);
+    body.tube([{ at: foot, r: 0.12 }, { at: add(foot, root.u, 0.3), r: 0.145 }, { at: add(foot, root.u, 0.62), r: 0.165 }], root.f, (_, v) => rgb(v > 0.84 ? '#FFF4DC' : v < 0.06 ? '#E8D9B0' : '#DB962E'), { round: 14, along: 4, gloss: 0.6 });
+    return;
+  }
+  const mouth = add(add(chin, k.u, 0.17), k.f, 0.34);
+  const way = unit(sub(mouth, at));
+  const top = add(at, way, Math.max(0.24, Math.min(0.42, long(sub(mouth, at)) - 0.12)));
+  body.tube([{ at: add(at, way, -0.24), r: 0.05 }, { at: top, r: 0.065 }], k.f, rgb('#22232B'), { round: 10, along: 3, gloss: 0.4 });
+  body.egg(top, scale(k.r, 0.12), scale(k.f, 0.12), scale(k.u, 0.12), rgb('#9BA0AE'), 0.8);
 }
 /** Closed, with the fingers folded over towards the viewer. */
 function fist(body: Body, wrist: Vec, way: Vec, k: Frame, side: number, skin: Rgb) {
