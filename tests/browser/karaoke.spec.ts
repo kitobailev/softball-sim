@@ -172,7 +172,7 @@ test('nothing covers the speakers or the singer at any point, on any phone', asy
       const pub = document.querySelector('.tavern')!.getBoundingClientRect();
       const u = pub.width / stage.width;
       const { speakers, singer } = P.tavern.speakerSpots(stage);
-      return [...speakers, singer].flatMap((a) => [...document.querySelectorAll<HTMLElement>('.screen :is(button, .card, .lane, .hint, .said, .who, h1)')].filter((el) => {
+      return [...speakers, singer].flatMap((a) => [...document.querySelectorAll<HTMLElement>('.screen :is(button, .card, .lane, .hint, .said, .singer, h1)')].filter((el) => {
         const r = el.getBoundingClientRect();
         return r.width && r.left < pub.left + (a.left + a.width) * u && r.right > pub.left + a.left * u && r.top < pub.top + (a.top + a.height) * u && r.bottom > pub.top + a.top * u;
       }).map((el) => `${el.className} ${el.innerText}`));
@@ -242,12 +242,12 @@ test('after a league match, tapping the speakers starts a turn, and it counts on
   await page.locator('.to-mic').tap();
   // Only people who played, and Arty
   const played = Object.values((await store('season.album')).at(-1).match.teams.find((t: any) => t.id === 'basemakers').players).map((p: any) => p.name);
-  const first = await page.locator('.who b').innerText();
+  const first = await page.locator('.singer b').innerText();
   expect(played).toContain(first);
   await button(page, 'The one before').tap();
-  await expect(page.locator('.who b')).toHaveText('Arty');
+  await expect(page.locator('.singer b')).toHaveText('Arty');
   await button(page, 'The next one').tap();
-  await expect(page.locator('.who b')).toHaveText(first);
+  await expect(page.locator('.singer b')).toHaveText(first);
   await sing(page);
   await perform(page, { wild: 0.04 });
   await expect(page.getByRole('heading', { name: 'What a night!' })).toBeVisible({ timeout: 90_000 });

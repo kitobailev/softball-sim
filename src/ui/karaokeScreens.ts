@@ -41,7 +41,7 @@ export function karaokeScreen(o: { singers: Singer[]; song?: string; /** What to
     o.open(singScreen({ ...o, mic, sheet: sheetOf(song) }));
   };
   return placed('pub', 'home karaoke', mic.el, h('div', { class: 'choose' },
-    h('div', { class: 'who', role: 'group', 'aria-label': words.who }, step(words.before, -1, '<'), h('p', {}, h('small', {}, words.who), name), step(words.after, 1, '>')),
+    h('div', { class: 'singer', role: 'group', 'aria-label': words.who }, step(words.before, -1, '<'), h('p', {}, h('small', {}, words.who), name), step(words.after, 1, '>')),
     songs,
     h('div', { class: 'row' }, small('Back', o.onBack), big(words.sing, sing)),
   ));

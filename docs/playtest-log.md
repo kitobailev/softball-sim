@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 25 December 2026: a turn at the karaoke, which Keith said yes to
+
+- **Where.** At the Tattersalls, so after every league match and every knockout before the final, in a season or a career. Once a night, and always optional. Tap the speakers, or "Karaoke" on the evening screen. The chicken game stays: nearly every match is at Hyde Park, so taking its place would have all but removed it. The four things to do are now two by two.
+- **The song.** Three original ones, 41 to 45 seconds each: "No Second Verse", "Slow Walk to First" and "Extension Lead". No words. Tap as each note reaches the ring over the singer, and hold the long ones. In a striped bar, tap any rhythm and the crowd sings it back.
+- **Who.** Anyone who played, or Arty. In a career it starts on your own player. Nothing is ever said about the singing, only about the crowd and the song.
+- **What you do is heard.** A good tap keeps the singer on the note. A missed one drifts by about a semitone. After two misses the crowd sings along until you are back.
+- **Timing.** Taps are judged by when the screen was touched, on the clock the sound keeps. The game learns from the first few taps if the sound is running late, up to a quarter of a second, so there is no setting to find. It only ever moves the judging, never the notes on the screen.
+- **What it is worth.** 2, 4, 5 or 6 Vibes, where a perfect quiz is 6. Nothing is ever taken away. Simulated seasons come out exactly as before. The two best results add a line to the match report.
+- **Stopping.** A pause, a call, another app or an upright phone holds the song, which carries on from the bar before. Leaving part way keeps the turn for later that evening.
+
+Scripted players, out of 1. Within 0.06 seconds: 1.00. Up to 0.22 out and missing one in seven: 0.78. Up to 0.4 out and missing six in ten: 0.27. The same with sound, with the music off and on a computer slowed six times. Hammering the screen never gets past 0.65.
+
+Nobody has played this with a real thumb, heard it, or tried it with wireless headphones yet.
+
 ## 25 December 2026: karaoke outside the Tattersalls, from Keith and a friend's mock-up
 
 Keith asked for the friend's picture of the pub to be worked in, and for the outdoor improvised karaoke speakers to get their due. It was drawn from a written description of the picture. The picture itself is not in this repo.
