@@ -126,6 +126,8 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .phone { width: 34vmin; height: 19vmin; border: 1.6vmin solid #ffd75e; }
 
 /* Screens */
+/* What is on a page fades in, but never the page itself, or the park would flash through. */
+:where(.entering) > :where(:not(.backdrop)) { animation: appear 0.18s ease-out; }
 .screen {
   position: absolute; inset: 0; background: #2b3041; overflow-y: auto; touch-action: pan-y;
   padding: calc(8 * var(--u)) calc(10 * var(--u) + var(--right)) calc(8 * var(--u) + var(--foot)) calc(10 * var(--u) + var(--left));
@@ -134,15 +136,18 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(10 * var(--u)); align-items: center; }
 .col { display: flex; flex-direction: column; gap: calc(6 * var(--u)); min-width: 0; min-height: 0; }
 .screen button { touch-action: manipulation; }
-.home, .toss, .paused, .how, .break, .summary { justify-content: center; }
+.home, .toss, .paused, .how, .break { justify-content: center; }
+/* At the bottom, clear of the name over the door. */
+.summary:not(.ending) { align-content: end; align-items: end; }
 .screen h1 { font-size: calc(11 * var(--u)); font-weight: 400; line-height: 1.4; color: #ffd75e; }
 .screen h2 { font-size: calc(7 * var(--u)); font-weight: 400; color: #d9dcea; }
 .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .home > :not(.backdrop), .pub > .card { position: relative; }
 .home h1 { font-size: calc(14 * var(--u)); align-self: start; text-shadow: calc(1.5 * var(--u)) calc(1.5 * var(--u)) 0 #20242f; }
 .home .choice { box-shadow: 0 0 0 calc(0.5 * var(--u)) #20242f; }
-.pub { justify-content: flex-end; align-items: flex-end; }
-.pub .card { width: 52%; background: #2b3041f2; box-shadow: 0 0 0 calc(1 * var(--u)) #20242f; }
+.pub { justify-content: flex-end; }
+/* A strip along the bottom, so the pub can be seen. */
+.pub > .card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: calc(8 * var(--u)); background: #2b3041f2; box-shadow: 0 0 0 calc(1 * var(--u)) #20242f; }
 .walk { justify-content: center; align-items: center; }
 /* Outside the pub: the name top left, and two ways to go bottom right. */
 .front.arrive h1 { font-size: calc(11.5 * var(--u)); text-shadow: var(--u) 0 0 #20242f, calc(-1 * var(--u)) 0 0 #20242f, 0 calc(-1 * var(--u)) 0 #20242f, 0 var(--u) 0 #20242f, calc(1.5 * var(--u)) calc(2 * var(--u)) 0 #20242f; }
@@ -150,7 +155,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .front.arrive .choice { box-shadow: inset 0 calc(-3 * var(--u)) 0 #333a4f; }
 .front.arrive .go, .front.arrive .choice { padding: calc(7.5 * var(--u)) calc(2 * var(--u)); font-size: calc(8 * var(--u)); }
 /* The menu keeps to one side, so the office can be seen. */
-.front.split { grid-template-columns: minmax(0, 1fr) calc(112 * var(--u)); align-items: end; }
+.front.split { grid-template-columns: minmax(0, 1fr) calc(134 * var(--u)); align-items: end; }
 .title { align-self: start; display: grid; justify-items: start; gap: calc(3 * var(--u)); }
 .front h1 { font-size: calc(12.5 * var(--u)); line-height: 1.3; }
 .title p { background: #c52f2f; box-shadow: 0 0 0 var(--u) #20242f; padding: calc(2.5 * var(--u)) calc(4 * var(--u)); font-size: calc(6 * var(--u)); line-height: 1.3; }
@@ -363,7 +368,9 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .after .tally { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: calc(2 * var(--u)) calc(9 * var(--u)); list-style: none; font-size: calc(6 * var(--u)); }
 [hidden] { display: none !important; }
 .results .league th, .results .league td { padding-block: calc(1.4 * var(--u)); }
-.front .pair.three .choice { padding-inline: 0; font-size: calc(4.8 * var(--u)); }
+.front .pair.three { grid-template-columns: 0.93fr 0.93fr 1.14fr; }
+.front .pair.three .choice { padding-inline: 0; font-size: calc(5 * var(--u)); }
+.pub > .card .go { padding-inline: calc(9 * var(--u)); }
 .hub .pair.three .choice { padding-block: calc(5 * var(--u)); }
 .hub .col .card { gap: calc(3 * var(--u)); padding-block: calc(4 * var(--u)); }
 .hub .col .card p { line-height: 1.4; }

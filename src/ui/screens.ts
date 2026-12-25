@@ -298,7 +298,7 @@ export function vibesRow(vibes: number) {
 export function pubScreen(o: { match: Match; onDone(): void }) {
   const { match } = o;
   const { teams } = match.state;
-  return placed('pub', 'pub', backdrop('pub'), h('div', { class: 'card' }, h('h1', {}, outcome(match)), ...teams.map((t, i) => h('p', {}, `${t.name} ${match.score[i]}`)), match.ours !== null && vibesRow(vibesAtEnd(match)), big('How it went', o.onDone)));
+  return placed('pub', 'pub', backdrop('pub'), h('div', { class: 'card' }, h('div', { class: 'col' }, h('h1', {}, outcome(match)), h('p', {}, teams.map((t, i) => `${t.name} ${match.score[i]}`).join(', '))), h('div', { class: 'col' }, match.ours !== null && vibesRow(vibesAtEnd(match)), big('How it went', o.onDone))));
 }
 export const outcome = (match: Match) => (match.winner === null ? 'A draw' : match.winner === match.state.user ? 'You win!' : 'Beaten this time');
 

@@ -27,6 +27,8 @@ export class App {
   readonly controls: Controls;
   /** Teaches anyone new as they play. */
   readonly coach: Coach;
+  /** Which kind of screen is up. */
+  private showing = '';
   private call = h('div', { class: 'call', role: 'status', 'aria-live': 'polite' });
   private rating = h('div', { class: 'rating', role: 'status' });
   private ticker = h('ol', { class: 'ticker', hidden: true });
@@ -57,6 +59,10 @@ export class App {
   open(screen: HTMLElement) {
     // Places have a tune. Other screens leave whatever is playing.
     if (screen.dataset.tune) sound.tune(screen.dataset.tune as TuneName);
+    // A different page comes in gently. The same one with something changed on it does not blink.
+    const kind = [...screen.classList].join();
+    if (kind !== this.showing && !isCalm()) screen.classList.add('entering');
+    this.showing = kind;
     this.screens.replaceChildren(screen);
     screen.querySelector<HTMLElement>('.go')?.focus({ preventScroll: true });
   }
@@ -75,6 +81,7 @@ export class App {
     void this.scene.setPark(venue, ground).then(() => screen.classList.add('scenic'));
   }
   close() {
+    this.showing = '';
     this.screens.replaceChildren();
   }
 
