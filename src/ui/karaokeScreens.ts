@@ -15,7 +15,7 @@ const words = text.karaoke;
 export interface Singer { id: string; name: string }
 
 /** Who has the microphone, and what they are singing. */
-export function karaokeScreen(o: { singers: Singer[]; song?: string; /** What to call the pub in a message to friends. */ pub: string; onBack(): void; /** As soon as the song is over, so that nothing can lose it. place is where the result comes in the list. */ onSung(place: number, song: string): void; onDone(): void; open(screen: HTMLElement): void }) {
+export function karaokeScreen(o: { singers: Singer[]; song?: string; /** What to call the pub in a message to friends. */ pub: string; /** Left out where there is no season for them to go into. */ vibes?: boolean; onBack(): void; /** As soon as the song is over, so that nothing can lose it. place is where the result comes in the list. */ onSung(place: number, song: string): void; onDone(): void; open(screen: HTMLElement): void }) {
   let who = 0;
   let song = o.song ?? SONGS[0].id;
   const mic = micBackdrop(o.singers[0].id);
@@ -224,7 +224,7 @@ export function sungScreen(o: Go, place: number) {
       .finally(() => (share.disabled = false));
   });
   return placed('pub', 'home karaoke', o.mic.el, h('div', { class: 'card' },
-    h('h1', {}, title), h('p', {}, lines[Math.floor(Math.random() * lines.length)]), h('p', { class: 'gain' }, put(words.vibes, { n: `${karaokeVibes(place)}` })),
+    h('h1', {}, title), h('p', {}, lines[Math.floor(Math.random() * lines.length)]), o.vibes !== false && h('p', { class: 'gain' }, put(words.vibes, { n: `${karaokeVibes(place)}` })),
     h('div', { class: 'row' }, share, big(words.carryOn, o.onDone))));
 }
 

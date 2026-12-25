@@ -304,3 +304,113 @@ test('a good tap keeps the singer on the note, and a missed one lets it wander',
   expect(Math.abs(cents.tapped)).toBeLessThan(25);
   expect(cents.missed).toBeLessThan(-70);
 });
+
+/** Plays a one-off match, from the title to the pub afterwards. */
+async function oneOff(page: Page, park: string) {
+  await button(page, 'Play a match').tap();
+  await button(page, 'To the toss').tap();
+  await page.getByRole('radio', { name: park }).tap();
+  await button(page, 'Heads').tap();
+  await page.locator('.toss .go').first().tap();
+  await expect(page.locator('.hud')).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(() => window.person.playFor(2400, () => !!document.querySelector('.screen.pub')));
+  await expect(page.locator('.screen.pub')).toBeVisible();
+}
+const over = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('softball.match.over') ?? 'null')?.data);
+const helpers = async (page: Page) => {
+  for (const path of ['person', 'singer']) await page.addScriptTag({ path: `tests/browser/${path}.js` });
+};
+
+test('a one-off match at Hyde Park has one turn, and closing the game part way loses nothing', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.goto('/?debug');
+  await helpers(page);
+  await oneOff(page, 'Hyde Park');
+  const words = await page.locator('.screen.pub .card p').first().innerText();
+  // Two ways to start, and the main button is still the way on
+  await expect(button(page, 'Karaoke')).toBeVisible();
+  await expect(page.locator('.screen .go')).toHaveText('How it went');
+  expect(await page.evaluate(findMisfits)).toEqual([]);
+  await page.locator('.to-mic').tap();
+  const played = Object.values((await over(page)).story.match.teams.find((t: any) => t.id === 'basemakers').players).map((p: any) => p.name);
+  expect(played).toContain(await page.locator('.singer b').innerText());
+  await button(page, 'Back').tap();
+  await expect(page.locator('.screen.pub .card p').first()).toHaveText(words);
+  await button(page, 'How it went').tap();
+  await expect(page.locator('.summary .go')).toHaveText('Play again');
+  expect(await page.evaluate(findMisfits)).toEqual([]);
+  await button(page, 'Match report').tap();
+  const report = await page.locator('.paper').innerText();
+  await button(page, 'Done').tap();
+  await button(page, 'Karaoke').tap();
+  await sing(page);
+  await page.waitForFunction(() => window.softball.parts.karaokeScreens.onStage.play.now() > 4);
+
+  // Closed in the middle of the song
+  await page.reload();
+  await helpers(page);
+  await expect(page.locator('.screen.pub .card p').first()).toHaveText(words);
+  await button(page, 'Karaoke').tap();
+  await sing(page);
+  await perform(page, { wild: 0.04 });
+  await expect(page.getByRole('heading', { name: 'What a night!' })).toBeVisible({ timeout: 90_000 });
+  // There is no season for any Vibes to go into
+  expect(await page.locator('.karaoke').innerText()).not.toMatch(/vibes/i);
+  await expect(button(page, 'Share')).toBeVisible();
+  expect(await page.evaluate(findMisfits)).toEqual([]);
+  // Closed again, straight after it
+  await page.reload();
+  await expect(page.locator('.summary .go')).toHaveText('Play again');
+  await expect(button(page, 'Karaoke')).toHaveCount(0);
+  await expect(button(page, 'Home')).toBeVisible();
+  await button(page, 'Match report').tap();
+  const after = await page.locator('.paper').innerText();
+  expect(after).toMatch(/P\.S\./);
+  expect(after.replace(/\s+/g, ' ')).toContain(report.trim().split('\n')[0].trim());
+  await button(page, 'Done').tap();
+  await button(page, 'Home').tap();
+  await expect(button(page, 'Play a match')).toBeVisible();
+  expect(await over(page)).toBeUndefined();
+  await page.reload();
+  await expect(button(page, 'Play a match')).toBeVisible();
+});
+
+test('a turn after a one-off match comes back to the result, and Play again leaves it behind', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto('/?debug');
+  await helpers(page);
+  await oneOff(page, 'Hyde Park');
+  await button(page, 'Karaoke').tap();
+  await sing(page);
+  await perform(page, { miss: 0.7, improv: 0 });
+  await expect(page.getByRole('heading', { name: 'Everybody joined in' })).toBeVisible({ timeout: 90_000 });
+  await button(page, 'Carry on').tap();
+  for (const name of ['Match report', 'Home', 'Play again']) await expect(button(page, name)).toBeVisible();
+  await expect(button(page, 'Karaoke')).toHaveCount(0);
+  // Only a good one is written about
+  expect((await over(page)).story.match.sang).toBeUndefined();
+  await button(page, 'Play again').tap();
+  await expect(button(page, 'To the toss')).toBeVisible();
+  expect(await over(page)).toBeUndefined();
+});
+
+test('one-off matches anywhere else, and other teams, have no karaoke', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto('/?debug');
+  await helpers(page);
+  for (const park of ["Regent's Park", 'Finsbury Park']) {
+    await oneOff(page, park);
+    await expect(page.locator('.backdrop')).toHaveAttribute('aria-label', 'The Sheephaven Bay');
+    await expect(page.locator('.to-mic')).toHaveCount(0);
+    await expect(button(page, 'Karaoke')).toHaveCount(0);
+    await button(page, 'How it went').tap();
+    await expect(button(page, 'Karaoke')).toHaveCount(0);
+    await button(page, 'Home').tap();
+  }
+  await page.evaluate(() => localStorage.setItem('softball.team', JSON.stringify({ version: 14, data: 'the-crabs' })));
+  await page.reload();
+  await helpers(page);
+  await oneOff(page, 'Hyde Park');
+  await expect(button(page, 'Karaoke')).toHaveCount(0);
+});

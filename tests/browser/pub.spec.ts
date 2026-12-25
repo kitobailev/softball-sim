@@ -77,7 +77,7 @@ async function outside(page: Page, which: 'result' | 'arrival' | 'evening') {
     const none = () => {};
     const match = P.Match.create(P.team.ourSquad('basemakers'), P.team.opposition(P.matchTuning.opponents[0]), 5, { user: 0, venue: 'hyde-park' }).simulate();
     P.pubTonight.comeFrom('hyde-park', match.state);
-    app.open(which === 'result' ? P.screens.pubScreen({ match, onDone: none }) : which === 'arrival' ? P.afterScreens.arriveScreen({ onIn: none, onHome: none }) : P.afterScreens.pubScreen({ evening: { stage: 'round1', tip: false, quiz: null, chicken: null, karaoke: null }, vibes: 50, mentor: 'Tom', onTip: none, onQuiz: none, onChicken: none, onSing: none, onDone: none }));
+    app.open(which === 'result' ? P.screens.pubScreen({ match, onDone: none, onSing: none }) : which === 'arrival' ? P.afterScreens.arriveScreen({ onIn: none, onHome: none }) : P.afterScreens.pubScreen({ evening: { stage: 'round1', tip: false, quiz: null, chicken: null, karaoke: null }, vibes: 50, mentor: 'Tom', onTip: none, onQuiz: none, onChicken: none, onSing: none, onDone: none }));
   }, which);
   await expect(page.locator('.tavern[data-ready]')).toBeVisible({ timeout: 60_000 });
 }

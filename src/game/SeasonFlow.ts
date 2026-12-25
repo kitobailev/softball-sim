@@ -4,18 +4,17 @@ import { askOnceMore, chooseBefore, claimWin, eveningOf, finishChicken, finishKa
 import type { Past } from '../sim/draw';
 import { change, isCalm, settings } from '../state/settings';
 import { careerMatchSave, read, remove, seasonMatchSave, write, type MatchSave } from '../state/save';
-import { hasKaraoke, mascotNameOf } from '../sim/edition';
+import { hasKaraoke } from '../sim/edition';
 import { SONGS, wentDownWell } from '../sim/karaoke';
-import { karaokeScreen } from '../ui/karaokeScreens';
-import { comeFrom, whoIsOut } from '../ui/pubTonight';
-import { MASCOT } from '../ui/tavern';
-import { eventScreen, summaryScreen } from '../ui/screens';
+import { comeFrom } from '../ui/pubTonight';
+import { eventScreen, pubScreen as resultScreen, summaryScreen } from '../ui/screens';
 import { aroundScreen, drawScreen, endSeasonScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Extra, type Honour } from '../ui/seasonScreens';
 import history from '../../data/history.json';
 import { text } from '../ui/words';
 import calendar from '../../data/calendar.json';
 import { albumScreen } from '../ui/reportScreens';
 import type { App } from './App';
+import { takeTurn } from './Microphone';
 import type { MatchFlow } from './MatchFlow';
 import type { ReportDesk, Story } from './ReportDesk';
 import { legendBook, ourTeam, squad, us } from '../state/team';
@@ -31,7 +30,7 @@ import { pub } from '../sim/pub';
 import { roundTonight } from '../sim/ruleQuestions';
 import { SECTIONS } from '../sim/rulebook';
 import { hasRuleBook, sectionsDone } from '../state/rules';
-import { arriveScreen, chickenScreen, photoScreen, pubHasFront, pubName, pubScreen, quizScreen, roundScreen, skillName, tipScreen } from '../ui/afterScreens';
+import { arriveScreen, chickenScreen, photoScreen, pubHasFront, pubScreen, quizScreen, roundScreen, skillName, tipScreen } from '../ui/afterScreens';
 import { readyScreen, trainScreen } from '../ui/readyScreen';
 import { dayOf, put } from '../ui/seasonWords';
 import { afterMatch, callsFor, careerSheet, creditCalls, drillGrowth, grow, tipGrowth, type Career, type CareerNews } from '../sim/career';
@@ -287,10 +286,11 @@ export class SeasonFlow {
     this.o.play(match, this.slot, {
       solo: this.career?.player.id,
       home: this.o.home,
-      next: { label: text.after.toPub, run: () => this.arrivals(() => this.outside(f)) },
-      skip: { label: text.after.home, run: () => this.arrivals(this.show) },
-      first: (m, summary) => this.celebrate(f, m, [{ label: text.after.home, run: () => this.arrivals(this.show) }, { label: text.after.how, run: summary }]),
-      report: (_, back) => this.report(f, back),
+      after: (m) => {
+        const home = { label: text.after.home, run: () => this.arrivals(this.show) };
+        const summary = (): void => this.app.open(summaryScreen({ match: m, next: { label: text.after.toPub, run: () => this.arrivals(() => this.outside(f)) }, onReport: () => this.report(f, summary), onHome: home }));
+        this.celebrate(f, m, [home, { label: text.after.how, run: summary }]);
+      },
       finished: (m) => {
         record(this.season, f, scoreFor(f, m));
         keepVibes(this.season, m);
@@ -364,18 +364,12 @@ export class SeasonFlow {
     const story = this.storyOf(f);
     comeFrom(venueFor(f.stage), story?.match ?? f.teams.find((t) => t !== s.us));
     const people = { ...this.team().players, ...story?.match.teams.find((t) => t.id === s.us)?.players };
-    const singers = whoIsOut().ours.ids.filter((id) => people[id]).map((id) => ({ id, name: people[id].name }));
-    // In a career, it is their night
-    const me = singers.findIndex((x) => x.id === career?.player.id);
-    if (me > 0) singers.unshift(...singers.splice(me, 1));
-    const mascot = mascotNameOf(s.us);
-    if (mascot) singers.push({ id: MASCOT, name: mascot });
     const back = () => this.pub(f);
-    app.open(karaokeScreen({
-      singers,
+    // In a career, it is their night
+    takeTurn(app, people, {
+      star: career?.player.id,
       song: SONGS[s.week % SONGS.length].id,
-      pub: pubName(),
-      open: (el) => app.open(el),
+      vibes: true,
       onBack: back,
       onSung: (place, song) => {
         finishKaraoke(s, f, place);
@@ -388,7 +382,7 @@ export class SeasonFlow {
         this.save();
       },
       onDone: back,
-    }));
+    });
   }
   private pub = (f: Fixture): void => {
     const { season: s, app } = this;
@@ -551,11 +545,13 @@ export class SeasonFlow {
     const last = read<{ us: number; them: number }>(this.at(key));
     const saved = this.slot.load();
     const start = (match: Match) => {
-      let story: Story | null = null;
       this.o.play(match, this.slot, {
         home: this.o.home,
-        next: { label: 'Carry on', run: this.show },
-        report: (m, back) => this.desk.show((story ??= { match: m.snapshot() }), back),
+        after: (m) => {
+          const story = { match: m.snapshot() };
+          const summary = (): void => this.app.open(summaryScreen({ match: m, next: { label: 'Carry on', run: this.show }, onReport: () => this.desk.show(story, summary), onHome: { label: 'Home', run: this.o.home } }));
+          this.app.open(resultScreen({ match: m, onDone: summary }));
+        },
         finished: (m) => write(this.at(key), { us: m.score[m.state.user!], them: m.score[1 - m.state.user!] }),
       });
     };

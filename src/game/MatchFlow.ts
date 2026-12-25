@@ -15,7 +15,7 @@ import type { AtBatView } from '../ui/FieldScene';
 import { comeFrom } from '../ui/pubTonight';
 import { prepareTavern } from '../ui/tavern';
 import { sound } from '../ui/Sound';
-import { breakScreen, endInningsScreen, eventScreen, lineupScreen, pubScreen, summaryScreen } from '../ui/screens';
+import { breakScreen, endInningsScreen, eventScreen, lineupScreen } from '../ui/screens';
 import { caughtText, resultText, text, tickerText, type Role } from '../ui/words';
 import { put } from '../ui/seasonWords';
 import type { App } from './App';
@@ -39,8 +39,8 @@ export class MatchFlow {
     private readonly app: App,
     readonly match: Match,
     private readonly save: MatchSave,
-    /** finished is called as soon as the last ball is dead. next is what to do after the summary. */
-    private readonly leave: { home(): void; next: { label: string; run(): void }; finished?(match: Match): void; /** What to show before the summary, in place of the usual. */ first?(match: Match, summary: () => void): void; /** A way past whatever next leads to. */ skip?: { label: string; run(): void }; report(match: Match, back: () => void): void; /** The one person being played, in a career. Everyone else looks after themselves. */ solo?: string },
+    /** finished is called as soon as the last ball is dead, and after once everyone is ready to go to the pub. solo is the one person being played, in a career. Everyone else looks after themselves. */
+    private readonly leave: { home(): void; finished?(match: Match): void; after(match: Match): void; solo?: string },
   ) {}
 
   start() {
@@ -470,8 +470,6 @@ export class MatchFlow {
   private afterwards() {
     comeFrom(this.match.state.venue, this.match.state);
     this.app.playing(null);
-    const summary = (): void => this.app.open(summaryScreen({ match: this.match, next: this.leave.next, onReport: () => this.leave.report(this.match, summary), onHome: this.leave.skip ?? { label: 'Home', run: this.leave.home } }));
-    if (this.leave.first) return this.leave.first(this.match, summary);
-    this.app.open(pubScreen({ match: this.match, onDone: summary }));
+    this.leave.after(this.match);
   }
 }

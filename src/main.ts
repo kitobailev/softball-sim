@@ -9,7 +9,8 @@ import { practise } from './game/Practice';
 import { chosenField, prepare } from './game/prepare';
 import { comeFrom } from './ui/pubTonight';
 import { parts } from './debug';
-import { ReportDesk, type Story } from './game/ReportDesk';
+import { afterOneOff, keepOver, lastOver, type Over } from './game/OneOff';
+import { ReportDesk } from './game/ReportDesk';
 import { SeasonFlow } from './game/SeasonFlow';
 import { matchTuning, tuning } from './sim/config';
 import { Match } from './sim/match';
@@ -76,15 +77,20 @@ function play(match: Match, save: MatchSave, leave: ConstructorParameters<typeof
   void app.atPark(match.state.venue, match.state.ground, () => current!.start());
 }
 const desk = new ReportDesk(app);
+const after = { home: () => home(), again: () => newMatch() };
 const quick = (match: Match) => {
-  let story: Story | null = null;
-  play(match, matchSave, { home, next: { label: 'Play again', run: newMatch }, report: (m, back) => desk.show((story ??= { match: m.snapshot() }), back) });
+  let over: Over;
+  play(match, matchSave, { home, finished: (m) => (over = keepOver(m)), after: () => afterOneOff(app, desk, over, after) });
 };
 
 /** Straight to the front door, unless a link asks about another team first. */
 function begin() {
   const team = teamInLink();
-  if (!teamBy(team) || team === us()) return home();
+  if (!teamBy(team) || team === us()) {
+    // Closed before leaving the last result, so that is where it opens
+    const over = lastOver();
+    return over ? afterOneOff(app, desk, over, after) : home();
+  }
   app.open(linkScreen({ team: team!, now: us(), fresh: isNew(), onYes: () => moveTo(team!), onNo: home }));
 }
 function home() {

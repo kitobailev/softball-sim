@@ -10,7 +10,9 @@ import TavernWorker from './art/tavernWorker?worker';
 import type { TavernOrder, TavernPicture } from './art/tavernWorker';
 import { pubTonight, whoIsOut } from './pubTonight';
 import { sound, thump } from './Sound';
+import { h } from './dom';
 import { stage } from './view';
+import { text } from './words';
 
 const PUB = venues.venues.find((v) => v.id === 'tattersalls')!;
 const ART = PUB.art as unknown as TavernArt;
@@ -230,4 +232,17 @@ export function tavernBackdrop(mic?: OnMic, singer?: string): HTMLCanvasElement 
   };
   requestAnimationFrame(tick);
   return canvas;
+}
+
+/** The speakers themselves, for anyone who goes straight for them. */
+export function speakersButton(run: () => void) {
+  const el = h('button', { class: 'to-mic', 'aria-label': text.karaoke.about, onclick: run });
+  const put = () => {
+    const { speakers: [a, b], singer } = speakerSpots(stage);
+    for (const [name, n] of Object.entries({ x: a.left, y: singer.top, w: b.left + b.width - a.left, h: b.top + b.height - singer.top })) el.style.setProperty(`--${name}`, `calc(${n.toFixed(1)} * var(--u))`);
+  };
+  put();
+  const again = () => (el.isConnected ? put() : removeEventListener('stagechange', again));
+  addEventListener('stagechange', again);
+  return el;
 }

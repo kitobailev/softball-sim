@@ -13,8 +13,7 @@ import { pubTonight } from './pubTonight';
 import { big, placed, radios, small, vibesRow } from './screens';
 import { put } from './seasonWords';
 import { karaokeData } from '../sim/karaoke';
-import { speakerSpots } from './tavern';
-import { stage } from './view';
+import { speakersButton } from './tavern';
 import { sound } from './Sound';
 import { text } from './words';
 
@@ -64,18 +63,6 @@ export function arriveScreen(o: { onIn(): void; onHome(): void; onSing?(): void 
     h('div', { class: 'title' }, h('h1', {}, text.title), h('p', {}, pubName())),
     h('div', { class: 'col' }, big(words.goIn, o.onIn), small(words.goHome, o.onHome)),
   );
-}
-/** The speakers themselves, for anyone who goes straight for them. */
-function speakersButton(run: () => void) {
-  const el = h('button', { class: 'to-mic', 'aria-label': text.karaoke.about, onclick: run });
-  const put = () => {
-    const { speakers: [a, b], singer } = speakerSpots(stage);
-    for (const [name, n] of Object.entries({ x: a.left, y: singer.top, w: b.left + b.width - a.left, h: b.top + b.height - singer.top })) el.style.setProperty(`--${name}`, `calc(${n.toFixed(1)} * var(--u))`);
-  };
-  put();
-  const again = () => (el.isConnected ? put() : removeEventListener('stagechange', again));
-  addEventListener('stagechange', again);
-  return el;
 }
 /** Three or four things to do, each once a night, and a way home. */
 export function pubScreen(o: { evening: Evening; vibes: number; mentor: string | null; onTip(): void; onQuiz(): void; onChicken(): void; /** Where there is a microphone. */ onSing?(): void; onDone(): void }) {

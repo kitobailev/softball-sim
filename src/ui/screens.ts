@@ -14,6 +14,7 @@ import { h } from './dom';
 import { pubTune } from './pubTonight';
 import type { TuneName } from './Sound';
 import { canFillScreen, fillScreen } from './turn';
+import { speakersButton } from './tavern';
 import { waiting } from './waiting';
 import { skillList, text } from './words';
 
@@ -299,18 +300,18 @@ export function vibesRow(vibes: number) {
 }
 
 /** After the match, everyone ends up here. */
-export function pubScreen(o: { match: Match; onDone(): void }) {
-  const { match } = o;
+export function pubScreen(o: { match: Match; onDone(): void; /** Where there is a microphone, and nobody has had their turn. */ onSing?(): void }) {
+  const { match, onSing } = o;
   const { teams } = match.state;
   const { karaoke, karaokeOdds } = text.after;
   const dice = createRng(match.state.rng + match.state.log.length);
-  const singing = hasKaraoke(us(), match.state.venue) && dice.next() < karaokeOdds ? karaoke[Math.floor(dice.next() * karaoke.length)] : null;
-  return placed('pub', 'pub', backdrop('pub'), h('div', { class: 'card' }, h('div', { class: 'col' }, h('h1', {}, outcome(match)), h('p', {}, teams.map((t, i) => `${t.name} ${match.score[i]}`).join(', ')), singing && h('p', { class: 'blurb' }, singing)), h('div', { class: 'col' }, match.ours !== null && vibesRow(vibesAtEnd(match)), big('How it went', o.onDone))));
+  const singing = !onSing && hasKaraoke(us(), match.state.venue) && dice.next() < karaokeOdds ? karaoke[Math.floor(dice.next() * karaoke.length)] : null;
+  return placed('pub', 'pub', backdrop('pub'), onSing && speakersButton(onSing), h('div', { class: 'card' }, h('div', { class: 'col' }, h('h1', {}, outcome(match)), h('p', {}, teams.map((t, i) => `${t.name} ${match.score[i]}`).join(', ')), singing && h('p', { class: 'blurb' }, singing)), h('div', { class: 'col' }, match.ours !== null && vibesRow(vibesAtEnd(match)), onSing && small(text.karaoke.name, onSing), big('How it went', o.onDone))));
 }
 export const outcome = (match: Match) => (match.winner === null ? 'A draw' : match.winner === match.state.user ? 'You win!' : 'Beaten this time');
 
 const HITS = ['single', 'double', 'triple', 'homeRun'];
-export function summaryScreen(o: { match: Match; next: { label: string; run(): void }; onReport(): void; onHome?: { label: string; run(): void } }) {
+export function summaryScreen(o: { match: Match; next: { label: string; run(): void }; onReport(): void; onSing?(): void; onHome?: { label: string; run(): void } }) {
   const { match } = o;
   const s = match.state;
   const user = s.user!;
@@ -332,7 +333,7 @@ export function summaryScreen(o: { match: Match; next: { label: string; run(): v
     'pub',
     'summary split',
     backdrop('pub'),
-    col(h('h1', {}, outcome(match)), lineScore(match), h('div', { class: 'pair' }, small('Match report', o.onReport), o.onHome ? small(o.onHome.label, o.onHome.run) : null)),
+    col(h('h1', {}, outcome(match)), lineScore(match), h('div', { class: o.onSing ? 'pair three' : 'pair' }, small('Match report', o.onReport), o.onSing && small(text.karaoke.name, o.onSing), o.onHome ? small(o.onHome.label, o.onHome.run) : null)),
     col(h('ul', { class: 'facts card' },
       hits && fact('Most hits', `${name(hits[0])}, ${hits[1]}`),
       beamers.length > 0 && fact('Beamers', beamers.slice(0, 2).map(([id, n]) => (n > 1 ? `${name(id)} x${n}` : name(id))).join(', ') + (beamers.length > 2 ? ` and ${beamers.length - 2} more` : '')),

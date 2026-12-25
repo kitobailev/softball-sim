@@ -252,10 +252,10 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         m.simulate();
         // A match with everything there is to say about it
         for (const e of m.state.log) if (e.half === m.state.user) Object.assign(e, { result: 'homeRun', feet: 212, rating: 'perfect' });
-        look('pub', screens.pubScreen({ match: m, onDone: nothing }));
+        for (const onSing of [undefined, nothing]) look('pub', screens.pubScreen({ match: m, onDone: nothing, onSing }));
         // Each photo paints a park, so a dozen are enough.
         if (photos++ < 12) for (const buttons of [['Head home', 'How it went'], ['Back', 'Match report']]) look('photo', afterScreens.photoScreen(m.state, buttons.map((label) => ({ label, run: nothing }))));
-        look('summary', screens.summaryScreen({ match: m, next: { label: 'Play again', run: nothing }, onReport: nothing, onHome: { label: 'Head home', run: nothing } }));
+        for (const onSing of [undefined, nothing]) look('summary', screens.summaryScreen({ match: m, next: { label: 'Play again', run: nothing }, onReport: nothing, onSing, onHome: { label: 'Head home', run: nothing } }));
       }
       return { bad: [...new Set(bad)], seen: [...seen] };
     });
