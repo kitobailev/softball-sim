@@ -14,6 +14,7 @@ import { h } from './dom';
 import { pubTune } from './pubTonight';
 import type { TuneName } from './Sound';
 import { canFillScreen, fillScreen } from './turn';
+import { waiting } from './waiting';
 import { skillList, text } from './words';
 
 export const screen = (name: string, ...children: Parameters<typeof h>[2][]) => h('section', { class: `screen ${name}` }, ...children);
@@ -55,6 +56,7 @@ export function homeScreen(o: { resume: string | null; onResume(): void; onMatch
   return placed('office',
     'home split front',
     backdrop('home'),
+    waiting(),
     ...(o.secret ? hiddenBases(o.secret) : []),
     h('div', { class: 'title' }, h('h1', {}, text.title), h('p', {}, editionName(us()) ?? teamBy(us())!.name)),
     col(

@@ -6,6 +6,7 @@ import { backdrop } from './art/places';
 import { h } from './dom';
 import { big, col, fieldingButton, placed, radios, screen, small, type FieldingChoice } from './screens';
 import { aboutOpponent, goesTo, partOf, put, stakes, standing, verdict } from './seasonWords';
+import { waiting } from './waiting';
 import { text } from './words';
 
 const words = text.season;
@@ -13,6 +14,9 @@ const ROUNDS = rules.knockouts.rounds;
 export const teamName = (id: string) => teamData.teams.find((t) => t.id === id)!.name;
 const roundName = (stage: string) => words.rounds[stage as keyof typeof words.rounds];
 const against = (s: SeasonState, f: Fixture) => teamName(f.teams.find((t) => t !== s.us)!);
+
+/** The panels here are wider than on the title, so whoever is outside the office stands nearer the steps. */
+const BESIDE = -23;
 
 /** A match on the side, with a word about it. */
 export type Extra = { note: string; label: string; run(): void };
@@ -48,7 +52,8 @@ export function hubScreen(s: SeasonState, o: Hub & FieldingChoice & { fixture: F
   return placed(
     'office',
     'home split hub',
-    !f && backdrop('home'),
+    !f && backdrop('home', BESIDE),
+    !f && waiting(BESIDE),
     h('div', { class: 'card' }, h('h1', { class: week.label.length > 20 ? 'long' : undefined }, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${partOf(week.day)}`), row(o.album && small('Album', o.onAlbum), o.you && small(o.you.label, o.you.run), o.onQuit && small(words.quit.end, o.onQuit))),
     col(h('div', { class: 'card' }, ...about), buttons, o.extra && small(o.extra.label, o.extra.run), h('div', { class: 'pair three' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), homeButton(o.onHome))),
   );

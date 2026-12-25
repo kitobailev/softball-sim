@@ -35,6 +35,11 @@ export function kitsFor(ours: Shirt, them: string | null): [Shirt, Shirt] {
 export const mascotOf = (team: string) => editionOf(team)?.squad.mascot.id ?? null;
 export const mascotNameOf = (team: string) => editionOf(team)?.squad.mascot.name ?? null;
 export const placesOf = (team: string) => editionOf(team)?.squad.places ?? general.places;
+/** Who is outside the office with the bats, if anyone is, and how often they look at their watch. */
+export function waitingOf(team: string) {
+  const waiting = editionOf(team)?.squad.waiting;
+  return waiting && mayAppear(waiting.who) ? waiting : null;
+}
 /** The pub a team goes to after a match, which can depend on the park. */
 export function pubFor(team: string, venue: string | null): string {
   const places: { pub: string; pubAfter?: Record<string, string> } = placesOf(team);

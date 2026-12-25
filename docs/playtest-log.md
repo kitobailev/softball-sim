@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 25 December 2026: Will outside the office, and jorts, which Keith asked for
+
+- **Outside Greater London House.** Will stands on the pavement with a black bat bag on wheels, in place of the made-up player and Arty. He is about half as big again as the person who was there. Arty is still everywhere else.
+- **His watch.** Every 8 to 15 seconds he lifts his wrist, looks at it for a second or so and lowers it. About one time in three he then looks up the road. How often is under `waiting` in `data/basemakers.json`. With Less movement on he stands still.
+- **On the season screens** the same two stand nearer the steps, as the panels there are wider.
+- **Jorts.** Will always wears denim shorts, in every picture and over any costume. In "How we look" they are there in place of trousers, locked. Nobody else is offered them, and the data check fails if anyone else has them or he does not.
+- One legend's notes say "Patchwork denim shorts". That has never been drawn, and still is not, as jorts are only for Will.
+- The title opens as quickly as before, and is busy for less than 1% of the time.
+
 ## 25 December 2026: a turn at the karaoke, which Keith said yes to
 
 - **Where.** At the Tattersalls, so after every league match and every knockout before the final, in a season or a career. Once a night, and always optional. Tap the speakers, or "Karaoke" on the evening screen. The chicken game stays: nearly every match is at Hyde Park, so taking its place would have all but removed it. The four things to do are now two by two.

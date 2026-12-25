@@ -1,11 +1,11 @@
 import looks from '../../../data/looks.json';
 import { realPeople } from '../../sim/edition';
 import { visitorOf } from '../../sim/team';
-import { add, Body, DAYLIGHT, dot, lerp, long, scale, square, sub, unit, type Light, type Paint, type Vec } from './body';
+import { add, Body, cross, DAYLIGHT, dot, lerp, long, scale, square, sub, unit, type Light, type Paint, type Vec } from './body';
 import { clamp, hash, mix, ramp, rgb, type Brush, type Pattern, type Rgb } from './paint';
-import { BATTER_POSES, BONE, FILM, POSES, RUN_FRAMES, skeleton, turned, type BatterPose, type Frame, type PersonPose, type Pose, type Prop } from './pose';
+import { BATTER_POSES, between, BONE, FILM, POSES, RUN_FRAMES, skeleton, turned, type BatterPose, type Frame, type PersonPose, type Pose, type Prop } from './pose';
 
-export { BATTER_POSES, FILM, POSES, RUN_FRAMES, type BatterPose, type PersonPose, type Pose };
+export { BATTER_POSES, between, FILM, POSES, RUN_FRAMES, type BatterPose, type PersonPose, type Pose };
 
 export interface Kit {
   body: string;
@@ -34,11 +34,19 @@ export interface Look {
   /** Shutter shades, in this colour. */
   shades?: string;
   shorts?: boolean;
+  /** Denim shorts to the knee, whatever else is worn. Never a choice. See always in looks.json. */
+  jorts?: boolean;
+  /** On the left wrist. Not something to describe or choose. */
+  watch?: boolean;
 }
 const usual = looks.default as Look;
 /** As written in basemakers.json. Anything null or missing has not been described yet. */
 export type Described = { hair: string | null; accessories: string[]; skin?: string; style?: string; build?: number; height?: number; /** The colour of their cap. */ cap?: string; frame?: number; backwards?: boolean };
 const described = new Map(realPeople.map((p) => [p.id, p.look as Described]));
+/** What someone always has on, whatever is chosen for them. It only ever comes from the squad's data. */
+export type Always = Exclude<keyof typeof looks.always, 'note'>;
+const always = new Map(realPeople.flatMap((p) => ('always' in p.look ? [[p.id, p.look.always as Always[]] as const] : [])));
+export const alwaysOn = (id: string): readonly Always[] => always.get(visitorOf(id) ?? id) ?? [];
 let chosen = new Map<string, Described>();
 /** Looks set on this phone, which go over the ones in the data. Anything that cannot be drawn is left out. */
 export function wear(all: Record<string, Described>) {
@@ -72,6 +80,10 @@ function fromDescription(d: Described): Look {
 
 /** Real players look the way they have described themselves, or neutral until they do. Made-up ones are varied. */
 export function lookOf(id: string): Look {
+  const look = lookBeneath(id);
+  return alwaysOn(id).includes('jorts') ? { ...look, shorts: true, jorts: true } : look;
+}
+function lookBeneath(id: string): Look {
   const own = chosen.get(id) ?? described.get(visitorOf(id) ?? id);
   if (own) return fromDescription(own);
   // Someone made up looks the same whether they are on our side or the other
@@ -91,7 +103,7 @@ export function lookOf(id: string): Look {
     shorts: hash(n, 9) > 0.18,
   };
 }
-export const lookKey = (l: Look) => [l.skin, l.hair, l.style, l.build.toFixed(2), l.height.toFixed(2), (l.frame ?? 1).toFixed(2), l.cap ? l.capColour ?? 1 : 0, +!!l.backwards, +!!l.beard, +!!l.glasses, +!!l.shorts].join('.');
+export const lookKey = (l: Look) => [l.skin, l.hair, l.style, l.build.toFixed(2), l.height.toFixed(2), (l.frame ?? 1).toFixed(2), l.cap ? l.capColour ?? 1 : 0, +!!l.backwards, +!!l.beard, +!!l.glasses, l.jorts ? 'jorts' : +!!l.shorts].join('.');
 
 /** The box a figure fits in, in feet either side of its feet. */
 export const BATTER_BOX = { left: 3.6, right: 4.6, up: 8, down: 1 };
@@ -161,7 +173,8 @@ function dress(body: Body, bone: ReturnType<typeof skeleton>, pose: Pose, kit: K
   const { root, pelvis, chest } = bone;
 
   // Legs, socks, shoes and shorts
-  const dark = rgb(TROUSERS);
+  const denim = look.jorts ? jorts(fine) : null;
+  const dark = denim?.cloth ?? rgb(TROUSERS);
   const edge = mix(dark, rgb(kit.sleeves), 0.75);
   bone.legs.forEach((leg, i) => {
     const side = i ? -1 : 1;
@@ -179,7 +192,12 @@ function dress(body: Body, bone: ReturnType<typeof skeleton>, pose: Pose, kit: K
       { at: leg.knee, r: 0.187 * w + cloth, bulge: 0.012 }, { at: add(leg.knee, shin, 0.2), r: 0.178 * w + cloth, bulge: -0.012 }, { at: add(leg.knee, shin, 0.36), r: 0.19 * w + cloth, bulge: -0.04 },
       { at: add(leg.knee, shin, 0.62), r: 0.142 * w + cloth, bulge: -0.02 }, { at: add(leg.knee, shin, 0.86), r: 0.108 * w + cloth }, { at: leg.ankle, r: 0.115 * w },
     ], front, low, { round: 16, along: 3 });
-    if (look.shorts) {
+    if (denim) {
+      // Straight and a little loose, down to the knee
+      body.tube([
+        { at: add(leg.hip, pelvis.k.u, -0.02), r: 0.3 * wide }, { at: lerp(leg.hip, leg.knee, 0.35), r: 0.322 * wide }, { at: lerp(leg.hip, leg.knee, 0.7), r: 0.302 * wide + 0.01 }, { at: lerp(leg.hip, leg.knee, 0.97), r: 0.272 * wide + 0.03 },
+      ], front, denim.leg(side), { ends: [true, false], along: 6, folds: (a, v) => 0.022 * v * Math.sin(a * 5 + side) + 0.012 * Math.sin(v * 9 + a * 2) });
+    } else if (look.shorts) {
       const hem = lerp(leg.hip, leg.knee, 0.8);
       body.tube([
         { at: add(leg.hip, pelvis.k.u, -0.02), r: 0.3 * wide }, { at: lerp(leg.hip, leg.knee, 0.3), r: 0.325 * wide }, { at: lerp(leg.hip, leg.knee, 0.58), r: 0.312 * wide }, { at: hem, r: 0.298 * wide },
@@ -197,7 +215,7 @@ function dress(body: Body, bone: ReturnType<typeof skeleton>, pose: Pose, kit: K
     const t = 0.12 - v * 0.44;
     const r = 1 - Math.max(0, v - 0.55) ** 2 * 2.2;
     return add(add(add(pelvis.at, pelvis.k.u, t), pelvis.k.r, Math.cos(a) * 0.555 * wide * r), pelvis.k.f, Math.sin(a) * 0.38 * wide * r);
-  }, dark);
+  }, denim?.seat ?? dark);
 
   shirt(body, bone, kit, size, look.frame ?? 1);
   // Neck
@@ -223,6 +241,7 @@ function dress(body: Body, bone: ReturnType<typeof skeleton>, pose: Pose, kit: K
     body.tube([
       { at: add(add(arm.shoulder, out, -0.2), chest.k.u, 0.03), r: 0.2 * w }, { at: add(add(arm.shoulder, upper, 0.1), out, -0.02), r: 0.226 * w }, { at: add(arm.shoulder, upper, 0.4), r: 0.212 * w }, { at: add(arm.shoulder, upper, 0.7), r: 0.225 * w },
     ], out, (_, v) => (fine > 14 && v > 0.87 && v < 0.95 ? cuff : cloth), { ends: [true, false], round: 18, along: 5, folds: (a, v) => 0.05 * v * v * Math.sin(a * 4 + side) + 0.022 * Math.sin(v * 12 + a * 1.5) });
+    if (look.watch && side < 0) watch(body, arm.hand, unit(fore), out, chest.k.u, w);
     const does = pose.does?.[i];
     const point = pose.fingers?.[i];
     const along = point ? unit(add(add(scale(root.r, point[0]), root.f, point[1]), root.u, point[2])) : unit(fore);
@@ -241,6 +260,35 @@ function dress(body: Body, bone: ReturnType<typeof skeleton>, pose: Pose, kit: K
     else if (pose.glove) mitt(body, arm.hand, unit(fore), chest.k, fine);
   });
   if (bone.bat) bat(body, bone, skin, fine, pose.one);
+}
+
+/** Washed denim: paler down the front of the thigh, a frayed hem, and seams and pockets where there is room for them. */
+function jorts(fine: number) {
+  const { denim, fade, hem, seam } = looks.always.jorts;
+  const [cloth, pale, frayed, stitch] = [denim, fade, hem, seam].map(rgb);
+  const washed = [0.25, 0.5, 0.72].map((t) => mix(cloth, pale, t));
+  /** From a distance the hem has to be deep enough to be seen at all. */
+  const deep = clamp(1.1 / fine, 0.05, 0.16);
+  return {
+    cloth,
+    /** Round from the front, and down from the hip. */
+    leg: (side: number): Paint => (u, v) => {
+      if (v > 1 - deep - (fine > 16 ? 0.018 * Math.sin(u * 95) : 0)) return frayed;
+      const ahead = Math.abs(((u + 0.5) % 1) - 0.5);
+      const out = Math.abs(((u - (side > 0 ? 0.25 : 0.75) + 1.5) % 1) - 0.5);
+      if (fine > 13 && out < 0.022) return stitch;
+      // The front pocket, curving down to the seam
+      if (fine > 17 && out < 0.15 && ahead < 0.25 && Math.abs(v - 0.3 + out * 0.9) < 0.022) return stitch;
+      const worn = 1 - Math.hypot(ahead / 0.17, (v - 0.55) / 0.34);
+      return worn < 0 ? cloth : washed[Math.min(2, Math.floor(worn * 3.4))];
+    },
+    /** Two patch pockets behind. */
+    seat: ((u, v) => {
+      if (fine < 20) return cloth;
+      const [across, down] = [Math.abs(u - 0.75), Math.abs(v - 0.55)];
+      return across > 0.035 && across < 0.15 && down < 0.22 && (across < 0.05 || across > 0.135 || down > 0.18) ? stitch : cloth;
+    }) as Paint,
+  };
 }
 
 function shoe(body: Body, ankle: Vec, k: Frame, kit: Kit, fine: number, w: number) {
@@ -481,6 +529,13 @@ function cap(body: Body, spot: (a: number, v: number, grow?: number, out?: numbe
 }
 
 /** A relaxed hand: a palm, four fingers together and a thumb. */
+/** A dark strap, with a pale face on the back of the wrist. */
+function watch(body: Body, wrist: Vec, way: Vec, out: Vec, up: Vec, w: number) {
+  const at = (n: number) => add(wrist, way, n);
+  const back = square(add(out, up, 0.8), way);
+  body.tube([{ at: at(-0.2), r: 0.1 * w }, { at: at(-0.06), r: 0.095 * w }], back, rgb('#23252F'), { ends: [false, false], round: 14, along: 2 });
+  body.egg(add(at(-0.13), back, 0.09 * w), scale(way, 0.095), scale(unit(cross(way, back)), 0.095), scale(back, 0.045), rgb('#F4F1E2'), 0.8);
+}
 function openHand(body: Body, wrist: Vec, way: Vec, k: Frame, side: number, skin: Rgb, fine: number, w: number) {
   const across = square(add(k.f, k.u, 0.2), way);
   const thick: Vec = square(scale(k.r, side), way);

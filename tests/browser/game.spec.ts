@@ -791,6 +791,8 @@ test('after a match: the photo, a tip, the quiz and chicken all count towards th
   await expect(page.locator('.photo')).toBeVisible();
 });
 test('the way in to the secret code cannot be seen, and is easy to tap', async ({ page }) => {
+  // Nothing in the picture moves, so any change would come from the way in
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [width, height] of [[568, 320], [640, 360], [844, 390], [915, 412], [1024, 768]]) {
     await page.setViewportSize({ width, height });
     await open(page);
@@ -1463,6 +1465,47 @@ test('how someone looks can be set, is remembered, and can be copied', async ({ 
   await expect(page.getByRole('radio', { name: 'Ginger' })).toHaveAttribute('aria-checked', 'true');
   await button(page, 'Reset').tap();
   await expect(page.getByRole('radio', { name: 'Ginger' })).toHaveAttribute('aria-checked', 'false');
+});
+
+test('Will has jorts where others have trousers, and they stay on', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 640, height: 360 });
+  // A look from before there were any, and one that has been meddled with
+  await page.addInitScript(() => localStorage.getItem('softball.looks') ?? localStorage.setItem('softball.looks', JSON.stringify({ version: 14, data: {
+    will: { skin: 'tan', hair: 'grey', style: 'curly', accessories: ['trousers', 'glasses'] },
+    keith: { skin: 'tan', hair: 'grey', style: 'short', accessories: ['jorts'], always: ['jorts'] },
+  } })));
+  await open(page);
+  await button(page, 'Settings').tap();
+  await button(page, 'How we look').tap();
+  await page.getByRole('radio', { name: 'Kit and height' }).tap();
+  const jorts = page.locator('.stays');
+  const players = await page.evaluate(() => Object.values(window.softball.parts.team.ourSquad('basemakers').players).map((p: any) => p.name));
+  for (const _ of players) {
+    const name = await page.locator('.whose h2').innerText();
+    await expect(jorts, name).toHaveCount(name === 'Will' ? 1 : 0);
+    await expect(button(page, 'Trousers'), name).toHaveCount(name === 'Will' ? 0 : 1);
+    if (name !== 'Will') expect(await page.locator('.looks').innerText()).not.toMatch(/jorts/i);
+    await button(page, 'Next player').tap();
+  }
+  while ((await page.locator('.whose h2').innerText()) !== 'Will') await button(page, 'Next player').tap();
+  await expect(jorts).toHaveText(/Jorts\s*Locked/);
+  await expect(jorts.locator('.padlock')).toBeVisible();
+  expect(await findMisfits(page)).toEqual([]);
+  await jorts.tap();
+  await expect(page.locator('.looks .problem')).toHaveText('Always jorts.');
+  expect(await findMisfits(page)).toEqual([]);
+  await page.getByRole('radio', { name: 'Tallest' }).tap();
+  await expect(jorts).toHaveCount(1);
+  await button(page, 'Copy looks').tap();
+  const copied = JSON.parse(`{${(await page.evaluate(() => navigator.clipboard.readText())).replace(/\n/g, ',')}}`);
+  // Everything else he chose is still there, and what is sent on is put right.
+  expect(copied.will).toMatchObject({ skin: 'tan', hair: 'grey', style: 'curly', height: 1.1, always: ['jorts'] });
+  expect(copied.will.accessories).toEqual(['glasses']);
+  expect(JSON.stringify(copied.keith)).not.toContain('jorts');
+  await button(page, 'Reset').tap();
+  await expect(jorts).toHaveCount(1);
+  await expect(button(page, 'Reset')).toBeDisabled();
 });
 
 test('every batter can be fielded by hand, and it can be changed at any time', async ({ page }) => {

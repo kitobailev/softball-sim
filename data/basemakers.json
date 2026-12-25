@@ -3,6 +3,16 @@
   "teamId": "basemakers",
   "mvpLift": { "name": "Catch of the Day", "how": "sideways", "said": "held up sideways" },
   "places": { "home": "office", "pub": "pub", "pubAfter": { "hyde-park": "tattersalls" } },
+  "waiting": {
+    "who": "will",
+    "note": "Outside the office with the bats. Every so often they look at their watch, and now and then up the road. Seconds, and the share of the time they look up the road.",
+    "every": [8, 15],
+    "lift": 0.85,
+    "read": [1.1, 1.7],
+    "road": 0.3,
+    "turn": 0.6,
+    "gaze": [0.9, 1.4]
+  },
   "note": "First names only. Skills are drafts until each player sets their own. The squad and legends are happy to appear. Maddy did not play in 2026 and returns for 2027. mainstay: automatic selection always picks this player when available. veteran: named in the 2019 match notes; add others as the team confirms them.",
   "kit": {
     "home": {
@@ -1189,7 +1199,8 @@
         "hair": "ginger",
         "style": "bald",
         "accessories": [],
-        "height": 1.05
+        "height": 1.05,
+        "always": ["jorts"]
       },
       "bats": null,
       "walkUpTune": null,
@@ -1565,7 +1576,7 @@
       "legend": "rachel",
       "where": "title screen",
       "bases": {
-        "home": "mascot",
+        "home": "bag",
         "1B": "rightCat",
         "2B": "door",
         "3B": "leftCat"
@@ -1580,7 +1591,7 @@
         "3B",
         "home"
       ],
-      "hint": "The things in front of the office are the bases: the right cat is first, the doorway is second, the left cat is third and Arty is home. Tap them in that order, twice round",
+      "hint": "The things in front of the office are the bases: the right cat is first, the doorway is second, the left cat is third and the bat bag is home. Tap them in that order, twice round",
       "note": "An alternative to reaching a final. Do not mention it anywhere in the game, and show nothing on the screen that gives it away."
     },
     "unlocks": {

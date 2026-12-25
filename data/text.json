@@ -343,6 +343,7 @@
     "hairs": { "black": "Black", "brown": "Brown", "ginger": "Ginger", "blond": "Blond", "grey": "Grey", "red": "Red" },
     "styles": { "short": "Short", "long": "Long", "ponytail": "Tied", "curly": "Curly", "bald": "Shaved" },
     "extras": { "cap": "Cap", "beard": "Beard", "glasses": "Glasses", "trousers": "Trousers" },
+    "always": { "jorts": { "name": "Jorts", "locked": "Locked", "tapped": "Always jorts." } },
     "reset": "Reset", "copy": "Copy looks", "copied": "Copied. Paste it in a message.", "failed": "This phone would not copy it."
   },
   "pressure": "The crowd is up",

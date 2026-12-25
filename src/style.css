@@ -129,7 +129,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 
 /* Screens */
 /* What is on a page fades in, but never the page itself, or the park would flash through. */
-:where(.entering) > :where(:not(.backdrop)) { animation: appear 0.18s ease-out; }
+:where(.entering) > :where(:not(.backdrop, .waiting)) { animation: appear 0.18s ease-out; }
 .screen {
   position: absolute; inset: 0; background: #2b3041; overflow-y: auto; touch-action: pan-y;
   padding: calc(8 * var(--u)) calc(10 * var(--u) + var(--right)) calc(8 * var(--u) + var(--foot)) calc(10 * var(--u) + var(--left));
@@ -480,6 +480,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .say { grid-area: 2 / 1 / 3 / 4; align-self: center; text-align: center; background: #2b3041e0; padding: calc(3 * var(--u)); min-height: calc(24 * var(--u)); display: grid; align-content: center; }
 .rewind { pointer-events: auto; position: absolute; left: 0; top: calc(46 * var(--u)); height: calc(20 * var(--u)); padding: 0 calc(6 * var(--u)); background: #20242fe6; color: #ffd75e; font-size: calc(5.5 * var(--u)); }
 .rewind::before { content: ''; display: inline-block; margin-right: calc(3 * var(--u)); border: calc(3 * var(--u)) solid transparent; border-right-color: currentColor; border-left: 0; }
+.home > .waiting { position: absolute; image-rendering: pixelated; pointer-events: none; }
 .home > .find { position: absolute; touch-action: manipulation; }
 /* Something catches the light, once. */
 .find i { position: absolute; width: calc(2 * var(--u)); height: calc(2 * var(--u)); margin: calc(-1 * var(--u)); background: #fff3b0; box-shadow: 0 0 calc(3 * var(--u)) calc(0.5 * var(--u)) #ffd75e; pointer-events: none; animation: glint 0.5s ease-out forwards; }
@@ -566,6 +567,13 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .looks .swatches, .looks .styles, .looks .extras { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(2.5 * var(--u)); }
 .swatches .choice { min-height: calc(22 * var(--u)); box-shadow: inset 0 0 0 calc(0.5 * var(--u)) #ffffff40; }
 .swatches .choice[aria-checked='true'] { z-index: 1; position: relative; box-shadow: 0 0 0 calc(1.5 * var(--u)) #20242f, 0 0 0 calc(3 * var(--u)) #fff; }
+.looks .stays { cursor: default; box-shadow: inset 0 0 0 var(--u) #8f97b3; }
+.looks .stays span { display: block; font-size: inherit; }
+.looks .stays small { display: inline-flex; align-items: center; gap: calc(2 * var(--u)); font-size: calc(4.2 * var(--u)); color: #ffd75e; }
+.padlock { flex: none; box-sizing: content-box; position: relative; width: calc(5 * var(--u)); height: calc(4 * var(--u)); margin-top: calc(2 * var(--u)); background: currentColor; }
+.padlock::before { content: ''; box-sizing: border-box; position: absolute; left: calc(1 * var(--u)); bottom: 100%; width: calc(3 * var(--u)); height: calc(2.5 * var(--u)); border: solid currentColor; border-width: var(--u) var(--u) 0; }
+.wobble { animation: wobble 0.4s ease-in-out; }
+@keyframes wobble { 20%, 60% { transform: rotate(-3deg); } 40%, 80% { transform: rotate(3deg); } }
 .looks .styles .choice, .looks .extras .choice { font-size: calc(4.6 * var(--u)); min-height: calc(22 * var(--u)); padding-inline: 0; }
 .looks .col { gap: calc(4 * var(--u)); padding: 0; }
 .looks .col .col { width: 100%; }

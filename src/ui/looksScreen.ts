@@ -5,7 +5,7 @@ import { careerData, isNewStarter } from '../sim/career';
 import { coloursOf, PALETTE, SHIRTS, wornBy, type Colour, type Colours } from '../sim/kits';
 import { ourSquad } from '../sim/team';
 import { isMadeUp, rename, setKit, squad } from '../state/team';
-import { asDescribed, capColours, lookOf, type Described } from './art/people';
+import { alwaysOn, asDescribed, capColours, lookOf, type Described } from './art/people';
 import { h } from './dom';
 import { big, col, radios, screen, small } from './screens';
 import { turntable } from './turntable';
@@ -79,6 +79,18 @@ export function looksScreen(team: string, players: { id: string; name: string }[
   });
   const copies = small(words.copy, () =>
     void copy(looksText(players)).then(() => (say.textContent = words.copied), () => (say.textContent = words.failed)));
+  /** Something they always have on, in place of the choice others get. Tapping it only says so. */
+  const stays = (what: keyof typeof words.always) => {
+    const { name, locked, tapped } = words.always[what];
+    const el = h('button', { class: 'choice stays', 'aria-pressed': 'true', onclick: () => {
+      say.textContent = tapped;
+      if (o.calm) return;
+      el.classList.remove('wobble');
+      void el.offsetWidth;
+      el.classList.add('wobble');
+    } }, h('span', {}, name), h('small', {}, h('i', { class: 'padlock', 'aria-hidden': 'true' }), locked));
+    return el;
+  };
   const draw = () => {
     const { id, name } = players[at];
     const look = lookOf(id);
@@ -95,6 +107,7 @@ export function looksScreen(team: string, players: { id: string; name: string }[
       const has = now.accessories.includes(x);
       return h('button', { class: 'choice', 'aria-pressed': `${has}`, onclick: () => set({ accessories: has ? now.accessories.filter((a) => a !== x) : [...now.accessories, x] }) }, words.extras[x]);
     }));
+    const fixed = alwaysOn(id);
     const tall = looks.heights.steps.reduce((best, x) => (Math.abs(x - look.height) < Math.abs(best - look.height) ? x : best));
     const colours = capColours(kit);
     const worn = wornBy(team);
@@ -119,7 +132,7 @@ export function looksScreen(team: string, players: { id: string; name: string }[
             mark.style.height = `${30 + i * 15}%`;
             return h('button', { class: 'choice', role: 'radio', 'aria-checked': `${x === tall}`, 'aria-label': words.heights[i], onclick: () => set({ height: x }) }, mark);
           }))),
-          row(words.kit, wears('cap', 'trousers')),
+          row(words.kit, fixed.length ? h('div', { class: 'extras' }, ...wears('cap').children, ...fixed.map(stays)) : wears('cap', 'trousers')),
           look.cap ? row(words.capColour, swatches(words.capColour, colours, words.caps, look.capColour && look.capColour in colours ? look.capColour : 'team', (cap) => set({ cap }))) : null,
         ]).filter((x) => x !== null));
     say.textContent = '';

@@ -180,6 +180,12 @@ for (const p of everyone) if (p.look) {
   check(p.look.accessories.every((a) => looks.accessories.includes(a)), `${p.name} has an accessory that cannot be drawn yet`);
   check(!p.look.style || looks.styles.includes(p.look.style), `${p.name} has an unknown hair style`);
 }
+for (const p of everyone) for (const what of p.look?.always ?? []) check(what in looks.always && what !== 'note', `${p.name} always has something on that cannot be drawn: ${what}`);
+// Keith's rule: Will always wears jorts, and nobody else ever does.
+const jorts = everyone.filter((p) => JSON.stringify([p.look?.always, p.look?.accessories]).includes('jorts')).map((p) => p.id);
+check([...new Set(jorts)].join() === 'will' && squad.players.find((p) => p.id === 'will').look.always?.includes('jorts'), `Only Will has jorts, always: ${jorts.join(', ') || 'nobody'}`);
+const outside = everyone.find((p) => p.id === squad.waiting.who);
+check(outside?.agreedToAppear === true, 'Whoever is outside the office has to be happy to appear');
 unique(atBat.pitchers.map((p) => p.id), 'pitcher id');
 check(atBat.pitchers.every((p) => p.pitching >= 1 && p.pitching <= skills.max), 'A pitcher is outside the skill range');
 

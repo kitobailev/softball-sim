@@ -12,6 +12,7 @@ import { tavernBackdrop } from '../tavern';
 import { paint } from './momentPicture';
 import { BATTER_POSES, drawArty, drawPerson, lookOf, POSES, type Pose } from './people';
 import type { Scene } from './scene';
+import { BAG, batBag } from './waiting';
 
 interface PlaceArt { grass: string; sky: string[]; sun: { x: number; up: number }; leaves: string[]; pavement: string; steps: string; glow: string; stone: string; shade: string; cat: string; stripes: string[]; bays: string; blue: string; front: string; brick: string; gold: string; flowers: string[]; shirts: string[] }
 const place = (id: string) => venues.venues.find((v) => v.id === id)!;
@@ -75,12 +76,18 @@ function officeFront() {
   return { ground, lower, landing, upper, floor: ground - lower - landing - upper, door: Math.round(width * 0.27) };
 }
 const CAT = { x: 27, up: 10.6, tall: 46 };
-const MASCOT = { x: 58, down: 12, size: 5.6 };
+/** Whoever is waiting on the pavement: how far from the door and down from the steps, and game pixels to the foot. */
+const WAITING = { x: 75, down: 17, size: 7 };
+/** along moves them that far across, where something would be in front of them. */
+export function waitingSpot(along = 0) {
+  const { door, ground } = officeFront();
+  return { x: door + WAITING.x + along, y: ground + WAITING.down, size: WAITING.size };
+}
 /** Part of a picture: a box that goes with it at any size, and the points in it that catch the light. Shares of the whole picture. */
 export interface Spot { left: number; top: number; width: number; height: number; glints: [number, number][] }
 /** The things in front of the office that can be found by name. */
-export function officeSpots(): Record<'leftCat' | 'rightCat' | 'door' | 'mascot', Spot> {
-  const { floor, ground, door, upper } = officeFront();
+export function officeSpots(): Record<'leftCat' | 'rightCat' | 'door' | 'bag', Spot> {
+  const { floor, door, upper } = officeFront();
   const { width: W, height: H } = stage;
   const spot = (l: number, t: number, r: number, b: number, glints: [number, number][]): Spot => ({ left: l / W, top: t / H, width: (r - l) / W, height: (b - t) / H, glints: glints.map(([x, y]) => [(x - l) / (r - l), (y - t) / (b - t)]) });
   const feet = floor - CAT.up;
@@ -89,12 +96,13 @@ export function officeSpots(): Record<'leftCat' | 'rightCat' | 'door' | 'mascot'
     const [near, far] = [door + s * 14, door + s * 44];
     return spot(Math.min(near, far), feet - CAT.tall, Math.max(near, far), floor + 2, [-1, 1].map((e) => [x + e * 0.043 * CAT.tall, feet - 0.83 * CAT.tall]));
   };
-  const [ax, ay] = [door + MASCOT.x, ground + MASCOT.down];
+  const { x, y, size } = waitingSpot();
+  const bag = x - BAG.off * size;
   return {
     leftCat: cat(-1),
     rightCat: cat(1),
     door: spot(door - 14, floor - 26, door + 14, floor + upper, [[door - 4.5, floor - 12], [door + 4.5, floor - 12]]),
-    mascot: spot(ax - 16, ay - 20, ax + 16, ay + 10, [-0.3, 0.32].map((e) => [ax + e * MASCOT.size, ay - 1.25 * MASCOT.size])),
+    bag: spot(bag - 16, y - 27, bag + 16, y + 4, [-0.4, 0.02].map((e) => [bag + e * size, y - (e < 0 ? 3.4 : 3.2) * size])),
   };
 }
 
@@ -102,7 +110,7 @@ export function officeSpots(): Record<'leftCat' | 'rightCat' | 'door' | 'mascot'
  * Greater London House from the pavement, drawn from public photos: white columns with blue heads and painted
  * leaves, and two flights of steps running up between the cats to a deep white doorway.
  */
-function office(b: Brush) {
+function office(b: Brush, along: number) {
   const a = artOf('office');
   const { width: W } = stage;
   const { ground, lower, landing, upper, floor, door } = officeFront();
@@ -301,9 +309,10 @@ function office(b: Brush) {
     // Steel posts on the landing
     b.shape(ramp('#A9ADB5'), [[door + s * 28 - 1, floor + upper - 5], [door + s * 28 + 1, floor + upper - 5], [door + s * 28 + 1, floor + upper + 2], [door + s * 28 - 1, floor + upper + 2]]);
   }
-  // Someone is ready for softball, to one side so the steps stay clear
-  drawPerson(b, door + 69, ground + 11, 4.7, POSES.stand, kitOf(us()), lookOf('anyone'));
-  mascot(b, door + MASCOT.x, ground + MASCOT.down, MASCOT.size);
+  // The bats are ready for softball, to one side so the steps stay clear. Whoever has them is drawn on top, as they move. See waiting.ts.
+  const { x, y, size } = waitingSpot(along);
+  b.shape(dark, [[x - 0.8 * size, y - 1], [x + 0.75 * size, y - 1], [x + 0.6 * size, y + 1.2], [x - 1 * size, y + 1.2]], undefined, 0.35);
+  batBag(b, x - BAG.off * size, y, size);
   // A plane tree at the kerb
   tree({ b, art: a, W }, W + 6, ground + 4, 128, 104, a.leaves.map(rgb), 77);
 }
@@ -461,7 +470,7 @@ function pub(b: Brush, id: string, write: Write) {
 /** The pub, kept, so that going back to it is instant. */
 let drawn: { key: string; picture: HTMLCanvasElement } | null = null;
 /** A picture of a place, filling the screen behind a menu. Redrawn if the phone is turned. */
-export function backdrop(where: 'home' | 'pub'): HTMLCanvasElement {
+export function backdrop(where: 'home' | 'pub', along = 0): HTMLCanvasElement {
   const id = where === 'pub' ? pubTonight() : placesOf(us()).home;
   if (id === 'tattersalls') return tavernBackdrop();
   const canvas = document.createElement('canvas');
@@ -493,7 +502,7 @@ export function backdrop(where: 'home' | 'pub'): HTMLCanvasElement {
         c.fillStyle = colour;
         c.fillText(text, Math.round(x * d), Math.round(y * d));
       });
-    if (id === 'office') office(b);
+    if (id === 'office') office(b, along);
     else if (id === 'pub') sheephaven(b, stage, place(id).art as unknown as PubArt, place(id).name, write, mascotOf(us()) === 'arty');
     else pub(b, id, write);
     b.to(c);

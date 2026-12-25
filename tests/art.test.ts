@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import squad from '../data/basemakers.json';
 import looks from '../data/looks.json';
 import teams from '../data/teams.json';
-import { kitOf } from '../src/sim/edition';
+import { kitOf, waitingOf } from '../src/sim/edition';
+import { optionsFor } from '../src/sim/prep';
 import { ballPath } from '../src/sim/ballPath';
 import { groundAt, PARKS } from '../src/sim/config';
 import { read } from '../src/state/save';
@@ -13,6 +14,7 @@ import { faced, facing, paintFigure } from '../src/ui/art/figure';
 import { arrange, groupInto, MOST, settle, STANDING } from '../src/ui/art/group';
 import { BONE, skeleton, turned } from '../src/ui/art/pose';
 import { asDescribed, capColours, lookKey, wear, BATTER_BOX, BATTER_POSES, drawPerson, FILM, lookOf, PERSON_BOX, POSES } from '../src/ui/art/people';
+import { STEPS, waitingPose } from '../src/ui/art/waiting';
 import { BATTING, FIELDING, project } from '../src/ui/view';
 
 const drawn = (b: Brush, x: number, y: number) => b.data[(y * b.w + x) * 4 + 3] > 0;
@@ -79,7 +81,9 @@ describe('figures', () => {
     expect(green).toBeGreaterThan(400);
   });
   it('the squad are drawn just as the data has them, and the legends stay neutral until described', () => {
-    for (const { id, look: { notes: _, ...look } } of squad.players) {
+    for (const { id, look: { notes: _, ...all } } of squad.players) {
+      // What someone always has on is not a choice, so it is not part of what can be set.
+      const { always: __, ...look } = { always: null, ...all };
       expect(look.hair, id).not.toBeNull();
       const now = asDescribed(lookOf(id));
       expect({ ...now, accessories: [...now.accessories].sort() }, id).toEqual({ ...look, accessories: [...look.accessories].sort() });
@@ -163,6 +167,53 @@ describe('figures', () => {
     expect(lookOf('nobody').hair).not.toBe('purple');
     wear({});
     expect(lookOf('keith')).toEqual(before);
+  });
+  it('Will always has jorts on, whatever is chosen, and nobody else ever does', () => {
+    const jorts = { shorts: true, jorts: true };
+    const was = lookOf('will');
+    expect(was).toMatchObject(jorts);
+    // On either side, and in a look saved before there were any
+    expect(lookOf('vs-will')).toMatchObject(jorts);
+    const saved = { skin: 'tan', hair: 'grey', style: 'curly', accessories: ['trousers', 'glasses', 'cap'], height: 0.95, cap: 'gold' };
+    const sneaky = { hair: 'black', accessories: ['jorts', 'cap'], always: ['jorts'], jorts: true } as never;
+    wear({ will: saved, 'will-jr': sneaky, keith: sneaky, rachel: sneaky, 'basemakers:107': sneaky });
+    expect(lookOf('will')).toMatchObject({ ...jorts, skin: 'tan', hair: 'grey', style: 'curly', glasses: true, cap: true, capColour: 'gold', height: 0.95 });
+    for (const id of ['will-jr', 'keith', 'rachel', 'basemakers:107']) expect(lookOf(id).jorts, id).toBeUndefined();
+    wear({});
+    expect(lookOf('will')).toEqual(was);
+    const everyone = [...squad.players, ...squad.legends].map((p) => p.id).filter((id) => id !== 'will');
+    for (const id of [...everyone, ...Array.from({ length: 3000 }, (_, i) => `basemakers:${i}`), ...Array.from({ length: 300 }, (_, i) => `the-crabs-${i}`), 'anyone']) expect(lookOf(id).jorts, id).toBeUndefined();
+    expect(lookKey(was)).not.toBe(lookKey({ ...was, jorts: undefined }));
+  });
+  it('jorts can be told from the team shorts at any size and in any costume', () => {
+    const count = (size: number, kit: ReturnType<typeof kitOf>, look: ReturnType<typeof lookOf>, way: number) => {
+      const b = new Brush(size * 7, size * 8);
+      drawPerson(b, size * 3.5, size * 7, size, faced({ ...POSES.stand, glove: false }, way), kit, look);
+      let blue = 0;
+      // Between the waist and the knee
+      for (let y = Math.round(size * 3.6); y < size * 5.4; y++) for (let x = 0; x < b.w; x++) {
+        const [r, , bl, a] = b.data.subarray((y * b.w + x) * 4, (y * b.w + x) * 4 + 4);
+        if (a && bl > 95 && bl > r * 1.25) blue++;
+      }
+      return blue / size ** 2;
+    };
+    const plain = { ...lookOf('will'), jorts: undefined };
+    for (const kit of [kitOf('basemakers'), ...optionsFor('costume').flatMap((c) => (c.kit ? [c.kit] : []))]) for (const size of [28, 12, 7, 5]) for (const way of [0, 2, 4])
+      expect(count(size, kit, lookOf('will'), way) - count(size, kit, plain, way), `${kit.body} at ${size}, ${way}`).toBeGreaterThan(0.6);
+  });
+  it('a look at the watch is made of small steps, there and back, with one hand always on the bag', () => {
+    for (const move of ['watch', 'road'] as const) {
+      const poses = Array.from({ length: STEPS[move] + 1 }, (_, i) => skeleton(waitingPose(move, i)));
+      expect(poses[0]).toEqual(skeleton(waitingPose('watch', 0)));
+      for (let i = 1; i < poses.length; i++) {
+        expect(long(sub(poses[i].arms[1].hand, poses[i - 1].arms[1].hand))).toBeLessThan(0.3);
+        expect(long(sub(poses[i].arms[0].hand, poses[0].arms[0].hand))).toBeLessThan(0.15);
+      }
+    }
+    const [still, glance] = [0, STEPS.watch].map((i) => skeleton(waitingPose('watch', i)));
+    expect(glance.arms[1].hand[2] - still.arms[1].hand[2]).toBeGreaterThan(1);
+    expect(waitingOf('basemakers')?.who).toBe('will');
+    expect(waitingOf('the-crabs')).toBeNull();
   });
   it('height and cap colour are part of a look, and make-believe ones are left out', () => {
     const before = lookOf('keith');

@@ -42,5 +42,9 @@
     "glasses",
     "shorts",
     "trousers"
-  ]
+  ],
+  "always": {
+    "note": "Things one person always has on, listed under always in their look in the squad. They go on over any kit or costume, cannot be taken off, and are never offered to anyone else.",
+    "jorts": { "denim": "#5F8CBE", "fade": "#A9C6E0", "hem": "#EEF0EA", "seam": "#3F6594" }
+  }
 }
