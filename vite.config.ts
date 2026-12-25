@@ -39,7 +39,7 @@ const offline = (): Plugin => ({
 const built = () => {
   try {
     const [id, at] = execFileSync('git', ['log', '-1', '--format=%h %cI', '--abbrev=7'], { encoding: 'utf8' }).trim().split(' ');
-    return `${new Date(at).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', year: 'numeric' })}, ${new Date(at).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} (${id})`;
+    return `${new Date(at).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', year: 'numeric' })}, ${new Date(at).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} (${id})`;
   } catch {
     return 'unknown';
   }

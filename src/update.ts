@@ -64,6 +64,7 @@ export const theSite = (): Outside => {
   const mine = [...document.scripts].map((s) => s.src.split('/').pop()!).find((s) => s.startsWith('index-'));
   return {
     async newer() {
+      if (!navigator.onLine) return null;
       const res = await fetch('./offline.js', { cache: 'no-store' });
       const list = res.ok ? await res.text() : '';
       const theirs = /assets\/index-[\w-]+\.js/.exec(list)?.[0];
