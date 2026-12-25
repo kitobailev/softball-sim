@@ -2,6 +2,24 @@
 
 Newest first.
 
+## 25 December 2026: a night of polish
+
+Keith was happy with how it looked and asked for a full pass to make it look, play and generally be better. No new modes. Nobody has played any of this by hand yet.
+
+- **The camera** eases after the ball while it is in play, and keeps still with Less movement on. People, the ball and the bases are larger. A small map shows who is running where.
+- **Notes** come one at a time and never over a pitch or a ball in play.
+- **Moments.** Outs, safe calls and runs are called where they happen. An umpire signals from foul ground. Fielders and teammates by the bags cheer. A match ends with the team together or both teams shaking hands, then the pub. There are in-between poses for throwing, catching, pitching and setting off.
+- **Waiting.** A play is called as soon as nothing can change, and the throw back in is seen underneath the result. A routine result moves on a little sooner, and a big one stays longer.
+- **Teaching.** The pages of help before a first match are gone. Someone new gets one line at a time as they play, each only once, and can skip them. The full pages are still under How to play in the pause menu.
+- **Variety.** A one-off match was always against DT Underdogs. Now it is a different team each time, all at the same strength. Four new events, none of which come back until the others have had a turn. Common results are said in several ways.
+- **The parks.** Grass without the repeating dark smudges, worn ground at the plate and bases, daisies, falling leaves, a drifting cloud, and a few made-up people and dogs far off.
+- **Screens.** The pub shows behind the result. Title buttons have more room. Pages fade in, except with Less movement on. Buttons are bigger where they fit.
+- **Battery.** The park is no longer drawn behind pages that cover it.
+
+At real speed on a computer, one League match by the stand-in: frames took 17.6 ms before and after, with 95% under 18.2. The time with nothing to do went from about 1.8 to 1.7 seconds for each batter, which is less than hoped: most of what is left is people running.
+
+Known limits: names in the line-up are still smaller than an ideal touch target, as all 26 people are on one page.
+
 ## 24 December 2026: the old pub picture, and updates that arrive by themselves
 
 Keith still saw the old Sheephaven Bay in places. The live game had the new one everywhere. A game left open, or opened again within ten minutes of an update, was still the older version.
@@ -174,6 +192,8 @@ Each has a neutral default in the game for now.
 - **Hyde Park and Regent's Park:** both were redrawn on 23 December from one photo of each. Do they look right?
 - **Finsbury Park:** does it look right? It was redrawn on 23 December from team photos.
 - **Events:** about half of matches start with one and about half have one during play. Is that the right amount? They are in `data/events.json`, and the wording is ours.
+- **The umpire:** one now stands in foul ground at all three parks, made up and in black and white stripes. The rule was nothing but players, bases and the ball on the pitch. Is just off it all right?
+- **New events:** a dog with the ball, an ice cream van, a stray frisbee, and two people asking what the game is. All made up. Do any sound wrong, or has something better really happened?
 - **Swing ratings:** does Perfect come up about as often as it should, and do the hints help?
 - **Getting ready:** the snacks, tunes and costumes are general ones we made up for the whole team. What would yours really be? They are in `data/prep.json`.
 - **Who is here:** one to three people miss each season match, picked at random. Is that about right?
