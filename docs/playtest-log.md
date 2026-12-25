@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 25 December 2026: karaoke after one-off matches too, which Keith asked for
+
+- **After "Play a match" at Hyde Park**, tap the speakers or "Karaoke" on the result, or "Karaoke" on the next page. One turn for each match. Afterwards it goes back to the result, where Play again is still the main button.
+- **No Vibes are promised**, as there is no season for them to go into. The two best results still add a line to that match's report.
+- **The result is now kept until it is left** with Home or Play again. Before this, closing the game on the result of a one-off match lost it and its report. Now the game opens back at the result.
+- **No karaoke** after matches at Regent's Park or Finsbury Park, which includes the Old Faces and the Mind Mavericks, or after Practice, which has no pub. Other teams get none in a season, so they get none here either.
+
 ## 25 December 2026: Will outside the office, and jorts, which Keith asked for
 
 - **Outside Greater London House.** Will stands on the pavement with a black bat bag on wheels, in place of the made-up player and Arty. He is about half as big again as the person who was there. Arty is still everywhere else.
