@@ -91,6 +91,10 @@
         ],
         "diamond": "worn",
         "daisies": true,
+        "strollers": [
+          { "y": 330, "from": 120, "speed": 3.2, "colour": "#8E4B3E", "dog": "#3A2A20" },
+          { "y": 345, "from": 560, "speed": -2.6, "colour": "#D8C9A8" }
+        ],
         "safetyPlate": "#E8762C",
         "features": [
           {
@@ -263,6 +267,11 @@
         ],
         "diamond": "worn",
         "daisies": true,
+        "strollers": [
+          { "y": 320, "from": 300, "speed": 3, "colour": "#3F6E8C", "dog": "#D6B27A" },
+          { "y": 335, "from": 40, "speed": 2.4, "colour": "#A8503E" },
+          { "y": 350, "from": 640, "speed": -2.8, "colour": "#E7DFC9" }
+        ],
         "features": [
           {
             "type": "tower",

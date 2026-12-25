@@ -163,6 +163,15 @@
       "umpireAt": [21.5, 12.5],
       "umpireKit": { "body": "#F2F2EC", "pinstripe": "#1D1C26", "sleeves": "#F2F2EC", "shoulders": "#1D1C26", "stripes": true }
     },
+    "life": {
+      "note": "Things going on in the park. leaves is how many are falling at once, and reach is how far to each side passers-by walk before they start again, in feet. benchAt is where teammates wait by the bags, in foul ground. glad is how long they cheer, in seconds.",
+      "leaves": 6,
+      "reach": 420,
+      "larger": 1.5,
+      "cloud": { "speed": 9, "across": 420 },
+      "benchAt": [[-14.8, 12], [-25, 15.5], [-28.5, 13]],
+      "glad": 1.5
+    },
     "readyTime": 0.85,
     "holdForBatter": 2,
     "afterPitch": 0.65,

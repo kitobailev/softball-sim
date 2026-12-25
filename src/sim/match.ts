@@ -176,6 +176,12 @@ export class Match {
     const { batting, players } = this.batting;
     return players[batting[(this.state.next[this.state.half] + 1) % batting.length]];
   }
+  /** Whoever bats soon and is not already on base. */
+  waiting(n: number): Player[] {
+    const { batting, players } = this.batting;
+    const from = this.state.next[this.state.half];
+    return batting.map((_, i) => batting[(from + 1 + i) % batting.length]).filter((id, i) => i < batting.length - 1 && !this.state.bases.includes(id)).slice(0, n).map((id) => players[id]);
+  }
   get pitcher(): Player {
     return this.fielding.players[this.fielding.fielding.P];
   }

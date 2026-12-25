@@ -237,6 +237,7 @@ export class MatchFlow {
       batting: match.userIsBatting ? 'us' : 'them',
       batter: match.batter,
       onDeck: match.onDeck,
+      bench: match.userIsBatting ? match.waiting(flow.life.benchAt.length) : [],
       atBat,
       fielders: match.fielders,
       positions: match.positions,

@@ -20,6 +20,7 @@ import { CATCH, type Choice, type ControlMode } from './Controls';
 import { Effects } from './Effects';
 import { Figures, When } from './Figures';
 import { Motion, Pace, type Mover } from './motion';
+import { ParkLife } from './ParkLife';
 import { Shouts } from './Shouts';
 import { sound } from './Sound';
 import { Follow } from './camera';
@@ -39,6 +40,8 @@ export interface AtBatView {
   batter: Player;
   /** Whoever is next, so they can be drawn before they are needed. */
   onDeck?: Player;
+  /** Teammates waiting by the bags. */
+  bench?: Player[];
   atBat: AtBat;
   /** Who is in the field and on base, so they can be drawn. */
   fielders: Fielders;
@@ -82,7 +85,7 @@ type Graphics = Phaser.GameObjects.Graphics;
 const flow = matchTuning.flow;
 const meter = tuning.pitch.meter;
 const WIND_UP = 0.45;
-const { moments } = flow;
+const { moments, life } = flow;
 /** Everyone hops this many times a second when they are pleased. */
 const HOPS = 2.6;
 /** Seconds of the batting view after contact, before cutting to the fielding view. */
@@ -155,6 +158,10 @@ export class FieldScene extends Phaser.Scene {
   private umpire!: Phaser.GameObjects.Image;
   private signal: { pose: 'signalOut' | 'signalSafe'; left: number } | null = null;
   private shouts!: Shouts;
+  private around!: ParkLife;
+  /** Teammates by the bags, and how much longer they are cheering for. */
+  private bench: Phaser.GameObjects.Image[] = [];
+  private glad = 0;
   /** Seconds since each runner in this play got home or was put out, and since the play ended. */
   private gone: number[] = [];
   private ended: number | null = null;
@@ -204,14 +211,16 @@ export class FieldScene extends Phaser.Scene {
   }
 
   create() {
-    this.people = new Figures(this.textures, () => new Set([this.batter, this.umpire, ...this.runners, ...Object.values(this.fielders)].map((i) => i.texture.key)));
+    this.people = new Figures(this.textures, () => new Set([this.batter, this.umpire, ...this.bench, ...this.runners, ...Object.values(this.fielders)].map((i) => i.texture.key)));
     this.park = this.add.image(0, 0, '__DEFAULT').setOrigin(0).setVisible(false);
     this.shade = this.add.graphics().setDepth(1);
     for (const pos of POSITIONS) this.fielders[pos] = this.add.image(0, 0, '__DEFAULT').setVisible(false);
     for (let i = 0; i < 4; i++) this.runners.push(this.add.image(0, 0, '__DEFAULT').setVisible(false));
     this.batter = this.add.image(0, 0, '__DEFAULT').setDepth(1000).setVisible(false);
     this.umpire = this.add.image(0, 0, '__DEFAULT').setVisible(false);
+    this.bench = life.benchAt.map(() => this.add.image(0, 0, '__DEFAULT').setVisible(false));
     this.shouts = new Shouts(this);
+    this.around = new ParkLife(this);
     this.dusk = this.add.rectangle(0, 0, 1, 1, 0xffffff).setOrigin(0).setDepth(1500).setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.shapes = this.add.graphics().setDepth(2000);
     this.fitStage();
@@ -219,6 +228,7 @@ export class FieldScene extends Phaser.Scene {
   private fitStage() {
     this.shade.setScale(stage.detail);
     this.shapes.setScale(stage.detail);
+    this.around.resize();
     this.dusk.setSize(this.scale.width, this.scale.height);
   }
   /** Call after the stage changes size, such as when a phone is turned. */
@@ -284,15 +294,14 @@ export class FieldScene extends Phaser.Scene {
   private stepFrom(y: number, close = this.textures.exists('park-close')) {
     return this.stepAt(grown(project(0, y, 0, FIELDING).scale) * (close ? PAINTED : 1));
   }
-  private showPerson(image: Phaser.GameObjects.Image, x: number, y: number, pose: PersonPose, way: number, side: Wearer, id: string, fade = 1) {
+  private showPerson(image: Phaser.GameObjects.Image, x: number, y: number, pose: PersonPose, way: number, side: Wearer, id: string, fade = 1, when = When.Now) {
     const p = project(x, y, 0, this.cam);
     // While the camera is moving, one picture is stretched instead of drawing a new one for every frame.
     const { zoom } = this.cam;
     const tall = this.cam === BATTING ? Math.max(p.scale, SMALLEST) : grown(p.scale / zoom) * zoom;
     const step = this.cam === BATTING ? this.stepAt(tall) : this.stepFrom(y, this.cam === CLOSE);
     this.ways.set(image, way);
-    this.shadow(x, y, 5.5);
-    let key = this.person(pose, way, step, side, id, When.Now);
+    let key = this.person(pose, way, step, side, id, when);
     let size = SIZE_STEP ** step;
     if (!key) {
       // Until it is drawn, whatever they were last seen doing will do, or anything else they have done.
@@ -302,6 +311,7 @@ export class FieldScene extends Phaser.Scene {
       if (!key) return void image.setVisible(false);
       size = SIZE_STEP ** Number(key.split(':').at(-1));
     }
+    this.shadow(x, y, 5.5);
     const d = stage.detail;
     const stretch = (tall * d) / size;
     image.setTexture(key).setDisplayOrigin(Math.round(PERSON_BOX.left * size), Math.round(PERSON_BOX.up * size)).setScale(Math.abs(stretch - 1) < NEAR ? 1 : stretch);
@@ -535,6 +545,8 @@ export class FieldScene extends Phaser.Scene {
     this.clock += dt * (this.phase === 'flight' && this.view?.atBat.slow ? traitTuning.slowMotion.pitchPace : 1);
     this.effects.advance(dt);
     this.shouts.advance(dt);
+    this.around.advance(dt);
+    this.glad = Math.max(0, this.glad - dt);
     if (this.signal && (this.signal.left -= dt) <= 0) this.signal = null;
     if (this.ended !== null) this.ended += dt;
     if (this.together) this.together.age += dt;
@@ -644,6 +656,7 @@ export class FieldScene extends Phaser.Scene {
     this.struck = { rating, at: p, age: 0 };
     this.output.rated({ rating, hint: hintFor(ball!), ...p });
     sound.play(({ ok: 'batOk', good: 'bat', excellent: 'batExcellent', perfect: 'batPerfect' } as const)[rating], clamp(ball!.speed / 80, 0.5, 1.2));
+    if (rating === 'perfect' || rating === 'excellent') this.glad = life.glad;
     if (rating === 'perfect' && !isCalm()) {
       this.freeze = tuning.ratings.freeze;
       this.cameras.main.shake(140, 0.005);
@@ -733,6 +746,7 @@ export class FieldScene extends Phaser.Scene {
       }
       if (r.home && !was.home) {
         this.gone[i] = 0;
+        this.glad = life.glad;
         this.shouts.add(text.shout.home, 0, 0, 'safe');
         sound.play('home');
         return;
@@ -743,6 +757,7 @@ export class FieldScene extends Phaser.Scene {
         const [x, y] = baseSpot(r.touched);
         this.shouts.add(text.shout.safe, x, y, 'safe');
         this.signals('signalSafe');
+        this.glad = life.glad;
         sound.play('safe');
       }
     });
@@ -862,6 +877,8 @@ export class FieldScene extends Phaser.Scene {
       else this.standAround();
     } else this.drawAtBat(g);
     this.drawUmpire();
+    this.drawBench();
+    this.around.draw(cam, this.venue, this.park.visible, this.phase === 'flight' || this.phase === 'play');
     this.effects.draw(g, cam);
     this.shouts.draw(cam);
   }
@@ -870,6 +887,16 @@ export class FieldScene extends Phaser.Scene {
     if (this.together || this.view?.nets || !this.park.visible) return void this.umpire.setVisible(false);
     // Side on to the plate, so a signal shows from the front as well as behind
     this.showPerson(this.umpire, x, y, this.signal?.pose ?? (this.phase === 'idle' ? 'rest' : 'umpire'), 0, UMPIRE, UMPIRE);
+  }
+  /** Whoever is batting soon, by the bags. They are drawn last of all, so they never hold up anyone in the game. */
+  private drawBench() {
+    const { view } = this;
+    this.bench.forEach((image, i) => {
+      const who = this.together || view?.nets ? null : view?.bench?.[i];
+      if (!who) return void image.setVisible(false);
+      const [x, y] = life.benchAt[i];
+      this.showPerson(image, x, y, this.glad > 0 ? this.pleased(i, this.glad) : i % 2 ? 'stand' : 'rest', facing(-x, 30 - y), this.side, who.id, 1, When.Later);
+    });
   }
   /** Jumping about in the middle, or two lines shaking hands. */
   private drawTogether({ won, people, age }: NonNullable<FieldScene['together']>) {

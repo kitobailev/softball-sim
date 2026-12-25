@@ -17,6 +17,8 @@ export interface ParkArt {
   cover?: number;
   /** Grass at the end of a hot summer. */
   dry?: string[];
+  /** People out for a walk beyond the outfield, some with a dog. y and from are in feet, and speed in feet a second. */
+  strollers?: { y: number; from: number; speed: number; colour: string; dog?: string }[];
   /** Small white flowers in the grass. */
   daisies?: boolean;
   /** Strength of the long shadows running from the sun. */
@@ -223,7 +225,7 @@ function land({ b, art, cam, W, hor }: Scene, bare: number, infield: boolean) {
       if (earth) c = mix(c, step(dirt, (bare > 0 ? 0.4 + bare * 1.1 : 1.4) + (noise(gx * 1.3, gy * 1.3) - 0.5) * (clay ? 1.5 : 2.4 - bare * 1.1) + far * 1.4 + speck * 0.7, x, y), earth);
 
       // Daisies and clover in drifts, out of the way of the infield
-      if (art.daisies && !earth && s * d > 1.1 && s * d < 9 && hash(x, y + 3) > 0.5 && hash(Math.floor(gx * 1.6), Math.floor(gy * 0.7) + 7) > 0.93 && Math.hypot(gx, gy - 46) > 58 && noise(gx / 11 + 31, gy / 13) > 0.6) c = mix(c, WHITE, 0.55);
+      if (art.daisies && !earth && s * d > 1.1 && s * d < 9 && hash(x, y + 3) > 0.5 && hash(Math.floor(gx * 1.6), Math.floor(gy * 0.7) + 7) > 0.95 && Math.hypot(gx, gy - 46) > 58 && noise(gx / 11 + 31, gy / 13) > 0.6) c = mix(c, WHITE, 0.55);
 
       const line = Math.abs(Math.abs(gx) - gy);
       if (infield && gy > 2.5 && gy < (clay ? 160 : 235) && line < Math.max(0.17, 0.28 / s) && (clay || noise(gx, gy) > 0.2)) c = CHALK;
