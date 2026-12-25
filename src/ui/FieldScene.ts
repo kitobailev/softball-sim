@@ -20,13 +20,17 @@ import { CATCH, type Choice, type ControlMode } from './Controls';
 import { Effects } from './Effects';
 import { Figures, When } from './Figures';
 import { Motion, Pace, type Mover } from './motion';
+import { Shouts } from './Shouts';
 import { sound } from './Sound';
 import { Follow } from './camera';
-import { BATTING, CLOSE, feetPerPixel, FIELDING, PAINTED, project, stage, type Camera } from './view';
+import { BATTING, CLOSE, feetPerPixel, FIELDING, look, PAINTED, project, stage, type Camera } from './view';
 import { put } from './seasonWords';
 import { text, type Role } from './words';
 
 export type Side = 'us' | 'them';
+/** Who a figure belongs to. */
+type Wearer = Side | 'umpire';
+const UMPIRE = 'umpire';
 /** One at bat, as the scene needs to know it. */
 export interface AtBatView {
   /** 'bat': the person bats. 'pitch': the person pitches and fields. */
@@ -78,6 +82,9 @@ type Graphics = Phaser.GameObjects.Graphics;
 const flow = matchTuning.flow;
 const meter = tuning.pitch.meter;
 const WIND_UP = 0.45;
+const { moments } = flow;
+/** Everyone hops this many times a second when they are pleased. */
+const HOPS = 2.6;
 /** Seconds of the batting view after contact, before cutting to the fielding view. */
 const CUT = 0.22;
 const MIDDLE: Aim = { x: 0, h: (tuning.strikeZone.knee + tuning.strikeZone.shoulder) / 2 };
@@ -95,6 +102,8 @@ const SWING = { load: 0.3, before: 0.12, through: 0.62, bunt: 0.16, sway: 2.2 };
 /** How far down each view looks on people. */
 const TIP = { bat: 0.1, field: 0.4 };
 const hex = (colour: string) => parseInt(colour.slice(1), 16);
+/** Whichever pose goes with this long since something began, or null once it is finished. */
+const during = <P extends PersonPose>(since: number, steps: readonly (readonly [number, P])[]): P | null => steps.find(([until]) => since < until)?.[1] ?? null;
 
 /** Draws the match and runs the clock. Rules live in src/sim; this only asks them what happened. */
 export class FieldScene extends Phaser.Scene {
@@ -140,13 +149,23 @@ export class FieldScene extends Phaser.Scene {
   private dusk!: Phaser.GameObjects.Rectangle;
   private shapes!: Graphics;
   private effects = new Effects();
+  /** The umpire, what they are signalling, and for how much longer. */
+  private umpire!: Phaser.GameObjects.Image;
+  private signal: { pose: 'signalOut' | 'signalSafe'; left: number } | null = null;
+  private shouts!: Shouts;
+  /** Seconds since each runner in this play got home or was put out, and since the play ended. */
+  private gone: number[] = [];
+  private ended: number | null = null;
+  /** Both teams together once a match is over. */
+  private together: { won: Side | null; people: { side: Side; id: string }[]; age: number } | null = null;
   private cam: Camera = BATTING;
   private side: Side = 'us';
   /** What the person's team came as, or null for the usual kit. */
   costume: string | null = null;
   /** Who we are up against, or null in practice. */
   them: string | null = null;
-  private kitFor(side: Side): Kit {
+  private kitFor(side: Wearer): Kit {
+    if (side === UMPIRE) return moments.umpireKit;
     const ours = costumeKit(this.costume) ?? kitOf(us());
     const key = [this.them, ...Object.values(ours)].join();
     if (this.dressed?.key !== key) this.dressed = { key, kits: kitsFor(ours, this.them) };
@@ -154,7 +173,7 @@ export class FieldScene extends Phaser.Scene {
   }
   /** Worked out once for each pair of sides, as it is asked for with every figure. */
   private dressed: { key: string; kits: [Kit, Kit] } | null = null;
-  private wears = (side: Side) => Object.values(this.kitFor(side)).join('');
+  private wears = (side: Wearer) => Object.values(this.kitFor(side)).join('');
   private names = Object.fromEntries(POSITIONS.map((p) => [p, `fielder-${p}`])) as Record<Position, string>;
   /** How fast the live play is running, and everyone in it as drawn. */
   private pace = new Pace(1);
@@ -183,12 +202,14 @@ export class FieldScene extends Phaser.Scene {
   }
 
   create() {
-    this.people = new Figures(this.textures, () => new Set([this.batter, ...this.runners, ...Object.values(this.fielders)].map((i) => i.texture.key)));
+    this.people = new Figures(this.textures, () => new Set([this.batter, this.umpire, ...this.runners, ...Object.values(this.fielders)].map((i) => i.texture.key)));
     this.park = this.add.image(0, 0, '__DEFAULT').setOrigin(0).setVisible(false);
     this.shade = this.add.graphics().setDepth(1);
     for (const pos of POSITIONS) this.fielders[pos] = this.add.image(0, 0, '__DEFAULT').setVisible(false);
     for (let i = 0; i < 4; i++) this.runners.push(this.add.image(0, 0, '__DEFAULT').setVisible(false));
     this.batter = this.add.image(0, 0, '__DEFAULT').setDepth(1000).setVisible(false);
+    this.umpire = this.add.image(0, 0, '__DEFAULT').setVisible(false);
+    this.shouts = new Shouts(this);
     this.dusk = this.add.rectangle(0, 0, 1, 1, 0xffffff).setOrigin(0).setDepth(1500).setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.shapes = this.add.graphics().setDepth(2000);
     this.fitStage();
@@ -248,7 +269,7 @@ export class FieldScene extends Phaser.Scene {
     const look = lookOf(id);
     return { look, key: lookKey(look) };
   }
-  private person(pose: PersonPose, way: number, step: number, side: Side, id: string, when: When, rehearsing = false) {
+  private person(pose: PersonPose, way: number, step: number, side: Wearer, id: string, when: When, rehearsing = false) {
     const { look, key: like } = this.look(id);
     const sun = parkArt(this.venue).sun.x;
     const tip = rehearsing || this.cam !== BATTING ? TIP.field : TIP.bat;
@@ -261,7 +282,7 @@ export class FieldScene extends Phaser.Scene {
   private stepFrom(y: number, close = this.textures.exists('park-close')) {
     return this.stepAt(grown(project(0, y, 0, FIELDING).scale) * (close ? PAINTED : 1));
   }
-  private showPerson(image: Phaser.GameObjects.Image, x: number, y: number, pose: PersonPose, way: number, side: Side, id: string) {
+  private showPerson(image: Phaser.GameObjects.Image, x: number, y: number, pose: PersonPose, way: number, side: Wearer, id: string, fade = 1) {
     const p = project(x, y, 0, this.cam);
     // While the camera is moving, one picture is stretched instead of drawing a new one for every frame.
     const { zoom } = this.cam;
@@ -282,7 +303,7 @@ export class FieldScene extends Phaser.Scene {
     const d = stage.detail;
     const stretch = (tall * d) / size;
     image.setTexture(key).setDisplayOrigin(Math.round(PERSON_BOX.left * size), Math.round(PERSON_BOX.up * size)).setScale(Math.abs(stretch - 1) < NEAR ? 1 : stretch);
-    image.setPosition(Math.round(p.x * d), Math.round(p.y * d)).setDepth(p.y + 2).setVisible(true);
+    image.setPosition(Math.round(p.x * d), Math.round(p.y * d)).setDepth(p.y + 2).setAlpha(fade).setVisible(true);
   }
   /** Has a run drawn before it is needed. */
   private rehearseRun([x, y]: readonly [number, number], [tx, ty]: readonly [number, number], side: Side, id: string, when: When) {
@@ -300,7 +321,8 @@ export class FieldScene extends Phaser.Scene {
     for (const r of play.runners) this.rehearseRun(baseSpot(r.at), baseSpot(Math.min(4, r.at + 1)), this.side, r.player.id, When.Soon);
     const way = facing(-spot.x, -spot.y);
     const step = this.stepFrom(spot.y);
-    for (const pose of ['reach', 'gather', 'rise', 'cock', 'throw', 'follow'] as const) this.person(pose, way, step, this.fieldingSide, this.names[chaser], When.Later, true);
+    const handles = play.catchable ? (['raise', 'reach', 'hop', 'cheer'] as const) : (['stoop', 'gather', 'lift', 'rise', 'wind', 'cock', 'whip', 'throw', 'follow', 'ease'] as const);
+    for (const pose of handles) this.person(pose, way, step, this.fieldingSide, this.names[chaser], When.Later, true);
   }
 
   private batterSize = () => project(0, 0.2, 0).scale * stage.detail;
@@ -347,6 +369,8 @@ export class FieldScene extends Phaser.Scene {
   playAtBat(view: AtBatView) {
     this.meet(view);
     this.squared = 0;
+    // Whatever the last batter still had to come would only hold this one up.
+    this.people.forget(When.Soon);
     this.paintBatter(view.batter.id, When.Now);
     this.rehearseField();
     this.nextPitch();
@@ -373,13 +397,26 @@ export class FieldScene extends Phaser.Scene {
     this.effects.party([hex(body), hex(sleeves), hex(shoulders), 0xffd75e]);
     if (!isCalm()) this.cameras.main.shake(260, 0.006);
   }
+  /** Everyone meets in the middle at the end: whoever won jumping about, and both teams shaking hands if it was not us. */
+  gather(won: Side | null, ours: string[], theirs: string[]) {
+    this.rest(this.side, this.view?.fielders ?? null);
+    const people = won === 'us' ? ours.map((id) => ({ side: 'us' as const, id })) : [...ours.slice(0, 6).map((id) => ({ side: 'us' as const, id })), ...theirs.slice(0, 6).map((id) => ({ side: 'them' as const, id }))];
+    this.together = { won, people: people.slice(0, 12), age: 0 };
+    if (this.textures.exists('park-close')) {
+      this.showView(CLOSE);
+      CLOSE.zoom = flow.camera.high;
+      const p = project(0, 44, 3, FIELDING);
+      look(CLOSE, p.x, p.y);
+    }
+  }
   /** Runs something after a delay in game time, so it waits while paused. */
   after(seconds: number, run: () => void) {
     this.timers.push({ left: seconds, run });
   }
   /** Shows an empty field from above. */
-  rest(batting: Side, fielders: Fielders, batter?: Player) {
-    for (const pos of POSITIONS) this.names[pos] = fielders[pos].id;
+  rest(batting: Side, fielders: Fielders | null, batter?: Player) {
+    if (fielders) for (const pos of POSITIONS) this.names[pos] = fielders[pos].id;
+    this.together = null;
     this.phase = 'idle';
     this.play = null;
     this.side = batting;
@@ -406,6 +443,7 @@ export class FieldScene extends Phaser.Scene {
     this.struck = null;
     this.freeze = 0;
     this.output.rated(null);
+    this.together = null;
     this.setView(BATTING);
   }
 
@@ -468,8 +506,8 @@ export class FieldScene extends Phaser.Scene {
     for (let left = dt * this.speed; left > 0; left -= 0.1) this.tick(Math.min(left, 0.1));
     this.draw();
     this.output.controls(this.controlMode());
-    const playing = this.phase === 'play' && !this.play!.foul && this.cam !== BATTING;
-    this.output.live(this.phase === 'flight' ? 'pitch' : this.phase === 'play' ? 'play' : null);
+    const playing = this.phase === 'play' && !this.play!.foul && !this.play!.over && this.cam !== BATTING;
+    this.output.live(this.phase === 'flight' ? 'pitch' : this.phase === 'play' && !this.play!.over ? 'play' : null);
     this.output.bases(playing ? this.play!.runners.filter((r) => !r.out && !r.home).map((r) => r.at) : null);
     for (const id of [...(this.view?.atBat.fired.list ?? []), ...(this.play?.fired.list ?? [])]) if (!this.shown.has(id)) {
       this.shown.add(id);
@@ -485,6 +523,11 @@ export class FieldScene extends Phaser.Scene {
     // One pitch that hangs in the air
     this.clock += dt * (this.phase === 'flight' && this.view?.atBat.slow ? traitTuning.slowMotion.pitchPace : 1);
     this.effects.advance(dt);
+    this.shouts.advance(dt);
+    if (this.signal && (this.signal.left -= dt) <= 0) this.signal = null;
+    if (this.ended !== null) this.ended += dt;
+    if (this.together) this.together.age += dt;
+    this.gone = this.gone.map((age) => age + dt);
     this.squared = clamp(this.squared + (this.bunting ? dt : -dt) / SWING.bunt, 0, 1);
     if (this.phase === 'ready') this.waitForPitch();
     else if (this.phase === 'flight') this.judge(this.pitch!);
@@ -553,6 +596,7 @@ export class FieldScene extends Phaser.Scene {
     if (!o.ball) this.showRating(o, action);
     if (!o.ball) sound.play(o.call === 'ball' ? 'ball' : o.call === 'calledStrike' ? 'strike' : 'miss');
     else if (!this.showRating(o, action)) sound.play(o.ball.bunted ? 'bunt' : 'bat', clamp(o.ball.speed / 80, 0.5, 1.2));
+    if (o.call === 'calledStrike' || o.result === 'strikeout') this.signals('signalOut');
     this.phase = 'afterPitch';
     this.clock = 0;
     if (o.result === 'inPlay' && !v.nets) {
@@ -615,6 +659,9 @@ export class FieldScene extends Phaser.Scene {
     this.landed = false;
     this.trail = [];
     this.motion = new Motion(play);
+    this.gone = [];
+    this.ended = null;
+    this.signal = null;
     // Nobody needs the poses from before the hit any more.
     this.people.forget(When.Later);
     this.rehearse(play);
@@ -633,12 +680,16 @@ export class FieldScene extends Phaser.Scene {
     const drifting = waiting && play.slow && play.ball.mode === 'hit' && play.meetTime - play.t < traitTuning.slowMotion.lead;
     const slow = drifting ? traitTuning.slowMotion.playPace : waiting ? flow.pace.fielding : flow.pace.running;
     const [outs, dropped, over, caught] = [play.outs.length, play.dropped, play.over, play.caught];
+    const were = play.runners.map((r) => ({ touched: r.touched, home: r.home, out: r.out }));
     // Only ever sped up when there is nothing left to decide, and never to hurry a foul or people going back after a catch.
     const dead = auto ? play.t > flow.pace.fastAfter : !play.undecided && !play.caught && !play.foul;
     const passed = dt * this.pace.toward(dead ? flow.pace.fast : slow, dt);
     play.advance(passed);
+    if (play.resting) play.finish();
     this.motion!.advance(passed);
     if (play.outs.length > outs) sound.play(play.outs.at(-1)!.how === 'caught' ? 'catch' : 'out');
+    this.callIt(play, were);
+    if (play.over && !over) this.ended = 0;
     if (play.dropped && !dropped) sound.play('drop');
     this.kickUpDust(play, dt);
     if (over) return;
@@ -648,6 +699,41 @@ export class FieldScene extends Phaser.Scene {
     if (!play.over && !settled) return;
     if (play.foul && !play.caught) this.afterFoul!();
     else this.view!.onEnd({ result: 'play', play, rating: this.struck?.rating });
+  }
+  private signals(pose: 'signalOut' | 'signalSafe') {
+    this.signal = { pose, left: moments.umpire };
+  }
+  /** Says what has just happened, where it happened, the moment it does. */
+  private callIt(play: LivePlay, were: { touched: number; home: boolean; out: boolean }[]) {
+    if (this.view!.nets) return;
+    play.runners.forEach((r, i) => {
+      const was = were[i];
+      const out = r.out && !was.out ? play.outs.find((o) => o.player === r.player.id) : null;
+      if (out) {
+        this.gone[i] = 0;
+        this.signals('signalOut');
+        // A catch stops play, and is called in full at once.
+        if (out.how === 'caught') return;
+        const [x, y] = baseSpot(out.base);
+        this.shouts.add(text.shout.out, x, y, 'out');
+        this.effects.puff(x, y, hex(parkArt(this.venue).dirt[3]), 7, 1.1);
+        return;
+      }
+      if (r.home && !was.home) {
+        this.gone[i] = 0;
+        this.shouts.add(text.shout.home, 0, 0, 'safe');
+        sound.play('home');
+        return;
+      }
+      // Only worth shouting if the ball was nearly there
+      const { ball } = play;
+      if (r.touched > was.touched && !play.caught && ball.mode === 'moving' && ball.to === r.touched && ball.arrive - play.t < moments.close) {
+        const [x, y] = baseSpot(r.touched);
+        this.shouts.add(text.shout.safe, x, y, 'safe');
+        this.signals('signalSafe');
+        sound.play('safe');
+      }
+    });
   }
   /** Cuts to the field, then follows the ball and whoever is running. */
   private chooseCamera(play: LivePlay, dt: number) {
@@ -741,6 +827,7 @@ export class FieldScene extends Phaser.Scene {
     this.watching = null;
     this.trail = [];
     this.effects.clear();
+    this.shouts.clear();
     this.batter.setVisible(false);
     for (const r of this.runners) r.setVisible(false);
   }
@@ -759,9 +846,44 @@ export class FieldScene extends Phaser.Scene {
 
     if (cam !== BATTING) {
       if (this.play) this.drawPlay(g, this.play);
+      else if (this.together) this.drawTogether(this.together);
       else this.standAround();
     } else this.drawAtBat(g);
+    this.drawUmpire();
     this.effects.draw(g, cam);
+    this.shouts.draw(cam);
+  }
+  private drawUmpire() {
+    const [x, y] = moments.umpireAt;
+    if (this.together || this.view?.nets || !this.park.visible) return void this.umpire.setVisible(false);
+    // Side on to the plate, so a signal shows from the front as well as behind
+    this.showPerson(this.umpire, x, y, this.signal?.pose ?? (this.phase === 'idle' ? 'rest' : 'umpire'), 0, UMPIRE, UMPIRE);
+  }
+  /** Jumping about in the middle, or two lines shaking hands. */
+  private drawTogether({ won, people, age }: NonNullable<FieldScene['together']>) {
+    const everyone = [...Object.values(this.fielders), ...this.runners];
+    everyone.forEach((image, i) => {
+      const who = people[i];
+      if (!who) return void image.setVisible(false);
+      const settle = isCalm() ? 1 : 1 - (1 - clamp(age / 0.7, 0, 1)) ** 2;
+      if (won === 'us') {
+        // A loose bunch, two deep, closing in
+        const back = i % 2;
+        const across = (i - (people.length - 1) / 2) * 4.3;
+        const x = across * (1.5 - settle * 0.5);
+        this.showPerson(image, x, 42 + back * 6 + Math.abs(across) * 0.12, this.pleased(i, age), 0, who.side, who.id);
+        return;
+      }
+      const ours = who.side === 'us';
+      const n = people.filter((p) => p.side === who.side).indexOf(who);
+      // Our side faces us, across from theirs
+      const pose = settle < 1 ? 'stand' : (n + Math.floor(age * 1.6)) % 3 ? 'stand' : 'offer';
+      this.showPerson(image, (n - 2.5) * 7, ours ? 47 + (1 - settle) * 5 : 38 - (1 - settle) * 5, pose, ours ? 0 : WAYS / 2, who.side, who.id);
+    });
+  }
+  /** Up and down, everyone in their own time. With less movement, arms stay up. */
+  private pleased(who: number, age: number): PersonPose {
+    return isCalm() || ((age + who * 0.137) * HOPS) % 1 < 0.55 ? 'cheer' : 'hop';
   }
   /** Facing the plate, or the pitcher for anyone at it. */
   private toPlate = (x: number, y: number) => (y < 3 ? WAYS / 2 : facing(-x, -y));
@@ -842,9 +964,12 @@ export class FieldScene extends Phaser.Scene {
     this.batter.setPosition(Math.round(foot.x * stage.detail), Math.round(foot.y * stage.detail));
   }
   private posePitcher() {
-    const winding = this.phase === 'ready' && (this.meterStart !== null || (this.view?.role === 'bat' && this.clock > flow.readyTime - WIND_UP));
+    const byHand = this.meterStart !== null;
+    const since = byHand ? this.clock - this.meterStart! : this.view?.role === 'bat' ? this.clock - (flow.readyTime - WIND_UP) : -1;
+    const pose = this.phase === 'ready' && since >= 0 ? (since < 0.12 ? 'draw' : 'windup')
+      : this.phase === 'flight' ? during(this.clock, [[0.07, 'sling'], [0.34, 'release'], [0.52, 'recover']] as const) : null;
     const [x, y] = matchTuning.alignments[0].positions.P;
-    if (winding || (this.phase === 'flight' && this.clock < 0.4)) this.showPerson(this.fielders.P, x, y, winding ? 'windup' : 'release', 0, this.fieldingSide, this.names.P);
+    if (pose) this.showPerson(this.fielders.P, x, y, pose, 0, this.fieldingSide, this.names.P);
   }
 
   private drawZone(g: Graphics) {
@@ -934,7 +1059,8 @@ export class FieldScene extends Phaser.Scene {
 
   /** Which picture of a run, from how far they have gone, or null if they are as good as standing still. */
   private stride(m: Mover): PersonPose | null {
-    if (m.speed < 2.5) return null;
+    if (m.speed < 1.2) return null;
+    if (m.speed < 4.5) return 'setoff';
     return `run${Math.floor((m.run / flow.motion.strideFeet) * RUN_FRAMES) % RUN_FRAMES}` as PersonPose;
   }
   /** Picking it up, standing, stepping and letting it go. */
@@ -942,17 +1068,24 @@ export class FieldScene extends Phaser.Scene {
     const { ball } = play;
     if (play.caught && pos === play.chaser && play.t < play.meetTime + 0.35) return 'reach';
     if (ball.mode === 'moving' && !ball.carried) {
-      if (ball.from === pos) return play.t < ball.start + 0.1 ? 'throw' : play.t < ball.start + 0.34 ? 'follow' : null;
-      return ball.by === pos && play.t > ball.arrive - 0.3 ? 'receive' : null;
+      if (ball.from === pos) return during(play.t - ball.start, [[0.04, 'whip'], [0.13, 'throw'], [0.32, 'follow'], [0.44, 'ease']] as const);
+      const left = ball.arrive - play.t;
+      return ball.by !== pos || left > 0.42 ? null : left > 0.3 ? 'offer' : 'receive';
     }
     if (ball.mode === 'held' && ball.by === pos) {
       const left = ball.readyAt - play.t;
-      if (ball.base === 0 && !play.caught && left > 0.22) return 'gather';
+      if (ball.base === 0 && !play.caught) {
+        if (left > 0.26) return 'gather';
+        if (left > 0.18) return 'lift';
+      }
       if (left > 0.1) return ball.base ? 'receive' : 'rise';
-      return play.chosen !== null || left > 0 ? 'cock' : 'rise';
+      if (left > 0.04) return ball.base ? 'offer' : 'wind';
+      return play.over ? null : play.chosen !== null || left > 0 ? 'cock' : 'rise';
     }
-    // Down to it as it arrives
-    return ball.mode === 'hit' && pos === play.chaser && !play.catchable && play.meetTime - play.t < 0.16 ? 'gather' : null;
+    if (ball.mode !== 'hit' || pos !== play.chaser) return null;
+    // Down to it as it arrives, or up for it
+    const until = play.meetTime - play.t;
+    return play.catchable ? (until < 0.12 ? 'reach' : until < 0.26 ? 'raise' : null) : until < 0.14 ? 'gather' : until < 0.24 ? 'stoop' : null;
   }
   /** The nearest of the eight ways to face, staying with the last one until it is clearly wrong. */
   private turning(image: Phaser.GameObjects.Image, dx: number, dy: number) {
@@ -980,7 +1113,7 @@ export class FieldScene extends Phaser.Scene {
     const motion = this.motion!;
     for (const pos of POSITIONS) {
       const m = motion.fielders[pos];
-      const doing = this.handling(play, pos);
+      const doing = this.handling(play, pos) ?? (this.isPleased(play, pos) ? this.pleased(POSITIONS.indexOf(pos), this.ended!) : null);
       const stride = this.stride(m);
       const pose = doing ?? stride ?? (play.t < 0.5 && INFIELD.includes(pos) ? 'crouch' : 'stand');
       this.showPerson(this.fielders[pos], m.x, m.y, pose, this.wayOf(play, pos, m, doing, !!stride), this.fieldingSide, this.names[pos]);
@@ -989,7 +1122,9 @@ export class FieldScene extends Phaser.Scene {
       const r = play.runners[i];
       // While a high ball could still be caught, anyone who has got home may have to go back.
       const waiting = play.catchable && play.ball.mode === 'hit';
-      if (!r || r.out || (r.home && !waiting)) return void image.setVisible(false);
+      if (!r) return void image.setVisible(false);
+      const age = this.gone[i] ?? 0;
+      if (r.out || (r.home && !waiting && !play.caught)) return this.drawLeaving(image, i, r.out, age, r.player.id);
       const m = motion.runners[i];
       const stride = this.stride(m);
       this.showPerson(image, m.x, m.y, stride ?? 'stand', stride ? this.turning(image, m.vx, m.vy) : this.toPlate(m.x, m.y), this.side, r.player.id);
@@ -1002,6 +1137,27 @@ export class FieldScene extends Phaser.Scene {
       this.ring(g, p.x, p.y, 6 * this.cam.zoom, 0xffd75e);
       this.ring(g, p.x, p.y, 6 * this.cam.zoom + clamp(play.meetTime - play.t, 0, 3) * 26);
     }
+  }
+  /** Whoever got an out, and whoever is near them, for as long as it is still sinking in. */
+  private isPleased(play: LivePlay, pos: Position) {
+    if (this.ended === null || !play.outs.length || !this.motion) return false;
+    const by = play.caught ? play.chaser : play.ball.mode === 'held' ? play.ball.by : null;
+    if (!by) return false;
+    const [a, b] = [this.motion.fielders[pos], this.motion.fielders[by]];
+    return Math.hypot(a.x - b.x, a.y - b.y) < 62;
+  }
+  /** Out, and walking off, or home, and off to the bags with their arms up. */
+  private drawLeaving(image: Phaser.GameObjects.Image, i: number, out: boolean, age: number, id: string) {
+    const m = this.motion!.runners[i];
+    if (out) {
+      const fade = 1 - clamp((age - moments.leave * 0.5) / (moments.leave * 0.5), 0, 1);
+      if (!fade) return void image.setVisible(false);
+      return this.showPerson(image, m.x, m.y, 'rest', this.ways.get(image) ?? 0, this.side, id, fade);
+    }
+    const there = isCalm() ? 1 : clamp(age / moments.leave, 0, 1);
+    const x = -(5.5 + i * 2.6) * there;
+    const pose = there < 1 ? (`run${Math.floor(((age * 14) / flow.motion.strideFeet) * RUN_FRAMES) % RUN_FRAMES}` as PersonPose) : this.pleased(i, age);
+    this.showPerson(image, x, 0.8 * there, pose, there < 1 ? facing(-1, 0) : 0, this.side, id);
   }
   /** An arrow over the base the next throw is going to. */
   private markBase(g: Graphics, base: number) {

@@ -562,11 +562,6 @@ const FEATURES: Record<string, ['back' | 'mid' | 'front' | 'frame', Paint]> = {
     }
   }],
 
-  // Beside the first-base line, in foul ground, so every view shows them
-  umpire: ['front', (s) => {
-    const p = s.at(21.5, 12.5);
-    drawPerson(s.b, p.x, p.y, p.scale, POSES.umpire, { body: '#F2F2EC', pinstripe: '#1D1C26', sleeves: '#F2F2EC', shoulders: '#1D1C26', stripes: true }, lookOf('umpire'));
-  }],
   // Kept beyond the outfield, on their own pitches
   otherMatches: ['front', (s, f) => {
     [[-132, 285], [-108, 315], [-84, 290], [-60, 330], [98, 300], [122, 275], [150, 320], [176, 296], [48, 345], [-36, 350]].forEach(([x, y], i) => {

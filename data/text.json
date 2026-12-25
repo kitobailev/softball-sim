@@ -134,6 +134,18 @@
       "homeRun": ["Home run", ""]
     }
   },
+  "shout": {
+    "out": "Out!",
+    "safe": "Safe!",
+    "home": "Home!"
+  },
+  "thirdOut": "Three out",
+  "end": {
+    "won": ["We've won!", "{us} {a}, {them} {b}"],
+    "walkOff": ["That wins it!", "{us} {a}, {them} {b}"],
+    "lost": ["That's the game", "{us} {a}, {them} {b}"],
+    "drew": ["All square", "{us} {a}, {them} {b}"]
+  },
   "goBack": "Runners go back",
   "doublePlay": "Double play!",
   "triplePlay": "Triple play!",

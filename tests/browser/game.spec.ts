@@ -1720,3 +1720,44 @@ test('someone who knows how to field is told about aiming once, and a newcomer i
   await expect(page.locator('.main[data-look=pitch]')).toBeVisible({ timeout: 15_000 });
   await expect(title).toHaveCount(0);
 });
+
+test('an out is called where it happens, by the umpire too, and the notes keep out of the way', async ({ page }) => {
+  await startMatch(page);
+  await page.addScriptTag({ content: 'window.personIs = { sends: false }' });
+  await page.addScriptTag({ path: 'tests/browser/person.js' });
+  await hitThis(page, 'bat', { speed: 55, launch: -4, spray: -22, height: 2.5, quality: 0.4 }, 'inPlay');
+  await run(page, 20, "s.phase === 'play' && s.clock > 0.5");
+  await page.evaluate(() => window.softball.app.hud.showNotice(['Somebody', 'did something']));
+  await expect(page.locator('.notes p')).toHaveCount(0);
+  await expect(page.locator('.map')).toBeVisible();
+  await run(page, 20, "s.shouts.all.some((w) => w.word.text === 'Out!') || s.play.over");
+  expect(await page.evaluate(() => { const s = window.softball.scene; return [s.shouts.all.map((w: { word: { text: string } }) => w.word.text), s.signal?.pose]; })).toEqual([expect.arrayContaining(['Out!']), 'signalOut']);
+  await run(page, 20, 's.play.over');
+  await expect(page.locator('.map')).toBeHidden();
+  await expect(page.locator('.notes p')).toHaveCount(1);
+});
+test('a match ends with everyone together and the final score, before anything else', async ({ page }, info) => {
+  await startMatch(page);
+  await page.addScriptTag({ path: 'tests/browser/person.js' });
+  for (const [ours, said] of [[2, "We've won!"], [0, "That's the game"]] as const) {
+    await page.evaluate((ours) => {
+      const { softball, person } = window;
+      person.playFor(0);
+      const s = softball.match().state;
+      Object.assign(s, { phase: 'over', inning: 3, half: 1 });
+      s.line = [[1], [1]];
+      s.line[s.user] = [ours];
+      softball.app.close();
+      softball.scene.stop();
+      softball.flow().next();
+    }, ours);
+    await run(page, 1.2);
+    await expect(page.locator('.call')).toContainText(said);
+    await page.screenshot({ path: info.outputPath(`end-${ours}.png`) });
+    expect(await page.evaluate(() => window.softball.scene.together?.people.length)).toBeGreaterThan(9);
+    await expect(page.locator('.screen')).toHaveCount(0);
+    await run(page, 3, "document.querySelector('.screen')");
+    await expect(page.locator('.screen')).toHaveCount(1);
+    if (ours) await page.goto('?debug').then(() => startMatch(page)).then(() => page.addScriptTag({ path: 'tests/browser/person.js' }));
+  }
+});

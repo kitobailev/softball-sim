@@ -21,7 +21,7 @@ export function practise(app: App, batter: Player, pitcher: PitcherPreset, leave
     const rng = createRng(Date.now());
     const end = (entry: Parameters<typeof resultText>[0]) => {
       app.say(...resultText(entry, 'bat'));
-      app.scene.after(matchTuning.flow.afterPlay, () => app.open(againScreen({ tally, onAgain: go, onChange: leave.change, onHome: leave.home })));
+      app.scene.after(matchTuning.flow.afterPlay.usual, () => app.open(againScreen({ tally, onAgain: go, onChange: leave.change, onHome: leave.home })));
     };
     const blank = { inning: 1, half: 0 as const, batter: batter.id, pitcher: pitcher.id, runs: [], outs: [] };
     app.scene.playAtBat({

@@ -164,10 +164,15 @@ const RUN = Object.fromEntries(Array.from({ length: RUN_FRAMES }, (_, i) => [`ru
 
 const set = pose({ hip: [0, -0.35, 2.3], lean: 0.62, nod: 0.12, hands: [[0.5, 1.0, 1.95], [-0.42, 1.05, 1.9]], elbows: [[1, -0.2, 0.2], [-1, -0.2, 0.2]], feet: [[0.95, 0, ANKLE], [-0.95, 0, ANKLE]], toes: [[-0.45, 0], [0.45, 0]], knees: [[0.55, 1, 0], [-0.55, 1, 0]], glove: true });
 /** Everyone but the batter. All face the viewer, and are turned as they are needed. */
-export const POSES = {
+const KEYS = {
   ...RUN,
   stand: pose({ glove: true, hip: [0, 0, 3.1], hands: [[0.8, 0.2, 2.98], [-0.78, 0.26, 3.02]] }),
+  /** Hands on hips. */
+  rest: pose({ hip: [0, 0, 3.12], hands: [[0.62, 0.12, 3.35], [-0.62, 0.12, 3.35]], elbows: [[1, -0.55, 0.1], [-1, -0.55, 0.1]], feet: [[0.48, 0.05, ANKLE], [-0.44, 0, ANKLE]], does: ['fist', 'fist'] }),
   umpire: pose({ hip: [0, -0.2, 2.85], lean: 0.32, hands: [[0.55, 0.42, 1.95], [-0.55, 0.42, 1.95]], elbows: [[1, -0.3, 0.2], [-1, -0.3, 0.2]], feet: [[0.62, 0, ANKLE], [-0.62, 0, ANKLE]], knees: [[0.3, 1, 0], [-0.3, 1, 0]] }),
+  /** What the umpire does with their arms: one fist up for a strike or an out, both arms wide for safe. */
+  signalOut: pose({ hip: [0, 0, 3.1], chest: -0.2, does: ['fist', undefined], hands: [[0.85, 0.75, 5.6], [-0.5, 0.45, 3.2]], elbows: [[1, 0.1, -0.5], [-1, -0.4, 0]], feet: [[0.5, 0.1, ANKLE], [-0.5, -0.1, ANKLE]] }),
+  signalSafe: pose({ hip: [0, 0.05, 2.9], lean: 0.2, hands: [[2.0, 0.6, 4.5], [-2.0, 0.6, 4.5]], elbows: [[0.3, -0.4, -0.5], [-0.3, -0.4, -0.5]], fingers: [[1, 0.1, 0], [-1, 0.1, 0]], feet: [[0.7, 0, ANKLE], [-0.7, 0, ANKLE]], knees: [[0.3, 1, 0], [-0.3, 1, 0]] }),
   crouch: set,
   reach: pose({ glove: true, hip: [0, 0, 3.12], lean: -0.1, nod: -0.55, hands: [[0.12, 0.62, 6.15], [-0.3, 0.6, 6.4]], elbows: [[1, 0.3, 0], [-1, 0.3, 0]], feet: [[0.5, -0.25, ANKLE], [-0.45, 0.2, ANKLE]] }),
   receive: pose({ glove: true, hip: [0, 0, 2.85], lean: 0.12, hands: [[0.1, 1.05, 4.2], [-0.22, 1.2, 4.35]], elbows: [[1, -0.2, -0.4], [-1, -0.2, -0.4]], feet: [[0.55, -0.35, ANKLE], [-0.5, 0.65, ANKLE]] }),
@@ -180,6 +185,23 @@ export const POSES = {
   release: pose({ glove: true, hip: [0, 0.3, 2.85], chest: 0.2, lean: 0.12, hands: [[0.38, 1.45, 4.05], [-0.8, 0.25, 3.3]], elbows: [[0.5, -0.6, -0.8], [-0.7, -1, 0]], feet: [[0.32, -0.9, 0.38], [-0.28, 1.0, ANKLE]], toes: [[-0.2, 0.5], [0, 0]] }),
   cheer: pose({ mood: 'grin', does: ['fist', 'fist'], hip: [0, 0, 3.12], lean: -0.06, nod: -0.2, hands: [[1.2, 0.3, 6.55], [-1.2, 0.3, 6.55]], elbows: [[1, 0.1, -0.2], [-1, 0.1, -0.2]], feet: [[0.5, 0, ANKLE], [-0.5, 0, ANKLE]] }),
   sit: pose({ hip: [0, -0.4, 0.5], lean: 0.15, hands: [[0.6, 0.7, 1.35], [-0.6, 0.7, 1.35]], elbows: [[1, -0.2, 0], [-1, -0.2, 0]], feet: [[0.25, 1.35, ANKLE], [-0.25, 1.15, ANKLE]], knees: [[0.8, 0.3, 1], [-0.8, 0.3, 1]] }),
+} satisfies Record<string, Pose>;
+/** The moments in between, so nobody snaps from one thing to the next. */
+const part = (a: keyof typeof KEYS, b: keyof typeof KEYS, t = 0.5): Pose => between(KEYS[a], KEYS[b], t);
+export const POSES = {
+  ...KEYS,
+  setoff: part('stand', 'run3', 0.45),
+  stoop: part('stand', 'gather'),
+  lift: part('gather', 'rise'),
+  wind: part('rise', 'cock'),
+  whip: part('cock', 'throw'),
+  ease: part('follow', 'stand'),
+  raise: part('stand', 'reach', 0.6),
+  offer: part('stand', 'receive', 0.6),
+  draw: part('stand', 'windup', 0.55),
+  sling: part('windup', 'release'),
+  recover: part('release', 'stand'),
+  hop: { ...part('stand', 'cheer', 0.72), mood: 'grin' as const, does: KEYS.cheer.does, glove: false },
 } satisfies Record<string, Pose>;
 export type PersonPose = keyof typeof POSES;
 

@@ -30,7 +30,7 @@ export function drill(app: App, team: TeamSheet, id: string, at: { venue: string
   const mark = (worth: number) => {
     score += worth;
     go++;
-    if (go >= what.goes) app.scene.after(matchTuning.flow.afterPlay, finish);
+    if (go >= what.goes) app.scene.after(matchTuning.flow.afterPlay.usual, finish);
     else count();
     return go < what.goes;
   };

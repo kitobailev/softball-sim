@@ -263,7 +263,10 @@ export class MatchFlow {
   private show(entry: LogEntry, role: Role) {
     const on = this.someoneOn;
     this.played();
-    this.app.say(...resultText(entry, role, on));
+    const [what, more] = resultText(entry, role, on);
+    // The end of a half is worth marking, whatever ended it.
+    const third = this.match.state.phase === 'break' && entry.outs.length > 0;
+    this.app.say(what, third ? [more, text.thirdOut].filter(Boolean).join('. ') : more);
     this.why(reasonFor(entry, this.lastCall, on));
     this.app.hud.showMatch(this.match);
     if (this.wasFull !== isFull(this.match.state.vibes)) this.fullVibes();
@@ -271,8 +274,11 @@ export class MatchFlow {
       this.app.scene.celebrate();
       sound.play('beamer');
     } else if (entry.runs.length) sound.play('run');
+    else if (third) sound.play('change');
     if (this.match.hasCrowd && (entry.runs.length || entry.outs.length)) sound.play('cheer', role === 'bat' && entry.runs.length ? 1 : 0.6);
-    this.app.scene.after(flow.afterPlay, () => this.next());
+    // Something worth enjoying gets longer than another routine out.
+    const big = third || entry.runs.length > 0 || entry.outs.length > 1 || this.match.state.phase === 'over';
+    this.app.scene.after(flow.afterPlay[big ? 'big' : 'usual'], () => this.next());
   }
 
   /** Whether anyone was on base when this batter came up. */
@@ -430,8 +436,27 @@ export class MatchFlow {
     write('seen.matches', (read<number>('seen.matches') ?? 0) + 1);
     this.leave.finished?.(this.match);
     this.save.clear();
+    if (this.auto) return this.afterwards();
+    const { match, app } = this;
+    const user = match.state.user!;
+    const { winner } = match;
+    const [us, them] = [match.state.teams[user], match.state.teams[1 - user]];
+    // Won with the last swing of the game
+    const walkOff = winner === user && match.state.log.at(-1)?.half === user && user === 1 && match.state.log.at(-1)!.runs.length > 0;
+    const [big, small] = text.end[winner === null ? 'drew' : winner !== user ? 'lost' : walkOff ? 'walkOff' : 'won'];
+    app.clearTicker();
+    app.hud.showNow('');
+    app.scene.gather(winner === null ? null : winner === user ? 'us' : 'them', us.batting, them.batting);
+    app.say(big, put(small, { us: us.name, them: them.name, a: `${match.score[user]}`, b: `${match.score[1 - user]}` }));
+    if (winner !== null) sound.play(winner === user ? 'win' : 'lose');
+    if (winner === user) {
+      app.scene.celebrate();
+      if (match.hasCrowd) sound.play('cheer');
+    }
+    app.scene.after(flow.moments.end, () => this.afterwards());
+  }
+  private afterwards() {
     this.app.playing(null);
-    if (this.match.winner !== null) sound.play(this.match.winner === this.match.state.user ? 'win' : 'lose');
     const summary = (): void => this.app.open(summaryScreen({ match: this.match, next: this.leave.next, onReport: () => this.leave.report(this.match, summary), onHome: this.leave.skip ?? { label: 'Home', run: this.leave.home } }));
     if (this.leave.first) return this.leave.first(this.match, summary);
     this.app.open(pubScreen({ match: this.match, onDone: summary }));

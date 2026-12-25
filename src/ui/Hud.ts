@@ -10,6 +10,8 @@ import { text } from './words';
 
 /** How long something is still worth pointing out, in milliseconds. */
 const NEWS = 9000;
+/** How long a note has to have been up to count as seen. */
+const SEEN = 1200;
 /** Home, first, second and third on the small map, in game pixels. */
 const CORNERS = [[0, 12], [12, 0], [0, -12], [-12, 0]];
 const pips = (n: number) => Array.from({ length: n }, () => h('i', { class: 'pip' }));
@@ -36,11 +38,12 @@ export class Hud {
   private level = h('i');
   private vibes = h('div', { class: 'vibes', role: 'img', 'aria-label': text.vibes.name }, teamFace(us()), h('div', { class: 'meter' }, this.level));
   /** The bases from above while a ball is in play, for whoever has run out of the picture. */
-  private spots = Array.from({ length: 4 }, () => h('i', { class: 'spot', hidden: true }));
-  private map = h('div', { class: 'map', hidden: true, 'aria-hidden': true }, h('div', {}, ...[0, 1, 2, 3].map((n) => h('i', { class: `bag b${n}` })), ...this.spots));
+  private dots = Array.from({ length: 4 }, () => h('i', { class: 'dot', hidden: true }));
+  private map = h('div', { class: 'map', hidden: true, 'aria-hidden': true }, h('div', {}, ...[0, 1, 2, 3].map((n) => h('i', { class: `bag b${n}` })), ...this.dots));
   /** Notes waiting their turn, and when they stop being news. */
   private queue: { note: HTMLElement; until: number }[] = [];
   private watching: string | null = null;
+  private shownAt = 0;
   private notes = h('div', { class: 'notes', role: 'status' });
   /** What the small button for ending an innings early does. */
   onEndInnings = () => {};
@@ -124,18 +127,20 @@ export class Hud {
     if (what === this.watching) return;
     this.watching = what;
     this.el.dataset.live = what ?? '';
+    // Anyone who wanted it has had time to see it. One that has only just gone up comes back afterwards.
+    if (what && performance.now() - this.shownAt > SEEN) this.notes.replaceChildren();
     this.nextNote();
   }
   /** Dots on the way round the bases, from 0 at home to 4 at home again. */
   showRunners(at: number[] | null) {
     this.map.hidden = !at;
-    if (at) this.spots.forEach((spot, i) => {
-      spot.hidden = i >= at.length;
-      if (spot.hidden) return;
+    if (at) this.dots.forEach((dot, i) => {
+      dot.hidden = i >= at.length;
+      if (dot.hidden) return;
       const leg = Math.min(3, Math.floor(at[i]));
       const [from, to] = [CORNERS[leg], CORNERS[(leg + 1) % 4]];
       const share = at[i] - leg;
-      spot.style.transform = `translate(calc(${(from[0] + (to[0] - from[0]) * share).toFixed(2)} * var(--u)), calc(${(from[1] + (to[1] - from[1]) * share).toFixed(2)} * var(--u)))`;
+      dot.style.transform = `translate(calc(${(from[0] + (to[0] - from[0]) * share).toFixed(2)} * var(--u)), calc(${(from[1] + (to[1] - from[1]) * share).toFixed(2)} * var(--u)))`;
     });
   }
   private wait(note: HTMLElement) {
@@ -150,7 +155,9 @@ export class Hud {
     if (this.watching || this.notes.childElementCount) return;
     this.queue = this.queue.filter(({ until }) => until > performance.now());
     const next = this.queue.shift();
-    if (next) this.notes.append(next.note);
+    if (!next) return;
+    this.shownAt = performance.now();
+    this.notes.append(next.note);
   }
   /** A small note that goes away by itself. They are shown one at a time. */
   showNotice([who, what]: string[]) {

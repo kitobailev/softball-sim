@@ -153,10 +153,20 @@
       "ease": 0.4,
       "aside": 16
     },
+    "moments": {
+      "note": "How long things stay up, in seconds: a word over the field, someone leaving after they are out or home, and both teams together at the end. close is how near a throw has to be for it to be worth shouting safe. umpire is where the umpire stands, in foul ground.",
+      "word": 1.05,
+      "leave": 0.9,
+      "umpire": 0.9,
+      "close": 0.4,
+      "end": 2.6,
+      "umpireAt": [21.5, 12.5],
+      "umpireKit": { "body": "#F2F2EC", "pinstripe": "#1D1C26", "sleeves": "#F2F2EC", "shoulders": "#1D1C26", "stripes": true }
+    },
     "readyTime": 0.85,
     "holdForBatter": 2,
     "afterPitch": 0.65,
-    "afterPlay": 0.85,
+    "afterPlay": { "usual": 0.7, "big": 1.2 },
     "tickerTime": 0.42,
     "keyMomentIntro": 0.95,
     "comingOn": 2.2,

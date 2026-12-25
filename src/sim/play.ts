@@ -200,6 +200,11 @@ export class LivePlay {
   get undecided() {
     return !this.over && !this.caught && this.idleFor < IDLE;
   }
+  /** Everyone has stopped and nothing more can be done, so all that is left is the ball coming back in. */
+  get resting() {
+    if (this.over || this.caught || this.foul || this.undecided || this.ball.mode === 'hit' || (this.ball.mode === 'moving' && this.ball.wild)) return false;
+    return this.runners.every((r) => r.out || r.home || r.at === r.target);
+  }
   private idleFor = 0;
   private couldMatter() {
     if (this.caught || (this.foul && this.ball.mode !== 'hit')) return false;
