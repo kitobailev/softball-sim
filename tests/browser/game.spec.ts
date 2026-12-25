@@ -1724,8 +1724,8 @@ test('an out is called where it happens, by the umpire too, and the notes keep o
   for (let go = 0; go < 6 && !called.includes('Out!'); go++) {
     await hitThis(page, 'pitch', { speed: 72, launch: -4, spray: -22, height: 2.5, quality: 0.4 }, 'inPlay');
     await run(page, 20, "s.phase === 'play' && s.clock > 0.5");
-    await page.evaluate(() => window.softball.app.hud.showNotice(['Somebody', 'did something']));
-    await expect(page.locator('.notes p', { hasText: 'Somebody' })).toHaveCount(0);
+    await page.evaluate((go) => window.softball.app.hud.showNotice([`Somebody ${go}`, 'did something']), go);
+    await expect(page.locator('.notes p', { hasText: `Somebody ${go}` })).toHaveCount(0);
     await expect(page.locator('.map')).toBeVisible();
     await run(page, 20, "s.shouts.all.some((w) => w.word.text === 'Out!') || s.play?.over");
     called = await page.evaluate(() => { const s = window.softball.scene; return [...s.shouts.all.map((w: { word: { text: string } }) => w.word.text), s.signal?.pose]; });
