@@ -179,6 +179,8 @@ test('the result fits beside the speakers, whoever it was against and whatever i
   await page.goto('/?debug');
   for (const [width, height] of [[640, 360], [667, 331], [844, 390]]) {
     await page.setViewportSize({ width, height });
+    // The page hears about its new size a moment later.
+    await page.waitForFunction(([w, h]) => innerWidth === w && Math.abs(parseFloat(document.documentElement.style.getPropertyValue('--u')) - Math.min(w / 320, h / 180)) < 0.01, [width, height]);
     await page.addScriptTag({ content: `window.misfits = ${findMisfits.toString()}` });
     const bad = await page.evaluate(() => {
       const { parts: P, app } = (window as any).softball;

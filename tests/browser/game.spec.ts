@@ -1843,7 +1843,13 @@ test('a match ends with everyone together and the final score, before anything e
     await expect(page.locator('.screen')).toHaveCount(0);
     await run(page, 3, "document.querySelector('.screen')");
     await expect(page.locator('.screen')).toHaveCount(1);
-    if (ours) await page.goto('?debug').then(() => startMatch(page)).then(() => page.addScriptTag({ path: 'tests/browser/person.js' }));
+    if (!ours) continue;
+    // Opened again, it is still at the result until that has been left
+    await page.goto('/?debug');
+    await button(page, 'How it went').tap();
+    await button(page, 'Home').tap();
+    await startMatch(page);
+    await page.addScriptTag({ path: 'tests/browser/person.js' });
   }
 });
 

@@ -383,7 +383,7 @@ test('a turn after a one-off match comes back to the result, and Play again leav
   await oneOff(page, 'Hyde Park');
   await button(page, 'Karaoke').tap();
   await sing(page);
-  await perform(page, { miss: 0.7, improv: 0 });
+  await perform(page, { miss: 0.92, improv: 0 });
   await expect(page.getByRole('heading', { name: 'Everybody joined in' })).toBeVisible({ timeout: 90_000 });
   await button(page, 'Carry on').tap();
   for (const name of ['Match report', 'Home', 'Play again']) await expect(button(page, name)).toBeVisible();
