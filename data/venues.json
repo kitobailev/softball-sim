@@ -90,6 +90,7 @@
           "#32495A"
         ],
         "diamond": "worn",
+        "daisies": true,
         "safetyPlate": "#E8762C",
         "features": [
           {
@@ -261,6 +262,7 @@
           "#94966F"
         ],
         "diamond": "worn",
+        "daisies": true,
         "features": [
           {
             "type": "tower",

@@ -17,6 +17,8 @@ export interface ParkArt {
   cover?: number;
   /** Grass at the end of a hot summer. */
   dry?: string[];
+  /** Small white flowers in the grass. */
+  daisies?: boolean;
   /** Strength of the long shadows running from the sun. */
   rays?: number;
   /** Trees with the light coming through them, and how far across the picture they start. */
@@ -176,10 +178,12 @@ function land({ b, art, cam, W, hor }: Scene, bare: number, infield: boolean) {
       const lx = (x + 0.5) / d;
       const gx = (lx - W / 2) / s;
       const speck = hash(x, y) - 0.5;
-      let t = 2.3 + (noise(gx / 9, gy / 9) - 0.5) * 1.8 + (noise(gx / 2.1, gy / 3) - 0.5) * 0.9 + far * 1.7;
+      // Broad, soft changes of colour, so that no one patch stands out and nothing seems to repeat
+      let t = 2.45 + (noise(gx / 37 + 3, gy / 51) - 0.5) * 1.5 + (noise(gx / 13, gy / 17 + 21) - 0.5) * 0.8 + far * 1.7;
       if (gy < 90) t += speck * 0.5;
-      // Tufts
-      if (gy < 60) t += (noise(gx * 1.7, gy * 0.9 + 60) - 0.5) * 1.1;
+      // Tufts, a few inches across however far off they are, fading before they are too small to draw
+      const near = clamp((s * d - 1.6) / 4, 0, 1);
+      if (near) t += ((noise(gx * 1.9, gy * 0.8 + 60) - 0.5) * 1.3 + (noise(gx / 1.3 + 17, gy / 2.2) - 0.5) * 0.9) * near;
       // Blades catching the light, close to the camera
       if (s * d > 7 && hash(x, Math.floor(y / 3) + 99) > 0.955) t += hash(x, y >> 2) > 0.5 ? 1.2 : -1.3;
       t += Math.max(0, 1 - Math.abs(lx - sunX) / (W * 0.4)) * 0.9 * (0.4 + far);
@@ -191,7 +195,8 @@ function land({ b, art, cam, W, hor }: Scene, bare: number, infield: boolean) {
         // Softer round the plate, where the pitch has to be easy to follow
         t -= (clamp((band - 0.47) * 7, 0, 1) * 1.5 - 0.35) * art.rays * (0.45 + clamp((gy - 20) / 70, 0, 1) * 0.55) * (0.7 + noise(gx / 4, gy / 7) * 0.6);
       }
-      if (Math.abs(gx) > gy + 8 && noise(gx / 14, gy / 20 + 4) > 0.55 && gy < 130) t -= 0.8;
+      // Longer and darker outside the lines, coming in gradually
+      if (Math.abs(gx) > gy + 6 && gy < 130) t -= clamp((Math.abs(gx) - gy - 6) / 30, 0, 1) * clamp((noise(gx / 14, gy / 20 + 4) - 0.35) * 4, 0, 1) * 0.6;
       const green = patches && noise(gx / 19 + 7, gy / 23) * 0.65 + noise(gx / 5, gy / 6 + 30) * 0.35 > 0.55 + bayer(x, y) * 0.12;
       let c = step(green ? patches : grass, t, x, y);
 
@@ -203,14 +208,22 @@ function land({ b, art, cam, W, hor }: Scene, bare: number, infield: boolean) {
           const corner = Math.min(Math.hypot(gx - half, gy - half), Math.hypot(gx, gy - half * 2), Math.hypot(gx + half, gy - half));
           // Feet have worn the edges soft
           worn = Math.max(2.4 - path, 10.5 - Math.hypot(gx, gy * 1.1), 5 - corner, 5.5 - Math.hypot(gx, gy - 50)) * 0.42 + rough + (noise(gx / 4, gy / 4 + 11) - 0.5) * 1.1;
-        } else worn = Math.max(1 - Math.hypot(gx, gy * 1.2) / 4.6, 1 - Math.hypot(gx, gy - 50) / 3) + rough;
+        } else {
+          // Where feet have been all summer: both sides of the plate, the pitcher's spot, round each base, and faintly along the way to first
+          const corner = Math.min(Math.hypot(gx - half - 0.5, (gy - half - 0.5) * 1.3), Math.hypot(gx, (gy - half * 2 - 0.5) * 1.3), Math.hypot(gx + half + 0.5, (gy - half - 0.5) * 1.3));
+          const box = Math.hypot(Math.abs(gx) - 2.6, (gy - 0.4) * 0.9);
+          worn = Math.max(1 - Math.hypot(gx, gy * 1.2) / 4.2, 1 - box / 2.6, 1 - Math.hypot(gx, (gy - 50) * 1.2) / 3.4, 1.35 - corner / 3.6, 0.34 - toLine(gx, gy, 0, 0, half, half) / 5) + rough;
+        }
       }
-      // Small scuffs all over, then through the summer bald patches spread until the whole park is baked
-      if (bare > 0 && !clay) worn = Math.max(worn, (noise(gx / 4.5 + 70, gy / 6) * 0.72 + noise(gx / 1.4, gy / 2 + 5) * 0.28 - 0.7 + bare * 0.1) * 6, (noise(gx / 13 + 40, gy / 17) * 0.7 + noise(gx / 3, gy / 4 + 9) * 0.3 - 1 + bare * 1.05) * 3);
+      // Through the summer, bald patches spread until the whole park is baked
+      if (bare >= 0.3 && !clay) worn = Math.max(worn, (noise(gx / 4.5 + 70, gy / 6) * 0.72 + noise(gx / 1.4, gy / 2 + 5) * 0.28 - 0.7 + bare * 0.1) * 6, (noise(gx / 13 + 40, gy / 17) * 0.7 + noise(gx / 3, gy / 4 + 9) * 0.3 - 1 + bare * 1.05) * 3);
       // In good grass the earth only shows through softly
       const soft = !clay && bare < 0.3;
-      const earth = soft ? clamp((worn - 0.05) * 0.8, 0, 0.62) : worn > 0.28 + bayer(x, y) * 0.16 ? 1 : 0;
+      const earth = soft ? clamp((worn - 0.05) * 0.95, 0, 0.72) : worn > 0.28 + bayer(x, y) * 0.16 ? 1 : 0;
       if (earth) c = mix(c, step(dirt, (bare > 0 ? 0.4 + bare * 1.1 : 1.4) + (noise(gx * 1.3, gy * 1.3) - 0.5) * (clay ? 1.5 : 2.4 - bare * 1.1) + far * 1.4 + speck * 0.7, x, y), earth);
+
+      // Daisies and clover in drifts, out of the way of the infield
+      if (art.daisies && !earth && s * d > 1.1 && s * d < 9 && hash(x, y + 3) > 0.5 && hash(Math.floor(gx * 1.6), Math.floor(gy * 0.7) + 7) > 0.93 && Math.hypot(gx, gy - 46) > 58 && noise(gx / 11 + 31, gy / 13) > 0.6) c = mix(c, WHITE, 0.55);
 
       const line = Math.abs(Math.abs(gx) - gy);
       if (infield && gy > 2.5 && gy < (clay ? 160 : 235) && line < Math.max(0.17, 0.28 / s) && (clay || noise(gx, gy) > 0.2)) c = CHALK;
