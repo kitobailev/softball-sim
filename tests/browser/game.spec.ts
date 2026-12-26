@@ -1946,7 +1946,7 @@ test('someone new starts on Friendly and is told so, and it is theirs to change'
   await button(page, 'Play a match').tap();
   await button(page, 'To the toss').tap();
   await expect(page.getByRole('radio', { name: 'Friendly' })).toBeChecked();
-  await expect(page.locator('.hint')).toContainText('Friendly is the gentlest');
+  await expect(page.locator('.hint')).toContainText('Friendly is a good place to start');
   expect(await findMisfits(page)).toEqual([]);
   await page.screenshot({ path: info.outputPath('first-toss.png') });
   await page.getByRole('radio', { name: 'League' }).tap();
