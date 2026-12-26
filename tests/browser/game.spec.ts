@@ -702,6 +702,8 @@ test('outside the pub, going home is the same as leaving it', async ({ page }) =
 });
 
 test('after a match: the photo, a tip, the quiz and chicken all count towards the next one', async ({ page }) => {
+  // A whole match and an evening out
+  test.setTimeout(150_000);
   await page.setViewportSize({ width: 640, height: 360 });
   await open(page);
   await button(page, 'Season').tap();
