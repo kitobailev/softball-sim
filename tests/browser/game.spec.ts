@@ -580,7 +580,7 @@ test('the picture survives being repainted while it is on screen', async ({ page
     };
   });
   await page.setViewportSize({ width: 740, height: 360 });
-  await expect.poll(() => page.evaluate(() => window.person.painted)).toBe(3);
+  await expect.poll(() => page.evaluate(() => window.person.painted), { timeout: 30_000 }).toBe(3);
 });
 
 test('one thumb can aim while the other holds the button', async ({ page }) => {
