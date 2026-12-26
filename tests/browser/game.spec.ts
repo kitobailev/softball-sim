@@ -72,7 +72,7 @@ test('a whole match can be played with the thumb controls', async ({ page }) => 
   expect(seconds).toBeLessThan(1000);
 
   const { seen, score } = await page.evaluate(() => ({ seen: window.person.seen, score: window.person.score() }));
-  await expect(page.locator('.line .total')).toHaveText(score.map(String));
+  await expect(page.locator('.final dd')).toHaveText(score.map(String));
   for (const thing of ['swing', 'pitch', 'throw', 'send: safe']) expect(seen[thing], thing).toBeGreaterThan(0);
 
   await button(page, 'Home').tap();
