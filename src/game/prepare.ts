@@ -1,15 +1,15 @@
-import { difficulty, matchTuning, PARKS, tuning, type Difficulty } from '../sim/config';
+import { matchTuning, PARKS, tuning, type Difficulty } from '../sim/config';
 import { whoIsHere } from '../sim/prep';
 import type { TeamSheet } from '../sim/team';
 import { guestsAllowed, invite, metBy } from '../sim/legends';
 import { read, write } from '../state/save';
+import { chooseLevel, chosenLevel, levelNote } from '../state/level';
 import { legendBook, ourTeam } from '../state/team';
 import { lineupScreen, tossScreen, type Park } from '../ui/screens';
 import type { App } from './App';
 
 /** How our fielders last stood. */
 export const chosenField = () => matchTuning.alignments.find((a) => a.id === read('field'))?.id ?? 'standard';
-export const chosenLevel = () => difficulty(read('difficulty'));
 
 /** Line-up, then the toss. Without a fixed place, the person chooses the park as well. */
 export function prepare(app: App, o: { opponent: string; at?: { venue: string; ground: string }; /** Whether a legend may join in. */ kind: string; /** Who cannot make it. */ away?: string[]; /** A team someone else has picked, and how to show it. */ sheet?: { team: TeamSheet; show(onDone: () => void): HTMLElement }; onReady(choice: { team: TeamSheet; level: Difficulty; venue: string; batFirst: boolean }): void }) {
@@ -20,12 +20,14 @@ export function prepare(app: App, o: { opponent: string; at?: { venue: string; g
   const find = (id: string | null) => PARKS.find((p) => p.id === id);
   let park: Park = find(o.at?.venue ?? read('venue')) ?? find(tuning.venue)!;
   const toss = () => {
+    const note = levelNote();
     const screen = tossScreen({
       opponent: o.opponent,
       difficulty: level,
+      note,
       onDifficulty: (d) => {
         level = d;
-        write('difficulty', d.id);
+        chooseLevel(d);
       },
       park,
       onPark: o.at

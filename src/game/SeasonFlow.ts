@@ -39,7 +39,8 @@ import type { TeamSheet } from '../sim/team';
 import { callScreen } from '../ui/callScreen';
 import { restartScreen, sheetScreen, youScreen } from '../ui/careerScreens';
 import { drill } from './Drill';
-import { chosenField, chosenLevel, prepare } from './prepare';
+import { chosenLevel } from '../state/level';
+import { chosenField, prepare } from './prepare';
 
 /** A match we have finished this season, kept whole with its reports. */
 type AlbumEntry = Story & { fixture: Fixture };

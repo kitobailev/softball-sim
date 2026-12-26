@@ -19,6 +19,7 @@ import { opposition } from './sim/team';
 import { secretCode, welcome } from './sim/legends';
 import { chosenLooks, loadLooks, setLook } from './state/looks';
 import { isCalm } from './state/settings';
+import { chosenLevel } from './state/level';
 import { legendBook, loadKit, moveTo, ourTeam, squad, teamInLink, us } from './state/team';
 import { CAREER_KEYS, isNew, matchSave, read, remove, write, type MatchSave } from './state/save';
 import './style.css';
@@ -114,8 +115,13 @@ function home() {
   app.open(title);
   updates?.atTitle(title);
 }
-const season = (who: Career | null) => new SeasonFlow(app, desk, who, { home, play, restart: newStarter }).show();
+const season = (who: Career | null) => {
+  // Settled before there is a season, as someone who has one is not new
+  chosenLevel();
+  new SeasonFlow(app, desk, who, { home, play, restart: newStarter }).show();
+};
 function career() {
+  chosenLevel();
   const saved = read<Career>('career');
   if (saved?.team === us()) season(saved);
   else newStarter();

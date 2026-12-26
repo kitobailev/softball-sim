@@ -221,8 +221,8 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       look('cup lifted', lifted);
       for (const won of [true, false]) look('banner photo', afterScreens.photoScreen(final.snapshot(), ['Head home', 'How it went'].map((label) => ({ label, run: nothing })), { won, banner: won ? 'Second chance winners' : 'Second chance finalists' }));
       // Around a match
-      for (const el of [null, 'park']) {
-        const screen = screens.tossScreen({ opponent: name, difficulty: { id: 'league' }, onDifficulty: nothing, park: el ? undefined : { id: '', name: 'Finsbury Park' }, onPark: el ? nothing : undefined, onDone: nothing, ...(el && { park: { id: 'finsbury-park' } }) });
+      for (const el of [null, 'park']) for (const note of [null, 'first', 'stepUp']) {
+        const screen = screens.tossScreen({ note, opponent: name, difficulty: { id: 'league' }, onDifficulty: nothing, park: el ? undefined : { id: '', name: 'Finsbury Park' }, onPark: el ? nothing : undefined, onDone: nothing, ...(el && { park: { id: 'finsbury-park' } }) });
         look('toss', screen);
         for (let i = 0; i < 30; i++) {
           const copy = screens.tossScreen({ opponent: name, difficulty: { id: 'league' }, onDifficulty: nothing, park: { id: '', name: '' }, onDone: nothing });

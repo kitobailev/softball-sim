@@ -297,6 +297,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .results .top h1 { font-size: calc(9 * var(--u)); }
 .toss .card, .toss .col { background: #2b3041f2; padding: calc(7 * var(--u)); }
 .toss .split { align-items: stretch; }
+.toss .hint { color: #ffd75e; font-size: calc(5.5 * var(--u)); line-height: 1.45; }
 .said { flex: 1; min-width: 0; }
 .said p { color: #fff; font-size: calc(6 * var(--u)); }
 .results .ties:only-child { font-size: calc(5 * var(--u)); }

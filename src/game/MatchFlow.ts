@@ -8,6 +8,7 @@ import { substitute } from '../sim/team';
 import type { LivePlay } from '../sim/play';
 import { reasonFor, RULE_FOR, type Reason } from '../sim/rulebook';
 import { isFull } from '../sim/vibes';
+import { countMatch } from '../state/level';
 import { read, write, type MatchSave } from '../state/save';
 import { change, settings } from '../state/settings';
 import { appealScreen } from '../ui/appealScreen';
@@ -442,7 +443,7 @@ export class MatchFlow {
     if (this.auto) carryOn();
   }
   private finish() {
-    write('seen.matches', (read<number>('seen.matches') ?? 0) + 1);
+    countMatch(this.match);
     this.leave.finished?.(this.match);
     this.save.clear();
     // Painted while the last play is still being enjoyed

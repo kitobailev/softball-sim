@@ -1,25 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Phone, putIn } from './phone';
 import version10 from './saves/version10.json';
 
-/** What a phone keeps. */
-class Phone {
-  constructor(readonly kept = new Map<string, string>(), private readonly room = Infinity) {}
-  getItem = (k: string) => this.kept.get(k) ?? null;
-  setItem = (k: string, v: string) => {
-    if (v.length > this.room) throw new Error('QuotaExceededError');
-    this.kept.set(k, v);
-  };
-  removeItem = (k: string) => void this.kept.delete(k);
-  all = () => Object.fromEntries(this.kept);
-}
 /** Opens the game afresh on a phone, as changing team does. */
-async function open(phone: Phone) {
-  // Object.keys on real storage gives what is kept in it.
-  const storage = new Proxy(phone, { ownKeys: () => [...phone.kept.keys()], getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) });
-  vi.stubGlobal('localStorage', storage);
-  vi.resetModules();
+const open = (phone: Phone) => {
+  putIn(phone);
   return import('../src/state/save');
-}
+};
 let phone: Phone;
 beforeEach(() => (phone = new Phone()));
 afterEach(() => vi.unstubAllGlobals());

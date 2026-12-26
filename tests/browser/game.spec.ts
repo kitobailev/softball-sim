@@ -1936,3 +1936,20 @@ test('the small map of the bases is a true diamond, with each runner on their ba
   }
   dots.forEach((dot, i) => dot.forEach((v, n) => expect(Math.abs(v - bags[i][n])).toBeLessThan(1)));
 });
+
+test('someone new starts on Friendly and is told so, and it is theirs to change', async ({ page }, info) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  await open(page);
+  await button(page, 'Play a match').tap();
+  await button(page, 'To the toss').tap();
+  await expect(page.getByRole('radio', { name: 'Friendly' })).toBeChecked();
+  await expect(page.locator('.hint')).toContainText('Friendly is the gentlest');
+  expect(await findMisfits(page)).toEqual([]);
+  await page.screenshot({ path: info.outputPath('first-toss.png') });
+  await page.getByRole('radio', { name: 'League' }).tap();
+  await page.reload();
+  await button(page, 'Play a match').tap();
+  await button(page, 'To the toss').tap();
+  await expect(page.getByRole('radio', { name: 'League' })).toBeChecked();
+  await expect(page.locator('.hint')).toHaveCount(0);
+});

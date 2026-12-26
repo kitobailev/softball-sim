@@ -38,6 +38,10 @@
     "catch": ["High ball", "Tap CATCH as the ring closes."],
     "throw": ["Your throw", "Tap a base. A star means a runner is coming."]
   },
+  "levels": {
+    "first": "Friendly is the gentlest, so it is a good one to start on. Change it before any match.",
+    "stepUp": "Two wins with plenty to spare. Fancy a go at League?"
+  },
   "howTitles": { "batting": "Batting", "fielding": "In the field", "aiming": "New: aim your pitches" },
   "pitching": { "hold": "Hold, slide to aim", "letGo": "Let go in the gold", "off": "Off the plate" },
   "missedPlate": { "wide": "Wide", "high": "Too high", "low": "Too low", "over": "Over {max} feet", "under": "Under {min} feet" },

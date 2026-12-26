@@ -222,5 +222,7 @@
       "exitSpeed": 0.95
     }
   ],
-  "defaultDifficulty": "league"
+  "defaultDifficulty": "league",
+  "firstDifficulty": "friendly",
+  "stepUp": { "note": "After this many wins by at least this many runs, the next level is suggested, once.", "from": "friendly", "to": "league", "wins": 2, "margin": 5 }
 }

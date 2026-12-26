@@ -163,7 +163,7 @@ for (const a of match.alignments) {
 unique(match.difficulties.map((d) => d.id), 'difficulty id');
 for (const d of match.difficulties) check(['batting', 'fielding'].every((k) => Number.isFinite(d.simulatedBoost?.[k])), `${d.name} has no strength for simulated matches`);
 for (const r of rules.knockouts.rounds) check(match.opponentSkillTotal.laterRounds[r] >= 0, `No strength is set for ${r}`);
-check(match.difficulties.some((d) => d.id === match.defaultDifficulty), 'Unknown default difficulty');
+for (const id of [match.defaultDifficulty, match.firstDifficulty, match.stepUp.from, match.stepUp.to]) check(match.difficulties.some((d) => d.id === id), `Unknown difficulty: ${id}`);
 for (const n of names.first) check(!everyone.some((p) => p.name.split(' ')[0] === n), `Made-up player shares a Basemaker's name: ${n}`);
 const venue = venues.venues.find((v) => v.id === atBat.venue);
 check(venue?.groundStages?.some((g) => g.id === atBat.groundStage), 'At bat uses an unknown venue or ground stage');

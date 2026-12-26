@@ -178,7 +178,7 @@ export function walkScreen(park: string) {
   return screen('walk', h('h1', {}, `Walking to ${park}`));
 }
 
-export function tossScreen(o: { opponent: string; difficulty: Difficulty; onDifficulty(d: Difficulty): void; park: Park; /** Left out when the match has to be at this park. */ onPark?(p: Park): void; onDone(userBatsFirst: boolean): void }) {
+export function tossScreen(o: { opponent: string; difficulty: Difficulty; onDifficulty(d: Difficulty): void; /** Something to say about the levels. */ note?: keyof typeof text.levels | null; park: Park; /** Left out when the match has to be at this park. */ onPark?(p: Park): void; onDone(userBatsFirst: boolean): void }) {
   const el = screen('toss');
   const call = (heads: boolean) => {
     const landed = Math.random() < 0.5;
@@ -197,6 +197,7 @@ export function tossScreen(o: { opponent: string; difficulty: Difficulty; onDiff
       col(
         h('p', {}, 'How hard?'),
         radios('How hard?', 'levels', matchTuning.difficulties, o.difficulty, o.onDifficulty),
+        o.note && h('p', { class: 'hint' }, text.levels[o.note]),
         h('p', {}, 'Your call'),
         h('div', { class: 'pair' }, big('Heads', () => call(true)), big('Tails', () => call(false))),
       ),

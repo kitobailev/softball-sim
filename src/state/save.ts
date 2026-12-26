@@ -136,6 +136,14 @@ export function hasPlayed(id: string) {
     return false;
   }
 }
+/** Whether any team has ever had a season or a career on this phone. */
+export function hasSeason() {
+  try {
+    return Object.keys(localStorage).some((k) => k.startsWith(PREFIX) && /\.(season|season\.ended|season\.albums|career)$/.test(k));
+  } catch {
+    return false;
+  }
+}
 /** Whether anything has ever been saved here. */
 export function isNew() {
   try {
