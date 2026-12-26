@@ -690,7 +690,7 @@
       "id": "pub",
       "edition": "basemakers",
       "name": "The Sheephaven Bay",
-      "type": "hub",
+      "type": "hub", "room": "bright",
       "use": [
         "morale",
         "mentoring",
@@ -732,7 +732,7 @@
       "id": "tattersalls",
       "edition": "basemakers",
       "name": "The Tattersalls Tavern",
-      "type": "hub",
+      "type": "hub", "room": "snug",
       "use": ["morale", "mentoring", "quiz", "chicken game"],
       "features": ["teal front with cream lettering", "black lamps on swan necks above the name", "hanging baskets and a clipped tree", "brick-coloured tiles above", "big windows folded open", "outdoor karaoke from two speakers on the pavement", "a hanging sign with a horse", "on the corner by Knightsbridge Green"],
       "note": "The pub after a match at Hyde Park, from Keith on 25 December 2026. Drawn in our own way from public pictures of the front as it was in 2025, then filled with life after a friend's mock-up: windows open, a crowd, two bikes and the karaoke speakers. No brewery name or badge.",
@@ -773,6 +773,6 @@
         "grass": "#5E8C3C"
       }
     },
-    {"id": "local", "name": "The Home Plate", "type": "hub", "use": ["morale", "mentoring", "quiz", "chicken game"], "features": ["dark blue front", "sports shirts on the walls", "darts"], "art": {"sky": ["#3B4A7A", "#566593", "#8580A4", "#C49A9C", "#EDB98A", "#FFE0A0"], "front": "#2C4A78", "brick": "#A8604A", "gold": "#F2C75C", "glow": "#FFCF7A", "pavement": "#5F5C68", "shirts": ["#C5393A", "#2F5FA8", "#F2F2EC", "#3C8C5A", "#E0AE3C"], "sun": {"x": 0.62, "up": 30}, "leaves": ["#1B2A28", "#2C402E", "#48602F", "#A8953F"], "flowers": ["#E0457E", "#F06C9B", "#D93A5C", "#F7A6C0", "#C23A78"]}}
+    {"id": "local", "name": "The Home Plate", "type": "hub", "room": "bright", "use": ["morale", "mentoring", "quiz", "chicken game"], "features": ["dark blue front", "sports shirts on the walls", "darts"], "art": {"sky": ["#3B4A7A", "#566593", "#8580A4", "#C49A9C", "#EDB98A", "#FFE0A0"], "front": "#2C4A78", "brick": "#A8604A", "gold": "#F2C75C", "glow": "#FFCF7A", "pavement": "#5F5C68", "shirts": ["#C5393A", "#2F5FA8", "#F2F2EC", "#3C8C5A", "#E0AE3C"], "sun": {"x": 0.62, "up": 30}, "leaves": ["#1B2A28", "#2C402E", "#48602F", "#A8953F"], "flowers": ["#E0457E", "#F06C9B", "#D93A5C", "#F7A6C0", "#C23A78"]}}
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "note": "The insides of the pubs. Every team sees the same rooms, and data/venues.json says which pub has which. Drawn in our own way: every shirt, scarf, flag, print and bottle is made up, with no badges, names or brands. What came from public pages and what is ours is in docs/playtest-log.md.",
+  "rooms": [
+    {
+      "id": "bright",
+      "ceiling": "#EFE9D8", "wall": "#BFD6A4", "dado": "#1F4A42", "rail": "#12302C", "wood": "#5A3524", "counter": "#A9622F", "shelf": "#D8AE6E", "floor": "#C08A50", "table": "#C98F4E", "seat": "#2A2224",
+      "brick": "#8F4B3A", "metal": "#C9CED6", "frame": "#2A211E", "mount": "#F3EDDD", "light": "#FFF0C8", "leaf": "#4F7A4A", "globe": "#FFF4D6",
+      "cloth": ["#2E7D4F", "#C5393A", "#2F5FA8", "#E8B53A", "#F2EFE6", "#1F2A44", "#E07A2E", "#7A2E4E"]
+    },
+    {
+      "id": "snug",
+      "ceiling": "#0D3C42", "wall": "#12535B", "dado": "#0E454C", "rail": "#1D7079", "wood": "#4A2618", "counter": "#8C4B2A", "shelf": "#C98B4A", "floor": "#C9853C", "table": "#7E4A28", "seat": "#6B6A32",
+      "brick": "#6E4A3A", "metal": "#D2A65A", "frame": "#B98A4C", "mount": "#EFE4CB", "light": "#FFD892", "leaf": "#3F7A42", "globe": "#FFF1CC",
+      "cloth": ["#8E2F3A", "#E9DFC6", "#2C4A78", "#C9A04A", "#4F6B3E", "#D9D2C4", "#6A3E5E", "#A65A32"]
+    }
+  ]
+}

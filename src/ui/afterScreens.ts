@@ -6,6 +6,7 @@ import type { MatchState } from '../sim/match';
 import { Chicken, chickenVibes, pub, type Evening, type Question } from '../sim/pub';
 import { createRng } from '../sim/rng';
 import { backdrop } from './art/places';
+import { insideBackdrop, prepareInside } from './inside';
 import { teamPhoto, type Ceremony } from './art/teamPhoto';
 import { h } from './dom';
 import { sharePicture } from './reportImage';
@@ -55,6 +56,7 @@ export const pubName = () => localPub().name.replace(/^The /, '');
 export const pubHasFront = () => 'arrive' in localPub();
 /** Outside, on the way in from a match. */
 export function arriveScreen(o: { onIn(): void; onHome(): void; onSing?(): void }) {
+  prepareInside();
   return placed(
     'pub',
     'home split front arrive',
@@ -64,7 +66,7 @@ export function arriveScreen(o: { onIn(): void; onHome(): void; onSing?(): void 
     h('div', { class: 'col' }, big(words.goIn, o.onIn), small(words.goHome, o.onHome)),
   );
 }
-/** Three or four things to do, each once a night, and a way home. */
+/** Inside. Three or four things to do, each once a night, and a way home. The microphone is back out on the pavement. */
 export function pubScreen(o: { evening: Evening; vibes: number; mentor: string | null; onTip(): void; onQuiz(): void; onChicken(): void; /** Where there is a microphone. */ onSing?(): void; onDone(): void }) {
   const { evening: e, onSing } = o;
   const { results } = karaokeData;
@@ -72,12 +74,11 @@ export function pubScreen(o: { evening: Evening; vibes: number; mentor: string |
   return placed(
     'pub',
     onSing ? 'home evening pub-inside with-mic' : 'home evening pub-inside',
-    backdrop('pub'),
-    onSing && e.karaoke === null && speakersButton(onSing),
+    insideBackdrop(),
     h('div', { class: 'top' }, h('h1', {}, pubName()), big(words.home, o.onDone)),
     h('div', { class: 'mood' }, vibesRow(o.vibes)),
     h('div', { class: onSing ? 'cells four' : 'cells' },
-      onSing && cell(text.karaoke.name, e.karaoke === null ? text.karaoke.about : text.karaoke.done[results[e.karaoke].id as keyof typeof text.karaoke.done], e.karaoke === null ? onSing : null),
+      onSing && cell(text.karaoke.name, e.karaoke === null ? text.karaoke.outside : text.karaoke.done[results[e.karaoke].id as keyof typeof text.karaoke.done], e.karaoke === null ? onSing : null),
       o.mentor ? cell(words.tip, e.tip ? words.tipDone : put(words.tipAbout, { name: o.mentor }), e.tip ? null : o.onTip) : cell(words.tip, words.noTip, null),
       cell(words.quiz, e.quiz === null ? put(words.quizAbout, { n: `${pub.quiz.questions}` }) : put(words.quizDone, { n: `${e.quiz}`, of: `${pub.quiz.questions}` }), e.quiz === null ? o.onQuiz : null),
       cell(words.chicken, e.chicken === null ? words.chickenAbout : words.places[e.chicken - 1], e.chicken === null ? o.onChicken : null),
@@ -91,7 +92,7 @@ export function tipScreen(o: { mentor: string; skills: (keyof Skills)[]; pupils:
   return placed(
     'pub',
     'home evening asking',
-    backdrop('pub'),
+    insideBackdrop(),
     h('div', { class: 'card' },
       h('p', {}, put(words.tipAsk, { name: o.mentor })),
       radios(words.skill, 'levels two', skills, skill, (x) => (skill = x)),
@@ -104,7 +105,7 @@ export function tipScreen(o: { mentor: string; skills: (keyof Skills)[]; pupils:
 
 /** General questions, or some about one part of the rule book. Both are worth the same. */
 export function roundScreen(o: { section: string; onGeneral(): void; onRules(): void; onBack(): void }) {
-  return placed('pub', 'home evening asking', backdrop('pub'), h('div', { class: 'card' }, h('h2', {}, words.quiz), h('p', {}, put(words.round, { section: o.section }))), h('div', { class: 'answers three' }, small('Back', o.onBack), small(words.rulesRound, o.onRules), small(words.general, o.onGeneral)));
+  return placed('pub', 'home evening asking', insideBackdrop(), h('div', { class: 'card' }, h('h2', {}, words.quiz), h('p', {}, put(words.round, { section: o.section }))), h('div', { class: 'answers three' }, small('Back', o.onBack), small(words.rulesRound, o.onRules), small(words.general, o.onGeneral)));
 }
 export function quizScreen(questions: Question[], onDone: (right: number) => void, /** Such as which part of the rule book. */ title?: string) {
   let at = 0;
@@ -124,7 +125,7 @@ export function quizScreen(questions: Question[], onDone: (right: number) => voi
     })));
   };
   ask();
-  return placed('pub', 'home evening asking', backdrop('pub'), card, answers);
+  return placed('pub', 'home evening asking', insideBackdrop(), card, answers);
 }
 
 /** A cluck goes round the table. Tap when it reaches you, and only then. */
@@ -185,6 +186,6 @@ export function chickenScreen(o: { names: string[]; onDone(place: number): void;
     sound.play('cluck');
     draw();
   };
-  const el = placed('pub', 'home evening chicken', backdrop('pub'), table, h('div', { class: 'row' }, back, button));
+  const el = placed('pub', 'home evening chicken', insideBackdrop(), table, h('div', { class: 'row' }, back, button));
   return el;
 }

@@ -3,7 +3,7 @@ import { findMisfits } from './misfits';
 
 const SHAPES = [[844, 390], [640, 360], [667, 375], [932, 430], [915, 412], [780, 360], [1024, 768]] as const;
 
-for (const [park, pubName, colour] of [['regents-park', 'The Sheephaven Bay', 'green'], ['hyde-park', 'The Tattersalls Tavern', 'teal']] as const) test(`after a match at ${park}, every screen at the pub has ${pubName} behind it`, async ({ page }, info) => {
+for (const [park, pubName, colour] of [['regents-park', 'The Sheephaven Bay', 'green'], ['hyde-park', 'The Tattersalls Tavern', 'teal']] as const) test(`after a match at ${park}, every screen outside the pub has ${pubName} behind it, and every one inside has its room`, async ({ page }, info) => {
   // Held still, so that the picture is the same each time it is looked at
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?debug');
@@ -38,6 +38,8 @@ for (const [park, pubName, colour] of [['regents-park', 'The Sheephaven Bay', 'g
     /** The share of the picture that is the colour of the front, and the exact picture. */
     const front = async (el: HTMLElement) => {
       const c = el.querySelector('canvas.backdrop') as HTMLCanvasElement;
+      const until = performance.now() + 60_000;
+      while (c.classList.contains('inside') && !c.dataset.ready && performance.now() < until) await new Promise((r) => setTimeout(r, 50));
       const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height);
       let painted = 0;
       for (let i = 0; i < data.length; i += 4) {
@@ -66,18 +68,22 @@ for (const [park, pubName, colour] of [['regents-park', 'The Sheephaven Bay', 'g
   expect(found.length).toBeGreaterThan(20);
   const [, arrival] = found[0];
   expect(arrival.painted).toBeGreaterThan(0.1);
-  for (const [name, f] of found) expect(f, name).toEqual({ ...arrival, label: pubName });
+  const inside = found.filter(([name]) => /^(evening|tip|quiz|rules test|chicken)/.test(name));
+  expect(inside.length).toBeGreaterThan(8);
+  for (const [name, f] of inside) expect(f, name).toEqual({ ...inside[0][1], label: `Inside ${pubName}` });
+  expect(inside[0][1].sum).not.toBe(arrival.sum);
+  for (const entry of found) if (!inside.includes(entry)) expect(entry[1], entry[0]).toEqual({ ...arrival, label: pubName });
 });
 
-/** Opens the arrival or the evening at the Tattersalls, after a real match at Hyde Park. */
-async function outside(page: Page, which: 'result' | 'numbers' | 'arrival' | 'evening') {
+/** Opens the result or the arrival at the Tattersalls, after a real match at Hyde Park. */
+async function outside(page: Page, which: 'result' | 'numbers' | 'arrival') {
   await page.evaluate(async (which) => {
     const { parts: P, app } = (window as any).softball;
     const none = () => {};
     const match = P.Match.create(P.team.ourSquad('basemakers'), P.team.opposition(P.matchTuning.opponents[0]), 5, { user: 0, venue: 'hyde-park' }).simulate();
     P.pubTonight.comeFrom('hyde-park', match.state);
     const result = () => P.screens.summaryScreen({ match, next: { label: 'Play again', run: none }, onReport: none, onHome: { label: 'Home', run: none }, onSing: none, askToSing: true });
-    app.open(which === 'result' || which === 'numbers' ? result() : which === 'arrival' ? P.afterScreens.arriveScreen({ onIn: none, onHome: none }) : P.afterScreens.pubScreen({ evening: { stage: 'round1', tip: false, quiz: null, chicken: null, karaoke: null }, vibes: 50, mentor: 'Tom', onTip: none, onQuiz: none, onChicken: none, onSing: none, onDone: none }));
+    app.open(which === 'result' || which === 'numbers' ? result() : P.afterScreens.arriveScreen({ onIn: none, onHome: none }));
     if (which === 'numbers') [...document.querySelectorAll<HTMLElement>('.result .choice')].find((b) => b.textContent === P.text.after.numbers)!.click();
   }, which);
   await expect(page.locator('.tavern[data-ready]')).toBeVisible({ timeout: 60_000 });
@@ -87,7 +93,7 @@ test('nothing is ever in front of the karaoke speakers or whoever is singing, on
   await expect(page.getByRole('heading', { name: 'LCSL 27/28' })).toBeVisible();
   for (const [width, height] of SHAPES) {
     await page.setViewportSize({ width, height });
-    for (const which of ['result', 'numbers', 'arrival', 'evening'] as const) {
+    for (const which of ['result', 'numbers', 'arrival'] as const) {
       await outside(page, which);
       const covered = await page.evaluate(() => {
         const { parts: P, stage } = (window as any).softball;
@@ -144,7 +150,7 @@ test('the singer moves and the rings pulse, unless the phone asks for less movem
 test('the rings follow the song that is playing', async ({ page }) => {
   await page.goto('/?debug');
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  await outside(page, 'evening');
+  await outside(page, 'arrival');
   await expect.poll(() => page.evaluate(() => (window as any).softball.audio.sound.hearing?.tune)).toBe('karaoke');
   const levels = await page.evaluate(() => {
     const { thump } = (window as any).softball.audio;
@@ -197,5 +203,36 @@ test('the result fits beside the speakers, whoever it was against', async ({ pag
       return [...new Set(out)];
     });
     expect(bad, `${width}x${height}`).toEqual([]);
+  }
+});
+
+/** Who is at the table and at the bar, and whether anything on the screen hides them. */
+test('inside, nobody at the table is hidden by what there is to do', async ({ page }, info) => {
+  await page.goto('/?debug');
+  await expect(page.getByRole('heading', { name: 'LCSL 27/28' })).toBeVisible();
+  for (const [width, height] of SHAPES) for (const park of ['hyde-park', 'regents-park']) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate((park) => {
+      const { parts: P, app } = (window as any).softball;
+      const none = () => {};
+      const match = P.Match.create(P.team.ourSquad('basemakers'), P.team.opposition(P.matchTuning.opponents[0]), 5, { user: 0, venue: park }).simulate();
+      P.pubTonight.comeFrom(park, match.state);
+      app.open(P.afterScreens.pubScreen({ evening: { stage: 'round1', tip: false, quiz: null, chicken: null, karaoke: null }, vibes: 50, mentor: 'Tom', onTip: none, onQuiz: none, onChicken: none, onSing: park === 'hyde-park' ? none : undefined, onDone: none }));
+    }, park);
+    await expect(page.locator('.inside[data-ready]')).toBeVisible({ timeout: 60_000 });
+    const hidden = await page.evaluate(() => {
+      const { stage } = (window as any).softball;
+      const room = document.querySelector('.inside')!.getBoundingClientRect();
+      const u = room.width / stage.width;
+      // From the tops of their heads to the edge of the table, along the whole of it
+      const [top, bottom, right] = [room.top + (stage.height - 180 + 74) * u, room.top + (stage.height - 180 + 119) * u, room.left + (stage.width - 124) * u];
+      return [...document.querySelectorAll<HTMLElement>('.screen :is(button, .mood, h1)')].filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.left < right && r.top < bottom && r.bottom > top;
+      }).map((el) => el.innerText);
+    });
+    expect(hidden, `${park} at ${width}x${height}`).toEqual([]);
+    expect(await page.evaluate(findMisfits), `${park} at ${width}x${height}`).toEqual([]);
+    await page.screenshot({ path: info.outputPath(`${park}-${width}.png`) });
   }
 });

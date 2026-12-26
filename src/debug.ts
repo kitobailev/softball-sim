@@ -17,6 +17,7 @@ import * as reportImage from './ui/reportImage';
 import * as afterScreens from './ui/afterScreens';
 import * as pubTonight from './ui/pubTonight';
 import * as tavern from './ui/tavern';
+import * as inside from './ui/inside';
 import * as karaoke from './sim/karaoke';
 import { Singalong } from './ui/Singalong';
 import * as karaokeScreens from './ui/karaokeScreens';
@@ -42,4 +43,4 @@ import * as teamScreens from './ui/teamScreens';
 import * as seasonScreens from './ui/seasonScreens';
 
 /** For tests only: enough to build any screen on purpose, instead of waiting for a season that happens to reach it. */
-export const parts = { daily, dailyData, dailyScreen, tuning, matchTuning, facts, teams: teamData.teams, history, text, squad, Match, season, team, edition, events, prep, career, careerScreens, pub, medals, medalScreens, legends, legendScreens, afterScreens, pubTonight, tavern, karaoke, karaokeScreens, Singalong, readyScreens, reportImage, backup, progressScreens, looksScreen, fields: matchTuning.alignments, screens, seasonScreens, teamScreens, rulebook, rulesScreen, ruleQuestions, callScreen, appeals, appealScreen };
+export const parts = { daily, dailyData, dailyScreen, tuning, matchTuning, facts, teams: teamData.teams, history, text, squad, Match, season, team, edition, events, prep, career, careerScreens, pub, medals, medalScreens, legends, legendScreens, afterScreens, pubTonight, tavern, inside, karaoke, karaokeScreens, Singalong, readyScreens, reportImage, backup, progressScreens, looksScreen, fields: matchTuning.alignments, screens, seasonScreens, teamScreens, rulebook, rulesScreen, ruleQuestions, callScreen, appeals, appealScreen };

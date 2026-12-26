@@ -119,7 +119,7 @@
   },
   "karaoke": {
     "name": "Karaoke",
-    "about": "Take a turn at the microphone",
+    "about": "Take a turn at the microphone", "outside": "Out on the pavement",
     "who": "Who is singing?",
     "before": "The one before", "after": "The next one",
     "song": "Which song?",

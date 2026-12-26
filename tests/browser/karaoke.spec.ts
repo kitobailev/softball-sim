@@ -241,7 +241,10 @@ test('after a league match, tapping the speakers starts a turn, and it counts on
   await expect(page.locator('.choose')).toBeVisible();
   await button(page, 'Back').tap();
   await expect(page.locator('.pub-inside .cell')).toHaveCount(4);
-  await page.locator('.to-mic').tap();
+  // Inside there are no speakers to tap, but one of the four things to do goes back out to them
+  await expect(page.locator('.backdrop')).toHaveAttribute('aria-label', 'Inside The Tattersalls Tavern');
+  await expect(page.locator('.to-mic')).toHaveCount(0);
+  await page.locator('.cell', { hasText: 'Karaoke' }).tap();
   // Only people who played, and Arty
   const played = Object.values((await store('season.album')).at(-1).match.teams.find((t: any) => t.id === 'basemakers').players).map((p: any) => p.name);
   const first = await page.locator('.singer b').innerText();

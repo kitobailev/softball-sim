@@ -167,6 +167,7 @@ for (const id of [match.defaultDifficulty, match.firstDifficulty, match.stepUp.f
 for (const n of names.first) check(!everyone.some((p) => p.name.split(' ')[0] === n), `Made-up player shares a Basemaker's name: ${n}`);
 const venue = venues.venues.find((v) => v.id === atBat.venue);
 check(venue?.groundStages?.some((g) => g.id === atBat.groundStage), 'At bat uses an unknown venue or ground stage');
+for (const v of venues.venues.filter((v) => v.use?.includes('quiz'))) check(load('rooms').rooms.some((r) => r.id === v.room), `${v.name} has no room to go into`);
 for (const v of venues.venues.filter((v) => v.type === 'match')) check(v.art && v.groundStages?.every((g) => g.groundBallSpeed > 0 && g.bare >= 0 && g.bare <= 1), `${v.name} needs art and a ground`);
 const FEATURES = readFileSync(new URL('../src/ui/art/parks.ts', import.meta.url), 'utf8');
 for (const v of venues.venues.filter((v) => v.type === 'match' && v.art)) {
