@@ -193,5 +193,7 @@
       "#E0A52F"
     ],
     "grass": "#6E9A4A"
-  }
+  },
+  "unlocks": {"start": "open", "match2": "after two matches", "match3": "after three", "match4": "after four", "last16": "after the last 16", "quarterFinal": "after a quarter-final", "semiFinal": "after a semi-final", "final": "after a final"},
+  "adventureWords": {"question": "What do you do?", "bad": "This did not happen. Go back and try again.", "back": "What do you do now?", "another": "Be someone else", "end": "What really happened", "be": "Be {who}"}
 }

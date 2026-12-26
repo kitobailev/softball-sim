@@ -392,7 +392,9 @@ test('a whole season with another team never shows anything that belongs to the 
       // The first few matches are read about in every style there is.
       if (document.querySelector('.summary') && read < 3) {
         read++;
-        find('Match report')!.click(); note();
+        find('Match report')!.click();
+        while (!document.querySelector('.paper')) await new Promise((r) => setTimeout(r, 20));
+        note();
         for (let n = 0; ; n++) {
           find('Style')!.click(); note();
           const styles = document.querySelectorAll<HTMLButtonElement>('.styles button:not(:disabled)');

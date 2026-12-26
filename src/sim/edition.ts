@@ -1,19 +1,17 @@
 import squad from '../../data/basemakers.json';
-import basemakersReports from '../../data/basemakers-reports.json';
 import general from '../../data/general.json';
 import venues from '../../data/venues.json';
 import { changeFor, madeOf, wornBy, type Shirt } from './kits';
 
 /**
  * An edition is everything that belongs to one real team: its squad, kit, mascot, places, legends, history and
- * report wording. The league, parks, rules, events and seasons belong to everyone and never mention a team.
+ * report wording, which is in report.ts. The league, parks, rules, events and seasons belong to everyone and never mention a team.
  * A team with no edition gets the general version of everything, from data/general.json.
  */
 export interface Edition {
   squad: typeof squad;
-  reports: { words: Record<string, string>; lines: Record<string, string[]>; scenes: Record<string, string> };
 }
-const EDITIONS = new Map<string, Edition>([[squad.teamId, { squad, reports: basemakersReports }]]);
+const EDITIONS = new Map<string, Edition>([[squad.teamId, { squad }]]);
 /** The team a new player starts with, and the one every older save belongs to. */
 export const DEFAULT_TEAM = squad.teamId;
 export const editionOf = (team: string) => EDITIONS.get(team) ?? null;

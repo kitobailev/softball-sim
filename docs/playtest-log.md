@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 26 December 2026: match reports, no two alike and a touch sillier, which Keith asked for. Not play-tested
+
+- **More to say.** 1,900 lines, up from about 840, and most now have several ways of saying each part. A play used to have one or two wordings and now has at least five.
+- **Different shapes.** Every kind of report but the comic and the adventure has three to six plans, which take turns: petty awards, figures, minutes, stars, a quiz, an incident log, a P.S.
+- **Running jokes**, in three parts: the snacks, the scorebook's pen, how far a ball went in giraffes, second base, bad advice, and Will's jorts, Arty and the singing for the Basemakers. One is started only if it can be finished.
+- **It remembers** what it said and how, and picks whatever was used longest ago.
+- **Measured over 300 reports, one style after another as the game does it.** The same sentence within 10 reports: 12% before, 2% now. Within 50: 32% before, 14% now. The same opening, whoever it is about, within 10: 19% before, none now. The same last line: 21% before, under 1% now. `node tools/reports.mjs` prints the rest.
+- **Opening is quicker, not slower.** The writer is now fetched after the title is up, so the game itself is about 105 KB smaller to open than before. With no signal and no copy on the phone, the report button says so and can be tried again.
+- **What is made up.** Everything about the match still comes from the match log. Scenery does not: a daisy behind second base, a tea ring on the scorebook, somebody blaming a bat. No real person is ever named in any of that.
+
 ## 26 December 2026: real snacks, from Keith's list. Not play-tested
 
 - **Crisps, sweets or drinks** in place of the made-up three. The flavour is whatever the shop had that week, so it changes from match to match. Jalapeño and lime, the team's favourite, turns up most and gives 2 Vibes more. No brands.

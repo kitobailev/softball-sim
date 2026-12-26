@@ -1,6 +1,6 @@
 import formats from '../../data/report-formats.json';
 import type { MatchState } from '../sim/match';
-import type { Block, Report } from '../sim/report';
+import type { Block, Report } from '../sim/reportStyles';
 import { editionName } from '../sim/edition';
 import { teamBy } from '../sim/teams';
 import { us } from '../state/team';

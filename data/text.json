@@ -4,6 +4,7 @@
     "address": "https://kitobailev.github.io/softball-sim/",
     "about": "Charity softball in the London parks, and the pub afterwards. Free to play on your phone, with nothing to install."
   },
+  "noReport": "The report did not arrive. Try again when there is a signal.",
   "daily": {
     "title": "Daily challenge", "short": "Daily", "go": "I'm ready", "practise": "Practise it", "share": "Share",
     "state": { "new": "New", "halfway": "Carry on", "done": "Done" },

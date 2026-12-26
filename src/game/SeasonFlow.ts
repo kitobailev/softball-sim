@@ -379,8 +379,9 @@ export class SeasonFlow {
         const album = this.album();
         const entry = album.find((x) => x.fixture.stage === f.stage);
         if (entry && wentDownWell(place)) {
-          this.desk.sang(entry, song);
+          entry.match.sang = song;
           write(this.at('season.album'), album);
+          this.writeUp(f);
         }
         this.save();
       },
@@ -446,7 +447,7 @@ export class SeasonFlow {
     // Painted while they read the summary, so the cup is there when they get to it
     const ceremony = this.ceremony(fixture, entry.match);
     if (ceremony?.won) cupPictures(entry.match, ceremony);
-    this.desk.file(entry, album.length, album.map((x) => x.fixture.stage), album.slice(0, -1));
+    this.desk.file(entry, album.length, album.map((x) => x.fixture.stage));
     write(this.at('season.album'), album);
     if (this.career) {
       this.news = afterMatch(this.career, entry.match);
@@ -457,6 +458,14 @@ export class SeasonFlow {
     earn(book, album.map((x) => x.match), this.season);
     write('legends', book);
     this.save();
+    this.writeUp(fixture);
+  }
+  private writeUp(fixture: Fixture) {
+    void this.desk.writeUp(() => {
+      const album = this.album();
+      const at = album.findIndex((x) => x.fixture.stage === fixture.stage);
+      return at < 0 ? null : { story: album[at], earlier: album.slice(0, at), keep: () => write(this.at('season.album'), album) };
+    });
   }
   private album = () => read<AlbumEntry[]>(this.at('season.album')) ?? [];
   /** This season's album, then the ones before it. */

@@ -1,35 +1,19 @@
-import formatData from '../../data/report-formats.json';
+import basemakers from '../../data/basemakers-reports.json';
 import data from '../../data/reports.json';
 import general from '../../data/general.json';
 import rules from '../../data/rules.json';
 import { matchTuning, PARKS } from './config';
-import { editionOf, hasKaraoke } from './edition';
+import { DEFAULT_TEAM, hasKaraoke } from './edition';
 import { titleOf } from './karaoke';
 import { eventBy } from './events';
 import { matchFacts, ordinal, ourSide, spelled, type Facts, type MatchFacts, type Moment } from './facts';
 import type { MatchState } from './match';
+import type { Block, Report } from './reportStyles';
 import { createRng, type Rng } from './rng';
 import { venueFor, type Competition, type Fixture } from './season';
 import { AFTER, choosePictures, type Shot } from './shots';
-import { arcOf, leadOf, runsOf, scoreOf, standOf, type Arc, type Half, type Play } from './story';
+import { arcOf, leadOf, runsOf, say, scoreOf, standOf, type Arc, type Half, type Play } from './story';
 
-export type Block =
-  | { kind: 'heading' | 'text' | 'strap' | 'small' | 'verse'; text: string }
-  | { kind: 'list'; items: string[] }
-  | { kind: 'rows'; rows: [string, string][] }
-  | { kind: 'talk'; lines: { who: 'q' | 'a'; text: string }[] }
-  | { kind: 'panel'; moment: Moment['type'] | 'end' | 'scene'; who?: string; shout: string; caption: string }
-  /** A moment from the match. The picture is drawn from the saved match, so only what it shows is kept. */
-  | { kind: 'picture'; shot: Shot; caption: string }
-  /** Runs in each innings, ours first. null is an innings nobody needed. */
-  | { kind: 'score'; teams: [string, string]; line: [(number | null)[], (number | null)[]] }
-  | { kind: 'adventure'; intro: string; people: { who: string; scene: string; choices: { label: string; text: string; ending: 'true' | 'back' | 'bad' }[] }[]; end: string };
-/** Finished text, kept as written. Changing the lines later never rewrites an old report. */
-export interface Report {
-  format: string;
-  title: string;
-  blocks: Block[];
-}
 /** Which report each line was last used in, so the next one can say something else. */
 export type Recent = Record<string, number>;
 /** How our matches before this one went, oldest first. */
@@ -44,8 +28,6 @@ interface Known extends MatchFacts {
   shots: Shot[];
 }
 
-export const FORMATS = formatData.formats;
-export type Format = (typeof FORMATS)[number];
 type Part = {
   heading?: string;
   say?: string;
@@ -64,21 +46,39 @@ type Part = {
   verse?: string[];
   panels?: number;
   adventure?: boolean;
+  /** The next part of the running joke, if this report has one. */
+  thread?: 1 | 2 | 3;
 };
+
+/** What only one team's edition says. The rest of an edition is in edition.ts, which opens with the game. This does not, as there is a lot of it. */
+const OWN: Record<string, { words: Record<string, string>; threads: { id: string; for: string[] }[]; lines: Record<string, string[]>; scenes: Record<string, string> } | undefined> = { [DEFAULT_TEAM]: basemakers };
 
 /** Everyone's lines, then any that belong to one team. */
 const linesFor = (team: string): Record<string, string[]> => {
-  const own = editionOf(team)?.reports.lines ?? {};
-  return Object.fromEntries(Object.entries(data.lines).map(([pool, lines]) => [pool, [...lines, ...(own[pool] ?? [])]]));
+  const own = OWN[team]?.lines ?? {};
+  const shared: Record<string, string[]> = data.lines;
+  return Object.fromEntries([...new Set([...Object.keys(shared), ...Object.keys(own)])].map((pool) => [pool, [...(shared[pool] ?? []), ...(own[pool] ?? [])]]));
 };
 const parsed = (line: string) => {
   const [, needs = '', say] = /^(?:\[([^\]]*)\] )?([\s\S]*)$/.exec(line)!;
   return { needs: needs.split(' ').filter(Boolean), say };
 };
 
-/** Fills in a line, or gives null if it mentions anything that did not happen. */
-export function fill(line: string, facts: Facts): string | null {
-  const { needs, say } = parsed(line);
+/** Ways of saying part of a line: <one|another>. */
+const EITHER = /<([^<>]*)>/g;
+/** The one that has gone longest without being used, or any of those that never have been. */
+const longestAgo = <T>(list: T[], key: (x: T) => string, recent: Recent, rng: Rng): T | undefined =>
+  list.map((x) => ({ x, last: recent[key(x)] ?? 0, luck: rng.next() })).sort((a, b) => a.last - b.last || a.luck - b.luck)[0]?.x;
+
+/** Fills in a line, or gives null if it mentions anything that did not happen. choose picks between the ways of saying part of it, out of those that are true. */
+export function fill(line: string, facts: Facts, choose: (able: number[], place: number) => number = (able) => able[0]): string | null {
+  const { needs, say: written } = parsed(line);
+  let place = 0;
+  const say = written.replace(EITHER, (_, ways: string) => {
+    const all = ways.split('|');
+    const able = all.flatMap((way, i) => ([...way.matchAll(/\{([\w-]+)/g)].every(([, key]) => key in facts) ? [i] : []));
+    return all[able.length ? choose(able, place) : 0] + (place++, '');
+  });
   for (const need of needs) if (need.startsWith('!') ? need.slice(1) in facts : !(need in facts)) return null;
   let missing = false;
   const out = say.replace(/\{([\w-]+)(?:#([^#}]*)#([^}]*))?\}/g, (_, key: string, one?: string, many?: string) => {
@@ -87,7 +87,7 @@ export function fill(line: string, facts: Facts): string | null {
     if (one === 'time' && (value === 1 || value === 2)) return value === 1 ? 'once' : 'twice';
     return one === undefined ? `${value}` : `${spelled(value as number)} ${value === 1 ? one : many}`;
   });
-  return missing ? null : out.replace(/\b([Aa]) (?=(?:8\d*|11|18)\b)/g, '$1n ').replace(/(^|[.!?] |\n)([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase());
+  return missing ? null : out.replace(/s's\b/g, "s'").replace(/\b([Aa]) (?=(?:8\d*|11|18)\b)/g, '$1n ').replace(/(^|[.!?] |\n)([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase());
 }
 
 export const sentencesOf = (text: string) => text.split(/(?<=[.!?])\s+/).filter(Boolean);
@@ -99,13 +99,15 @@ class Writer {
   private said = new Map<string, string>();
   private openings = new Map<string, number>();
   private before = '';
+  private readonly salt: number;
   constructor(
-    private readonly rng: Rng,
-    private readonly recent: Recent,
-    private readonly issue: number,
+    readonly rng: Rng,
+    readonly recent: Recent,
+    readonly issue: number,
     readonly team: string,
   ) {
     this.lines = linesFor(team);
+    this.salt = Math.floor(rng.next() * 2 ** 31);
   }
   readonly lines: Record<string, string[]>;
   /**
@@ -114,18 +116,18 @@ class Writer {
    */
   say(pool: string, facts: Facts, take = 1, often = false, wanted?: (line: string) => boolean): string[] {
     const { weights: w } = data.tuning;
-    const usable = this.lines[pool].map((line, i) => ({ id: `${pool}#${i}`, line, text: fill(line, facts) })).filter((x): x is typeof x & { text: string } => x.text !== null && (often || this.recent[x.id] !== this.issue));
+    const usable = this.lines[pool].map((line, i) => ({ id: `${pool}#${i}`, line, text: fill(line, facts, this.way(`${pool}#${i}`)) })).filter((x): x is typeof x & { text: string } => x.text !== null && (often || this.recent[x.id] !== this.issue));
     const score = ({ id, line, text }: (typeof usable)[number]) => {
       const [first] = sentencesOf(text);
       const ago = id in this.recent ? this.issue - this.recent[id] : Infinity;
       return (
-        this.rng.next() * w.chance + w.recent / (ago + 0.5) - parsed(line).needs.length * w.detail +
+        this.rng.next() * w.chance + (ago ? w.recent / (Math.log2(ago) + 1) : w.again) - parsed(line).needs.length * w.detail +
         (this.before && !often ? (opening(first) === opening(this.before) ? w.sameStart : 0) + (this.openings.get(opening(first, 2)) ?? 0) * w.sameWords + (ending(first) === ending(this.before) ? w.sameEnd : 0) : 0)
       );
     };
     const best = usable.map((x) => ({ ...x, score: score(x) })).sort((a, b) => a.score - b.score).filter((x, i) => (wanted ? wanted(x.text) : i < take)).slice(0, take);
-    return best.map(({ id, text }) => {
-      this.recent[id] = this.issue;
+    return best.map(({ id, line, text }) => {
+      this.used(id, line, facts);
       this.said.set(pool, text);
       if (!often) for (const s of sentencesOf(text)) {
         this.openings.set(opening(s, 2), (this.openings.get(opening(s, 2)) ?? 0) + 1);
@@ -134,7 +136,29 @@ class Writer {
       return text;
     });
   }
+  /** The way of saying part of a line that has gone longest without being used. If several never have been, it could be any of them. */
+  private way = (id: string) => (able: number[], place: number): number => {
+    const last = able.map((i) => this.recent[`${id}.${place}.${i}`] ?? 0);
+    const oldest = Math.min(...last);
+    const open = able.filter((_, i) => last[i] === oldest);
+    return open.length < 2 ? open[0] : open[Math.floor(createRng([...id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 0x01000193), this.salt + place)).next() * open.length)];
+  };
   again = (pool: string) => this.said.get(pool)!;
+  /** A line with its own place outside the pools, such as a scene. */
+  one(id: string, line: string, facts: Facts): string {
+    const text = fill(line, facts, this.way(id))!;
+    this.used(id, line, facts);
+    return text;
+  }
+  /** Remembers which way each part of a line was said. */
+  private used(id: string, line: string, facts: Facts) {
+    this.recent[id] = this.issue;
+    fill(line, facts, (able, place) => {
+      const way = this.way(id)(able, place);
+      this.recent[`${id}.${place}.${way}`] = this.issue;
+      return way;
+    });
+  }
   /** One play, as part of a sentence. */
   phrase = (p: Play, form: 'past' | 'now' | 'noun', ours: boolean) => lower(this.say(`play.${p.kind}.${form}`, { ...p.facts, [ours ? 'ours' : 'theirs']: true }, 1, true)[0], p.facts);
 }
@@ -150,7 +174,7 @@ export function writeReport(s: MatchState, format: string, o: { fixture?: Fixtur
   const arc = arcOf(s);
   const all: Known = { ...matchFacts(s, o.fixture), arc, shots: choosePictures(s, arc) };
   const facts = all.match;
-  Object.assign(facts, arc.facts, settingOf(s, o.fixture), singingAfter(s), sumsOf(facts), o.fixture && meaningOf(o.fixture, facts, o.form), general.reports, editionOf(team)?.reports.words);
+  Object.assign(facts, arc.facts, settingOf(s, o.fixture), singingAfter(s), sumsOf(facts, w), Object.fromEntries(s.teams[ourSide(s)].batting.map((id) => [`with-${id}`, true as const])), o.fixture && meaningOf(o.fixture, facts, o.form), general.reports, OWN[team]?.words);
   if (facts.champions) for (const shot of all.shots) if (shot.type === 'team') shot.type = 'cup';
   if (arc.decider) Object.assign(facts, momentOf(arc, s), { decided: w.phrase(arc.decider, 'past', arc.turn.ours), decidedBy: w.phrase(arc.decider, 'noun', arc.turn.ours) });
   if (arc.also) {
@@ -159,10 +183,17 @@ export function writeReport(s: MatchState, format: string, o: { fixture?: Fixtur
     Object.assign(facts, { [also.ours ? 'alsoOurs' : 'alsoTheirs']: true, [also.from < turn.from ? 'alsoBefore' : 'alsoAfter']: true, also: w.phrase(best, 'past', also.ours), alsoNth: ordinal(also.inning), alsoRuns: runsOf(also.runs), alsoTo: standOf(also.after), alsoScore: scoreOf(also.after), ...(also.inning === 1 && { alsoFirst: true }) });
   }
   const [title] = w.say(`${format === 'epic-email' ? 'email' : format}.title`, facts);
-  const blocks = (data.formats[format as keyof typeof data.formats] as Part[]).flatMap((part) => {
+  const plans = data.formats[format as keyof typeof data.formats] as Part[][];
+  const plan = longestAgo([...plans.keys()], (i) => `plan.${format}#${i}`, recent, w.rng)!;
+  recent[`plan.${format}#${plan}`] = issue;
+  // Something small that keeps coming back. Only one that can be seen through to the end is started.
+  const able = [...data.threads, ...(OWN[team]?.threads ?? [])].filter((t) => t.for.includes(format) && [1, 2, 3].every((n) => (w.lines[`thread.${t.id}.${n}`] ?? []).some((line) => fill(line, facts) !== null)));
+  const thread = longestAgo(able, (t) => `thread.${t.id}`, recent, w.rng)?.id;
+  if (thread && plans[plan].some((p) => p.thread)) recent[`thread.${thread}`] = issue;
+  const blocks = plans[plan].map((p) => (p.thread ? (thread ? { say: `thread.${thread}.${p.thread}` } : {}) : p)).filter((p) => Object.keys(p).length).flatMap((part) => {
     const made = write(part, w, all, s);
-    const heading = part.heading && fill(part.heading, facts);
-    return made.length && heading ? [{ kind: 'heading', text: heading } as Placed, ...made] : made;
+    const heading = made.length && part.heading && w.one(`heading.${part.heading}`, part.heading, facts);
+    return heading ? [{ kind: 'heading', text: heading } as Placed, ...made] : made;
   });
   return { format, title, blocks: [...illustrate(blocks, format, w, all, s), ...encore(s)] };
 }
@@ -187,11 +218,14 @@ function momentOf({ decider, turn }: Arc, s: MatchState): Facts {
 }
 
 /** Sums anyone can check: how far a ball went in buses, and how far we ran to score. */
-function sumsOf({ longFeet, ourScore }: Facts): Facts {
+function sumsOf({ longFeet, ourScore }: Facts, w: Writer): Facts {
   const lap = matchTuning.running.basePath * 4;
   const miles = ((ourScore as number) * lap) / 5280;
   const trip = data.trips.find((t) => miles >= t.miles);
-  return { lap, ...(trip && { trip: trip.say }), ...(longFeet && { buses: spelled(Math.round((longFeet as number) / data.busFeet)) }) };
+  const many = (u: (typeof data.lengths)[number]) => Math.round((longFeet as number) / u.feet);
+  const length = longFeet && longestAgo(data.lengths.filter((u) => many(u) > 1 && many(u) <= 20), (u) => `length.${u.many}`, w.recent, w.rng);
+  if (length) w.recent[`length.${length.many}`] = w.issue;
+  return { lap, ...(trip && { trip: trip.say }), ...(length && { inLengths: `${say(many(length))} ${length.many}${length.how ?? ''}`, aLength: `${length.one} is about ${length.feet} feet`, lengths: length.many }) };
 }
 
 /** Now and then there is something to say about the singing afterwards. The same match always says the same. */
@@ -270,6 +304,10 @@ function write(part: Part, w: Writer, all: Known, s: MatchState): Placed[] {
     return items.length ? [{ kind: 'list', items }] : [];
   }
   if (part.rows) {
+    if (typeof part.rows === 'string' && part.rows !== 'goals') {
+      const rows = w.say(part.rows, facts, part.take).map((text) => text.split('|') as [string, string]);
+      return rows.length ? [{ kind: 'rows', rows }] : [];
+    }
     const rows = (part.rows === 'goals' ? data.goals : (part.rows as string[][])).flatMap(([label, p]) => w.say(p, facts).map((text): [string, string] => [label, text]));
     return rows.length ? [{ kind: 'rows', rows }] : [];
   }
@@ -387,6 +425,12 @@ function illustrate(blocks: Placed[], format: string, w: Writer, all: Known, s: 
   // The team photo belongs at the end.
   return [...out, ...blocks.flatMap((b, i) => [plain(b), ...(under.get(i) ?? []).map(picture)]), ...others.filter((x) => x.at >= AFTER).map(picture)];
 }
+/** Adds the last line about the karaoke to a report that was written before anyone got to the pub. */
+export function withEncore(report: Report, s: MatchState): Report {
+  const song = s.sang && titleOf(s.sang);
+  if (!song || report.blocks.some((b) => b.kind === 'small' && b.text.includes(song))) return report;
+  return { ...report, blocks: [...report.blocks, ...encore(s)] };
+}
 /** Pictures and a line score for a report written before there were any. Anything newer is left as it is. */
 export function illustrated(report: Report, s: MatchState): Report {
   if (['comic', 'adventure'].includes(report.format) || report.blocks.some((b) => b.kind === 'picture' || b.kind === 'score')) return report;
@@ -414,21 +458,17 @@ function pickMoments(all: Known, count: number, line: (type: Moment['type']) => 
 }
 function comic(count: number, w: Writer, all: Known): Block[] {
   const best = pickMoments(all, count - 1, (type) => data.moments[type].caption);
-  const panels = best.map((m, i): Block => ({ kind: 'picture', shot: { type: m.type === 'slam' || m.type === 'beamer' ? 'hit' : m.type, at: m.at, frame: best.slice(0, i).some((x) => ['slam', 'beamer'].includes(x.type)) ? 'wide' : 'close', facts: { who: m.who } }, caption: fill(data.moments[m.type].caption, momentFacts(m, all))! }));
+  const panels = best.map((m, i): Block => ({ kind: 'picture', shot: { type: m.type === 'slam' || m.type === 'beamer' ? 'hit' : m.type, at: m.at, frame: best.slice(0, i).some((x) => ['slam', 'beamer'].includes(x.type)) ? 'wide' : 'close', facts: { who: m.who } }, caption: w.one(`moment.${m.type}`, data.moments[m.type].caption, momentFacts(m, all)) }));
   const spare = w.say('comic.fill', all.match, count - 1 - best.length).map((caption, i): Block => ({ kind: 'picture', shot: { type: 'team', at: i, frame: 'wide', facts: {} }, caption }));
   return [...spare, ...panels, { kind: 'picture', shot: { type: all.match.champions ? 'cup' : 'team', at: AFTER, frame: 'wide', facts: {} }, caption: w.say('comic.last', all.match)[0] }];
 }
 function adventure(w: Writer, all: Known): Block[] {
   const people = pickMoments(all, 3, (type) => data.moments[type].scene).map((m) => {
     const t = data.moments[m.type];
-    const say = (line: string) => fill(line, momentFacts(m, all))!;
-    return { who: m.who, scene: say(editionOf(w.team)?.reports.scenes[m.type] ?? t.scene), choices: t.choices.map(([label, text, ending]) => ({ label: say(label), text: say(text), ending: ending as 'true' | 'back' | 'bad' })) };
+    const say = (part: string, line: string) => w.one(`moment.${m.type}.${part}`, line, momentFacts(m, all));
+    return { who: m.who, scene: say('scene', OWN[w.team]?.scenes[m.type] ?? t.scene), choices: t.choices.map(([label, text, ending], i) => ({ label: say(`${i}`, label), text: say(`${i}.then`, text), ending: ending as 'true' | 'back' | 'bad' })) };
   });
   return [{ kind: 'adventure', intro: w.say('adventure.intro', all.match)[0], people, end: w.say('adventure.end', all.match)[0] }];
 }
 
-/** The formats open once this many season matches have been played, and these rounds reached. */
-export function unlockedBy(played: number, stages: string[]): string[] {
-  return FORMATS.filter(({ unlock }) => unlock === 'start' || (unlock.startsWith('match') ? played >= Number(unlock.slice(5)) : stages.includes(unlock))).map((f) => f.id);
-}
 export const lineNames = (team: string) => Object.entries(linesFor(team)).flatMap(([pool, lines]) => lines.map((line, i) => ({ id: `${pool}#${i}`, line })));

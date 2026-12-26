@@ -12,7 +12,7 @@ import { parts } from './debug';
 import { afterOneOff, keepOver, lastOver, type Over } from './game/OneOff';
 import { Daily, dailyState } from './game/Daily';
 import { shout } from './ui/dailyWords';
-import { ReportDesk } from './game/ReportDesk';
+import { fetchWriter, ReportDesk } from './game/ReportDesk';
 import { SeasonFlow } from './game/SeasonFlow';
 import { matchTuning, tuning } from './sim/config';
 import { settled, type Daily as Today } from './sim/daily';
@@ -200,6 +200,8 @@ const game = new Phaser.Game({
   scene,
   callbacks: { postBoot: () => begin() },
 });
+// Once the title is up and settled, so that the first report is there as soon as it is wanted.
+setTimeout(() => void fetchWriter().catch(() => {}), 4000);
 // A copy on the phone, so it opens without a signal.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) addEventListener('load', () => void navigator.serviceWorker.register('./offline.js').catch(() => {}));
 

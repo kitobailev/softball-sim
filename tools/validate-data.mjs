@@ -134,7 +134,7 @@ for (const f of reports.formats) {
   const used = JSON.stringify(lines.formats[f.id] ?? '').match(/"[a-z]+\.[a-z0-9.]+"/g) ?? [];
   check(lines.formats[f.id], `${f.name} has no parts in reports.json`);
   for (const u of used) check(pools.includes(JSON.parse(u)), `${f.name} uses lines that do not exist: ${u}`);
-  check(lines.unlocks[f.unlock], `${f.name} does not say when it opens`);
+  check(reports.unlocks[f.unlock], `${f.name} does not say when it opens`);
   check(f.style?.paper && f.style.ink && f.style.accent && reports.fonts[f.style.face], `${f.name} has no style`);
 }
 check(!JSON.stringify([lines, load('text')]).includes('\u2014'), 'There is an em dash in the game text');

@@ -1,58 +1,164 @@
 {
-  "note": "Report wording for the Basemakers Edition only, added to the lines in reports.json. The same rules apply.",
-  "words": {
-    "member": "A Basemaker"
+ "note": "Report wording for the Basemakers Edition only, added to the lines in reports.json. The same rules apply.",
+ "words": {
+  "member": "A Basemaker"
+ },
+ "scenes": {
+  "slam": "It is the {nth} innings and you are {from}. All three bases are full, and you are the one holding the bat. Behind you, from the top of the cool box, Arty is watching with both eyes, though not in the same direction."
+ },
+ "threads": [
+  {
+   "id": "jorts",
+   "for": [
+    "dispatch",
+    "epic-email"
+   ]
   },
-  "scenes": {
-    "slam": "It is the {nth} innings and you are {from}. All three bases are full, and you are the one holding the bat. Behind you, from the top of the cool box, Arty is watching with both eyes, though not in the same direction."
+  {
+   "id": "arty",
+   "for": [
+    "dispatch",
+    "epic-email"
+   ]
   },
-  "lines": {
-    "dispatch.mvp": [
-      "{mvp} was MVP, with {mvpDid}, and was lifted up sideways for the photo like everyone before them."
-    ],
-    "dispatch.signoff": [
-      "[karaoke] There was outdoor karaoke at the Tattersalls afterwards, with the words made up on the spot. Up the Basemakers.",
-      "[karaoke] Then we all went to the Tattersalls and sang on the pavement until the speakers needed a rest.",
-      "Up the Basemakers.",
-      "[won] Well played, all of you. Up the Basemakers.",
-      "[lost] Well played all the same. Up the Basemakers."
-    ],
-    "innings.scene": [
-      "We are {where}, the ground is {ground}, and {opponent} are the visitors. Arty is on the cool box and has a good view."
-    ],
-    "innings.close": [
-      "[karaoke won] Final score: {final} to us. The speakers are out at the Tattersalls, and everyone is on next.",
-      "[karaoke lost] Final score: {final} to {opponent}. The speakers are out at the Tattersalls, and the next song is about something else entirely.",
-      "[won] Final score: {final} to us. Up the Basemakers.",
-      "[lost] Final score: {final} to {opponent}. Up the Basemakers all the same."
-    ],
-    "email.signoff": [
-      "Up the Basemakers,\n{member}"
-    ],
-    "email.open": [
-      "[won] Dear Basemakers,\nWe beat {opponent} {final}. You will hear about it from other people, but they will leave out the good bits, so here is the whole thing.",
-      "[lost] Dear Basemakers,\nWe lost to {opponent}, {final}, and I would sooner you heard it from me. Here is how it happened."
-    ],
-    "email.aside": [
-      "[karaoke] One last thing. If you were anywhere near Knightsbridge this evening and heard a crowd singing a song you did not know, nor did we. We were making it up.",
-      "One last thing. Arty has now sat through {runs} runs in one evening without blinking, and if that is not commitment to the team I do not know what is."
-    ],
-    "magazine.next": [
-      "[karaoke] NEXT ISSUE: Pavement karaoke, and how to write a song while you are already singing it",
-      "[friendly] NEXT ISSUE: Arty, unravelled! And the league begins"
-    ],
-    "adventure.title": [
-      "You are the Basemaker"
-    ],
-    "comic.last": [
-      "[won] {final}. Up the Basemakers!"
-    ],
-    "song.title": [
-      "Pinstripes and dust"
-    ],
-    "song.chorus": [
-      "[won] So it's home, bring them home, bring them all the way round,\nWith the dust on our pinstripes and our feet on the ground.\nIt was {final} to us when the last ball was thrown,\nAnd we'll sing it again on the way to our own.",
-      "[lost] So it's home, bring them home, bring them all the way round,\nWith the dust on our pinstripes and our feet on the ground.\nIt was {final} to them when the last ball was thrown,\nBut it's better to lose it than not to have known."
-    ]
+  {
+   "id": "sang",
+   "for": [
+    "dispatch",
+    "epic-email"
+   ]
   }
+ ],
+ "lines": {
+  "dispatch.mvp": [
+   "{mvp} was MVP, with {mvpDid}, and was lifted up sideways for the photo like everyone before them."
+  ],
+  "dispatch.signoff": [
+   "[karaoke] There was outdoor karaoke at the Tattersalls afterwards, with the words made up on the spot. Up the Basemakers.",
+   "[karaoke] Then we all went to the Tattersalls and sang on the pavement until the speakers needed a rest.",
+   "Up the Basemakers.",
+   "[won] Well played, all of you. Up the Basemakers.",
+   "[lost] Well played all the same. Up the Basemakers.",
+   "<Up the Basemakers|Up the Basemakers, and mind the step>.",
+   "[karaoke] <See you on the pavement outside the Tattersalls. Bring a chorus.|The speakers are out at the Tattersalls. Nobody is safe.>"
+  ],
+  "innings.scene": [
+   "We are {where}, the ground is {ground}, and {opponent} are the visitors. Arty is on the cool box and has a good view.",
+   "We are {where}, the ground is {ground}, and Arty <has the cool box|is up on the cool box, facing most of it>. {opponent} <wave|look at Arty, and then look again>."
+  ],
+  "innings.close": [
+   "[karaoke won] Final score: {final} to us. The speakers are out at the Tattersalls, and everyone is on next.",
+   "[karaoke lost] Final score: {final} to {opponent}. The speakers are out at the Tattersalls, and the next song is about something else entirely.",
+   "[won] Final score: {final} to us. Up the Basemakers.",
+   "[lost] Final score: {final} to {opponent}. Up the Basemakers all the same.",
+   "<Up the Basemakers|{final}. Up the Basemakers>."
+  ],
+  "email.signoff": [
+   "Up the Basemakers,\n{member}",
+   "<Up the Basemakers, always|Up the Basemakers, and to the pub>,\n{member}"
+  ],
+  "email.open": [
+   "[won] Dear Basemakers,\nWe beat {opponent} {final}. You will hear about it from other people, but they will leave out the good bits, so here is the whole thing.",
+   "[lost] Dear Basemakers,\nWe lost to {opponent}, {final}, and I would sooner you heard it from me. Here is how it happened."
+  ],
+  "email.aside": [
+   "[karaoke] One last thing. If you were anywhere near Knightsbridge this evening and heard a crowd singing a song you did not know, nor did we. We were making it up.",
+   "One last thing. Arty has now sat through {runs} runs in one evening without blinking, and if that is not commitment to the team I do not know what is."
+  ],
+  "magazine.next": [
+   "[karaoke] NEXT ISSUE: Pavement karaoke, and how to write a song while you are already singing it",
+   "[friendly] NEXT ISSUE: Arty, unravelled! And the league begins",
+   "[leagueMid] NEXT ISSUE: <Will's jorts: a history in denim|Arty at home, on the cool box>"
+  ],
+  "adventure.title": [
+   "You are the Basemaker"
+  ],
+  "comic.last": [
+   "[won] {final}. Up the Basemakers!",
+   "[won] {final}! <Up the Basemakers|Somebody lift Arty up>!"
+  ],
+  "song.title": [
+   "Pinstripes and dust",
+   "<The ballad of the jorts|Arty on the cool box|Up the Basemakers>"
+  ],
+  "song.chorus": [
+   "[won] So it's home, bring them home, bring them all the way round,\nWith the dust on our pinstripes and our feet on the ground.\nIt was {final} to us when the last ball was thrown,\nAnd we'll sing it again on the way to our own.",
+   "[lost] So it's home, bring them home, bring them all the way round,\nWith the dust on our pinstripes and our feet on the ground.\nIt was {final} to them when the last ball was thrown,\nBut it's better to lose it than not to have known."
+  ],
+  "dispatch.cold": [
+   "Arty has <approved|read> this report, <or has not looked away from it, which is the same thing|with both eyes, one after the other>.",
+   "[with-will] For the record, Will <wore the jorts|was in jorts>. <We may begin.|The rest is detail.>"
+  ],
+  "petty": [
+   "[with-will] <The Denim Cup|The Jorts Rosette>: Will, for <the jorts|jorts, again, and rightly>",
+   "<The Best Seat in the House|The Unblinking Eye>: Arty, on the cool box<, who missed nothing|, facing several ways at once>"
+  ],
+  "record": [
+   "[with-will] <Pairs of jorts|Jorts present>|One",
+   "Arty|<On the cool box|Present, watching|Has not blinked>",
+   "[karaoke] <Songs planned for afterwards|Songs anybody knows all the words to>|<None|Not one>"
+  ],
+  "minutes": [
+   "[with-will] The <question|matter> of Will's jorts was raised. <They were raised slightly.|The team was in favour.>",
+   "Arty <chaired the meeting from the cool box|seconded everything>."
+  ],
+  "thread.jorts.1": [
+   "[with-will] Will wore jorts. <I say this now so that it does not distract you later.|This will come up again.>"
+  ],
+  "thread.jorts.2": [
+   "[with-will] The jorts, at this stage, were <holding up|the calmest thing on the pitch|entirely unaffected by events>."
+  ],
+  "thread.jorts.3": [
+   "[with-will] <The jorts have been cleared for the next match.|The jorts will be back. They always are.|History will remember the jorts.>"
+  ],
+  "thread.arty.1": [
+   "Arty was in position on the cool box <before anybody else had arrived|from the first pitch>, <and has declined to say how|looking in two directions>."
+  ],
+  "thread.arty.2": [
+   "<I looked over at Arty for a reaction.|I checked with Arty.> <There was one, but it was the same as the last one.|The eyes said yes. Both of them, to different people.>"
+  ],
+  "thread.arty.3": [
+   "Arty <has gone home in the kit bag, on top|was the last to leave, on somebody's shoulder>. <No comment.|Seemed pleased, in wool.>"
+  ],
+  "thread.sang.1": [
+   "[karaoke] <There was karaoke booked for afterwards|There would be speakers on the pavement afterwards>, <and some of us played like people saving their voices|which explains the humming in the outfield>."
+  ],
+  "thread.sang.2": [
+   "[karaoke] <Several people were rehearsing by this point.|Somebody at third base was already working on a harmony.>"
+  ],
+  "thread.sang.3": [
+   "[karaoke] <And then to the Tattersalls, where the singing was brave.|Then we sang outside the Tattersalls, and the pigeons left, and came back.>"
+  ],
+  "innings.fines": [
+   "[with-will] Will, for <jorts, but only for the sake of the paperwork|causing a run on denim>: no charge.",
+   "Arty, for <staring|sitting on the cool box when somebody wanted to get into it>."
+  ],
+  "review.incidents": [
+   "[with-will] Jorts sighted. <Confirmed as Will.|All clear. It is Will.>",
+   "Arty <is found facing the wrong way|appears to nod>. <It was the wind.|Both ways are correct for Arty.>"
+  ],
+  "review.items": [
+   "[with-will] <Ask Will where the jorts are from.|Budget for more denim.>"
+  ],
+  "email.ps": [
+   "[with-will] P.S. <Will's jorts have their own page in the scorebook now.|Before you ask, yes, Will wore the jorts.>",
+   "P.S. <Arty says hello. Arty did not say anything, but you could tell.|Arty has been brushed.>"
+  ],
+  "email.list": [
+   "[with-will] <The best knees|The boldest hem>: Will, in jorts",
+   "<The calmest person there|The best listener>: Arty, who <is not a person|is crocheted>"
+  ],
+  "magazine.hot.3": [
+   "[with-will] Jorts, <as worn by Will|and only on Will>"
+  ],
+  "magazine.stars": [
+   "Those born under <Arty|the sign of the cool box>: <you are being watched, kindly, in two directions|sit still and people will take your picture>"
+  ],
+  "magazine.strap": [
+   "[with-will] <DENIM SPECIAL: Will's jorts, from every angle|JORTS! Will tells us nothing, and wears it well>"
+  ],
+  "caption.team": [
+   "[with-will] <All of us at {venue}, and one pair of jorts|{venue}. Everybody in, jorts at the front>."
+  ]
+ }
 }

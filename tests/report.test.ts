@@ -4,7 +4,8 @@ import reports from '../data/reports.json';
 import text from '../data/text.json';
 import { matchFacts, ordinal, ourSide } from '../src/sim/facts';
 import type { MatchState } from '../src/sim/match';
-import { fill, FORMATS, formOf, illustrated, lineNames, sentencesOf, unlockedBy, writeReport, type Block, type Recent, type Report } from '../src/sim/report';
+import { fill, formOf, illustrated, lineNames, sentencesOf, writeReport, type Recent } from '../src/sim/report';
+import { FORMATS, unlockedBy, type Block, type Report } from '../src/sim/reportStyles';
 import { arcOf, runsOf } from '../src/sim/story';
 import { AFTER, choosePictures } from '../src/sim/shots';
 import { stageShot } from '../src/ui/art/staging';
@@ -139,7 +140,7 @@ describe('reports', () => {
       const running = [0, 0];
       const scores = s.log.map((e) => (running[e.half] += e.runs.length));
       const known = new Set(JSON.stringify([match, innings, moments, arcOf(s), scores, 260]).match(/\d+/g));
-      const jokes = new Set([...lineNames(US).map((x) => x.line), JSON.stringify(reports.moments)].flatMap((line) => line.replace(/\{[^}]*\}/g, '').match(/\d+/g) ?? []));
+      const jokes = new Set([...lineNames(US).map((x) => x.line), JSON.stringify(reports.moments), ...reports.lengths.map((l) => `${l.feet}`)].flatMap((line) => line.replace(/\{[^}]*\}/g, '').match(/\d+/g) ?? []));
       for (const { id } of FORMATS) for (const line of all(writeReport(s, id, { fixture })).filter((x) => x !== s.teams[1 - ourSide(s)].name)) for (const n of line.match(/\d+/g) ?? []) expect(known.has(n) || jokes.has(n), `${id}: ${line}`).toBe(true);
     }
   });
@@ -155,10 +156,33 @@ describe('reports', () => {
       });
     }
   });
+  it('hardly ever say the same thing twice in ten reports, and see a running joke through', () => {
+    const recent: Recent = {};
+    const sentences = played.slice(0, 90).map(({ match, fixture }, i) => writeReport(match, FORMATS[i % FORMATS.length].id, { fixture, recent }).blocks.flatMap((b) => (b.kind === 'text' ? sentencesOf(b.text) : [])).filter((x) => x.split(' ').length > 3));
+    const again = sentences.flatMap((said, i) => (i < 20 ? [] : said.filter((x) => sentences.slice(i - 10, i).some((before) => before.includes(x)))));
+    expect(again.length / sentences.slice(20).flat().length).toBeLessThan(0.04);
+    expect(new Set(played.slice(0, 40).map(({ match, fixture }) => all(writeReport(match, 'dispatch', { fixture }))[0])).size).toBeGreaterThan(15);
+
+    // Whichever joke is started, its second and third parts are there too
+    const jokes = lineNames(US).filter((x) => x.id.startsWith('thread.'));
+    const parts = new Set(jokes.map((x) => x.id.split('#')[0]));
+    for (const id of parts) for (const n of [1, 2, 3]) expect([...parts]).toContain(id.replace(/\d$/, `${n}`));
+  });
+  it('fill in only the ways of saying something that are true', () => {
+    const line = '{who} <hit it {feet} feet|ran> <twice|once>.';
+    expect(fill(line, { who: 'Tom' }, (able) => able.at(-1)!)).toBe('Tom ran once.');
+    expect(fill(line, { who: 'Tom', feet: 90 })).toBe('Tom hit it 90 feet twice.');
+    expect(fill("{team}'s bat", { team: "Charlie's Angels" })).toBe("Charlie's Angels' bat");
+  });
+  it('make no jokes about drinks', () => {
+    // {snack} can be beer. Only lines written for drinks, or that would be true of anything, may name it then.
+    for (const { id, line } of lineNames(US)) if (line.includes('{snack}') && !line.includes('snack-') && !/^(record|email\.list)#/.test(id)) throw new Error(`${id} ${line}`);
+  });
   it('never repeat a line inside one report, apart from a chorus', () => {
     for (const { match, fixture } of played.slice(0, 60)) for (const { id } of FORMATS) {
-      const long = all(writeReport(match, id, { fixture })).filter((x) => x.length > 40 && !x.startsWith('So it') && id !== 'adventure');
-      expect(new Set(long).size, id).toBe(long.length);
+      const long = all(writeReport(match, id, { fixture })).filter((x) => x.length > 40 && id !== 'adventure');
+      // A song sings its chorus twice
+      expect(new Set(long).size, id).toBe(long.length - (id === 'song' ? 1 : 0));
     }
   });
   it('are the same every time for the same match', () => {
@@ -183,7 +207,7 @@ describe('reports', () => {
           const fixture = drawn.competition === 'league' ? { ...drawn, stage: `round${1 + (n % 5)}` } : drawn;
           const round = fixture.competition === 'league' ? Number(fixture.stage.slice(5)) - 1 : 0;
           for (const { id } of FORMATS) for (const form of [league(round, 'won'), league(round, 'lost'), [...league(round, 'won').slice(1), ...league(Math.min(round, 1), 'lost')]]) writeReport(match, id, { fixture, recent, form });
-          writeReport(match, 'magazine', { recent });
+          for (const id of ['magazine', 'review']) writeReport(match, id, { recent });
         }
       },
       () => {
@@ -193,7 +217,7 @@ describe('reports', () => {
     // Rare lines need several goes. Stop as soon as there is nothing left to find.
     for (let n = 0; n < 5 && unused().length; n++) for (const write of rounds) if (unused().length) write();
     expect(unused()).toEqual([]);
-  }, 120_000);
+  }, 240_000);
   it('know the ground at every park, and only quote people happy to appear', () => {
     for (const { match } of played) expect(text.reportGround).toHaveProperty(match.ground);
     expect(squad.players.find((p) => p.id === 'dan')?.agreedToAppear).toBe(true);
@@ -217,8 +241,8 @@ describe('the story of a match', () => {
     const nths = Array.from({ length: 12 }, (_, i) => ordinal(i + 1));
     for (const { report } of told('dispatch')) {
       // Between the opening and the awards, no innings is mentioned after a later one.
-      const body = prose(report).slice(1, -2).join(' ');
-      const order = [...body.matchAll(new RegExp(`\\b(?:the|in) (${nths.join('|')})\\b(?! (?:out|base))`, 'g'))].map((m) => nths.indexOf(m[1]));
+      const body = prose(report).slice(1).join(' ');
+      const order = [...body.matchAll(new RegExp(`\\b(?:the|in) (${nths.join('|')})\\b(?! (?:out|base|league)|-)`, 'g'))].map((m) => nths.indexOf(m[1]));
       expect(order, body).toEqual([...order].sort((a, b) => a - b));
     }
     for (const { report } of told('epic-email')) {

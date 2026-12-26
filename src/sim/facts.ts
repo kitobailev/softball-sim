@@ -164,7 +164,7 @@ export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
 
   const f = highlights(s.log);
   Object.assign(f, { team: s.teams[us].name, opponent: s.teams[them].name, ourScore: ours, theirScore: theirs, score: `${Math.max(ours, theirs)} to ${Math.min(ours, theirs)}`, [ours > theirs ? 'won' : ours < theirs ? 'lost' : 'drew']: true });
-  Object.assign(f, { venue: PARKS.find((p) => p.id === s.venue)!.name, ground: text.reportGround[s.ground as keyof typeof text.reportGround], [`ground-${s.ground}`]: true, runs: ours + theirs });
+  Object.assign(f, { venue: PARKS.find((p) => p.id === s.venue)!.name, ground: text.reportGround[s.ground as keyof typeof text.reportGround], [`ground-${s.ground}`]: true, runs: ours + theirs, turns: s.log.length });
   const margin = Math.abs(ours - theirs);
   if (margin) f.margin = margin;
   if (margin && margin <= 3) f.close = true;

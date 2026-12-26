@@ -5,7 +5,8 @@ import squad from '../data/basemakers.json';
 import { DEFAULT_TEAM, editionName, editionOf, kitOf, mascotOf, placesOf, realPeople } from '../src/sim/edition';
 import { POSITIONS } from '../src/sim/config';
 import { ourSide } from '../src/sim/facts';
-import { FORMATS, lineNames, writeReport, type Recent } from '../src/sim/report';
+import { lineNames, writeReport, type Recent } from '../src/sim/report';
+import { FORMATS } from '../src/sim/reportStyles';
 import { createMatch, isOver, newSeason, nextWeek, ourFinish, ourFixture, record, scoreFor, simulateFixture, table, toPlay } from '../src/sim/season';
 
 import { matchFacts } from '../src/sim/facts';
@@ -216,5 +217,5 @@ it('nothing shared mentions one team', () => {
   }
   const code = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? code(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
   const direct = code('src').filter((f) => f.endsWith('.ts') && /basemakers[\w-]*\.json'/.test(readFileSync(f, 'utf8')));
-  expect(direct.sort()).toEqual(['src/debug.ts', 'src/sim/edition.ts']);
+  expect(direct.sort()).toEqual(['src/debug.ts', 'src/sim/edition.ts', 'src/sim/report.ts']);
 });

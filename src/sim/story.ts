@@ -47,7 +47,7 @@ const HITS = ['single', 'double', 'triple', 'homeRun'];
 const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
 const TEENS = ['eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 /** Numbers as people write them in a story. */
-const say = (n: number) => TEENS[n - 11] ?? spelled(n);
+export const say = (n: number) => TEENS[n - 11] ?? spelled(n);
 export const runsOf = (n: number) => `${say(n)} ${n === 1 ? 'run' : 'runs'}`;
 /** Just the numbers, for a sentence about the match. Only a team can be "6-2 up". */
 export const scoreOf = (after: [number, number]) => `${Math.max(...after)}-${Math.min(...after)}`;

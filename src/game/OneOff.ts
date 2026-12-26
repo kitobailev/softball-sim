@@ -39,7 +39,7 @@ export function afterOneOff(app: App, desk: ReportDesk, over: Over, o: { home():
       onBack: summary,
       onSung: (place, song) => {
         over.sung = true;
-        if (wentDownWell(place)) desk.sang(story, song);
+        if (wentDownWell(place)) story.match.sang = song;
         keep();
       },
       onDone: summary,

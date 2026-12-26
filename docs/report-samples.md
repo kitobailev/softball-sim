@@ -1,216 +1,252 @@
 # Match report samples
 
-Six reports exactly as the game writes them, one for each sort of match, so the writing can be judged away from a phone. The matches were played by the computer. Pictures are shown here as their captions, in the places where they appear.
+Six reports exactly as the game writes them, one for each sort of match, so the writing can be judged away from a phone. The matches were played by the computer. Pictures are shown here as their captions, in the places where they appear. Written on 26 December 2026, when the reports were given many more ways to say things, a few running jokes and several shapes each.
 
-## A big win: Innings by innings
+## A big win: The epic email
 
-### The scorebook, with words: Green Pandas
+### Subject: Good news, eventually
 
-*Picture: Keith hits it 231 feet in the first.*
+*Picture: Gavin brings in three runs in the second.*
 
 | | 1 | 2 | 3 | 4 | Runs |
 |---|---|---|---|---|---|
-| Us | 7 | 1 | 3 | 1 | **12** |
-| Them | 0 | 0 | 0 | 2 | **2** |
+| Us | 2 | 13 | 6 | 1 | **22** |
+| Them | 0 | 0 | 2 | 0 | **2** |
 
-We are in the league at Hyde Park, the ground is going brown, and Green Pandas are the visitors. Arty is on the cool box and has a good view.
+Dear all,  
+We won. It was 22-2 against Fairtrade Tea-Rexes in a friendly at Regent's Park, and since a scoreline tells you nothing about how it felt, I am going to use the rest of this email to explain.
 
-**First innings: Everything at once**
+I had not even found my page in the scorebook when the first innings was over, and we were 2-0 up.
 
-Maddy brings Emily and Aarnav home with a double, and we have the lead, 7-0. Three outs, no runs against us, and a strikeout from Keith is the pick of the fielding.
+Picture it. The second, two out, three runners on base, Gavin to bat. It was a triple. I heard it before I saw it. By the end of the innings we were 15-0 up.
 
-*Picture: Sara takes the catch in the first, off Mina.*
+*Picture: Zoe C holds on. Dina is out, in the second.*
 
-**Second innings: Nothing for them**
+And we kept at it. In the third Gavin got all the way round on a misfield, following Keith and Zoe C home, on the way to six runs, and that took us to 21-0.
 
-It is over quickly, with one run in it, and we are 8-0 up.
+There were still a few outs to get, and we got them. 22-2, which looks good in any font.
 
-**Third innings**
+I have not said nearly enough about Gavin, who had two hits and nine runs batted in and was MVP. A quiet word for Zoe C: three hits, two runs batted in, two catches and one out in the field.
 
-Three more for us, helped by a triple from Zoe C that scored Keith, and it is 11-0. They get nothing.
+There was cold beer and lemonade in the cool box for afterwards, and it was as cold as promised.
 
-**Fourth innings: A bit of both**
+None of it counts, because it was a friendly, but the league starts next and all of that will.
 
-Jamie brings Joe home with a single to make it 12-0. Two for them in return, so it is 12-2. Keith gets the last out.
+Right, I have to do some work.  
+A Basemaker
 
-**Awards**
+*Picture: The usual suspects, Regent's Park.*
 
-- Our MVP: Aarnav: one hit, two runs batted in and three outs in the field
-- Their MVP: Bea: one hit, three catches and two outs in the field
-- Golden glove: Sara, for the catch that got Mina out in the first
-- Longest hit: Keith, 231 feet
+## A tight win: Captain's dispatch
+
+### Two catches and a scoreline
+
+*Picture: Gavin hits it 197 feet in the third.*
+
+| | 1 | 2 | 3 | 4 | Runs |
+|---|---|---|---|---|---|
+| Us | 0 | 0 | 5 | 7 | **12** |
+| Them | 2 | 0 | 2 | 6 | **10** |
+
+We were eight ahead of King's 2 be in the fourth, and then decided to make a match of it. 12-10, still to us. Thank you to King's 2 be, who lost their kit bag to a train on the way and played all the same.
+
+Before the match I put out second base myself, and I feel we have a bond.
+
+We batted first and got nothing for it. Then they showed us how to do it. Stef hit a single to bring two runners home, and we were 2-0 down after one.
+
+The second made little difference. We were 2-0 down. The third was kinder. Gavin sent one 197 feet with Keith and Zoe C on base, five runs went up, and we were three runs ahead. There were four hits in it, and I have the smudges to prove it. They did not get back in front after that. They would not go away, though. Dev's single scored two runners, and suddenly it was only 5-4.
+
+In the fourth we got away from them. A misfield sent Aarnav right the way round behind three runners as we made seven runs, and at 12-4 we could relax a little. They had a big one of their own. They made six runs, helped by a single from Stef that scored two runners, and our lead was down to two. Maddy caught the last one.
+
+*Picture: Maddy, fourth innings, looking up. Lola, out.*
+
+Second base, throughout all this, kept its own counsel.
+
+**Awards nobody asked for**
+
+- The Doormat Award: home plate, stepped on 22 times and never once thanked
+- The Fetch Trophy: Keith, whose best hit would have reached the next postcode
+
+MVP was Keith, with two hits, two runs batted in, two outs in the field and four strikeouts, and I do not think anyone will argue. Well played Sara too, for one hit, one catch and three outs in the field.
+
+That is three league matches and three wins, so we are still perfect.
+
+And well played second base, the only one of us never out of position.
+
+Then we all went to the Tattersalls and sang on the pavement until the speakers needed a rest.
+
+*Picture: The whole lot of us, Hyde Park.*
+
+## A tight loss: Innings by innings
+
+### From the first pitch to the last: Rowntree's Fruit Pistols
+
+*Picture: Maddy, in the right place in the fourth. Omar, heading back.*
+
+| | 1 | 2 | 3 | 4 | Runs |
+|---|---|---|---|---|---|
+| Us | 2 | 7 | 1 | 0 | **10** |
+| Them | 2 | 5 | 1 | 4 | **12** |
+
+A coin goes up, comes down, and is lost for a moment. Ground: green and soft. Opposition: Rowntree's Fruit Pistols. Nerves: normal. We are in the league at Hyde Park.
+
+**First innings: Swaps**
+
+They go in front with two, mostly through Aisha's single to score two runners. Maddy's single scores Gavin, and we are level.
+
+**Second innings: No defending, please**
+
+A long one. Zain gets a single that brings a runner home, Shona's double brings a runner home, and it is five runs before we get the third out. We are five runs behind. In we go: Sara drives Maddy and Tom home with a single, seven runs go up, and we are two runs ahead. A dog runs off with the ball, and play waits until it has finished.
+
+*Picture: Tom in the second, bat first, questions later.*
+
+**Third innings: Even**
+
+A short one: two runs, all told, and it is 10-8.
+
+**Fourth innings: The one that cost us**
+
+Their bat, their innings. Lena brings a runner home with a double, four runs go up, and we are two runs behind. Three outs, and we find our gloves again. We leave three on base, and the bags are packed around them.
+
+*Picture: Quinn hits it, and we go after it, in the fourth.*
+
+**The small prizes**
+
+- The Order of the Oven Glove: Maddy, for two catches, none of them spilled
+- The Good Timing Clock: Sara, whose single in the second scored two runs
+- The Unblinking Eye: Arty, on the cool box, who missed nothing
 
 **Fines**
 
-- Quinn of Green Pandas, in absentia, for a beamer at our expense.
-- The field, for three dropped balls, to be paid in catching practice.
+- Sara, for waiting until people were on base in the second.
+- Maddy, for coming second and not mentioning it.
 
-Final score: 12-2 to us. Up the Basemakers.
+12-10. Theirs.
 
-*Picture: Everyone, after the match at Hyde Park.*
+## A heavy loss: Performance review
 
-## A tight win: Epic email
+### Performance review: MSF Manta Rays
 
-### Subject: How we beat The BearOs
-
-*Picture: Maddy brings in two runs in the third.*
+*Picture: Tom, under one from Otis in the second.*
 
 | | 1 | 2 | 3 | 4 | Runs |
 |---|---|---|---|---|---|
-| Us | 0 | 3 | 4 | - | **7** |
-| Them | 5 | 0 | 0 | 0 | **5** |
+| Us | 1 | 0 | 0 | 0 | **1** |
+| Them | 5 | 2 | 4 |  | **11** |
 
-Dear all,
+**Overview**
 
-For anyone who could not make it: we played The BearOs in the league at Hyde Park, and we won 7-5. For anyone who could, please let me know if I have any of this wrong.
+Result: 11-1 to MSF Manta Rays, a loss. The team stood 5-1 down at the end of the first innings. Critical incident, first innings: Ellis knocked two runners in with a triple. The team moved from 1-0 up to 5-1 down. The margin was ten runs, and it was a fair reflection of the night.
 
-We got going on ground that was green and soft, and by the time both sides had batted once we were 5-0 down.
+**Objectives**
 
-A good part of that first innings belonged to The BearOs. Wes's single scored two runners, they made five runs, and I remember looking at the scorebook and hoping I had added it up wrong.
+- Win the match: Not met
+- Hit a beamer: Met: Keith
+- Turn a double play: Not met
+- Keep them scoreless for an innings: Not met
+- Catch something: Met: five catches
 
-So, the third. We were level at 5-5, with Milly and Aarnav on base, one out, and Maddy batting. What came next was a double of 141 feet, and when everyone had stopped running we were 7-5 up.
+**To be proud of**
 
-*Picture: Aarnav takes the catch in the fourth, off Jess.*
+- Five hits across the match, although never many in the same innings.
+- Reach: a hit of 151 feet by Keith, equal to three narrowboats.
+- Reliability: Zoe C, two catches, none returned.
 
-Nobody scored in the last innings, so 7-5 was how it stayed.
+*Picture: Keith, and a ball that is not coming back soon.*
 
-Our MVP was Maddy. That was one hit, two runs batted in, two catches and one out in the field, all in one evening. And Esen, for three catches and one out in the field, was the other person we could not have done without.
+**What could have gone better**
 
-One last thing. Arty has now sat through 12 runs in one evening without blinking, and if that is not commitment to the team I do not know what is.
+- Leakage: five runs to MSF Manta Rays in the first. A plug has been ordered.
+- Idle time: the second innings, no runs recorded.
 
-It is three more points in the league, and we will need them.
+**Incident log**
 
-Thank you for reading to the end.
+- During the warm-up: a bat is blamed. The bat has not replied.
+- Midway: three people shout "mine". It was nobody's.
+- A long sigh is heard at the last out. Found to be us.
 
-A Basemaker
+*Picture: 161 feet from Ellis in the first. We fetched it.*
 
-*Picture: The team photo, with Maddy as MVP.*
+**Recognition and rating**
 
-## A tight loss: Captain's dispatch
+For the noticeboard: Zoe C, MVP, one hit, two catches and one out in the field. There will be a biscuit. Developing.
 
-### The one that got away: Foodfighters
+**Forward look**
 
-*Picture: Aarnav, on the way to a beamer in the fourth.*
-
-| | 1 | 2 | 3 | 4 | Runs |
-|---|---|---|---|---|---|
-| Us | 4 | 2 | 1 | 2 | **9** |
-| Them | 1 | 7 | 0 | 2 | **10** |
-
-We had this one and let it go. Foodfighters beat us 10-9 in the league at Hyde Park, having been five runs behind in the second. It was far too hot, and I was grateful to everyone who still ran for things.
-
-We batted first and made four runs. The best of it was a fumble that let Dan and Aarnav home. Bea's double scored a runner, and that was all they got, so we were still three runs ahead.
-
-We were not finished. In the second Keith hit one 154 feet and got all the way round, and there was a bit more daylight at 6-1. Then it all came undone. Bea hit a triple to bring two home, there were seven runs in the end, and we were 8-6 down.
-
-The third was a quiet one, with one run between the two sides, and we came out of it one run behind. For part of the third we were sharing the outfield with somebody else's football match.
-
-*Picture: Zoe C, under one from Nell in the third.*
-
-The fourth put us in front. We made two runs, helped by a beamer from Aarnav with Gavin on base, and we were one run ahead. They came straight back at us with two. Wes hit a double to bring two runners home, and we were 10-9 down. They got the winning run in the last play of the match, and there was nothing left for us to do about it.
-
-*Picture: Wes hits it, and we go after it, in the fourth.*
-
-MVP was Zoe C, who did as much as anyone could to keep us in it: one hit, four catches and two outs in the field. Well played Aarnav too, for three hits, three runs batted in and two catches.
-
-We have one win from three in the league, with two matches left to add to that. Up the Basemakers.
-
-## A heavy loss: Captain's dispatch
-
-### A 24-14 defeat to DT Underdogs
-
-*Picture: Gavin hits it 154 feet in the second.*
-
-| | 1 | 2 | 3 | 4 | Runs |
-|---|---|---|---|---|---|
-| Us | 3 | 7 | 4 | 0 | **14** |
-| Them | 7 | 3 | 6 | 8 | **24** |
-
-DT Underdogs beat us 24-14 in the league at Hyde Park. We had our moments, but they had more of them. DT Underdogs were a few players short, so thank you to all seven who came and gave us a match.
-
-They batted first and went off like a train. Ellis got all the way round on a misfield, following one home, and we had seven runs to chase before we had touched a bat. Emily hit a double to bring Zoe C and Gavin home as we got three back, to leave it 7-3.
-
-In the second Quinn hit one 210 feet and got all the way round, and we were seven runs behind. We were level again soon enough, thanks to a beamer from Gavin with the bases loaded. The third hurt. Umar hit a double to bring two home, there were six runs by the time we got the third out, and we were six runs behind. After that we were never in front, or even level. Gavin hit a triple to bring Keith and Zoe C home, and at 16-14 there was very little in it.
-
-*Picture: Emily, under one from Omar in the second.*
-
-*Picture: Dev hits it, and we go after it, in the third.*
-
-The fourth was where it got away from us. Leo hit a triple to bring two home, they made eight runs, and we were 24-14 down. Nothing came of our reply. We ran out of outs well short.
-
-Our best player by some way was Gavin, with three hits and seven runs batted in, so that is your MVP. Zoe C was not far behind, with two hits and four outs in the field.
-
-We have one win from three in the league, with two matches left to add to that. Well played all the same, and thank you for sticking at it.
+The next league match will be reviewed too.
 
 ## A draw: Gossip magazine
 
-### BASES!
+### HEY, BATTER
 
-*Picture: Gavin, on the way to a beamer in the first.*
+*Picture: 196 feet, and Aarnav has not looked back.*
 
 | | 1 | 2 | 3 | 4 | Runs |
 |---|---|---|---|---|---|
-| Us | 4 | 3 | 5 | 0 | **12** |
-| Them | 0 | 3 | 9 | 0 | **12** |
+| Us | 0 | 0 | 8 | 8 | **16** |
+| Them | 10 | 1 | 3 | 2 | **16** |
 
-WORLD EXCLUSIVE: Gavin and the 200-foot beamer
+FROM OUR ARCHIVE OF THIS MORNING: the fourth innings, and who was standing where
 
-**The match everyone is talking about**
+**Cover star: Aarnav**
 
-Will they, won't they? They did not. Basemakers and Wombatters spent a whole evening together in the league at Hyde Park and could not be separated.
+Move over, everyone. According to the scorebook, two hits, four runs batted in, one catch and one out in the field. We also liked the socks.
 
-It had all been building since the third, when Milly brought Jamie and Zoe C in with a double.
+**Out in the park**
 
-In the third Umar hit a single to bring one home. That made them level, and level is how they stayed.
+Will they, won't they? They did not. Basemakers and The Trusty Ducks spent a whole evening together in the league at Hyde Park and could not be separated.
 
-*Picture: Zoe C, under one from Tess in the third.*
+It had all been building since the first, when two runners got home after one from Omar would not stay in the glove.
 
-It ended 12-12, and both parties have asked for privacy.
+*Picture: It comes down eventually: Emily, second innings.*
 
-**Cover star: Dan**
+In the fourth Kofi hit a single to bring two runners home. That made them level, and level is how they stayed.
 
-Everyone wants to know about Dan, and we have the facts: two hits, three runs batted in and three outs in the field, all in one night. Omar of Wombatters pushed hard for the title with two hits, four runs batted in and three outs in the field, but there can only be one cover.
+16-16. Friends of both say it is complicated.
 
-**Hot**
+**Your stars**
 
-- Milly, for a double in the third with people on base
-- Zoe C, last seen under a ball from Tess in the third
-- The third innings, worth five runs
+- Umpires: you will be right about something, and nobody will agree
+- Runners: you will travel, but only as far as you started
+- Scorers: a small number will become a bigger number
 
-**Not**
+NEXT ISSUE: more league, more dust, more questions
 
-- Wombatters at bat in the third, which we would rather not discuss
-- Letting go of the ball, which we did twice
-
-NEXT ISSUE: another league night, another set of secrets
-
-*Picture: Everyone, after the match at Hyde Park.*
+*Picture: Hold still. Hyde Park, after the match.*
 
 ## A final: Captain's dispatch
 
 ### We have won the Cup
 
-*Picture: Dan, second innings.*
+*Picture: Maddy gets hold of one in the fourth.*
 
 | | 1 | 2 | 3 | 4 | 5 | Runs |
 |---|---|---|---|---|---|---|
-| Us | 4 | 7 | 11 | 3 | - | **25** |
-| Them | 5 | 0 | 0 | 0 | 2 | **7** |
+| Us | 4 | 1 | 3 | 3 | 7 | **18** |
+| Them | 1 | 0 | 8 | 1 | 1 | **11** |
 
-The Cup is ours. We beat Age Against the Machine 25-7 in the Cup final at Finsbury Park last night, and I have read the scorebook twice this morning to make sure.
+The Cup is ours. We beat AMS Cobras 18-11 in the Cup final at Finsbury Park last night, and I have read the scorebook twice this morning to make sure. Thank you as well to everyone who got there without the Tube, which was on strike.
 
-It started badly. They batted first and made five runs, helped by a single from Callum that scored a runner. We got four back, thanks to a triple from Aarnav that emptied the bases, which left us one run behind.
+We batted first and got four. A single from Tom brought in Grace, which did most of it. We let one slip through, and were still three runs ahead.
 
-We held them in the second. Sara caught Remi, and they did not score. Then we had our best spell of the night. Keith hit a triple to bring Jamie home, Tom hit a beamer that brought Aarnav and Maddy in too, and seven runs later we were 11-5 up. Ten people got a bat before they could get the third out. From there we stayed ahead.
+Very little to report from the second: one run, all told. The third was good to us. Keith launched one 181 feet and took Joe and Jamie home too, and we were seven runs ahead. It would have been nice to keep it that way, but they made eight runs, helped by a single from Sam that scored two runners, and we were one run behind.
 
-*Picture: Sara, under one from Remi in the second.*
+The fourth put us in front. We made three runs, helped by a triple from Maddy that went 152 feet and scored Gavin and Dan, and we were two runs ahead. That was the lead, and we kept it. They got one back, but we were still one run ahead.
 
-They did not score in the third. Our reply was the best batting of the night. Tom hit a double to bring Aarnav and Maddy home, Keith hit a beamer that brought Jamie in too, and eleven runs took us to 22-5. We kept them out in the fourth, helped by a strikeout from Keith. Three runs more came our way, thanks to a triple from Tom that scored Milly and Aarnav, and we were twenty runs ahead.
+The fifth was more of the same. Aarnav sent one 166 feet with Gavin and Dan on base, we got seven runs, and that was 18-10. Wes' single scored a runner, and that was all they got, so we were still seven runs ahead. Zoe C took the catch that finished it.
 
-Mina got all the way round on a misfield, following one home in the fifth, and they made two runs, but we were still eighteen runs ahead. Sara fielded the ball for the last out.
+*Picture: It comes down eventually: Zoe C, fifth innings.*
 
-MVP was Tom, with four hits and eight runs batted in, and I do not think anyone will argue. Aarnav was not far behind, with three hits, five runs batted in and four outs in the field.
+**The numbers**
 
-It makes us Cup winners. Whatever happens next summer, we have got that one. Thank you to everyone who played, and see you at the next one.
+- Turns at bat: 79
+- Catches we held: 5
+- Exercise taken, by the side as a whole: about three quarters of a mile
+- Second base: Present
+- Bases mislaid: None
+
+The MVP vote went to Sara, who finished with three hits, two runs batted in, one catch and five outs in the field. And Aarnav had two hits, five runs batted in, one catch and one out in the field, which nobody should be allowed to forget.
+
+That makes us Cup winners, and it is going to come up in conversation. Well done to all of you, and to second base, which had a busy night.
 
 *Picture: The Cup, up in the air at Finsbury Park.*

@@ -5,7 +5,8 @@ import text from '../data/text.json';
 import { answerTo, BAR, chordNotes, karaokeVibes, resultFor, sheetOf, SONGS, Turn, wentDownWell, type Sheet } from '../src/sim/karaoke';
 import { pub } from '../src/sim/pub';
 import { createRng } from '../src/sim/rng';
-import { encore, FORMATS, writeReport } from '../src/sim/report';
+import { encore, writeReport } from '../src/sim/report';
+import { FORMATS } from '../src/sim/reportStyles';
 import { finishKaraoke, newSeason, nextWeek, ourFixture, simulateFixture } from '../src/sim/season';
 
 /** Somebody's go. miss is how often they do nothing, late how far behind they always are and wild how much that varies, in seconds. */

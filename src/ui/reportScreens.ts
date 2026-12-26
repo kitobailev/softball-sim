@@ -1,6 +1,6 @@
-import reports from '../../data/reports.json';
+import formats from '../../data/report-formats.json';
 import type { MatchState } from '../sim/match';
-import { FORMATS, illustrated, type Block, type Report } from '../sim/report';
+import { FORMATS, type Block, type Report } from '../sim/reportStyles';
 import { comicPanel } from './art/comic';
 import { momentPicture } from './art/momentPicture';
 import { h } from './dom';
@@ -8,12 +8,11 @@ import { faceOf, shareReport, styleOf } from './reportImage';
 import { big, radios, screen, small } from './screens';
 import { text } from './words';
 
-const words = reports.adventureWords;
+const words = formats.adventureWords;
 const formatName = (id: string) => FORMATS.find((f) => f.id === id)!.name;
 
 /** A finished report, to read and share, with pictures drawn from the match it is about. onOther offers the other formats that are open. */
-export function reportScreen(written: Report, match: MatchState, o: { onOther?(): void; onBack(): void }) {
-  const report = illustrated(written, match);
+export function reportScreen(report: Report, match: MatchState, o: { onOther?(): void; onBack(): void }) {
   const { paper, ink, accent } = styleOf(report.format);
   const share = small('Share', () => {
     share.disabled = true;
@@ -95,7 +94,7 @@ export function stylesScreen(o: { open: string[]; onPick(format: string): void; 
     'board',
     h('div', { class: 'top' }, h('h1', {}, 'How to tell it'), small('Back', o.onBack)),
     h('div', { class: 'styles' }, ...FORMATS.map((f) => {
-      const b = small(o.open.includes(f.id) ? f.name : `${f.name}: ${reports.unlocks[f.unlock as keyof typeof reports.unlocks]}`, () => o.onPick(f.id));
+      const b = small(o.open.includes(f.id) ? f.name : `${f.name}: ${formats.unlocks[f.unlock as keyof typeof formats.unlocks]}`, () => o.onPick(f.id));
       b.disabled = !o.open.includes(f.id);
       return b;
     })),

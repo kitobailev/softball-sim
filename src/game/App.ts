@@ -112,7 +112,7 @@ export class App {
     this.call.classList.toggle('low', this.hud.covers(words.getBoundingClientRect()));
   }
   /** Something to know that has nothing to do with the screen it is on. */
-  private warn(what: string) {
+  warn(what: string) {
     const note = h('p', { class: 'warn', role: 'status' }, what);
     note.addEventListener('animationend', () => note.remove());
     this.screens.after(note);
