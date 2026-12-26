@@ -11,6 +11,8 @@ export function describe({ kind, outs, on, n, of }: Situation) {
   const start = `${words.on[on.join('') as keyof typeof words.on]}, ${words.outs[outs]}`;
   return capital(put(words.sentence[kind], { start, n: count(n), of: count(of ?? 0) }));
 }
+/** The same as two lines, to go over the pitch. */
+export const shout = ({ kind, outs, on, n, of }: Situation): [string, string] => [capital(put(words.goal[kind], { n: count(n), of: count(of ?? 0) })), capital(`${words.on[on.join('') as keyof typeof words.on]}, ${words.outs[outs]}`)];
 /** What is still wanted, for the line above the batter. */
 export function stillToDo(s: Situation, now: { ahead: number; out: number; faced: number }) {
   if (s.kind === 'win') return put(words.left.win, { n: count(1 - now.ahead) });

@@ -103,7 +103,7 @@ test('Will and the bag are clear of everything else, on any phone and with a mat
     await page.evaluate((resume) => {
       const { app, parts: P } = window.softball;
       const no = () => {};
-      app.open(P.screens.homeScreen({ resume, onResume: no, onMatch: no, onSeason: no, onCareer: no, onPractice: no, onSettings: no, secret: { bases: P.squad.legendRules.secretCode.bases, onBase: () => true } }));
+      app.open(P.screens.homeScreen({ resume, onResume: no, onMatch: no, onSeason: no, onCareer: no, onPractice: no, onSettings: no, daily: { state: 'halfway', onOpen: no }, secret: { bases: P.squad.legendRules.secretCode.bases, onBase: () => true } }));
     }, resume);
     await page.clock.runFor(500);
     const over = await page.evaluate(() => {

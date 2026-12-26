@@ -26,6 +26,8 @@ export interface BoostPlan {
 /** Everything a choice can do to a match. */
 export interface Effects {
   vibes?: number | VibesChange;
+  /** Vibes once the match is over. */
+  after?: number;
   fairPlay?: number;
   boosts?: BoostPlan[];
   /** This many of us miss this many innings. */

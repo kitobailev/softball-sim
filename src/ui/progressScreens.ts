@@ -18,7 +18,7 @@ function lines(c: Contents): [string, string][] {
     [words.played, many(c.matches, words.matches)],
     (c.album || c.medals) && [words.kept, [c.album && many(c.album, words.album), c.medals && many(c.medals, words.medals)].filter(Boolean).join(', ')],
     (c.legends || c.looks) && [words.squad, [c.legends && many(c.legends, words.legends), c.looks && many(c.looks, words.looks)].filter(Boolean).join(', ')],
-    c.others.length && [words.others, c.others.slice(0, 2).join(', ') + (c.others.length > 2 ? put(words.more, { n: `${c.others.length - 2}` }) : '')],
+    c.others.length && [words.others, c.others[0] + (c.others.length > 1 ? put(words.more, { n: `${c.others.length - 1}` }) : '')],
   ] as ([string, string] | 0 | null | '')[]).filter((x): x is [string, string] => !!x);
 }
 const list = (title: string, c: Contents, note?: string) => h('div', { class: 'card holds' }, h('h2', {}, title, note && h('small', {}, note)), h('dl', {}, ...lines(c).flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])));

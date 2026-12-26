@@ -6,7 +6,7 @@ import type { BattedBall, Rating } from './contact';
 import type { Count } from './count';
 import { arriveLate, boost, decide, duringMatch, eventBy, eventTuning, outcomeOf, usualChoice, type Boost, type Effects, type GameEvent, type Happening } from './events';
 import { LivePlay, type BatterResult, type Fielders, type Out, type PlaySummary } from './play';
-import { effectsOf, type Ready } from './prep';
+import { effectsOf, varietyFor, type Ready } from './prep';
 import { pub, type Tip } from './pub';
 import { createRng, type Rng } from './rng';
 import { substitute, type TeamSheet } from './team';
@@ -61,6 +61,10 @@ export interface MatchState {
   venue: string;
   /** How baked the ground is. */
   ground: string;
+  /** What was in the cool box, by its id in data/prep.json. Left out in older saves, and where nobody is playing. */
+  snack?: string;
+  /** Vibes still to come once it is over. */
+  after?: number;
   /** The song from a turn at the karaoke afterwards that went down well. */
   sang?: string;
   /** How the person's team is feeling, from data/vibes.json. */
@@ -136,6 +140,9 @@ export class Match {
       rng: seed,
     });
     if (options.user !== undefined) {
+      // A one-off match has crisps, whichever the shop had
+      const snack = options.ready ? options.ready.shop !== undefined && varietyFor(options.ready.snacks, options.ready.shop) : varietyFor('crisps', seed);
+      if (snack) match.state.snack = snack.id;
       const before = options.before ?? [];
       for (const h of before) match.apply(h, seed);
       for (const e of options.ready ? effectsOf(options.ready) : []) match.applyEffects(e, seed);
@@ -320,6 +327,7 @@ export class Match {
     if (e.vibes) s.vibes = changeVibes(s.vibes, e.vibes);
     s.fairPlay += e.fairPlay ?? 0;
     s.fewer += e.fewer ?? 0;
+    if (e.after) s.after = (s.after ?? 0) + e.after;
     for (const b of e.boosts ?? []) s.boosts.push(boost(b, us, s.inning, this.innings));
     if (e.count) s.count = { ...e.count };
     if (e.driest) s.ground = PARKS.find((p) => p.id === s.venue)!.groundStages!.at(-1)!.id;

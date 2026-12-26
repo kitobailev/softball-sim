@@ -2,6 +2,24 @@
 
 Newest first.
 
+## 26 December 2026: real snacks, from Keith's list. Not play-tested
+
+- **Crisps, sweets or drinks** in place of the made-up three. The flavour is whatever the shop had that week, so it changes from match to match. Jalapeño and lime, the team's favourite, turns up most and gives 2 Vibes more. No brands.
+- **Drinks** do nothing until the match is over, then give 7 Vibes. They change how nobody plays, there is always something soft with them, and nobody is said to be drinking.
+- **They can be seen** standing on the grass beside Arty's cool box, in their own colours. Two new things can happen during a match, the last packet and a crow in the cool box, and reports can mention them.
+- **Weeks settled with the old snacks** still play as they were.
+
+## 26 December 2026: getting ready to send it to the team, which Keith said yes to. Not play-tested
+
+- **A link sent in a chat** shows a picture of the game and a line about it. No logos, and search engines are still asked to stay away.
+- **Shared pictures** have the game's address along the bottom. Android phones get the link with the picture too. iPhones get the picture by itself, as some apps there have been known to drop a picture that has words with it.
+- **After a match, the pub.** One result, in a box on the right, with the numbers a tap away. Nothing covers the speakers.
+- **Someone new starts on Friendly.** After two wins by five or more on it, the toss suggests League, once. Anyone who had finished a match keeps what they had. Changing it is always one tap.
+- **Your progress** (Settings, Back up) saves everything to a file or copies it, and brings it back. It shows what is in a backup beside what is on the phone and asks first. A damaged or altered one is refused. The last one can be undone.
+- **The home screen** is suggested once, after a second match. On an iPhone the game there starts out empty, so it offers to copy progress first and to paste it the first time it opens.
+- **The daily challenge.** One short situation, the same for everybody that day, changing at midnight in London. One go counts, and closing the game part way neither loses it nor gives another. Then it is practice. 66 situations take turns, so none comes back for about nine weeks. Difficulty is Friendly for everyone. Other teams get the same one with their own players.
+- **Days in a row** counts having a go, not winning, and starts again without a word.
+
 ## 25 December 2026: karaoke after one-off matches too, which Keith asked for
 
 - **After "Play a match" at Hyde Park**, tap the speakers or "Karaoke" on the result, or "Karaoke" on the next page. One turn for each match. Afterwards it goes back to the result, where Play again is still the main button.
@@ -231,6 +249,8 @@ From a check by another Claude session, not from Keith.
 
 Each has a neutral default in the game for now.
 
+- **Andy's shorts:** the notes on one legend say "Patchwork denim shorts". Jorts are only for Will at the moment. Is this the exception?
+- **Snacks:** the flavours other than jalapeño and lime, the kinds of sweets, and which soft drinks go with the beers are all ours. Anything missing, or anything nobody would ever buy?
 - **The rule book, exact wording:** would the league be happy for its own words to appear? Until then every rule is in ours, with links to the official pages.
 - **Runs on the third out:** the league only says that points scored after the third out do not count (3.6.15). The game also takes away a run scored just before it, if the third out was a catch or a force out. Which do umpires go by?
 - **Appeals when we are batting:** rule 3.8.4 only mentions the fielding captain disagreeing with a call. In the game our captain can also ask when we bat. Is that how it works on the night?

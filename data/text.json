@@ -6,14 +6,15 @@
   },
   "daily": {
     "title": "Daily challenge", "short": "Daily", "go": "I'm ready", "practise": "Practise it", "share": "Share",
-    "state": { "new": "New today", "halfway": "Carry on", "done": "Done today" },
+    "state": { "new": "New", "halfway": "Carry on", "done": "Done" },
     "numbers": ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"],
-    "on": { "000": "nobody on", "100": "runner on first", "010": "runner on second", "001": "runner on third", "110": "first and second", "101": "first and third", "011": "second and third", "111": "bases loaded" },
+    "on": { "000": "nobody on", "100": "runner on first", "010": "runner on second", "001": "runner on third", "110": "runners on first and second", "101": "runners on first and third", "011": "runners on second and third", "111": "bases loaded" },
     "outs": ["nobody out", "one out", "two out"],
     "sentence": { "win": "{start}, {n} to win.", "hold": "{start}, {n} ahead. Keep the lead.", "outs": "{start}. Get {n} out in the next {of} batters." },
+    "goal": { "win": "{n} to win", "hold": "Keep a lead of {n}", "outs": "{n} out in {of} batters" },
     "left": { "win": "Runs to win: {n}", "hold": "Lead to keep: {n}", "outs": "Still to get out: {n}. Batters left: {of}" },
-    "where": "{opponent}, {park}",
-    "once": "One go that counts, the same for everyone today. After that, practise it as much as you like.",
+    "where": "v {opponent}",
+    "once": "The same for everyone today, and one go that counts. Then practise it as much as you like.",
     "halfway": "You were part way through. It carries on from the same pitch.",
     "did": { "title": "Done it", "short": "Done it", "more": "Just as planned, if anyone asks." },
     "didNot": { "title": "Not today", "short": "Not today", "more": "It was a hard one. It is yours to practise now." },
@@ -22,7 +23,7 @@
     "streak": { "one": "1 day in a row", "many": "{n} days in a row", "keep": "{days} so far" },
     "next": "There is a new one at midnight, UK time.",
     "tell": "{game} daily challenge, {day}",
-    "copied": "Copied. Paste it wherever you like.", "notCopied": "That could not be copied."
+    "copied": "Copied. Paste it anywhere.", "notCopied": "That could not be copied."
   },
   "how": {
     "batting": [
@@ -323,7 +324,7 @@
     "ask": "Bring this back?", "yes": "Bring it back", "no": "Leave it", "replaces": "This takes the place of everything on this phone.", "nothingHere": "There is nothing saved here yet, so there is nothing to lose.",
     "noRoom": "There is no room for that backup, so nothing has changed.",
     "pasteHere": "Paste your copy here",
-    "problems": { "notOne": "That is not a backup of this game. Nothing has changed.", "damaged": "That backup is damaged or has been changed, so it cannot be used. Nothing here has changed.", "newer": "That backup is from a newer version. Open the game with a signal to update it, then try again." },
+    "problems": { "notOne": "That is not a backup of this game. Nothing has changed.", "damaged": "That backup is damaged or has been changed, so it cannot be used. Nothing here has changed.", "newer": "That backup is newer than this game. Open the game with a signal to update it, then try again." },
     "team": "Team", "season": "Season", "career": "Career", "played": "Played", "kept": "Album", "squad": "Squad", "others": "Also",
     "week": "{n}, week {week}", "over": "{n}, finished", "more": " and {n} more",
     "matches": ["{n} match", "{n} matches"], "album": ["{n} match", "{n} matches"], "medals": ["{n} medal", "{n} medals"], "legends": ["{n} legend back", "{n} legends back"], "looks": ["{n} new look", "{n} new looks"],

@@ -11,6 +11,8 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
     await page.setViewportSize({ width, height });
     await page.goto('/?debug');
     await page.evaluate(() => document.fonts.ready);
+    // Some phones set the same letters a hair wider. WIDER=0.01em shows what would wrap or spill on one that does.
+    if (process.env.WIDER) await page.addStyleTag({ content: `#ui * { letter-spacing: ${process.env.WIDER} }` });
     await page.addScriptTag({ content: `window.misfits = ${findMisfits.toString()}` });
     const { bad, seen } = await page.evaluate(() => {
       const { app, parts } = window.softball;
@@ -220,6 +222,12 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       lifted.querySelector('.go').click();
       look('cup lifted', lifted);
       for (const won of [true, false]) look('banner photo', afterScreens.photoScreen(final.snapshot(), ['Head home', 'How it went'].map((label) => ({ label, run: nothing })), { won, banner: won ? 'Second chance winners' : 'Second chance finalists' }));
+      // The daily challenge, whatever it is and however it went
+      for (const situation of parts.dailyData.situations) for (const which of ['new', 'halfway', 'did', 'didNot', 'practised']) {
+        const daily = { ...parts.daily.dailyFor('2026-09-30'), situation, opponent: teams.find((t: any) => t.name === name).id };
+        const result = which === 'new' || which === 'halfway' ? null : { did: which === 'did', went: Array.from({ length: 9 }, (_, i) => i % 2 > 0) };
+        look('daily', parts.dailyScreen.dailyScreen({ daily, book: which === 'new' ? null : { day: '2026-09-30', daily, match: null, result, streak: 1234, best: 1234, days: 1234, did: 1234 }, before: 1234, practised: which === 'practised' ? false : undefined, onGo: nothing, onPractise: nothing, onShare: nothing, onBack: nothing }));
+      }
       // Backups, with as much in them as there could be
       const most = { team: name, matches: 1234, season: { number: 23, week: 11 }, career: 'Christopher', album: 123, medals: 123, legends: 6, looks: 19, others: [name, name, name] };
       const back = { made: '2026-09-30T12:00:00Z', version: 14, saves: {} };

@@ -148,6 +148,30 @@
       ]
     },
     {
+      "id": "last-packet",
+      "name": "The last one",
+      "basis": "Made up, about the snacks the team has",
+      "phase": "inMatch",
+      "weight": 3,
+      "text": "The cool box is down to one {snack}. Somebody from {opponent} is looking at it, and trying not to.",
+      "choices": [
+        { "id": "offer", "label": "Offer it", "usual": true, "outcomes": [{ "say": "It is shared out with great care. Everyone gets very little, and says how much it is.", "effects": { "vibes": 1, "fairPlay": 1 } }] },
+        { "id": "hide", "label": "Close the lid", "outcomes": [{ "say": "Nobody saw anything. Everybody saw everything.", "effects": { "vibes": 4 } }] }
+      ]
+    },
+    {
+      "id": "crow-snack",
+      "name": "The crow is back",
+      "basis": "Made up, after the crow in a real match in 2023",
+      "phase": "inMatch",
+      "weight": 2,
+      "text": "A crow is standing on the open cool box. It has chosen the {snack}.",
+      "choices": [
+        { "id": "let", "label": "Let it", "usual": true, "outcomes": [{ "say": "It takes the lot, and leaves the lid as it found it.", "effects": { "vibes": 3 } }] },
+        { "id": "reason", "label": "Reason with it", "outcomes": [{ "chance": 0.5, "say": "It hears you out, and puts it down. Nobody will believe this.", "effects": { "vibes": 6 } }, { "chance": 0.5, "say": "It hears you out. Then it leaves, with the {snack}.", "effects": { "vibes": 1 } }] }
+      ]
+    },
+    {
       "id": "frisbee", "name": "Stray frisbee", "basis": "Made up", "phase": "inMatch", "weight": 3,
       "text": "A frisbee has landed next to our pitcher. Its owners are a long way off, waving.",
       "choices": [

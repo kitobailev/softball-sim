@@ -11,7 +11,7 @@ import { comeFrom } from './ui/pubTonight';
 import { parts } from './debug';
 import { afterOneOff, keepOver, lastOver, type Over } from './game/OneOff';
 import { Daily, dailyState } from './game/Daily';
-import { describe } from './ui/dailyWords';
+import { shout } from './ui/dailyWords';
 import { ReportDesk } from './game/ReportDesk';
 import { SeasonFlow } from './game/SeasonFlow';
 import { matchTuning, tuning } from './sim/config';
@@ -204,5 +204,5 @@ const game = new Phaser.Game({
 if (import.meta.env.PROD && 'serviceWorker' in navigator) addEventListener('load', () => void navigator.serviceWorker.register('./offline.js').catch(() => {}));
 
 if (new URLSearchParams(location.search).has('debug')) {
-  Object.assign(window, { softball: { app, parts, game, scene, stage, debug, match: () => current?.match, flow: () => current, play: quick, playDaily: (d: Today, match: Match, after: (m: Match) => void) => play(match, { load: () => null, store() {}, clear() {} }, { home, after, short: { about: describe(d.situation), over: (m) => settled(d, m) !== null, goal: () => '' } }), audio: { playEffect, playStep, sound, thump } } });
+  Object.assign(window, { softball: { app, parts, game, scene, stage, debug, match: () => current?.match, flow: () => current, play: quick, playDaily: (d: Today, match: Match, after: (m: Match) => void) => play(match, { load: () => null, store() {}, clear() {} }, { home, after, short: { about: shout(d.situation), over: (m) => settled(d, m) !== null, goal: () => '' } }), audio: { playEffect, playStep, sound, thump } } });
 }

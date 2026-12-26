@@ -4,6 +4,7 @@ import { matchTuning } from '../sim/config';
 import { playOut } from '../sim/computer';
 import { usualChoice, type GameEvent } from '../sim/events';
 import type { LogEntry, Match, MatchState } from '../sim/match';
+import { snackBy, varietyFor } from '../sim/prep';
 import { substitute } from '../sim/team';
 import type { LivePlay } from '../sim/play';
 import { reasonFor, RULE_FOR, type Reason } from '../sim/rulebook';
@@ -41,7 +42,7 @@ export class MatchFlow {
     readonly match: Match,
     private readonly save: MatchSave,
     /** finished is called as soon as the last ball is dead, and after once everyone is ready to go to the pub. solo is the one person being played, in a career. Everyone else looks after themselves. short is for a few batters and no more, all played by hand: what it is about, whether it is settled, and what is still wanted. */
-    private readonly leave: { home(): void; finished?(match: Match): void; after(match: Match): void; solo?: string; short?: { about: string; over(match: Match): boolean; goal(match: Match): string } },
+    private readonly leave: { home(): void; finished?(match: Match): void; after(match: Match): void; solo?: string; short?: { about: [string, string]; over(match: Match): boolean; goal(match: Match): string } },
   ) {}
 
   start() {
@@ -49,6 +50,7 @@ export class MatchFlow {
     this.app.scene.stop();
     this.wasFull = isFull(this.match.state.vibes);
     this.app.scene.costume = this.match.state.costume;
+    this.app.scene.snack = snackBy(this.match.state.snack);
     this.app.scene.them = this.match.state.teams[1 - this.match.state.user!].id;
     this.app.hud.onEndInnings = () => this.askToEnd();
     this.app.hud.onRewind = () => this.rewind();
@@ -61,7 +63,7 @@ export class MatchFlow {
     // Straight into the middle of something, so it gets a moment to be read
     this.app.hud.showMatch(this.match);
     this.app.scene.rest(this.match.userIsBatting ? 'us' : 'them', this.match.fielders, this.match.batter);
-    this.app.say(this.leave.short.about);
+    this.app.say(...this.leave.short.about);
     this.app.scene.after(flow.shortIntro, () => this.next());
   }
 
@@ -171,7 +173,7 @@ export class MatchFlow {
       eventScreen({
         event,
         choices: event.choices,
-        words: { batter: match.batter.name, opponent: match.state.teams[1 - match.state.user!].name },
+        words: { batter: match.batter.name, opponent: match.state.teams[1 - match.state.user!].name, snack: (snackBy(match.state.snack) ?? varietyFor('crisps', 0)!).last },
         onChoose: (id) => {
           const outcome = match.choose(id);
           this.store();
@@ -278,6 +280,8 @@ export class MatchFlow {
   private show(entry: LogEntry, role: Role) {
     const on = this.someoneOn;
     this.played();
+    // With one go that counts, what has happened has happened
+    if (this.leave.short) this.store();
     const [what, more] = resultText(entry, role, on, this.match.state.log.length - 1, this.namesIn(entry));
     // The end of a half is worth marking, whatever ended it.
     const third = this.match.state.phase === 'break' && entry.outs.length > 0;

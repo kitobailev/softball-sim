@@ -1,4 +1,4 @@
-import { chosen, optionsFor, prep, type Part, type Ready } from '../sim/prep';
+import { chosen, optionsFor, prep, varietyFor, type Part, type Ready } from '../sim/prep';
 import type { TuneName } from './Sound';
 import { sound } from './Sound';
 import { h } from './dom';
@@ -18,7 +18,8 @@ export function readyScreen(o: { /** Whether they have won the prize for knowing
   const next = <T extends { id: string }>(list: T[], id: string) => list[(list.findIndex((x) => x.id === id) + 1) % list.length];
   const option = (part: Part) => {
     const now = chosen(part, ready[part]);
-    return cell(words.parts[part], now.name, now.about, () => {
+    const shop = part === 'snacks' && ready.shop !== undefined ? varietyFor(now.id, ready.shop) : null;
+    return cell(words.parts[part], shop?.name ?? now.name, shop?.about ?? now.about, () => {
       ready[part] = next(optionsFor(part).filter((x) => !x.prize || o.knowsRules), now.id).id;
       if (part === 'tunes') sound.tune(ready.tunes as TuneName);
       o.onChange();

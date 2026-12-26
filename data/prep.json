@@ -1,11 +1,13 @@
 {
-  "note": "Getting ready for a season match. Effects work exactly as they do in events.json, and 'usual' is what happens if nobody chooses. Snacks, tunes and costumes are for the whole team and are never given to one person. All of these are ours, not the team's own habits.",
+  "note": "Getting ready for a season match. Effects work exactly as they do in events.json, and 'usual' is what happens if nobody chooses. Snacks, tunes and costumes are for the whole team and are never given to one person. The tunes and costumes are ours, not the team's own habits. Crisps in several flavours, sweets and beers are what the team really has, from Keith on 26 December 2026. 'after' is Vibes once the match is over. Drinks never change how anybody plays, there is always something soft, and nobody is ever said to be drinking. 'gone' is only for matches got ready before then.",
   "availability": { "away": [1, 3], "spare": 12, "askAgain": 0.6, "note": "How many cannot make a match, never leaving fewer than 'spare'. Asking once more brings one of them back this often." },
   "options": {
     "snacks": [
-      { "id": "crisps", "name": "Sharing crisps", "about": "Good for Vibes", "usual": true, "effects": { "vibes": "goodSnacks" } },
-      { "id": "oranges", "name": "Orange wedges", "about": "Quicker late on", "effects": { "vibes": 2, "boosts": [{ "who": "us", "skill": "speed", "by": 1, "when": "late" }] } },
-      { "id": "flapjacks", "name": "Flapjacks", "about": "Power to start", "effects": { "vibes": 2, "boosts": [{ "who": "us", "skill": "power", "by": 1, "when": "first" }] } }
+      { "id": "crisps", "name": "Crisps", "about": "Crisps. Good for Vibes", "usual": true, "effects": { "vibes": "goodSnacks" } },
+      { "id": "sweets", "name": "Sweets", "about": "Sweets. Power to start", "effects": { "vibes": 2, "boosts": [{ "who": "us", "skill": "power", "by": 1, "when": "first" }] } },
+      { "id": "drinks", "name": "Drinks", "about": "Vibes at the end", "effects": { "vibes": 2, "after": 7 } },
+      { "id": "oranges", "name": "Orange wedges", "about": "Quicker late on", "gone": true, "effects": { "vibes": 2, "boosts": [{ "who": "us", "skill": "speed", "by": 1, "when": "late" }] } },
+      { "id": "flapjacks", "name": "Flapjacks", "about": "Power to start", "gone": true, "effects": { "vibes": 2, "boosts": [{ "who": "us", "skill": "power", "by": 1, "when": "first" }] } }
     ],
     "tunes": [
       { "id": "singalong", "name": "Singalong", "about": "Good for Vibes", "usual": true, "effects": { "vibes": "rightTunes" } },
@@ -17,6 +19,29 @@
       { "id": "loud", "name": "Loud shirts", "about": "Vibes, but hard to see past", "kit": { "body": "#F08A3C", "pinstripe": "#FFE08A", "sleeves": "#2FA39A", "shoulders": "#E0457E" }, "effects": { "vibes": "costume", "boosts": [{ "who": "us", "skill": "catching", "by": -1, "when": "first" }] } },
       { "id": "jackets", "name": "Dinner jackets", "about": "Vibes, but slow at first", "kit": { "body": "#2B2D3A", "pinstripe": "#2B2D3A", "sleeves": "#2B2D3A", "shoulders": "#F2EDE2" }, "effects": { "vibes": "costume", "boosts": [{ "who": "us", "skill": "speed", "by": -1, "when": "first" }] } },
       { "id": "umpires", "name": "Umpire's blues", "about": "For knowing the rules", "prize": "rules", "kit": { "body": "#8FB8DE", "pinstripe": "#8FB8DE", "sleeves": "#1E2A4A", "shoulders": "#1E2A4A" }, "effects": {} }
+    ]
+  },
+  "varieties": {
+    "note": "What was in the shop. One of these comes to each match, and the same match always has the same. 'the' is how reports say it, 'last' is the last of it, and 'pack' is the two colours of the packet beside the cool box. 'extra' is more Vibes for the team's favourite. No brands.",
+    "crisps": [
+      { "id": "jalapeno-lime", "name": "Jalapeño and lime", "about": "Crisps. The favourite", "the": "jalapeño and lime crisps", "last": "bag of jalapeño and lime crisps", "pack": ["#3F9A4A", "#C9E265"], "extra": 2, "weight": 3 },
+      { "id": "salt-vinegar", "name": "Salt and vinegar", "the": "salt and vinegar crisps", "last": "bag of salt and vinegar crisps", "pack": ["#3E7FB8", "#F2EDE2"] },
+      { "id": "cheese-onion", "name": "Cheese and onion", "the": "cheese and onion crisps", "last": "bag of cheese and onion crisps", "pack": ["#D9A21B", "#6E4A8E"] },
+      { "id": "prawn-cocktail", "name": "Prawn cocktail", "the": "prawn cocktail crisps", "last": "bag of prawn cocktail crisps", "pack": ["#E58BA5", "#F2EDE2"] },
+      { "id": "sweet-chilli", "name": "Sweet chilli", "the": "sweet chilli crisps", "last": "bag of sweet chilli crisps", "pack": ["#C8452F", "#F2C14E"] },
+      { "id": "ready-salted", "name": "Ready salted", "the": "ready salted crisps", "last": "bag of ready salted crisps", "pack": ["#C52F2F", "#F2EDE2"] },
+      { "id": "paprika", "name": "Smoky paprika", "the": "smoky paprika crisps", "last": "bag of smoky paprika crisps", "pack": ["#9A4A2A", "#F0A050"] }
+    ],
+    "sweets": [
+      { "id": "gummy-bears", "name": "Gummy bears", "the": "gummy bears", "last": "bag of gummy bears", "pack": ["#E2B52B", "#C52F2F"] },
+      { "id": "fizzy-strings", "name": "Fizzy strings", "the": "fizzy strings", "last": "bag of fizzy strings", "pack": ["#7FC24B", "#E0457E"] },
+      { "id": "fizzy-bottles", "name": "Fizzy cola bottles", "the": "fizzy cola bottles", "last": "bag of fizzy cola bottles", "pack": ["#5A3A2A", "#8FD0E8"] },
+      { "id": "foam-hearts", "name": "Foam hearts", "the": "foam hearts", "last": "bag of foam hearts", "pack": ["#F2A7C0", "#F2EDE2"] }
+    ],
+    "drinks": [
+      { "id": "beer-lemonade", "name": "Beer and lemonade", "the": "cold beer and lemonade", "last": "can of lemonade", "pack": ["#E8C04A", "#F2EDE2"], "cans": true },
+      { "id": "beer-ginger", "name": "Beer and ginger", "the": "cold beer and ginger beer", "last": "can of ginger beer", "pack": ["#B9722E", "#F2EDE2"], "cans": true },
+      { "id": "beer-squash", "name": "Beer and squash", "the": "cold beer and orange squash", "last": "bottle of orange squash", "pack": ["#F08A3C", "#F2EDE2"], "cans": true }
     ]
   },
   "drills": {

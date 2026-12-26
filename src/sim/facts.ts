@@ -2,6 +2,7 @@ import text from '../../data/text.json';
 import { matchTuning, PARKS } from './config';
 import { eventBy } from './events';
 import type { LogEntry, MatchState } from './match';
+import { snackBy } from './prep';
 import { visitorOf } from './team';
 import { matchStage, venueFor, type Fixture } from './season';
 
@@ -179,6 +180,9 @@ export function matchFacts(s: MatchState, fixture?: Fixture): MatchFacts {
   for (const h of began.filter((h) => !h.inning)) f[`event-${eventBy(h.event).id}`] = true;
   const stopped = began.find((h) => h.inning);
   if (stopped) Object.assign(f, { [`event-${eventBy(stopped.event).id}`]: true, eventNth: ordinal(stopped.inning) });
+
+  const snack = snackBy(s.snack);
+  if (snack) Object.assign(f, { snack: snack.the, lastSnack: snack.last, [`snack-${snack.kind}`]: true, ...(snack.extra && { favourite: true }) });
 
   // Innings
   const line = (side: 0 | 1, i: number) => s.line[side][i] ?? 0;

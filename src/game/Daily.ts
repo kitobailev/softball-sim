@@ -5,7 +5,7 @@ import { ourTeam } from '../state/team';
 import { copy } from '../ui/copy';
 import { comeFrom } from '../ui/pubTonight';
 import { dailyScreen } from '../ui/dailyScreen';
-import { describe, stillToDo, toTell } from '../ui/dailyWords';
+import { shout, stillToDo, toTell } from '../ui/dailyWords';
 import { isPhone } from '../ui/phone';
 import { text } from '../ui/words';
 import type { App } from './App';
@@ -69,7 +69,7 @@ export class Daily {
       home: this.o.home,
       after: (m) => done(!!settled(daily, m)),
       short: {
-        about: describe(situation),
+        about: shout(situation),
         over: (m) => settled(daily, m) !== null,
         goal: (m) => stillToDo(situation, { ahead: m.score[ours] - m.score[1 - ours], out: m.state.outs, faced: m.state.log.length }),
       },

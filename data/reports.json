@@ -514,7 +514,9 @@
    "[event-football-drift] For part of the {eventNth} we were sharing the outfield with somebody else's football match.",
    "[event-generous-umpire] There was some discussion in the {eventNth} about a pitch that most of us had down as a strike.",
    "[event-wet-turf] The grass was still wet, and by the {eventNth} a couple of people had sat down without meaning to.",
-   "[event-calling-by-committee] One thing to work on: in the {eventNth} six of us were shouting instructions at the same runner. One voice is enough."
+   "[event-calling-by-committee] One thing to work on: in the {eventNth} six of us were shouting instructions at the same runner. One voice is enough.",
+   "[event-last-packet] In the {eventNth} the cool box came down to its last {lastSnack}, and there was a short silence.",
+   "[event-crow-snack] We also lost our last {lastSnack} in the {eventNth}, to a crow that had clearly planned it."
   ],
   "innings.title": [
    "{team} v {opponent}, innings by innings",
@@ -667,7 +669,9 @@
    "{timelyBy}, for a {timelyHit} in the {timelyNth} that nobody on the other side enjoyed.",
    "{theirBeamerBy} of {opponent}, in absentia, for a beamer at our expense.",
    "{doubleBy}, for getting two people out with one ball in the {doubleNth}, which seems greedy.",
-   "All of us, for the {quietNth}, in which we did not score."
+   "All of us, for the {quietNth}, in which we did not score.",
+   "[snack-crisps] For whoever opened the {snack} during the national hush before a full count: one packet, replaced.",
+   "[snack-sweets] For {snack} found in a glove: one bag, shared."
   ],
   "innings.close": [
    "[won] Final score: {final} to us.",
@@ -685,7 +689,9 @@
    "[event-football-drift] A football match wanders over our outfield, and for a while there are two games on the same grass.",
    "[event-generous-umpire] There is a short discussion with the umpire about what counts as a strike.",
    "[event-wet-turf] The grass is still wet, and a couple of people find that out the hard way.",
-   "[event-calling-by-committee] One of our runners gets six different sets of instructions at once."
+   "[event-calling-by-committee] One of our runners gets six different sets of instructions at once.",
+   "[event-last-packet] The cool box is down to one {lastSnack}, and both teams know it.",
+   "[event-crow-snack] A crow helps itself to a {lastSnack} from the cool box, and nobody is quick enough."
   ],
   "innings.before": [
    "[event-tube-strike] The Tube is on strike, so some of us come by bus, and slowly.",
@@ -851,7 +857,9 @@
    "[event-football-drift] You would not think two matches could fit on one outfield, but in the {eventNth} we shared ours with some footballers who had drifted over without noticing.",
    "[event-generous-umpire] There was a pitch in the {eventNth} that looked like a strike from where I was, and from where everybody else was, but not from where the umpire was.",
    "[event-wet-turf] The grass never dried, and in the {eventNth} I watched two people sit down on it who had not planned to.",
-   "[event-calling-by-committee] In the {eventNth} six of us shouted six different things at one runner, and I would like to apologise to whoever it was."
+   "[event-calling-by-committee] In the {eventNth} six of us shouted six different things at one runner, and I would like to apologise to whoever it was.",
+   "[event-last-packet] By the {eventNth} there was one {lastSnack} left in the cool box, and I have seen treaties signed with less care.",
+   "[event-crow-snack] In the {eventNth} a crow opened our cool box and left with a {lastSnack}, and I am sorry to say that it had better hands than any of us."
   ],
   "email.moment": [
    "[turned turnOurs dHit dIn dHits dMany !settledLate !turnFirst] So, the {turnNth}. We were {dFrom}, with {dIn} on base, {dOuts}, and {dBy} batting. What came next was a {dHit} of {dFeet} feet, and when everyone had stopped running we were {dStand}.",
@@ -905,7 +913,10 @@
   "email.aside": [
    "One last thing, which I worked out on the way home. {longHitter} hit a ball {longFeet} feet, and a London bus is about 37 feet long. So that is {buses} of them, nose to tail, and somebody had to go and get it.",
    "One last thing. It is {lap} feet round the bases, so between us we ran {trip} just to score our {ourScore} runs. I am going to stop feeling guilty about not going for a run at the weekend.",
-   "One last thing. We took {catches#catch#catches}, and I still hold my breath every time one goes up, especially if it is an easy one."
+   "One last thing. We took {catches#catch#catches}, and I still hold my breath every time one goes up, especially if it is an easy one.",
+   "[snack-crisps] I should also report that there were {snack}, and that I was not told until they had gone.",
+   "[snack-sweets] There were {snack} as well, and I can still feel them in my teeth as I write.",
+   "[snack-drinks] There was {snack} in the cool box for afterwards, and it was as cold as promised."
   ],
   "email.meaning": [
    "[friendly] None of it counts, because it was a friendly, but the league starts next and all of that will.",
@@ -972,7 +983,8 @@
    "[alsoTheirs alsoBefore also lost] The warning signs were there. In the {alsoNth} {also}, and it was {alsoRuns} to {opponent} before anyone could stop it.",
    "[alsoTheirs alsoAfter also won] {opponent} would not go quietly. {also} in the {alsoNth}, and they got {alsoRuns} from it.",
    "[alsoTheirs alsoAfter also lost] And it got worse. {also} in the {alsoNth}, and that left {team} {alsoTo}.",
-   "[drew also alsoBefore] It had all been building since the {alsoNth}, when {also}."
+   "[drew also alsoBefore] It had all been building since the {alsoNth}, when {also}.",
+   "[snack] ALSO INSIDE: {snack}, reviewed at length by people who had finished them"
   ],
   "email.also": [
    "[alsoOurs alsoBefore also !alsoFirst] Before we get to the main event, the {alsoNth} deserves a mention. We made {alsoRuns} in it, {also}, and when it was over we were {alsoTo}.",

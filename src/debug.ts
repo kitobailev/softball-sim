@@ -36,9 +36,10 @@ import * as appealScreen from './ui/appealScreen';
 import * as ruleQuestions from './sim/ruleQuestions';
 import * as callScreen from './ui/callScreen';
 import * as rulesScreen from './ui/rulesScreen';
+import * as dailyScreen from './ui/dailyScreen';
 import * as progressScreens from './ui/progressScreens';
 import * as teamScreens from './ui/teamScreens';
 import * as seasonScreens from './ui/seasonScreens';
 
 /** For tests only: enough to build any screen on purpose, instead of waiting for a season that happens to reach it. */
-export const parts = { daily, dailyData, tuning, matchTuning, facts, teams: teamData.teams, history, text, squad, Match, season, team, edition, events, prep, career, careerScreens, pub, medals, medalScreens, legends, legendScreens, afterScreens, pubTonight, tavern, karaoke, karaokeScreens, Singalong, readyScreens, reportImage, backup, progressScreens, looksScreen, fields: matchTuning.alignments, screens, seasonScreens, teamScreens, rulebook, rulesScreen, ruleQuestions, callScreen, appeals, appealScreen };
+export const parts = { daily, dailyData, dailyScreen, tuning, matchTuning, facts, teams: teamData.teams, history, text, squad, Match, season, team, edition, events, prep, career, careerScreens, pub, medals, medalScreens, legends, legendScreens, afterScreens, pubTonight, tavern, karaoke, karaokeScreens, Singalong, readyScreens, reportImage, backup, progressScreens, looksScreen, fields: matchTuning.alignments, screens, seasonScreens, teamScreens, rulebook, rulesScreen, ruleQuestions, callScreen, appeals, appealScreen };

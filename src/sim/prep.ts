@@ -7,6 +7,8 @@ import { substitute, type TeamSheet } from './team';
 /** Everything settled before a season match, apart from the line-up. */
 export interface Ready {
   snacks: string;
+  /** Whatever the shop had that week, by the number it was drawn with. Left out if it was settled before there were any. */
+  shop?: number;
   tunes: string;
   costume: string;
   /** How well training went, or null if there was none. */
@@ -21,6 +23,8 @@ export interface Option {
   name: string;
   about: string;
   usual?: boolean;
+  /** No longer offered, and only here for matches that had it. */
+  gone?: true;
   effects: Effects;
   /** Has to be won first, and changes nothing about a match. */
   prize?: 'rules';
@@ -29,14 +33,48 @@ export interface Option {
 export type Part = keyof typeof data.options;
 export const PARTS = Object.keys(data.options) as Part[];
 export const prep = data;
-export const optionsFor = (part: Part) => data.options[part] as Option[];
-export const chosen = (part: Part, id: string) => optionsFor(part).find((o) => o.id === id)!;
+const every = (part: Part) => data.options[part] as Option[];
+export const optionsFor = (part: Part) => every(part).filter((o) => !o.gone);
+export const chosen = (part: Part, id: string) => every(part).find((o) => o.id === id)!;
+
+/** What was actually in the shop, such as a flavour of crisps. */
+export interface Variety {
+  id: string;
+  name: string;
+  about?: string;
+  /** How a report says it, and the last of it. */
+  the: string;
+  last: string;
+  pack: string[];
+  cans?: boolean;
+  extra?: number;
+  weight?: number;
+}
+type Kind = 'crisps' | 'sweets' | 'drinks';
+export const KINDS_OF_SNACK: Kind[] = ['crisps', 'sweets', 'drinks'];
+export const varietiesOf = (kind: Kind) => data.varieties[kind] as Variety[];
+/** What there is of one kind of snack. Nothing for the ones that are no longer brought. */
+export function varietyFor(kind: string, seed: number): Variety | null {
+  if (!KINDS_OF_SNACK.includes(kind as Kind)) return null;
+  const all = varietiesOf(kind as Kind);
+  const weight = (v: Variety) => v.weight ?? 1;
+  let left = createRng(seed ^ 0x5bac).next() * all.reduce((sum, v) => sum + weight(v), 0);
+  return all.find((v) => (left -= weight(v)) < 0) ?? all[0];
+}
+/** What a match had in its cool box, by its id. */
+export function snackBy(id: string | undefined): (Variety & { kind: Kind }) | null {
+  for (const kind of KINDS_OF_SNACK) {
+    const v = varietiesOf(kind).find((x) => x.id === id);
+    if (v) return { ...v, kind };
+  }
+  return null;
+}
 export const costumeKit = (id: string | null) => (id && chosen('costume', id)?.kit) || null;
 const usual = (part: Part) => optionsFor(part).find((o) => o.usual)!.id;
 
 /** What happens if nobody chooses anything. */
 export function usualReady(team: TeamSheet, seed: number): Ready {
-  return { snacks: usual('snacks'), tunes: usual('tunes'), costume: usual('costume'), drill: null, away: whoIsAway(team, seed), asked: false };
+  return { snacks: usual('snacks'), shop: seed, tunes: usual('tunes'), costume: usual('costume'), drill: null, away: whoIsAway(team, seed), asked: false };
 }
 /** A few different people each week. */
 function whoIsAway(team: TeamSheet, seed: number): string[] {
@@ -75,6 +113,8 @@ export function drillLevel(score: number): 0 | 1 | 2 {
 export function effectsOf(ready: Ready): Effects[] {
   const list = PARTS.map((part) => chosen(part, ready[part]).effects);
   const { drill } = ready;
+  const extra = ready.shop !== undefined && varietyFor(ready.snacks, ready.shop)?.extra;
+  if (extra) list.push({ vibes: extra });
   if (drill?.level) list.push({ boosts: [{ who: 'us', skill: drillBy(drill.id).skill as keyof Skills, by: 1, when: drill.level === 2 ? 'all' : 'early' }] });
   return list;
 }

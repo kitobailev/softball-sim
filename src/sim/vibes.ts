@@ -34,7 +34,7 @@ export function vibesAtEnd(match: Match) {
   const reporter = Math.max(...batting.map((id) => vibesTimes(id, 'matchReport')));
   const result = winner === null ? state.vibes : changeVibes(state.vibes, winner === ours ? 'win' : 'loss');
   const manners = (match.fairPlay - eventTuning.fairPlay.usual) * eventTuning.fairPlay.vibesPerPoint;
-  return changeVibes(changeVibes(result, manners), 'matchReport', reporter);
+  return changeVibes(changeVibes(changeVibes(result, manners), state.after ?? 0), 'matchReport', reporter);
 }
 /** A week later, some of it has worn off either way. */
 export const vibesNextWeek = (vibes: number) => clamp(data.start + (vibes - data.start) * data.carry);

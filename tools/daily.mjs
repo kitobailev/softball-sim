@@ -22,14 +22,24 @@ else for (let at = 0; at < days; at++) for (let go = 0; go < goes; go++) for (co
 const server = await preview({ preview: { port: 4197 }, logLevel: 'silent' });
 const browser = await chromium.launch({ channel: process.env.CI ? undefined : 'msedge' });
 const results = [];
-await Promise.all(Array.from({ length: Number(process.env.WORKERS ?? Math.max(1, availableParallelism() - 1)) }, async () => {
+const fresh = async () => {
   const page = await (await browser.newContext({ viewport: { width: 640, height: 360 }, isMobile: true, hasTouch: true })).newPage();
   page.on('pageerror', (e) => console.error('Page error:', e.message));
   await page.addInitScript(() => { for (const k of ['batting', 'fielding', 'aiming']) localStorage.setItem(`softball.seen.${k}`, '{"version":3,"data":true}'); });
   await page.goto(`${server.resolvedUrls.local[0]}?debug`);
   await page.waitForFunction(() => window.softball?.parts && document.querySelector('.home'));
   await page.addScriptTag({ path: 'tests/browser/person.js' });
+  return page;
+};
+await Promise.all(Array.from({ length: Number(process.env.WORKERS ?? Math.max(1, availableParallelism() - 1)) }, async () => {
+  let page = await fresh();
+  let done = 0;
   for (let job; (job = jobs.shift()); ) {
+    // A page that has played for a long time takes a lot of memory
+    if (++done % 80 === 0) {
+      await page.context().close();
+      page = await fresh();
+    }
     const out = await page.evaluate(async ({ job, mode, how, us }) => {
       const { daily: D, team } = window.softball.parts;
       const { situations } = window.softball.parts.dailyData;

@@ -6,7 +6,7 @@ import { aimRadius, hintFor, rate, timingWindow, type Aim, type BattedBall, type
 import { goldBand, overPlate, pitchPosition, whyBall, type Pitch, type Target } from '../sim/pitch';
 import { baseSpot, type Fielders, type LivePlay } from '../sim/play';
 import { traitTuning } from '../sim/traits';
-import { costumeKit } from '../sim/prep';
+import { costumeKit, type Variety } from '../sim/prep';
 import { kitOf, kitsFor, mascotOf } from '../sim/edition';
 import { us } from '../state/team';
 import { isCalm } from '../state/settings';
@@ -171,6 +171,8 @@ export class FieldScene extends Phaser.Scene {
   private side: Side = 'us';
   /** What the person's team came as, or null for the usual kit. */
   costume: string | null = null;
+  /** What came for the cool box, standing on the grass beside it. */
+  snack: Variety | null = null;
   /** Who we are up against, or null in practice. */
   them: string | null = null;
   private kitFor(side: Wearer): Kit {
@@ -889,6 +891,7 @@ export class FieldScene extends Phaser.Scene {
     } else this.drawAtBat(g);
     this.drawUmpire();
     this.drawBench();
+    this.drawSnack(cam);
     this.around.draw(cam, this.venue, this.park.visible, this.phase === 'flight' || this.phase === 'play');
     this.effects.draw(g, cam);
     this.shouts.draw(cam);
@@ -898,6 +901,29 @@ export class FieldScene extends Phaser.Scene {
     if (this.together || this.view?.nets || !this.park.visible) return void this.umpire.setVisible(false);
     // Side on to the plate, so a signal shows from the front as well as behind
     this.showPerson(this.umpire, x, y, this.signal?.pose ?? (this.phase === 'idle' ? 'rest' : 'umpire'), 0, UMPIRE, UMPIRE, 1, When.Soon);
+  }
+  /** Small, but the right colours, on our side of the cool box. */
+  private drawSnack(cam: Camera) {
+    if (!this.snack || !this.park.visible || this.together || this.view?.nets) return;
+    const { pack: [body, band], cans } = this.snack;
+    const { x, y, scale: k } = project(-10.9, 2.7, 0, cam);
+    const g = this.shade;
+    const ink = (hex: string, dim = 1) => {
+      const c = Phaser.Display.Color.HexStringToColor(hex);
+      return Phaser.Display.Color.GetColor(c.red * dim, c.green * dim, c.blue * dim);
+    };
+    const box = (left: number, up: number, w: number, h: number, colour: number) => g.fillStyle(colour).fillRect(x + left * k, y - (up + h) * k, w * k, h * k);
+    g.fillStyle(0x181a2c, 0.38).fillRect(x - 1.2 * k, y - 0.1 * k, 1.9 * k, 0.25 * k);
+    if (cans) for (const [i, at] of [-0.75, -0.15, 0.45].entries()) {
+      box(at, 0, 0.48, 0.85, ink(i === 1 ? band : body));
+      box(at + 0.36, 0, 0.12, 0.85, ink(i === 1 ? band : body, 0.7));
+      box(at + 0.05, 0.85, 0.38, 0.08, ink('#C5CADB'));
+    } else for (const at of [-0.95, -0.1]) {
+      box(at, 0, 0.78, 1.15, ink(body));
+      box(at + 0.62, 0, 0.16, 1.15, ink(body, 0.72));
+      box(at, 0.4, 0.78, 0.36, ink(band));
+      box(at, 1.08, 0.78, 0.1, ink(body, 0.6));
+    }
   }
   /** Whoever is batting soon, by the bags. They are drawn last of all, so they never hold up anyone in the game. */
   private drawBench() {

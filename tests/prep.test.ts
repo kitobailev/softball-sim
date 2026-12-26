@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { matchTuning, POSITIONS } from '../src/sim/config';
 import { Match } from '../src/sim/match';
-import { askAgain, chosen, drillLevel, optionsFor, PARTS, usualReady, whoIsHere, type Ready } from '../src/sim/prep';
+import { askAgain, chosen, drillLevel, KINDS_OF_SNACK, optionsFor, PARTS, snackBy, usualReady, varietiesOf, varietyFor, whoIsHere, type Ready } from '../src/sim/prep';
 import { createMatch, newSeason, nextWeek, ourFixture, readyFor } from '../src/sim/season';
 import { opposition, ourSquad } from '../src/sim/team';
+import { vibesAtEnd } from '../src/sim/vibes';
+import { fill } from '../src/sim/report';
+import { matchFacts } from '../src/sim/facts';
 
 const team = () => ourSquad('basemakers');
 const ready = (o: Partial<Ready> = {}): Ready => ({ ...usualReady(team(), 1), away: [], ...o });
@@ -23,7 +26,7 @@ describe('getting ready', () => {
     expect(new Set(fields).size).toBe(matchTuning.alignments.length);
   });
   it('a boost only lasts as long as it says', () => {
-    const m = start({ ready: ready({ snacks: 'flapjacks' }) });
+    const m = start({ ready: ready({ snacks: 'sweets' }) });
     const power = () => (m.startAtBat().batter.power);
     const early = power();
     m.state.inning = 2;
@@ -37,6 +40,45 @@ describe('getting ready', () => {
   });
   it('training pays more the better it goes', () => {
     expect([0, 0.39, 0.4, 0.74, 0.75, 1].map(drillLevel)).toEqual([0, 0, 1, 1, 2, 2]);
+  });
+});
+
+describe('the cool box', () => {
+  it('is what the team really brings, and the same match always has the same', () => {
+    expect(optionsFor('snacks').map((o) => o.id)).toEqual(['crisps', 'sweets', 'drinks']);
+    for (const kind of KINDS_OF_SNACK) {
+      const brought = Array.from({ length: 400 }, (_, seed) => varietyFor(kind, seed * 7919)!);
+      expect(varietyFor(kind, 5)).toEqual(varietyFor(kind, 5));
+      expect(new Set(brought.map((v) => v.id)).size, kind).toBe(varietiesOf(kind).length);
+      for (const v of varietiesOf(kind)) expect(snackBy(v.id)?.kind).toBe(kind);
+      if (kind === 'crisps') expect(brought.filter((v) => v.id === 'jalapeno-lime').length).toBeGreaterThan(400 / 7);
+    }
+    expect(varietiesOf('drinks').every((v) => !/beer$|beer /.test(v.last.replace('ginger beer', '')))).toBe(true);
+  });
+  it('the favourite goes down a little better', () => {
+    const seedOf = (id: string) => Array.from({ length: 200 }, (_, i) => i).find((i) => varietyFor('crisps', i)!.id === id)!;
+    const vibes = (id: string) => start({ ready: ready({ shop: seedOf(id) }) }).state.vibes;
+    expect(vibes('jalapeno-lime') - vibes('salt-vinegar')).toBe(2);
+    expect(start({ ready: ready({ shop: seedOf('jalapeno-lime') }) }).state.snack).toBe('jalapeno-lime');
+  });
+  it('drinks are for afterwards, and change how nobody plays', () => {
+    const [some, none] = ['drinks', 'crisps'].map((snacks) => start({ ready: ready({ snacks }) }));
+    expect(some.state.boosts).toEqual([]);
+    const after = (m: Match) => vibesAtEnd(m.simulate()) - m.state.vibes;
+    expect(after(some) - after(none)).toBe(7);
+  });
+  it('a week that was settled with the old snacks still plays, and says nothing it cannot know', () => {
+    for (const snacks of ['oranges', 'flapjacks', 'crisps']) {
+      const { shop, ...old } = ready({ snacks });
+      const m = start({ ready: old }).simulate();
+      expect(m.state.phase).toBe('over');
+      expect(m.state.snack).toBeUndefined();
+      expect(fill('There were {snack}.', matchFacts(m.state).match)).toBe(null);
+    }
+  });
+  it('a one-off match has crisps, and a simulated one has nothing at all', () => {
+    expect(snackBy(start().state.snack)?.kind).toBe('crisps');
+    expect(Match.create(team(), opposition('dt-underdogs'), 7).state.snack).toBeUndefined();
   });
 });
 
