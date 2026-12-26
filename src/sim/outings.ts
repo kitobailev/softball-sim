@@ -6,7 +6,7 @@ import { placesOf, pubFor } from './edition';
 export interface OnMap { kind: 'office' | 'park' | 'pub'; x: number; y: number; size?: number[]; colour?: string; label?: string }
 export interface Place { id: string; name: string; about: string; map: OnMap }
 const onMap = (id: string) => (venues.venues as unknown as Partial<Place>[]).find((v) => v.id === id && v.map) as Place | undefined;
-const PARKS = venues.venues.filter((v) => v.type === 'match').map((v) => v.id);
+export const PARKS = venues.venues.filter((v) => v.type === 'match').map((v) => v.id);
 
 /** Everywhere on a team's map: the parks for everybody, and its own places if we know where they are. */
 export function placesFor(team: string): Place[] {

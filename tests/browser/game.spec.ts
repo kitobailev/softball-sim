@@ -487,11 +487,26 @@ test('turning the phone on the way to the park still gets there', async ({ page 
   await button(page, 'To the toss').tap();
   await button(page, 'Heads').tap();
   // Somewhere that is not painted yet, so there is a wait
+  // They have been to every park before, so there is no map on the way
+  await page.evaluate(() => localStorage.setItem('softball.seen.parks', JSON.stringify({ version: 14, data: window.softball.parts.outings.PARKS })));
   await page.evaluate(() => void window.softball.scene.setPark('regents-park', 'grass'));
   await page.locator('.toss .go').first().tap();
   await expect(page.locator('.walk')).toBeVisible();
   await page.setViewportSize({ width: 700, height: 360 });
   await atThePark(page);
+});
+test('turning the phone while the map is up still gets there', async ({ page }) => {
+  await open(page);
+  await button(page, 'Play a match').tap();
+  await button(page, 'To the toss').tap();
+  await button(page, 'Heads').tap();
+  await page.locator('.toss .go').first().tap();
+  await expect(page.locator('.journey')).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.waitForTimeout(400);
+  await page.setViewportSize({ width: 700, height: 360 });
+  await atThePark(page);
+  await expect(page.locator('.journey')).toHaveCount(0);
 });
 
 test('a link for a team asks first, and only once', async ({ page }) => {
