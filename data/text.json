@@ -4,6 +4,26 @@
     "address": "https://kitobailev.github.io/softball-sim/",
     "about": "Charity softball in the London parks, and the pub afterwards. Free to play on your phone, with nothing to install."
   },
+  "daily": {
+    "title": "Daily challenge", "short": "Daily", "go": "I'm ready", "practise": "Practise it", "share": "Share",
+    "state": { "new": "New today", "halfway": "Carry on", "done": "Done today" },
+    "numbers": ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"],
+    "on": { "000": "nobody on", "100": "runner on first", "010": "runner on second", "001": "runner on third", "110": "first and second", "101": "first and third", "011": "second and third", "111": "bases loaded" },
+    "outs": ["nobody out", "one out", "two out"],
+    "sentence": { "win": "{start}, {n} to win.", "hold": "{start}, {n} ahead. Keep the lead.", "outs": "{start}. Get {n} out in the next {of} batters." },
+    "left": { "win": "Runs to win: {n}", "hold": "Lead to keep: {n}", "outs": "Still to get out: {n}. Batters left: {of}" },
+    "where": "{opponent}, {park}",
+    "once": "One go that counts, the same for everyone today. After that, practise it as much as you like.",
+    "halfway": "You were part way through. It carries on from the same pitch.",
+    "did": { "title": "Done it", "short": "Done it", "more": "Just as planned, if anyone asks." },
+    "didNot": { "title": "Not today", "short": "Not today", "more": "It was a hard one. It is yours to practise now." },
+    "practised": { "did": "You did it in practice. Knew you could.", "didNot": "Not that time. Practice is what it is for." },
+    "marks": { "good": "Went our way", "bad": "Went theirs" },
+    "streak": { "one": "1 day in a row", "many": "{n} days in a row", "keep": "{days} so far" },
+    "next": "There is a new one at midnight, UK time.",
+    "tell": "{game} daily challenge, {day}",
+    "copied": "Copied. Paste it wherever you like.", "notCopied": "That could not be copied."
+  },
   "how": {
     "batting": [
       ["Left thumb:", "drag to move the target onto the ball."],

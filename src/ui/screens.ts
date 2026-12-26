@@ -52,7 +52,10 @@ function hiddenBases({ bases, onBase }: { bases: Record<string, string>; onBase(
   });
 }
 
-export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onSeason(): void; onCareer(): void; onPractice(): void; onSettings(): void; /** Things in the picture that answer to a tap, by the base each stands for. There is nothing to see until one does. */ secret?: { bases: Record<string, string>; onBase(base: string): boolean } }) {
+export function homeScreen(o: { resume: string | null; onResume(): void; onMatch(): void; onSeason(): void; onCareer(): void; onPractice(): void; onSettings(): void; daily: { state: 'new' | 'halfway' | 'done'; onOpen(): void }; /** Things in the picture that answer to a tap, by the base each stands for. There is nothing to see until one does. */ secret?: { bases: Record<string, string>; onBase(base: string): boolean } }) {
+  const words = text.daily;
+  const { state, onOpen } = o.daily;
+  const daily = (name: string) => h('button', { class: `choice today ${state}`, 'aria-label': `${words.title}, ${words.state[state]}`, onclick: onOpen }, name, h('small', {}, words.state[state]));
   return placed('office',
     'home split front',
     backdrop('home'),
@@ -61,7 +64,7 @@ export function homeScreen(o: { resume: string | null; onResume(): void; onMatch
     h('div', { class: 'title' }, h('h1', {}, text.title), h('p', {}, editionName(us()) ?? teamBy(us())!.name)),
     col(
       o.resume && h('div', { class: 'card' }, h('p', {}, o.resume), big('Carry on', o.onResume)),
-      o.resume ? small('New match', o.onMatch) : big('Play a match', o.onMatch),
+      ...(o.resume ? [h('div', { class: 'pair' }, small('New match', o.onMatch), daily(words.short))] : [big('Play a match', o.onMatch), daily(words.title)]),
       h('div', { class: 'pair three' }, small('Season', o.onSeason), small(text.career.name, o.onCareer), small('Practice', o.onPractice)),
       h('div', { class: canFillScreen() ? 'pair' : 'pair one' }, small('Settings', o.onSettings), canFillScreen() && small('Full screen', fillScreen)),
     ),

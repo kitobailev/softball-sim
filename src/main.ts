@@ -10,9 +10,12 @@ import { chosenField, prepare } from './game/prepare';
 import { comeFrom } from './ui/pubTonight';
 import { parts } from './debug';
 import { afterOneOff, keepOver, lastOver, type Over } from './game/OneOff';
+import { Daily, dailyState } from './game/Daily';
+import { describe } from './ui/dailyWords';
 import { ReportDesk } from './game/ReportDesk';
 import { SeasonFlow } from './game/SeasonFlow';
 import { matchTuning, tuning } from './sim/config';
+import { settled, type Daily as Today } from './sim/daily';
 import { Match } from './sim/match';
 import { isNewStarter, type Career } from './sim/career';
 import { opposition } from './sim/team';
@@ -114,10 +117,11 @@ function title() {
     return true;
   };
   const resume = saved && saved.state.teams.map((t, i) => `${t.name} ${saved.score[i]}`).join(', ');
-  const screen = homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home, true), onSeason: () => season(null), onCareer: career, onPractice: practice, secret: code ? { bases: code.bases, onBase } : undefined });
+  const screen = homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home, true), onSeason: () => season(null), onCareer: career, onPractice: practice, daily: { state: dailyState(), onOpen: () => daily.show() }, secret: code ? { bases: code.bases, onBase } : undefined });
   app.open(screen);
   updates?.atTitle(screen);
 }
+const daily = new Daily(app, { home, play });
 const season = (who: Career | null) => {
   // Settled before there is a season, as someone who has one is not new
   chosenLevel();
@@ -200,5 +204,5 @@ const game = new Phaser.Game({
 if (import.meta.env.PROD && 'serviceWorker' in navigator) addEventListener('load', () => void navigator.serviceWorker.register('./offline.js').catch(() => {}));
 
 if (new URLSearchParams(location.search).has('debug')) {
-  Object.assign(window, { softball: { app, parts, game, scene, stage, debug, match: () => current?.match, flow: () => current, play: quick, audio: { playEffect, playStep, sound, thump } } });
+  Object.assign(window, { softball: { app, parts, game, scene, stage, debug, match: () => current?.match, flow: () => current, play: quick, playDaily: (d: Today, match: Match, after: (m: Match) => void) => play(match, { load: () => null, store() {}, clear() {} }, { home, after, short: { about: describe(d.situation), over: (m) => settled(d, m) !== null, goal: () => '' } }), audio: { playEffect, playStep, sound, thump } } });
 }

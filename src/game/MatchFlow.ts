@@ -40,8 +40,8 @@ export class MatchFlow {
     private readonly app: App,
     readonly match: Match,
     private readonly save: MatchSave,
-    /** finished is called as soon as the last ball is dead, and after once everyone is ready to go to the pub. solo is the one person being played, in a career. Everyone else looks after themselves. */
-    private readonly leave: { home(): void; finished?(match: Match): void; after(match: Match): void; solo?: string },
+    /** finished is called as soon as the last ball is dead, and after once everyone is ready to go to the pub. solo is the one person being played, in a career. Everyone else looks after themselves. short is for a few batters and no more, all played by hand: what it is about, whether it is settled, and what is still wanted. */
+    private readonly leave: { home(): void; finished?(match: Match): void; after(match: Match): void; solo?: string; short?: { about: string; over(match: Match): boolean; goal(match: Match): string } },
   ) {}
 
   start() {
@@ -57,7 +57,12 @@ export class MatchFlow {
       this.offerFielding();
     };
     this.app.playing({ label: 'Save and quit', run: this.leave.home });
-    this.next();
+    if (!this.leave.short) return this.next();
+    // Straight into the middle of something, so it gets a moment to be read
+    this.app.hud.showMatch(this.match);
+    this.app.scene.rest(this.match.userIsBatting ? 'us' : 'them', this.match.fielders, this.match.batter);
+    this.app.say(this.leave.short.about);
+    this.app.scene.after(flow.shortIntro, () => this.next());
   }
 
   private next(): void {
@@ -65,7 +70,8 @@ export class MatchFlow {
     this.store();
     app.hud.showMatch(match);
     const { solo } = this.leave;
-    app.hud.showEndInnings(match.canEndInnings && !solo ? 'offer' : null);
+    if (this.leave.short?.over(match)) return this.leave.after(match);
+    app.hud.showEndInnings(match.canEndInnings && !solo && !this.leave.short ? 'offer' : null);
     this.offerFielding();
     app.scene.progress = Math.min(1, (match.state.inning - 1 + match.state.half / 2) / (match.innings - 0.5));
     // Three outs came first, so there is nothing left to end.
@@ -82,7 +88,7 @@ export class MatchFlow {
     this.offerRewind();
     const form = match.userIsBatting ? match.form(match.batter.id) : 0;
     const also = match.underPressure ? text.pressure : form > 0 ? text.form.good : form < 0 ? text.form.bad : '';
-    app.hud.showNow(`${match.batter.name} to bat${also && `. ${also}`}`);
+    app.hud.showNow(this.leave.short ? `${match.batter.name} to bat. ${this.leave.short.goal(match)}` : `${match.batter.name} to bat${also && `. ${also}`}`);
     for (const id of match.newAsides) app.hud.showTrait(id);
     if (match.hasCrowd) sound.play('murmur', match.underPressure ? 1.6 : 1);
     if (match.userIsBatting && solo && match.batter.id !== solo) return this.watchOurs();
@@ -91,13 +97,13 @@ export class MatchFlow {
       if (this.asked) return this.confirmEnd();
       return this.playAtBat('bat');
     }
-    if (settings().everyBatter || match.isKeyMoment()) return this.takeTheField();
+    if (settings().everyBatter || this.leave.short || match.isKeyMoment()) return this.takeTheField();
     this.watch();
   }
   /** Can be changed at any time in the field. It counts from the next batter. */
   private offerFielding() {
     const { match, app } = this;
-    app.hud.showFielding(match.state.phase !== 'atBat' || match.userIsBatting ? null : settings().everyBatter ? 'every' : 'key');
+    app.hud.showFielding(this.leave.short || match.state.phase !== 'atBat' || match.userIsBatting ? null : settings().everyBatter ? 'every' : 'key');
   }
   /** Nothing to do from the bench, so go straight to coming on. */
   private skipAhead(solo: string) {
@@ -133,7 +139,7 @@ export class MatchFlow {
     this.commentary(match.simulateAtBat());
   }
   private offerRewind() {
-    this.app.hud.showRewind(!!this.last && !!this.match.rewinder);
+    this.app.hud.showRewind(!this.leave.short && !!this.last && !!this.match.rewinder);
   }
   /** Takes back the last play that finished, even in the middle of the next one. */
   private rewind() {
@@ -326,7 +332,7 @@ export class MatchFlow {
   private takeTheField() {
     const s = this.match.state;
     // Fielding everyone, only the moments that matter are worth stopping to announce.
-    const key = this.match.isKeyMoment();
+    const key = !this.leave.short && this.match.isKeyMoment();
     const on = s.bases.filter(Boolean).length;
     const why = on === 3 ? 'loaded' : s.outs === 2 && on > 0 ? 'twoOut' : on === 0 && s.outs === 0 && s.inning < this.match.innings ? 'first' : 'tight';
     this.app.clearTicker();

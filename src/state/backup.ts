@@ -123,6 +123,7 @@ const SOUND: Record<string, (x: any) => boolean> = {
   seen: (x) => x !== undefined && !isThing(x),
   match: isMatch,
   'match.over': (x) => isThing(x) && isStory(x.story),
+  daily: (x) => isThing(x) && /^\d{4}-\d\d-\d\d$/.test(x.day) && isThing(x.daily) && isThing(x.daily.situation) && isList(x.daily.situation.on) && !!teamBy(x.daily.opponent) && PARKS.some((p) => p.id === x.daily.venue) && orNull(isMatch)(x.match) && orNull((r) => isThing(r) && isList(r.went))(x.result) && [x.streak, x.best, x.days, x.did].every(isCount),
   lineup: isSheet,
   names: (x) => isThing(x) && Object.values(x).every(isWord),
   kit: isThing,

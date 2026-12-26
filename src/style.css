@@ -702,3 +702,25 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .tick { flex: none; width: calc(3 * var(--u)); height: calc(6 * var(--u)); border: solid #ffd75e; border-width: 0 calc(1.6 * var(--u)) calc(1.6 * var(--u)) 0; transform: rotate(40deg) translateY(calc(-1 * var(--u))); }
 .medal-row { display: flex; align-items: center; gap: calc(8 * var(--u)); }
 .rule-medal { width: calc(32 * var(--u)); }
+
+/* Once a day. */
+.today { display: flex; justify-content: center; align-items: center; gap: calc(6 * var(--u)); }
+.today small { color: #ffd75e; font-size: calc(5 * var(--u)); }
+.today.done small::before { content: ''; display: inline-block; width: calc(2 * var(--u)); height: calc(4 * var(--u)); margin: 0 calc(3 * var(--u)) calc(1 * var(--u)) 0; border: solid #ffd75e; border-width: 0 calc(1 * var(--u)) calc(1 * var(--u)) 0; rotate: 45deg; }
+.pair .today { flex-direction: column; gap: calc(2 * var(--u)); }
+.daily .ways { grid-template-columns: calc(112 * var(--u)) minmax(0, 1fr); align-items: center; }
+.daily .where { display: grid; gap: calc(3 * var(--u)); font-size: calc(5.5 * var(--u)); line-height: 1.35; text-align: center; }
+.daily .where p, .daily .col p { margin: 0; }
+.daily .rule-art { max-height: calc(86 * var(--u)); }
+.daily .col { gap: calc(5 * var(--u)); font-size: calc(6 * var(--u)); line-height: 1.45; }
+.daily .task { font-size: calc(9 * var(--u)); color: #fff; }
+.daily .streak { color: #ffd75e; }
+.daily .next { color: #c5cadb; }
+.daily .said { color: #ffd75e; }
+.daily .said:empty { display: none; }
+.daily .top p { font-size: calc(6 * var(--u)); color: #c5cadb; }
+.marks { display: flex; flex-wrap: wrap; gap: calc(3 * var(--u)); }
+.marks i { width: calc(12 * var(--u)); height: calc(12 * var(--u)); display: grid; place-items: center; font-style: normal; background: #2f6b46; color: #fff; }
+.marks .not { background: #333a4f; }
+.marks .did::before { content: ''; width: calc(3 * var(--u)); height: calc(6 * var(--u)); border: solid #fff; border-width: 0 calc(1.4 * var(--u)) calc(1.4 * var(--u)) 0; rotate: 45deg; translate: 0 calc(-1 * var(--u)); }
+.marks .not::before { content: ''; width: calc(6 * var(--u)); height: calc(1.6 * var(--u)); background: #fff; }

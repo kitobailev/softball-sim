@@ -70,7 +70,7 @@ interface Saved {
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
 /** What belongs to the person holding the phone, whichever team they have. Anything not listed here belongs to the team. */
-const SHARED = /^(team|settings|difficulty|venue|field|practice\.pitcher|seen\..+)$/;
+const SHARED = /^(team|settings|difficulty|venue|field|practice\.pitcher|daily|seen\..+)$/;
 let team: string | null = null;
 /** Which team the person has. The one place that says so. */
 export const us = () => (team ??= kept());

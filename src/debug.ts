@@ -1,12 +1,14 @@
 import squad from '../data/basemakers.json';
 import teamData from '../data/teams.json';
 import history from '../data/history.json';
+import dailyData from '../data/daily.json';
 import text from '../data/text.json';
 import { matchTuning, tuning } from './sim/config';
 import { Match } from './sim/match';
 import * as facts from './sim/facts';
 import * as season from './sim/season';
 import * as backup from './state/backup';
+import * as daily from './sim/daily';
 import * as edition from './sim/edition';
 import * as events from './sim/events';
 import * as prep from './sim/prep';
@@ -39,4 +41,4 @@ import * as teamScreens from './ui/teamScreens';
 import * as seasonScreens from './ui/seasonScreens';
 
 /** For tests only: enough to build any screen on purpose, instead of waiting for a season that happens to reach it. */
-export const parts = { tuning, matchTuning, facts, teams: teamData.teams, history, text, squad, Match, season, team, edition, events, prep, career, careerScreens, pub, medals, medalScreens, legends, legendScreens, afterScreens, pubTonight, tavern, karaoke, karaokeScreens, Singalong, readyScreens, reportImage, backup, progressScreens, looksScreen, fields: matchTuning.alignments, screens, seasonScreens, teamScreens, rulebook, rulesScreen, ruleQuestions, callScreen, appeals, appealScreen };
+export const parts = { daily, dailyData, tuning, matchTuning, facts, teams: teamData.teams, history, text, squad, Match, season, team, edition, events, prep, career, careerScreens, pub, medals, medalScreens, legends, legendScreens, afterScreens, pubTonight, tavern, karaoke, karaokeScreens, Singalong, readyScreens, reportImage, backup, progressScreens, looksScreen, fields: matchTuning.alignments, screens, seasonScreens, teamScreens, rulebook, rulesScreen, ruleQuestions, callScreen, appeals, appealScreen };

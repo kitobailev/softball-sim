@@ -179,6 +179,7 @@
     "afterPitch": 0.65,
     "afterPlay": { "usual": 0.7, "big": 1.2 },
     "tickerTime": 0.42,
+    "shortIntro": 2.6,
     "keyMomentIntro": 0.95,
     "comingOn": 2.2,
     "keyMoments": {
