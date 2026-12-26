@@ -1,5 +1,6 @@
 {
   "edition": "Basemakers Edition",
+  "preview": "One of the Basemakers outside the office at sunset, with a bag of bats ready to go.",
   "teamId": "basemakers",
   "mvpLift": { "name": "Catch of the Day", "how": "sideways", "said": "held up sideways" },
   "places": { "home": "office", "pub": "pub", "pubAfter": { "hyde-park": "tattersalls" } },

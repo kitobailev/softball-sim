@@ -5,7 +5,7 @@ import { ourSide } from '../sim/facts';
 import { read, remove, write } from '../state/save';
 import { us } from '../state/team';
 import { comeFrom } from '../ui/pubTonight';
-import { pubScreen, summaryScreen } from '../ui/screens';
+import { summaryScreen } from '../ui/screens';
 import type { App } from './App';
 import { takeTurn } from './Microphone';
 import type { ReportDesk, Story } from './ReportDesk';
@@ -31,12 +31,12 @@ export function afterOneOff(app: App, desk: ReportDesk, over: Over, o: { home():
     then();
   };
   comeFrom(state.venue, state);
-  const sing = (back: () => void) => {
+  const sing = () => {
     if (over.sung || !hasKaraoke(us(), state.venue)) return undefined;
     return () => takeTurn(app, state.teams[ourSide(state)].players, {
       song: SONGS[state.log.length % SONGS.length].id,
       vibes: false,
-      onBack: back,
+      onBack: summary,
       onSung: (place, song) => {
         over.sung = true;
         if (wentDownWell(place)) desk.sang(story, song);
@@ -50,9 +50,8 @@ export function afterOneOff(app: App, desk: ReportDesk, over: Over, o: { home():
     next: { label: 'Play again', run: leave(o.again) },
     onReport: () => desk.show(story, summary, keep),
     onHome: { label: 'Home', run: leave(o.home) },
-    onSing: sing(summary),
+    onSing: sing(),
+    askToSing: true,
   }));
-  const pub = (): void => app.open(pubScreen({ match, onDone: summary, onSing: sing(pub) }));
-  if (over.sung) summary();
-  else pub();
+  summary();
 }

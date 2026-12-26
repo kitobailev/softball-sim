@@ -6,7 +6,8 @@ import squad from './data/basemakers.json' with { type: 'json' };
 import { defineConfig, type Plugin } from 'vite';
 
 /** What a chat app shows when somebody sends the link. It reads the page without running it, so all of this has to be in the page, in full. */
-const { address, about, picture } = text.site;
+const { address, about } = text.site;
+const picture = squad.preview;
 const PREVIEW = 'preview.jpg';
 const preview = [
   ['name', 'description', about],

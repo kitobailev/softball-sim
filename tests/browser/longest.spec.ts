@@ -7,6 +7,7 @@ declare const window: Window & { softball: any; misfits: () => string[] };
 // This builds every different season screen, with the longest team name in every place a team can be.
 for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
   test(`the longest words fit at ${width} x ${height}`, async ({ page }) => {
+    test.setTimeout(240_000);
     await page.setViewportSize({ width, height });
     await page.goto('/?debug');
     await page.evaluate(() => document.fonts.ready);
@@ -252,10 +253,14 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
         m.simulate();
         // A match with everything there is to say about it
         for (const e of m.state.log) if (e.half === m.state.user) Object.assign(e, { result: 'homeRun', feet: 212, rating: 'perfect' });
-        for (const onSing of [undefined, nothing]) look('pub', screens.pubScreen({ match: m, onDone: nothing, onSing }));
         // Each photo paints a park, so a dozen are enough.
         if (photos++ < 12) for (const buttons of [['Head home', 'How it went'], ['Back', 'Match report']]) look('photo', afterScreens.photoScreen(m.state, buttons.map((label) => ({ label, run: nothing }))));
-        for (const onSing of [undefined, nothing]) look('summary', screens.summaryScreen({ match: m, next: { label: 'Play again', run: nothing }, onReport: nothing, onSing, onHome: { label: 'Head home', run: nothing } }));
+        for (const [onSing, onHome] of [[undefined, { label: 'Head home', run: nothing }], [nothing, { label: 'Home', run: nothing }], [undefined, undefined]] as const) {
+          look('summary', screens.summaryScreen({ match: m, next: { label: 'Play again', run: nothing }, onReport: nothing, onSing, askToSing: !!onSing, onHome }));
+          [...document.querySelectorAll<HTMLElement>('.result .choice')].find((b) => b.textContent === text.after.numbers)!.click();
+          seen.add('numbers');
+          for (const what of window.misfits()) bad.push(`numbers: ${what}`);
+        }
       }
       return { bad: [...new Set(bad)], seen: [...seen] };
     });

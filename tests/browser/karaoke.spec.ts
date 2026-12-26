@@ -230,12 +230,11 @@ test('after a league match, tapping the speakers starts a turn, and it counts on
     await page.waitForTimeout(150);
   }
   await button(page, 'How it went').tap();
-  await button(page, 'To the pub').tap();
-  if (await page.locator('.legend').count()) await button(page, 'Carry on').tap();
-  await expect(page.locator('.arrive .title p')).toHaveText('Tattersalls Tavern');
   const before = (await store('season')).vibes;
-  // Straight to the speakers, without going in
-  await page.locator('.to-mic').tap();
+  // Straight to the speakers from the result, once anyone who has turned up has said hello
+  await expect(button(page, 'To the pub')).toBeVisible();
+  await page.locator('.summary .to-mic').tap();
+  if (await page.locator('.legend').count()) await button(page, 'Carry on').tap();
   await expect(page.locator('.choose')).toBeVisible();
   await button(page, 'Back').tap();
   await expect(page.locator('.pub-inside .cell')).toHaveCount(4);
@@ -313,8 +312,8 @@ async function oneOff(page: Page, park: string) {
   await button(page, 'Heads').tap();
   await page.locator('.toss .go').first().tap();
   await expect(page.locator('.hud')).toBeVisible({ timeout: 20_000 });
-  await page.evaluate(() => window.person.playFor(2400, () => !!document.querySelector('.screen.pub')));
-  await expect(page.locator('.screen.pub')).toBeVisible();
+  await page.evaluate(() => window.person.playFor(2400, () => !!document.querySelector('.summary')));
+  await expect(page.locator('.summary')).toBeVisible();
 }
 const over = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('softball.match.over') ?? 'null')?.data);
 const helpers = async (page: Page) => {
@@ -327,19 +326,22 @@ test('a one-off match at Hyde Park has one turn, and closing the game part way l
   await page.goto('/?debug');
   await helpers(page);
   await oneOff(page, 'Hyde Park');
-  const words = await page.locator('.screen.pub .card p').first().innerText();
+  const words = await page.locator('.final').innerText();
   // Two ways to start, and the main button is still the way on
   await expect(button(page, 'Karaoke')).toBeVisible();
-  await expect(page.locator('.screen .go')).toHaveText('How it went');
-  expect(await page.evaluate(findMisfits)).toEqual([]);
   await page.locator('.to-mic').tap();
   const played = Object.values((await over(page)).story.match.teams.find((t: any) => t.id === 'basemakers').players).map((p: any) => p.name);
   expect(played).toContain(await page.locator('.singer b').innerText());
   await button(page, 'Back').tap();
-  await expect(page.locator('.screen.pub .card p').first()).toHaveText(words);
-  await button(page, 'How it went').tap();
+  await expect(page.locator('.final')).toHaveText(words, { useInnerText: true });
   await expect(page.locator('.summary .go')).toHaveText('Play again');
   expect(await page.evaluate(findMisfits)).toEqual([]);
+  // The numbers are a tap away, and so is the way back
+  await button(page, 'The numbers').tap();
+  await expect(page.locator('.result .line')).toBeVisible();
+  await expect(page.locator('.result .facts')).toContainText('Fair play');
+  expect(await page.evaluate(findMisfits)).toEqual([]);
+  await button(page, 'Back').tap();
   await button(page, 'Match report').tap();
   const report = await page.locator('.paper').innerText();
   await button(page, 'Done').tap();
@@ -350,7 +352,7 @@ test('a one-off match at Hyde Park has one turn, and closing the game part way l
   // Closed in the middle of the song
   await page.reload();
   await helpers(page);
-  await expect(page.locator('.screen.pub .card p').first()).toHaveText(words);
+  await expect(page.locator('.final')).toHaveText(words, { useInnerText: true });
   await button(page, 'Karaoke').tap();
   await sing(page);
   await perform(page, { wild: 0.04 });
@@ -403,8 +405,6 @@ test('one-off matches anywhere else, and other teams, have no karaoke', async ({
     await oneOff(page, park);
     await expect(page.locator('.backdrop')).toHaveAttribute('aria-label', 'The Sheephaven Bay');
     await expect(page.locator('.to-mic')).toHaveCount(0);
-    await expect(button(page, 'Karaoke')).toHaveCount(0);
-    await button(page, 'How it went').tap();
     await expect(button(page, 'Karaoke')).toHaveCount(0);
     await button(page, 'Home').tap();
   }

@@ -5,8 +5,7 @@ import type { Match } from '../sim/match';
 import { invite, type Legend } from '../sim/legends';
 import { positionOf, substitute, swapBatting, swapFielding, type Substitution, type TeamSheet } from '../sim/team';
 import { vibesAtEnd, vibesData } from '../sim/vibes';
-import { editionName, hasKaraoke } from '../sim/edition';
-import { createRng } from '../sim/rng';
+import { editionName } from '../sim/edition';
 import { teamBy } from '../sim/teams';
 import { isMadeUp, us } from '../state/team';
 import { backdrop, officeSpots, teamFace } from './art/places';
@@ -299,19 +298,14 @@ export function vibesRow(vibes: number) {
   return h('div', { class: 'vibes-row', role: 'img', 'aria-label': `${text.vibes.end}: ${share}%` }, teamFace(us()), h('div', { class: 'meter' }, h('i', { style: `width: ${share}%` })), h('span', {}, text.vibes.name));
 }
 
-/** After the match, everyone ends up here. */
-export function pubScreen(o: { match: Match; onDone(): void; /** Where there is a microphone, and nobody has had their turn. */ onSing?(): void }) {
-  const { match, onSing } = o;
-  const { teams } = match.state;
-  const { karaoke, karaokeOdds } = text.after;
-  const dice = createRng(match.state.rng + match.state.log.length);
-  const singing = !onSing && hasKaraoke(us(), match.state.venue) && dice.next() < karaokeOdds ? karaoke[Math.floor(dice.next() * karaoke.length)] : null;
-  return placed('pub', 'pub', backdrop('pub'), onSing && speakersButton(onSing), h('div', { class: 'card' }, h('div', { class: 'col' }, h('h1', {}, outcome(match)), h('p', {}, teams.map((t, i) => `${t.name} ${match.score[i]}`).join(', ')), singing && h('p', { class: 'blurb' }, singing)), h('div', { class: 'col' }, match.ours !== null && vibesRow(vibesAtEnd(match)), onSing && small(text.karaoke.name, onSing), big('How it went', o.onDone))));
-}
 export const outcome = (match: Match) => (match.winner === null ? 'A draw' : match.winner === match.state.user ? 'You win!' : 'Beaten this time');
 
 const HITS = ['single', 'double', 'triple', 'homeRun'];
-export function summaryScreen(o: { match: Match; next: { label: string; run(): void }; onReport(): void; onSing?(): void; onHome?: { label: string; run(): void } }) {
+/**
+ * How a match went, once everyone is at the pub. It keeps to a box on the right, so that the pub and whoever is singing can be seen.
+ * The numbers take the place of what is in the box, and never cover any more than it does.
+ */
+export function summaryScreen(o: { match: Match; next: { label: string; run(): void }; onReport(): void; /** Where there is a microphone, and nobody has had their turn. The speakers answer to a tap. */ onSing?(): void; /** Has a button for it too. */ askToSing?: boolean; onHome?: { label: string; run(): void } }) {
   const { match } = o;
   const s = match.state;
   const user = s.user!;
@@ -329,21 +323,35 @@ export function summaryScreen(o: { match: Match; next: { label: string; run(): v
   const catches = s.log.filter((e) => e.half !== user && e.result === 'caught').length;
   const perfect = ours.filter((e) => e.rating === 'perfect').length;
   const fact = (label: string, value: string, short = false) => h('li', { class: short ? 'short' : undefined }, h('span', {}, label), h('b', {}, value));
-  return placed(
-    'pub',
-    'summary split',
-    backdrop('pub'),
-    col(h('h1', {}, outcome(match)), lineScore(match), h('div', { class: o.onSing ? 'pair three' : 'pair' }, small('Match report', o.onReport), o.onSing && small(text.karaoke.name, o.onSing), o.onHome ? small(o.onHome.label, o.onHome.run) : null)),
-    col(h('ul', { class: 'facts card' },
-      hits && fact('Most hits', `${name(hits[0])}, ${hits[1]}`),
-      beamers.length > 0 && fact('Beamers', beamers.slice(0, 2).map(([id, n]) => (n > 1 ? `${name(id)} x${n}` : name(id))).join(', ') + (beamers.length > 2 ? ` and ${beamers.length - 2} more` : '')),
-      longest && fact('Furthest hit', `${name(longest.batter)}, ${longest.feet} feet`),
-      fact('Catches', `${catches}`, true),
-      perfect > 0 && fact(text.perfectSwings, `${perfect}`, true),
-      fact(text.fairPlay, `${match.fairPlay}/${rules.afterMatch.fairPlayScore.max}`, true),
-    ),
-    big(o.next.label, o.next.run)),
-  );
+  const { onSing, onHome, next } = o;
+  const words = text.after;
+  const box = h('div', { class: 'result' });
+  const buttons = [small('Match report', o.onReport), small(words.numbers, () => numbers()), onSing && o.askToSing && small(text.karaoke.name, onSing), onHome && small(onHome.label, onHome.run)].filter((b) => b instanceof HTMLElement);
+  const score = () => {
+    box.replaceChildren(
+      h('h1', {}, outcome(match)),
+      h('dl', { class: 'final' }, ...s.teams.flatMap((t, i) => [h('dt', {}, t.name), h('dd', {}, `${match.score[i]}`)])),
+      ...(match.ours === null ? [] : [vibesRow(vibesAtEnd(match))]),
+      h('div', { class: buttons.length === 3 ? 'pair three' : 'pair' }, ...buttons),
+      big(next.label, next.run),
+    );
+  };
+  const numbers = () => {
+    box.replaceChildren(
+      lineScore(match),
+      h('ul', { class: 'facts' },
+        hits && fact('Most hits', `${name(hits[0])}, ${hits[1]}`),
+        beamers.length > 0 && fact('Beamers', beamers.slice(0, 2).map(([id, n]) => (n > 1 ? `${name(id)} x${n}` : name(id))).join(', ') + (beamers.length > 2 ? ` and ${beamers.length - 2} more` : '')),
+        longest && fact('Furthest hit', `${name(longest.batter)}, ${longest.feet} feet`),
+        fact('Catches', `${catches}`, true),
+        perfect > 0 && fact(text.perfectSwings, `${perfect}`, true),
+        fact(text.fairPlay, `${match.fairPlay}/${rules.afterMatch.fairPlayScore.max}`, true),
+      ),
+      small('Back', score),
+    );
+  };
+  score();
+  return placed('pub', 'summary', backdrop('pub'), onSing && speakersButton(onSing), box);
 }
 
 export function pauseScreen(o: { onResume(): void; onHow(): void; onRules(): void; onSettings(): void; onQuit(): void; quitLabel: string }) {

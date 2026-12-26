@@ -2,8 +2,7 @@
   "title": "LCSL 27/28",
   "site": {
     "address": "https://kitobailev.github.io/softball-sim/",
-    "about": "Charity softball in the London parks, and the pub afterwards. Free to play on your phone, with nothing to install.",
-    "picture": "The Basemakers outside the office at sunset, with a bag of bats ready to go."
+    "about": "Charity softball in the London parks, and the pub afterwards. Free to play on your phone, with nothing to install."
   },
   "how": {
     "batting": [
@@ -123,14 +122,7 @@
     "done": { "perfect": "What a night!", "excellent": "They want an encore", "good": "It went down well", "ok": "Everybody joined in" }
   },
   "after": {
-    "karaokeOdds": 0.45,
-    "karaoke": [
-      "The speakers are out on the pavement, and the next song has not been written yet.",
-      "Outdoor karaoke tonight. Nobody knows the words, because there are none.",
-      "Both teams are singing along, which is quite something for a song made up a minute ago.",
-      "The pavement is full, the speakers are lit up and everyone gets a turn."
-    ],
-    "toPub": "To the pub", "home": "Head home", "goIn": "Go in", "goHome": "Go home", "how": "How it went",
+    "toPub": "To the pub", "home": "Head home", "goIn": "Go in", "goHome": "Go home", "how": "How it went", "numbers": "The numbers",
     "results": ["You win!", "Beaten this time.", "A draw."],
     "mvp": "MVP: {name}",
     "tip": "Pass on a tip", "tipAbout": "{name} has some advice", "tipDone": "Advice given", "noTip": "That will keep until next season",

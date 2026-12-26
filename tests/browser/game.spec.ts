@@ -1846,7 +1846,6 @@ test('a match ends with everyone together and the final score, before anything e
     if (!ours) continue;
     // Opened again, it is still at the result until that has been left
     await page.goto('/?debug');
-    await button(page, 'How it went').tap();
     await button(page, 'Home').tap();
     await startMatch(page);
     await page.addScriptTag({ path: 'tests/browser/person.js' });

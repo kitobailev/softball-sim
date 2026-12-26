@@ -7,7 +7,7 @@ import { careerMatchSave, read, remove, seasonMatchSave, write, type MatchSave }
 import { hasKaraoke } from '../sim/edition';
 import { SONGS, wentDownWell } from '../sim/karaoke';
 import { comeFrom } from '../ui/pubTonight';
-import { eventScreen, pubScreen as resultScreen, summaryScreen } from '../ui/screens';
+import { eventScreen, summaryScreen } from '../ui/screens';
 import { aroundScreen, drawScreen, endSeasonScreen, hubScreen, knockoutsScreen, resultsScreen, seasonEndScreen, tablesScreen, teamName, type Extra, type Honour } from '../ui/seasonScreens';
 import history from '../../data/history.json';
 import { text } from '../ui/words';
@@ -288,7 +288,7 @@ export class SeasonFlow {
       home: this.o.home,
       after: (m) => {
         const home = { label: text.after.home, run: () => this.arrivals(this.show) };
-        const summary = (): void => this.app.open(summaryScreen({ match: m, next: { label: text.after.toPub, run: () => this.arrivals(() => this.outside(f)) }, onReport: () => this.report(f, summary), onHome: home }));
+        const summary = (): void => this.app.open(summaryScreen({ match: m, next: { label: text.after.toPub, run: () => this.arrivals(() => this.outside(f)) }, onReport: () => this.report(f, summary), onSing: this.singable(f) ? () => this.arrivals(() => this.sing(f)) : undefined, onHome: home }));
         this.celebrate(f, m, [home, { label: text.after.how, run: summary }]);
       },
       finished: (m) => {
@@ -353,10 +353,12 @@ export class SeasonFlow {
   }
   /** Seen once, straight after a match. Coming back from the quiz or a tip is already inside. */
   private outside(f: Fixture) {
-    if (pubHasFront()) this.app.open(arriveScreen({ onIn: () => this.pub(f), onHome: this.show, onSing: this.canSing(f) && eveningOf(this.season, f).karaoke === null ? () => this.sing(f) : undefined }));
+    if (pubHasFront()) this.app.open(arriveScreen({ onIn: () => this.pub(f), onHome: this.show, onSing: this.singable(f) ? () => this.sing(f) : undefined }));
     else this.pub(f);
   }
   private canSing = (f: Fixture) => hasKaraoke(this.season.us, venueFor(f.stage));
+  /** There is a microphone, and nobody has had their turn. */
+  private singable = (f: Fixture) => this.canSing(f) && eveningOf(this.season, f).karaoke === null;
   private storyOf = (f: Fixture) => this.album().find((x) => x.fixture.stage === f.stage);
   /** A turn at the microphone, for anyone who played, or the mascot. */
   private sing(f: Fixture) {
@@ -550,7 +552,7 @@ export class SeasonFlow {
         after: (m) => {
           const story = { match: m.snapshot() };
           const summary = (): void => this.app.open(summaryScreen({ match: m, next: { label: 'Carry on', run: this.show }, onReport: () => this.desk.show(story, summary), onHome: { label: 'Home', run: this.o.home } }));
-          this.app.open(resultScreen({ match: m, onDone: summary }));
+          summary();
         },
         finished: (m) => write(this.at(key), { us: m.score[m.state.user!], them: m.score[1 - m.state.user!] }),
       });

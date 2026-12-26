@@ -24,7 +24,6 @@ for (const [park, pubName, colour] of [['regents-park', 'The Sheephaven Bay', 'g
     }
     const looks: Record<string, () => HTMLElement> = {
       arrival: () => A.arriveScreen({ onIn: none, onHome: none }),
-      result: () => S.pubScreen({ match, onDone: none }),
       summary: () => S.summaryScreen({ match, next: { label: 'On', run: none }, onReport: none }),
       evening: () => A.pubScreen({ evening, vibes: 50, mentor: names[0], onTip: none, onQuiz: none, onChicken: none, onDone: none }),
       tip: () => A.tipScreen({ mentor: names[0], skills: ['discipline', 'throwing'], pupils: [{ id: 'a', name: names[1] }], onDone: none, onBack: none }),
@@ -71,13 +70,15 @@ for (const [park, pubName, colour] of [['regents-park', 'The Sheephaven Bay', 'g
 });
 
 /** Opens the arrival or the evening at the Tattersalls, after a real match at Hyde Park. */
-async function outside(page: Page, which: 'result' | 'arrival' | 'evening') {
+async function outside(page: Page, which: 'result' | 'numbers' | 'arrival' | 'evening') {
   await page.evaluate(async (which) => {
     const { parts: P, app } = (window as any).softball;
     const none = () => {};
     const match = P.Match.create(P.team.ourSquad('basemakers'), P.team.opposition(P.matchTuning.opponents[0]), 5, { user: 0, venue: 'hyde-park' }).simulate();
     P.pubTonight.comeFrom('hyde-park', match.state);
-    app.open(which === 'result' ? P.screens.pubScreen({ match, onDone: none, onSing: none }) : which === 'arrival' ? P.afterScreens.arriveScreen({ onIn: none, onHome: none }) : P.afterScreens.pubScreen({ evening: { stage: 'round1', tip: false, quiz: null, chicken: null, karaoke: null }, vibes: 50, mentor: 'Tom', onTip: none, onQuiz: none, onChicken: none, onSing: none, onDone: none }));
+    const result = () => P.screens.summaryScreen({ match, next: { label: 'Play again', run: none }, onReport: none, onHome: { label: 'Home', run: none }, onSing: none, askToSing: true });
+    app.open(which === 'result' || which === 'numbers' ? result() : which === 'arrival' ? P.afterScreens.arriveScreen({ onIn: none, onHome: none }) : P.afterScreens.pubScreen({ evening: { stage: 'round1', tip: false, quiz: null, chicken: null, karaoke: null }, vibes: 50, mentor: 'Tom', onTip: none, onQuiz: none, onChicken: none, onSing: none, onDone: none }));
+    if (which === 'numbers') [...document.querySelectorAll<HTMLElement>('.result .choice')].find((b) => b.textContent === P.text.after.numbers)!.click();
   }, which);
   await expect(page.locator('.tavern[data-ready]')).toBeVisible({ timeout: 60_000 });
 }
@@ -86,7 +87,7 @@ test('nothing is ever in front of the karaoke speakers or whoever is singing, on
   await expect(page.getByRole('heading', { name: 'LCSL 27/28' })).toBeVisible();
   for (const [width, height] of SHAPES) {
     await page.setViewportSize({ width, height });
-    for (const which of ['result', 'arrival', 'evening'] as const) {
+    for (const which of ['result', 'numbers', 'arrival', 'evening'] as const) {
       await outside(page, which);
       const covered = await page.evaluate(() => {
         const { parts: P, stage } = (window as any).softball;
@@ -96,7 +97,7 @@ test('nothing is ever in front of the karaoke speakers or whoever is singing, on
         const bad: string[] = [];
         for (const area of [...speakers, singer]) {
           if (area.left < 2 || area.top + area.height > stage.height) bad.push('off the screen');
-          for (const el of document.querySelectorAll<HTMLElement>('.screen :is(button:not(.to-mic), .card, .mood, .title > *, h1)')) {
+          for (const el of document.querySelectorAll<HTMLElement>('.screen :is(button:not(.to-mic), .card, .result, .mood, .title > *, h1)')) {
             const r = el.getBoundingClientRect();
             if (r.left < pub.left + (area.left + area.width) * u && r.right > pub.left + area.left * u && r.top < pub.top + (area.top + area.height) * u && r.bottom > pub.top + area.top * u) bad.push(`${el.className} ${el.innerText}`);
           }
@@ -165,7 +166,7 @@ test('a match played at Hyde Park ends at the Tattersalls, with whoever played o
   await expect(page.locator('.hud')).toBeVisible({ timeout: 30_000 });
   await page.evaluate(() => (window as any).person.playFor(2400, () => !!document.querySelector('.tavern')));
   await expect(page.locator('.tavern[data-ready]')).toBeVisible({ timeout: 60_000 });
-  await expect(page.locator('.pub.screen')).toHaveAttribute('data-tune', 'karaoke');
+  await expect(page.locator('.summary.screen')).toHaveAttribute('data-tune', 'karaoke');
   const { ours, strangers } = await page.evaluate(() => {
     const { parts: P } = (window as any).softball;
     const squad = P.team.ourSquad('basemakers').players;
@@ -175,7 +176,7 @@ test('a match played at Hyde Park ends at the Tattersalls, with whoever played o
   expect(ours).toBeGreaterThanOrEqual(9);
   expect(strangers).toEqual([]);
 });
-test('the result fits beside the speakers, whoever it was against and whatever is said', async ({ page }) => {
+test('the result fits beside the speakers, whoever it was against', async ({ page }) => {
   await page.goto('/?debug');
   for (const [width, height] of [[640, 360], [667, 331], [844, 390]]) {
     await page.setViewportSize({ width, height });
@@ -187,10 +188,10 @@ test('the result fits beside the speakers, whoever it was against and whatever i
       const match = P.Match.create(P.team.ourSquad('basemakers'), P.team.opposition(P.matchTuning.opponents[0]), 5, { user: 0, venue: 'hyde-park' }).simulate();
       P.pubTonight.comeFrom('hyde-park', match.state);
       const out: string[] = [];
-      for (const { name } of P.teams) for (let n = 0; n < 8; n++) {
+      for (const { name } of P.teams) {
         match.state.teams[1].name = name;
-        match.state.rng = n * 7919 + 1;
-        app.open(P.screens.pubScreen({ match, onDone: () => {} }));
+        const none = () => {};
+        app.open(P.screens.summaryScreen({ match, next: { label: 'Play again', run: none }, onReport: none, onHome: { label: 'Home', run: none }, onSing: none, askToSing: true }));
         out.push(...(window as any).misfits());
       }
       return [...new Set(out)];

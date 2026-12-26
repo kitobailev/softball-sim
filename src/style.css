@@ -139,22 +139,22 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .col { display: flex; flex-direction: column; gap: calc(6 * var(--u)); min-width: 0; min-height: 0; }
 .screen button { touch-action: manipulation; }
 .home, .toss, .paused, .how, .break { justify-content: center; }
-/* At the bottom, clear of the name over the door. */
-.summary:not(.ending) { align-content: end; align-items: end; }
 .screen h1 { font-size: calc(11 * var(--u)); font-weight: 400; line-height: 1.4; color: #ffd75e; }
 .screen h2 { font-size: calc(7 * var(--u)); font-weight: 400; color: #d9dcea; }
 .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-.home > :not(.backdrop), .pub > .card { position: relative; }
+.home > :not(.backdrop) { position: relative; }
 .home h1 { font-size: calc(14 * var(--u)); align-self: start; text-shadow: calc(1.5 * var(--u)) calc(1.5 * var(--u)) 0 #20242f; }
 .home .choice { box-shadow: 0 0 0 calc(0.5 * var(--u)) #20242f; }
-.pub { justify-content: flex-end; }
-/* A strip along the bottom, so the pub can be seen. */
-.pub > .card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: calc(8 * var(--u)); background: #2b3041f2; box-shadow: 0 0 0 calc(1 * var(--u)) #20242f; }
-/* Where there is singing, the strip is a box on the right instead, clear of the speakers. */
-.pub > .tavern ~ .card { grid-template-columns: minmax(0, 1fr); width: calc(160 * var(--u)); margin-left: auto; row-gap: calc(5 * var(--u)); }
-.pub > .tavern ~ .card .col { gap: calc(4 * var(--u)); }
-.pub > .tavern ~ .card h1 { font-size: calc(9 * var(--u)); }
-.pub > .tavern ~ .card p { font-size: calc(6 * var(--u)); }
+/* How a match went, in a box on the right, so that the pub and whoever is singing can be seen. */
+.summary:not(.ending) { justify-content: flex-end; }
+.result { position: relative; width: calc(156 * var(--u)); margin-left: auto; display: grid; gap: calc(4 * var(--u)); padding: calc(5 * var(--u)); background: #2b3041f2; box-shadow: 0 0 0 calc(1 * var(--u)) #20242f; }
+.result h1 { font-size: calc(9 * var(--u)); }
+.final { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(3 * var(--u)) calc(6 * var(--u)); align-items: center; font-size: calc(6 * var(--u)); line-height: 1.35; }
+.final dt, .final dd { margin: 0; }
+.final dd { color: #ffd75e; font-size: calc(9 * var(--u)); text-align: right; }
+.result .choice { padding-block: calc(3 * var(--u)); min-height: calc(20 * var(--u)); }
+.result .pair.three .choice { padding-inline: 0; font-size: calc(5 * var(--u)); }
+.result .go { padding-block: calc(7 * var(--u)); }
 .walk { justify-content: center; align-items: center; }
 /* Outside the pub: the name in one line above its own sign, and two ways to go bottom right. */
 .arrive .title { display: flex; align-items: center; gap: calc(7 * var(--u)); white-space: nowrap; }
@@ -174,7 +174,6 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .front .choice { padding: calc(5 * var(--u)) calc(1 * var(--u)); min-height: calc(22 * var(--u)); font-size: calc(5.5 * var(--u)); }
 .ask .card { background: #2b3041f2; }
 .summary > .col { position: relative; }
-.summary:not(.ending) > .col { background: #2b3041f2; padding: calc(6 * var(--u)); }
 .places .choice { font-size: calc(5 * var(--u)); }
 .tips { display: grid; gap: calc(5 * var(--u)); font-size: calc(6 * var(--u)); }
 .how b { color: #ffd75e; font-weight: 400; }
@@ -221,8 +220,9 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .line { border-collapse: collapse; width: 100%; font-size: calc(6 * var(--u)); }
 .line th, .line td { font-weight: 400; padding: calc(4 * var(--u)) calc(2 * var(--u)); text-align: center; border-bottom: var(--u) solid #454c64; }
 .line th[scope='row'] { text-align: left; }
-/* Everything after a match has to fit above the road, however long it went on. */
-.summary .line th, .summary .line td { padding-block: calc(2.6 * var(--u)); }
+/* Room for the facts below, however long it went on. */
+.result .line th, .result .line td { padding-block: calc(2 * var(--u)); }
+.result .line .name th { padding-block: calc(2.5 * var(--u)) 0; }
 .summary > .col { gap: calc(4 * var(--u)); }
 .line .total { color: #ffd75e; font-size: calc(8 * var(--u)); }
 .score { table-layout: fixed; }
@@ -381,7 +381,6 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .results .league th, .results .league td { padding-block: calc(1.4 * var(--u)); }
 .front .pair.three { grid-template-columns: 0.93fr 0.93fr 1.14fr; }
 .front .pair.three .choice { padding-inline: 0; font-size: calc(5 * var(--u)); }
-.pub > .card .go { padding-inline: calc(9 * var(--u)); }
 .hub .pair.three .choice { padding-block: calc(5 * var(--u)); }
 .hub .col .card { gap: calc(3 * var(--u)); padding-block: calc(4 * var(--u)); }
 .hub .col .card p { line-height: 1.4; }
@@ -393,8 +392,12 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .event .card p { line-height: 1.5; }
 .event .answers, .asking .answers:not(.three) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: calc(4 * var(--u)); width: 100%; }
 .event .answers .go:only-child { justify-self: center; width: 50%; }
-.summary .facts { grid-template-columns: repeat(3, auto); justify-content: space-between; }
-.summary .facts li:not(.short) { grid-column: 1 / -1; }
+.result .facts { display: grid; gap: calc(3 * var(--u)); padding: 0; line-height: 1.35; grid-template-columns: repeat(3, auto); justify-content: space-between; }
+.result .facts li { font-size: calc(5 * var(--u)); }
+.result .facts li { color: #c5cadb; }
+.result .facts b { color: #ffd75e; font-weight: 400; }
+.result .facts li:not(.short) { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(5 * var(--u)); }
+.result .facts li:not(.short) b { text-align: right; }
 .ready .top { display: grid; grid-template-columns: 1fr auto; gap: calc(4 * var(--u)); align-items: center; }
 .ready .top .choice, .ready .top .go { padding: calc(5 * var(--u)) calc(8 * var(--u)); }
 .ready h1 { text-shadow: var(--u) var(--u) 0 #20242f; }
