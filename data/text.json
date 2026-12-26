@@ -147,6 +147,12 @@
     },
     "done": { "perfect": "What a night!", "excellent": "They want an encore", "good": "It went down well", "ok": "Everybody joined in" }
   },
+  "map": {
+    "open": "Map", "title": "Our London", "back": "Back",
+    "off": "Off to {place}", "on": "On to {place}", "skip": "Tap to skip",
+    "tonight": "Tonight", "tap": "Tap a place to see what goes on there.",
+    "label": "A map of London, with {places}"
+  },
   "after": {
     "toPub": "To the pub", "home": "Head home", "goIn": "Go in", "goHome": "Go home", "how": "How it went", "numbers": "The numbers",
     "results": ["You win!", "Beaten this time.", "A draw."],

@@ -28,6 +28,7 @@ import { CAREER_KEYS, isNew, matchSave, read, remove, write, type MatchSave } fr
 import './style.css';
 import { theSite, Updates } from './update';
 import { FieldScene } from './ui/FieldScene';
+import { journeyScreen } from './ui/map';
 import { homeScreen, practiceScreen } from './ui/screens';
 import { starterScreen } from './ui/careerScreens';
 import { looksScreen } from './ui/looksScreen';
@@ -156,6 +157,14 @@ function rivals() {
   // A step that visits everybody before anybody comes round again
   return others[((read<number>('seen.matches') ?? 0) * matchTuning.opponentStep) % others.length];
 }
+/** The way there on the map, the first time they go to a park. After that they know the way, and go straight in. */
+function firstTimeAt(venue: string, then: () => void) {
+  const been = read<string[]>('seen.parks') ?? [];
+  const way = been.includes(venue) ? null : journeyScreen({ park: venue, to: 'park', onDone: then });
+  if (!way) return then();
+  write('seen.parks', [...been, venue]);
+  app.open(way);
+}
 function newMatch() {
   prepare(app, {
     opponent: opposition(rivals()).name,
@@ -163,7 +172,8 @@ function newMatch() {
     onReady: ({ team, level, venue, batFirst }) => {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0];
       const them = opposition(rivals(), level.opponentBoost, 0, teamBy(USUAL)!.strength);
-      quick(Match.create(batFirst ? team : them, batFirst ? them : team, seed, { user: batFirst ? 0 : 1, difficulty: level.id, venue, field: chosenField(), seen: read<string[]>('seen.events') ?? [] }));
+      const match = Match.create(batFirst ? team : them, batFirst ? them : team, seed, { user: batFirst ? 0 : 1, difficulty: level.id, venue, field: chosenField(), seen: read<string[]>('seen.events') ?? [] });
+      firstTimeAt(venue, () => quick(match));
     },
   });
 }

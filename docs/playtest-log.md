@@ -2,6 +2,22 @@
 
 Newest first.
 
+## 26 December 2026: a little map of London, which Keith asked for. Not play-tested
+
+- **Map**, on the season screen, shows the office, the three parks, both pubs, the river and a few landmarks. Tonight's stops are numbered as well as coloured. Tap a place for a line about it. The parks dry out as the summer goes on.
+- **On the way.** After getting ready for a season match, a dotted line draws itself from the office to the park with Will wheeling the bats, for about three seconds. After the match there is a shorter hop to the pub. One tap ends either. With Less movement the line is there at once and nothing moves.
+- **Play a match** shows the way only the first time at each park, so three times ever. The daily challenge and Practice never do. Simulated matches do not either.
+- **Drawn by us.** Directions were checked against public coordinates, and distances are squashed to fit. No transport map, badge or company sign. It never says how anybody travels.
+- **Other teams** see the parks and landmarks, and tonight's park, but no office, pub or journey, as we do not know where theirs are.
+
+## 26 December 2026: inside the pubs, which Keith asked for. Not play-tested
+
+- **"Go in" now goes in.** A room for each pub, with tonight's players along the table, Arty, the snacks, a bar and a dartboard. The tip, the quiz and Chicken happen there. Karaoke is still out on the pavement, one tap away.
+- **From the Sheephaven Bay's own gallery:** scarves over the ceiling, pale green walls over dark panelling, framed shirts, a screen, a wooden bar, dark benches, pine tables and metal lamps.
+- **From a venue listing for the Tattersalls:** glossy dark teal panelling and ceiling, round wall lamps, framed prints, an olive buttoned bench, a honey-coloured floor, a plant and a bar with lit bottles. The pictures were of its function room, and the main bar may look different.
+- **Made up by us:** every shirt, scarf, flag and print, the horse pictures, where the dartboards are, and softball on the screens. No clubs, brands or signatures. Photos were only looked at, and none are in the game or the repo.
+- **Any other team** goes into the brighter of the two rooms.
+
 ## 26 December 2026: match reports, no two alike and a touch sillier, which Keith asked for. Not play-tested
 
 - **More to say.** 1,900 lines, up from about 840, and most now have several ways of saying each part. A play used to have one or two wordings and now has at least five.
@@ -259,6 +275,8 @@ From a check by another Claude session, not from Keith.
 
 Each has a neutral default in the game for now.
 
+- **Inside the pubs:** does each one feel right? The Sheephaven Bay follows its own pictures. The Tattersalls follows pictures of its function room, so is the main bar anything like that?
+- **The map:** is everything in the right sort of place, and is there anywhere else that ought to be on it?
 - **Andy's shorts:** the notes on one legend say "Patchwork denim shorts". Jorts are only for Will at the moment. Is this the exception?
 - **Snacks:** the flavours other than jalapeño and lime, the kinds of sweets, and which soft drinks go with the beers are all ours. Anything missing, or anything nobody would ever buy?
 - **The rule book, exact wording:** would the league be happy for its own words to appear? Until then every rule is in ours, with links to the official pages.

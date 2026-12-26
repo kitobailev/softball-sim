@@ -168,6 +168,8 @@ for (const n of names.first) check(!everyone.some((p) => p.name.split(' ')[0] ==
 const venue = venues.venues.find((v) => v.id === atBat.venue);
 check(venue?.groundStages?.some((g) => g.id === atBat.groundStage), 'At bat uses an unknown venue or ground stage');
 for (const v of venues.venues.filter((v) => v.use?.includes('quiz'))) check(load('rooms').rooms.some((r) => r.id === v.room), `${v.name} has no room to go into`);
+for (const v of venues.venues.filter((v) => v.map)) check(v.about && v.map.x > 0 && v.map.x < 320 && v.map.y > 29 && v.map.y < 170, `${v.name} is off the map, or has nothing said about it`);
+for (const v of venues.venues.filter((v) => v.type === 'match')) check(v.map?.size?.length === 2, `${v.name} is not on the map`);
 for (const v of venues.venues.filter((v) => v.type === 'match')) check(v.art && v.groundStages?.every((g) => g.groundBallSpeed > 0 && g.bare >= 0 && g.bare <= 1), `${v.name} needs art and a ground`);
 const FEATURES = readFileSync(new URL('../src/ui/art/parks.ts', import.meta.url), 'utf8');
 for (const v of venues.venues.filter((v) => v.type === 'match' && v.art)) {

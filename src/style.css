@@ -724,3 +724,26 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .marks .not { background: #333a4f; }
 .marks .did::before { content: ''; width: calc(3 * var(--u)); height: calc(6 * var(--u)); border: solid #fff; border-width: 0 calc(1.4 * var(--u)) calc(1.4 * var(--u)) 0; rotate: 45deg; translate: 0 calc(-1 * var(--u)); }
 .marks .not::before { content: ''; width: calc(6 * var(--u)); height: calc(1.6 * var(--u)); background: #fff; }
+
+/* The little map of London. Everything on it is placed as a share of the picture, which fills the phone. */
+.screen.london { padding: 0; overflow: hidden; display: block; background: #d9cda6; }
+.london > :not(.backdrop) { position: absolute; }
+.london .strip { inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: calc(6 * var(--u)); min-height: calc(29 * var(--u)); padding: calc(2 * var(--u)) calc(6 * var(--u) + var(--right)) calc(2 * var(--u)) calc(8 * var(--u) + var(--left)); background: #2b3041f2; box-shadow: 0 0 0 calc(1 * var(--u)) #20242f; }
+.london .strip h1 { font-size: calc(7.5 * var(--u)); line-height: 1.3; }
+.london .strip p { font-size: calc(5.5 * var(--u)); line-height: 1.35; }
+.london .strip .when { display: flex; align-items: center; gap: calc(5 * var(--u)); white-space: nowrap; color: #d9dcea; font-size: calc(5.5 * var(--u)); }
+.london .strip .choice { padding: calc(4 * var(--u)) calc(7 * var(--u)); min-height: calc(22.5 * var(--u)); }
+/* A place and its name just under it, with enough round them for a thumb */
+.pin { transform: translate(-50%, calc(-17 * var(--u))); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: calc(34 * var(--u)); height: calc(29 * var(--u)); padding: 0; border: 0; background: none; color: #20242f; font: inherit; font-size: calc(5 * var(--u)); line-height: 1.2; white-space: nowrap; }
+.pin span { display: block; padding: calc(1.2 * var(--u)) calc(2 * var(--u)); background: #f6f0dcf0; box-shadow: 0 0 0 calc(0.7 * var(--u)) #20242f; }
+.pin.tonight span { background: #ffd75e; }
+.pin b { font-weight: 400; display: inline-block; margin: calc(-1.2 * var(--u)) calc(2 * var(--u)) calc(-1.2 * var(--u)) calc(-2 * var(--u)); padding: calc(1.2 * var(--u)) calc(2 * var(--u)); background: #20242f; color: #ffd75e; }
+.pin[aria-pressed='true'] span { box-shadow: 0 0 0 calc(0.7 * var(--u)) #20242f, 0 0 0 calc(2 * var(--u)) #fff, 0 0 0 calc(2.7 * var(--u)) #20242f; }
+.trail { inset: 0; pointer-events: none; }
+.trail i { position: absolute; width: calc(3 * var(--u)); height: calc(3 * var(--u)); margin: calc(-1.5 * var(--u)); background: #c52f2f; box-shadow: 0 0 0 calc(0.6 * var(--u)) #fff; }
+.trail.drawing i { animation: appear 0.12s both; }
+.walker { transform: translate(-50%, -90%); image-rendering: pixelated; pointer-events: none; }
+.london .over { inset: 0; border: 0; padding: 0; background: none; color: #fff; font: inherit; }
+.over .strip { position: absolute; }
+.over b { font-weight: 400; font-size: calc(7.5 * var(--u)); color: #ffd75e; }
+.over small { font-size: calc(5.5 * var(--u)); white-space: nowrap; }

@@ -20,7 +20,7 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       const US = parts.edition.DEFAULT_TEAM;
       const longest = [...teams].map((t: any) => t.name as string).sort((a, b) => b.length - a.length);
       const nothing = () => {};
-      const links = { onAlbum: nothing, onTables: nothing, onKnockouts: nothing, onHome: nothing, onQuit: nothing, onPlay: nothing, onSimulate: nothing, onNext: nothing, every: true, onEvery: nothing };
+      const links = { onAlbum: nothing, onMap: nothing, onTables: nothing, onKnockouts: nothing, onHome: nothing, onQuit: nothing, onPlay: nothing, onSimulate: nothing, onNext: nothing, every: true, onEvery: nothing };
       const seen = new Set<string>();
       const bad: string[] = [];
       const look = (what: string, el: HTMLElement) => {
@@ -40,6 +40,16 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       look('draw', seasonScreens.hubScreen(drawn, { ...links, fixture: null, extra: null, album: true, saved: null }));
       // One drawn before there were pots
       look('old draw', seasonScreens.hubScreen({ ...drawn, pots: null }, { ...links, fixture: null, extra: null, album: true, saved: null }));
+
+      // The map, with every place open, and every way there
+      for (const park of ['regents-park', 'hyde-park', 'finsbury-park']) {
+        const el = look(`map ${park}`, parts.map.mapScreen({ day: '07-13', park, onBack: nothing }));
+        for (const pin of el.querySelectorAll<HTMLElement>('.pin')) {
+          pin.click();
+          look(`map ${park} ${pin.textContent}`, el);
+        }
+        for (const to of ['park', 'pub']) look(`way to ${to} ${park}`, parts.map.journeyScreen({ park, to, onDone: nothing }));
+      }
 
       for (const t of teams) if (t.id !== US) t.name = longest[0];
       const name = longest[0];

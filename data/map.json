@@ -1,0 +1,19 @@
+{
+  "note": "A little map of London, drawn in our own way with north at the top. Places are in roughly the right directions from each other, checked against public coordinates, and the distances are squashed to fit. x and y are on a picture 320 across and 180 down. Where our own stops go is in data/venues.json. No transport map, badge or company sign is copied.",
+  "journey": { "note": "Seconds for the way to the park, the hop to the pub, and the wait once there. A tap ends any of them.", "park": 2.4, "pub": 1.5, "stay": 0.6, "walker": 3.6 },
+  "summer": { "note": "The grass is green until the first day and as dry as it gets by the last.", "from": "05-11", "to": "07-13" },
+  "colours": {
+    "land": "#D9CDA6", "street": "#EFE7CB", "roofs": ["#B5674C", "#8E6A5C", "#A98C6B", "#6F7486"], "walls": "#EADBBB", "park": "#6E9A4A", "dry": "#B59F52", "tree": "#3F6B3C",
+    "water": "#4F86B0", "shine": "#8DB9D3", "stone": "#E6DECB", "slate": "#5E6C7E", "gold": "#E0AE3C", "glass": "#9DB4C2", "ink": "#2B2A3A", "route": "#C52F2F"
+  },
+  "river": [[-6, 172], [40, 166], [96, 162], [140, 158], [166, 150], [180, 138], [188, 124], [208, 117], [240, 121], [268, 130], [296, 129], [326, 118]],
+  "canal": [[-6, 60], [24, 50], [62, 46], [100, 44], [140, 38], [182, 46], [222, 66], [262, 84], [326, 92]],
+  "landmarks": [
+    { "id": "hill", "x": 40, "y": 38 },
+    { "id": "discs", "x": 156, "y": 104 },
+    { "id": "clock", "x": 166, "y": 142 },
+    { "id": "wheel", "x": 206, "y": 142 },
+    { "id": "dome", "x": 238, "y": 110 },
+    { "id": "bridge", "x": 290, "y": 133 }
+  ]
+}

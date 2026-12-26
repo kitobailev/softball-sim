@@ -35,6 +35,24 @@ export function waitingPose(move: Move, step: number): Pose {
   return held({ ...arm, look: looking.look * eyes, nod: easy.nod + (looking.nod - easy.nod) * eyes });
 }
 
+/** The pictures in two steps, for someone small on a map. */
+export const STRIDE = 4;
+/** Off they go, to the right or to the left, with the bag rolling along behind. */
+export function wheelingPose(step: number, way: 1 | -1): Pose {
+  const swing = Math.sin((step / STRIDE) * Math.PI * 2);
+  const lift = Math.abs(Math.cos((step / STRIDE) * Math.PI * 2));
+  return {
+    ...easy,
+    face: way * 1.15,
+    lean: 0.06,
+    look: 0,
+    hip: [0, 0, 3.05 + 0.08 * lift],
+    hands: [[0.7, way > 0 ? -1.25 : 0.4 - swing * 0.6, 3.3], [-0.7, way > 0 ? 0.4 + swing * 0.6 : -1.25, 3.3]],
+    elbows: [[0.5, -1, -0.2], [-0.5, -1, -0.2]],
+    feet: [[0.24, 0.95 * swing, 0.29 + (swing > 0 ? 0.1 : 0.22) * (1 - lift)], [-0.24, -0.95 * swing, 0.29 + (swing > 0 ? 0.22 : 0.1) * (1 - lift)]],
+  };
+}
+
 /** A tall black bat bag on two wheels, with its handle pulled up and a couple of bats showing. Its feet are at x, y, and s is game pixels to the foot. */
 export function batBag(b: Brush, x: number, y: number, s: number) {
   const at = (r: number, u: number): [number, number] => [x + r * s, y - u * s];

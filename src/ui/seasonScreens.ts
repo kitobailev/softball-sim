@@ -20,7 +20,7 @@ const BESIDE = -23;
 
 /** A match on the side, with a word about it. */
 export type Extra = { note: string; label: string; run(): void };
-type Hub = { onAlbum(): void; onTables(): void; onKnockouts(): void; onHome(): void };
+type Hub = { onAlbum(): void; onMap(): void; onTables(): void; onKnockouts(): void; onHome(): void };
 /** The week ahead: at the park when there is a match, or at the office. */
 export function hubScreen(s: SeasonState, o: Hub & FieldingChoice & { fixture: Fixture | null; extra: Extra | null; /** The person being played, in a career. */ you?: { label: string; run(): void } | null; album: boolean; /** Ends the season early. A career has this next to starting again. */ onQuit: (() => void) | null; saved: string | null; onPlay(): void; onSimulate(): void; onNext(): void }) {
   const week = weekOf(s)!;
@@ -54,7 +54,7 @@ export function hubScreen(s: SeasonState, o: Hub & FieldingChoice & { fixture: F
     'home split hub',
     !f && backdrop('home', BESIDE),
     !f && waiting(BESIDE),
-    h('div', { class: 'card' }, h('h1', { class: week.label.length > 20 ? 'long' : undefined }, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${partOf(week.day)}`), row(o.album && small('Album', o.onAlbum), o.you && small(o.you.label, o.you.run), o.onQuit && small(words.quit.end, o.onQuit))),
+    h('div', { class: 'card' }, h('h1', { class: week.label.length > 20 ? 'long' : undefined }, week.label), h('p', { class: 'when' }, `Season ${s.number}. ${partOf(week.day)}`), row(o.album && small('Album', o.onAlbum), small(text.map.open, o.onMap), o.you && small(o.you.label, o.you.run), o.onQuit && small(words.quit.end, o.onQuit))),
     col(h('div', { class: 'card' }, ...about), buttons, o.extra && small(o.extra.label, o.extra.run), h('div', { class: 'pair three' }, small('Tables', o.onTables), small('Knockouts', o.onKnockouts), homeButton(o.onHome))),
   );
 }

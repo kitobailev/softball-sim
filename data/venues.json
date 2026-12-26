@@ -8,7 +8,7 @@
   "venues": [
     {
       "id": "regents-park",
-      "name": "Regent's Park",
+      "name": "Regent's Park", "map": { "kind": "park", "x": 72, "y": 74, "size": [34, 17] }, "about": "Friendlies and training. Wide, flat, and long shadows when the sun gets low.",
       "type": "match",
       "use": [
         "friendly",
@@ -161,7 +161,7 @@
     },
     {
       "id": "hyde-park",
-      "name": "Hyde Park",
+      "name": "Hyde Park", "map": { "kind": "park", "x": 78, "y": 114, "size": [40, 13] }, "about": "League nights and the knockouts. Soft in April, baked hard by July.",
       "type": "match",
       "use": [
         "league",
@@ -369,7 +369,7 @@
     },
     {
       "id": "finsbury-park",
-      "name": "Finsbury Park",
+      "name": "Finsbury Park", "map": { "kind": "park", "x": 266, "y": 46, "size": [27, 15] }, "about": "Finals only. Proper clay, chalk lines, and a crowd.",
       "type": "match",
       "use": [
         "final"
@@ -639,7 +639,7 @@
     {
       "id": "office",
       "edition": "basemakers",
-      "name": "The office, Mornington Crescent",
+      "name": "The office, Mornington Crescent", "map": { "label": "The office", "kind": "office", "x": 192, "y": 72 }, "about": "Where it starts: two black cats, a revolving door and a bag of bats.",
       "type": "hub",
       "use": [
         "availability",
@@ -689,7 +689,7 @@
     {
       "id": "pub",
       "edition": "basemakers",
-      "name": "The Sheephaven Bay",
+      "name": "The Sheephaven Bay", "map": { "label": "Sheephaven Bay", "kind": "pub", "x": 132, "y": 55, "colour": "#02B477" }, "about": "Just round the corner from the office. Quiz on a Monday.",
       "type": "hub", "room": "bright",
       "use": [
         "morale",
@@ -731,7 +731,7 @@
     {
       "id": "tattersalls",
       "edition": "basemakers",
-      "name": "The Tattersalls Tavern",
+      "name": "The Tattersalls Tavern", "map": { "label": "Tattersalls", "kind": "pub", "x": 112, "y": 144, "colour": "#017989" }, "about": "By Knightsbridge Green, after Hyde Park. There is a microphone.",
       "type": "hub", "room": "snug",
       "use": ["morale", "mentoring", "quiz", "chicken game"],
       "features": ["teal front with cream lettering", "black lamps on swan necks above the name", "hanging baskets and a clipped tree", "brick-coloured tiles above", "big windows folded open", "outdoor karaoke from two speakers on the pavement", "a hanging sign with a horse", "on the corner by Knightsbridge Green"],

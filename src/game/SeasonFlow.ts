@@ -32,6 +32,7 @@ import { SECTIONS } from '../sim/rulebook';
 import { hasRuleBook, sectionsDone } from '../state/rules';
 import { arriveScreen, chickenScreen, photoScreen, pubHasFront, pubScreen, quizScreen, roundScreen, skillName, tipScreen } from '../ui/afterScreens';
 import { readyScreen, trainScreen } from '../ui/readyScreen';
+import { journeyScreen, mapScreen, prepareMap } from '../ui/map';
 import { dayOf, put } from '../ui/seasonWords';
 import { afterMatch, callsFor, careerSheet, creditCalls, drillGrowth, grow, tipGrowth, type Career, type CareerNews } from '../sim/career';
 import type { Skills } from '../sim/config';
@@ -178,8 +179,19 @@ export class SeasonFlow {
     const career = this.career!;
     this.app.open(youScreen(career, null, { label: 'Back', onDone: this.show, onQuit: isOver(this.season) ? null : () => this.quit(this.you), onRestart: () => this.app.open(restartScreen(career, { onNo: this.you, onYes: this.o.restart })) }));
   };
+  private day = () => weekOf(this.season)!.day;
+  /** The way to the park or the pub on the map, and then whatever is there. */
+  private travel(f: Fixture, to: 'park' | 'pub', then: () => void) {
+    const el = journeyScreen({ park: venueFor(f.stage), to, day: this.day(), onDone: then });
+    if (el) this.app.open(el);
+    else then();
+  }
   private links = {
     onAlbum: () => this.showAlbum(),
+    onMap: () => {
+      const f = ourFixture(this.season);
+      this.app.open(mapScreen({ day: this.day(), park: f && !isDone(this.season, f) ? venueFor(f.stage) : null, onBack: this.show }));
+    },
     onTables: () => this.openHere(tablesScreen(this.season, this.show)),
     onKnockouts: () => this.openHere(knockoutsScreen(this.season, this.show)),
     onHome: () => this.o.home(),
@@ -232,6 +244,7 @@ export class SeasonFlow {
     const s = this.season;
     const ready = readyFor(s, f);
     if (!back) this.save();
+    prepareMap(this.day());
     this.openHere(
       readyScreen({
         knowsRules: hasRuleBook(),
@@ -249,7 +262,7 @@ export class SeasonFlow {
         onChange: () => this.save(),
         onTrain: () => this.openHere(trainScreen({ onDrill: (id) => this.train(f, id), onBack: () => this.getReady(f, true) })),
         onBack: this.show,
-        onDone: () => this.lineUp(f),
+        onDone: () => this.travel(f, 'park', () => this.lineUp(f)),
       }),
     );
   }
@@ -290,7 +303,7 @@ export class SeasonFlow {
       after: (m) => {
         const home = { label: text.after.home, run: () => this.arrivals(this.show) };
         const summary = (): void => this.app.open(summaryScreen({ match: m, next: { label: text.after.toPub, run: () => this.arrivals(() => this.outside(f)) }, onReport: () => this.report(f, summary), onSing: this.singable(f) ? () => this.arrivals(() => this.sing(f)) : undefined, onHome: home }));
-        this.celebrate(f, m, [home, { label: text.after.how, run: summary }]);
+        this.celebrate(f, m, [home, { label: text.after.how, run: () => this.travel(f, 'pub', summary) }]);
       },
       finished: (m) => {
         record(this.season, f, scoreFor(f, m));
