@@ -1,5 +1,10 @@
 {
   "title": "LCSL 27/28",
+  "site": {
+    "address": "https://kitobailev.github.io/softball-sim/",
+    "about": "Charity softball in the London parks, and the pub afterwards. Free to play on your phone, with nothing to install.",
+    "picture": "The Basemakers outside the office at sunset, with a bag of bats ready to go."
+  },
   "how": {
     "batting": [
       ["Left thumb:", "drag to move the target onto the ball."],

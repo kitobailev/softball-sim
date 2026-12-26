@@ -6,11 +6,14 @@ import { teamBy } from '../sim/teams';
 import { us } from '../state/team';
 import { comicPanel } from './art/comic';
 import { momentPicture } from './art/momentPicture';
+import { isApple } from './phone';
 import { text } from './words';
 
 const { width: W, margin: M } = formats.image;
 /** The name of the game, and whose edition it is, under everything that gets shared. */
 const footer = () => [text.title, editionName(us()) ?? teamBy(us())!.name].join(': ');
+/** Where to play it, short enough to read and type. */
+const where = text.site.address.replace(/^https:\/\/|\/$/g, '');
 /** What to call a saved picture, such as lcsl-27-28-team-photo.png. */
 const nameFor = (what: string) => `${text.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${what}.png`;
 export const styleOf = (format: string) => formats.formats.find((f) => f.id === format)!.style;
@@ -183,7 +186,8 @@ function lay(c: CanvasRenderingContext2D, report: Report, match: MatchState, pri
   };
   report.blocks.forEach(draw);
   y += 10;
-  write(footer(), { font: heading(18), size: 18, colour: accent, gap: 0 });
+  write(footer(), { font: heading(18), size: 18, colour: accent, gap: 8 });
+  write(where, { font: heading(22), size: 22, gap: 0 });
   return y + M - 20;
 }
 function shout(c: CanvasRenderingContext2D, text: string, x: number, y: number, ink: string) {
@@ -208,7 +212,7 @@ export async function sharePicture(print: HTMLCanvasElement, words: string, what
   const c = canvas.getContext('2d')!;
   const k = Math.max(1, Math.round((W * 1.4) / print.width));
   const mount = Math.round(print.width * k * 0.035);
-  [canvas.width, canvas.height] = [print.width * k + mount * 2, print.height * k + mount * 3];
+  [canvas.width, canvas.height] = [print.width * k + mount * 2, print.height * k + mount * 3.6];
   c.fillStyle = '#2B3041';
   c.fillRect(0, 0, canvas.width, canvas.height);
   c.fillStyle = '#1D2030';
@@ -221,16 +225,32 @@ export async function sharePicture(print: HTMLCanvasElement, words: string, what
   c.fillStyle = '#C5CADB';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText(footer(), canvas.width / 2, canvas.height - mount * 0.9);
+  c.fillText(footer(), canvas.width / 2, canvas.height - mount * 1.65);
+  const larger = Math.round(mount * 0.65);
+  await document.fonts.load(heading(larger));
+  c.font = heading(larger);
+  c.fillStyle = '#FFD75E';
+  c.fillText(where, canvas.width / 2, canvas.height - mount * 0.8);
   const blob = await new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('Could not make the picture'))), 'image/png'));
   return share(blob, nameFor(what), words);
 }
+/**
+ * What to hand to the share menu. The words and the link go with the picture where they can. On an iPhone, some apps have been
+ * known to send only the words when there are any, so there the picture goes by itself. The address is printed on it either way.
+ */
+export function toShare(file: File, words: string, apple = isApple()): ShareData | null {
+  const alone = { files: [file] };
+  const together = { ...alone, title: words, text: `${words}\n${text.site.address}` };
+  const can = (data: ShareData) => !!navigator.canShare?.(data);
+  return !apple && can(together) ? together : can(alone) ? alone : null;
+}
 /** Offers the picture to the phone's own share menu, or saves it where there isn't one. */
-async function share(picture: Blob, name: string, title: string): Promise<'shared' | 'saved' | 'cancelled'> {
+async function share(picture: Blob, name: string, words: string): Promise<'shared' | 'saved' | 'cancelled'> {
   const file = new File([picture], name, { type: 'image/png' });
-  if (navigator.canShare?.({ files: [file] })) {
+  const data = toShare(file, words);
+  if (data) {
     try {
-      await navigator.share({ files: [file], title });
+      await navigator.share(data);
       return 'shared';
     } catch (e) {
       if ((e as Error).name === 'AbortError') return 'cancelled';

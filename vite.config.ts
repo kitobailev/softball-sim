@@ -5,10 +5,33 @@ import text from './data/text.json' with { type: 'json' };
 import squad from './data/basemakers.json' with { type: 'json' };
 import { defineConfig, type Plugin } from 'vite';
 
+/** What a chat app shows when somebody sends the link. It reads the page without running it, so all of this has to be in the page, in full. */
+const { address, about, picture } = text.site;
+const PREVIEW = 'preview.jpg';
+const preview = [
+  ['name', 'description', about],
+  ['property', 'og:type', 'website'],
+  ['property', 'og:site_name', text.title],
+  ['property', 'og:locale', 'en_GB'],
+  ['property', 'og:title', `${text.title}: ${squad.edition}`],
+  ['property', 'og:description', about],
+  ['property', 'og:url', address],
+  ['property', 'og:image', address + PREVIEW],
+  ['property', 'og:image:type', 'image/jpeg'],
+  ['property', 'og:image:width', '1200'],
+  ['property', 'og:image:height', '630'],
+  ['property', 'og:image:alt', picture],
+  ['name', 'twitter:card', 'summary_large_image'],
+  ['name', 'twitter:title', `${text.title}: ${squad.edition}`],
+  ['name', 'twitter:description', about],
+  ['name', 'twitter:image', address + PREVIEW],
+  ['name', 'twitter:image:alt', picture],
+].map(([kind, name, content]) => ({ tag: 'meta', attrs: { [kind]: name, content }, injectTo: 'head-prepend' as const }));
+
 /** Puts the name of the game, which is only written in data/text.json, on the tab and on the installed app. */
 const named = (): Plugin => ({
   name: 'named',
-  transformIndexHtml: (html) => ({ html: html.replace('%NAME%', text.title), tags: [{ tag: 'link', attrs: { rel: 'manifest', href: './manifest.webmanifest' }, injectTo: 'head' }] }),
+  transformIndexHtml: (html) => ({ html: html.replace('%NAME%', text.title), tags: [...preview, { tag: 'link', attrs: { rel: 'manifest', href: './manifest.webmanifest' }, injectTo: 'head' }] }),
   generateBundle() {
     const manifest = JSON.parse(readFileSync('tools/manifest.json', 'utf8'));
     this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: JSON.stringify({ name: `${text.title}: ${squad.edition}`, short_name: text.title, ...manifest }) });
@@ -21,7 +44,8 @@ const offline = (): Plugin => ({
   apply: 'build',
   enforce: 'post',
   generateBundle(_, bundle) {
-    const extras = readdirSync('public', { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`.replaceAll('\\', '/'));
+    // The preview is for chat apps, so phones are not made to keep a copy.
+    const extras = readdirSync('public', { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`.replaceAll('\\', '/')).filter((f) => !f.endsWith(PREVIEW));
     const hash = createHash('sha256');
     for (const name of Object.keys(bundle).sort()) {
       const file = bundle[name];
