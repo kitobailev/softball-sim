@@ -2,6 +2,7 @@ import data from '../../data/daily.json';
 import { difficulty, matchTuning, PARKS } from './config';
 import { Match, type MatchState } from './match';
 import { createRng, shuffled, type Rng } from './rng';
+import type { Target } from './pitch';
 import { opposition, type TeamSheet } from './team';
 import { teamBy, TEAMS } from './teams';
 
@@ -84,6 +85,8 @@ export function dailyMatch(d: Daily, ours: TeamSheet): Match {
 }
 /**
  * The other side's luck is dealt afresh for every pitch, so what one person did with the last one never changes what the next will be.
+ * When we are pitching it depends on the pitch as well: the same one gets the same answer from anybody, and a different one is a
+ * different story. Otherwise the date would decide whether their batters hit, and some days could not be done by anyone.
  * One that was put down part way through carries on from the same pitch.
  */
 export class DailyMatch extends Match {
@@ -93,13 +96,15 @@ export class DailyMatch extends Match {
     // An at bat keeps hold of its luck, so what is inside it changes instead
     this.rng = { next: () => this.current.next(), range: (a, b) => this.current.range(a, b), gauss: (sd) => this.current.gauss(sd), state: () => this.current.state() };
   }
-  private deal() {
+  private deal(thrown: Target | null = null) {
     const { log, count } = this.state;
-    this.current = createRng(hash(this.seed, log.length, count.balls, count.strikes));
+    this.current = createRng(hash(this.seed, log.length, count.balls, count.strikes, ...(thrown ? [thrown.apex, thrown.x].map((v) => Math.round(v * 1000)) : [])));
   }
   override startAtBat() {
     this.deal();
-    return super.startAtBat();
+    const atBat = super.startAtBat();
+    atBat.onThrow = (target) => this.deal(target);
+    return atBat;
   }
   override keepAtBat() {
     super.keepAtBat();

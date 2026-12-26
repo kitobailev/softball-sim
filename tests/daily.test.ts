@@ -100,6 +100,19 @@ describe('the same luck for everyone', () => {
     two.keepAtBat();
     expect(a.nextPitch()).toEqual(b.nextPitch());
   });
+  test('when we pitch, the date does not decide what their batters do', () => {
+    // The same pitch gets the same answer from anybody, and one a hair different is another story
+    for (const day of days(30).filter((x) => dailyFor(x).situation.kind !== 'win')) {
+      const answer = (x: number) => {
+        const m = dailyMatch(dailyFor(day), us) as DailyMatch;
+        const atBat = m.startAtBat();
+        atBat.nextPitch({ apex: 9, x });
+        return atBat.rng.next();
+      };
+      expect(answer(0.1)).toBe(answer(0.1));
+      expect(new Set([0, 0.002, 0.1, -0.1, 0.4].map(answer)).size, day).toBe(5);
+    }
+  });
   test('it carries on from the same pitch after being closed', () => {
     const d = dailyFor(days(1)[0]);
     const m = dailyMatch(d, us) as DailyMatch;

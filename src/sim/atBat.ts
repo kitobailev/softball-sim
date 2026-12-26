@@ -89,9 +89,12 @@ export class AtBat {
     if (before.length > pitches) before.shift();
     return share;
   }
+  /** Told where a person means to pitch, just before the ball goes. */
+  onThrow: ((target: Target) => void) | null = null;
   /** Give a target when a person is pitching. */
   nextPitch(target?: Target): Pitch {
     if (this.result) throw new Error('The at bat is over');
+    if (target) this.onThrow?.(target);
     this.pitch = target ? { ...aimPitch(this.pitching, this.rng, target), known: this.known(target.x) } : throwPitch(this.pitching, this.rng);
     const { who, used } = this.traits;
     this.slow = has(who, 'slowMotion') > 0 && this.count.strikes === rules.atBat.strikesForOut - 1 && !used?.includes(who) && !this.fired.list.includes(who);

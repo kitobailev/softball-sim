@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 26 December 2026: the daily challenge, when we are fielding. Not play-tested
+
+- **What was wrong.** On days with a lead to hold or outs to get, the date had settled how their batters would do. Over 300 days, with 12 goes at each by three stand-in players, 64 days were never managed and 83 always were. Batting days were fine.
+- **Now** their luck depends on the pitch as well. The same pitch gets the same answer from anybody, and a different one is a different story. The situation, the batters and their order are still the same for everyone.
+- **Measured again over 150 days:** no day was never managed, and three always were, which is about what luck gives. An average stand-in does 65% of batting days, 58% of leads and 67% of outs, in 33 to 40 seconds.
+- **Worth trying on a phone:** a good stand-in does no better than a poor one when fielding. They all pitch down the middle, so this may only be true of them.
+
 ## 26 December 2026: a little map of London, which Keith asked for. Not play-tested
 
 - **Map**, on the season screen, shows the office, the three parks, both pubs, the river and a few landmarks. Tonight's stops are numbered as well as coloured. Tap a place for a line about it. The parks dry out as the summer goes on.
