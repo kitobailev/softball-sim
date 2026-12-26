@@ -224,5 +224,6 @@
   ],
   "defaultDifficulty": "league",
   "firstDifficulty": "friendly",
+  "homeScreenAfter": 2,
   "stepUp": { "note": "After this many wins by at least this many runs, the next level is suggested, once.", "from": "friendly", "to": "league", "wins": 2, "margin": 5 }
 }

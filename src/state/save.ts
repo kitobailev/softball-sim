@@ -62,7 +62,7 @@ const MIGRATIONS: Record<number, (data: never) => unknown> = {
   },
 };
 
-const PREFIX = 'softball.';
+export const PREFIX = 'softball.';
 interface Saved {
   version: number;
   data: unknown;
@@ -90,6 +90,13 @@ export function chooseTeam(id: string) {
 /** Where something is kept. The first team there was has no name in front, so saves from before there was a choice are still found. */
 const place = (key: string) => PREFIX + (SHARED.test(key) || us() === DEFAULT_TEAM ? key : `team.${us()}.${key}`);
 
+/** What is in something that was saved, as this version has it. Throws if it cannot be read. */
+export function opened(raw: string): unknown {
+  let { version, data } = JSON.parse(raw) as Saved;
+  if (!(version >= 1 && version <= VERSION)) throw new Error(`Unknown save version ${version}`);
+  for (; version < VERSION; version++) data = MIGRATIONS[version](data as never);
+  return data;
+}
 export function read<T>(key: string, storage: Store = localStorage): T | null {
   let raw: string | null = null;
   let at = PREFIX + key;
@@ -97,10 +104,7 @@ export function read<T>(key: string, storage: Store = localStorage): T | null {
     at = place(key);
     raw = storage.getItem(at);
     if (!raw) return null;
-    let { version, data } = JSON.parse(raw) as Saved;
-    if (!(version >= 1 && version <= VERSION)) throw new Error(`Unknown save version ${version}`);
-    for (; version < VERSION; version++) data = MIGRATIONS[version](data as never);
-    return data as T;
+    return opened(raw) as T;
   } catch {
     // Keep a copy of anything unreadable instead of silently losing it.
     try {

@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { findMisfits as misfits } from './misfits';
+import { backsUp } from './backups';
+
+test.afterEach(backsUp);
 
 declare const window: Window & { person: any; softball: any };
 

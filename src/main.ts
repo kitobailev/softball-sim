@@ -97,6 +97,9 @@ function begin() {
 function home() {
   app.playing(null);
   comeFrom(null);
+  if (!app.progress.greet(title)) title();
+}
+function title() {
   const state = matchSave.load();
   const saved = state && new Match(state);
   const code = secretCode(us());
@@ -111,9 +114,9 @@ function home() {
     return true;
   };
   const resume = saved && saved.state.teams.map((t, i) => `${t.name} ${saved.score[i]}`).join(', ');
-  const title = homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home, true), onSeason: () => season(null), onCareer: career, onPractice: practice, secret: code ? { bases: code.bases, onBase } : undefined });
-  app.open(title);
-  updates?.atTitle(title);
+  const screen = homeScreen({ resume, onResume: () => quick(saved!), onMatch: newMatch, onSettings: () => app.settings(home, true), onSeason: () => season(null), onCareer: career, onPractice: practice, secret: code ? { bases: code.bases, onBase } : undefined });
+  app.open(screen);
+  updates?.atTitle(screen);
 }
 const season = (who: Career | null) => {
   // Settled before there is a season, as someone who has one is not new

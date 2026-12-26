@@ -584,7 +584,7 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .settings .foot { display: flex; align-items: center; gap: 0 calc(6 * var(--u)); }
 .settings .foot .quiet { flex: none; margin-block: calc(-4 * var(--u)); }
 .settings .version { color: #aeb5ca; font-size: calc(4.6 * var(--u)); line-height: 1.4; margin: 0; }
-.settings .end { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: calc(6 * var(--u)); }
+.settings .end { display: grid; grid-template-columns: 1fr; grid-auto-flow: column; grid-auto-columns: auto; align-items: center; gap: calc(6 * var(--u)); }
 .settings .end .choice { padding-inline: calc(8 * var(--u)); }
 /* Big enough for a thumb wherever there is room for it. */
 .settings .choice, .settings .go, .settings .quiet, .starter .top button, .hub .choice, .front .choice, .rulebook :is(.choice, input), .lineup-side .choice, .tables .choice { min-height: calc(22.5 * var(--u)); }
@@ -592,6 +592,26 @@ button:focus-visible { outline: calc(1.5 * var(--u)) solid #ffd75e; outline-offs
 .looks .top button { min-height: calc(18 * var(--u)); }
 .quiet { background: none; padding: calc(4 * var(--u)) calc(6 * var(--u)) calc(4 * var(--u)) 0; font-size: calc(5 * var(--u)); color: #aeb4c8; text-decoration: underline; }
 .warn { position: absolute; inset: auto calc(20 * var(--u)) calc(6 * var(--u) + var(--foot)); padding: calc(5 * var(--u)); background: #20242f; border-left: calc(1.5 * var(--u)) solid #ffd75e; font-size: calc(6 * var(--u)); line-height: 1.5; pointer-events: none; animation: note 7s both; }
+
+/* Progress */
+.progress .top button { min-height: calc(20 * var(--u)); padding-block: calc(4 * var(--u)); }
+.progress .ways { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: calc(8 * var(--u)); align-items: start; }
+.progress .ways.even { grid-template-columns: 1fr 1fr; align-items: stretch; }
+.progress .ways .choice { min-height: calc(26 * var(--u)); }
+.progress .go { font-size: calc(8 * var(--u)); padding-block: calc(7 * var(--u)); }
+.progress > p { font-size: calc(6 * var(--u)); }
+.progress .said:empty { display: none; }
+.progress .said { flex: none; font-size: calc(6 * var(--u)); color: #ffd75e; }
+.progress > .pair { margin-top: auto; }
+.holds { align-content: start; }
+.holds h2 { color: #ffd75e; }
+.holds small { display: block; margin-top: calc(2 * var(--u)); font-size: calc(5 * var(--u)); color: #c5cadb; }
+.holds.card { gap: calc(3 * var(--u)); }
+.holds dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(2 * var(--u)) calc(5 * var(--u)); font-size: calc(5.5 * var(--u)); line-height: 1.35; }
+.holds dt { color: #c5cadb; }
+.holds dd { margin: 0; }
+.steps { margin: 0; padding-left: calc(18 * var(--u)); font-size: calc(6 * var(--u)); line-height: 1.4; }
+.progress textarea { flex: 1; min-height: 0; resize: none; font: calc(6 * var(--u)) 'Press Start 2P', monospace; color: #fff; background: #20242f; border: var(--u) solid #6b7190; border-radius: 0; padding: calc(5 * var(--u)); user-select: text; -webkit-user-select: text; touch-action: auto; }
 
 /* Changing team */
 .change-team.screen { gap: calc(4 * var(--u)); padding-block: calc(5 * var(--u)); }

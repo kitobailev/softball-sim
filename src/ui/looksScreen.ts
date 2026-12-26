@@ -6,6 +6,7 @@ import { coloursOf, PALETTE, SHIRTS, wornBy, type Colour, type Colours } from '.
 import { ourSquad } from '../sim/team';
 import { isMadeUp, rename, setKit, squad } from '../state/team';
 import { alwaysOn, asDescribed, capColours, lookOf, type Described } from './art/people';
+import { copy } from './copy';
 import { h } from './dom';
 import { big, col, radios, screen, small } from './screens';
 import { turntable } from './turntable';
@@ -15,21 +16,6 @@ const words = text.looks;
 type Extra = keyof typeof words.extras;
 const PAGES = [{ id: 'face', name: words.pages.face }, { id: 'kit', name: words.pages.kit }];
 const COLOURS = { id: 'colours', name: words.pages.colours };
-
-async function copy(what: string) {
-  try {
-    await navigator.clipboard.writeText(what);
-  } catch {
-    // Older phones, and pages opened from a message
-    const box = h('textarea', { class: 'spoken', readonly: true });
-    box.value = what;
-    document.body.append(box);
-    box.select();
-    const done = document.execCommand('copy');
-    box.remove();
-    if (!done) throw new Error('Could not copy');
-  }
-}
 
 /** Set how each of the squad looks, or just one person. Whoever has not been set keeps the look in the data. */
 export function looksScreen(team: string, players: { id: string; name: string }[], o: { calm: boolean; onDone(): void }) {

@@ -220,6 +220,11 @@ for (const [width, height] of [[640, 360], [667, 331], [915, 412]]) {
       lifted.querySelector('.go').click();
       look('cup lifted', lifted);
       for (const won of [true, false]) look('banner photo', afterScreens.photoScreen(final.snapshot(), ['Head home', 'How it went'].map((label) => ({ label, run: nothing })), { won, banner: won ? 'Second chance winners' : 'Second chance finalists' }));
+      // Backups, with as much in them as there could be
+      const most = { team: name, matches: 1234, season: { number: 23, week: 11 }, career: 'Christopher', album: 123, medals: 123, legends: 6, looks: 19, others: [name, name, name] };
+      const back = { made: '2026-09-30T12:00:00Z', version: 14, saves: {} };
+      for (const onUndo of [undefined, nothing]) for (const news of [undefined, ...Object.values(text.progress.problems) as string[], text.progress.noRoom]) look('progress', parts.progressScreens.progressScreen({ now: most, news, onHomeScreen: nothing, onUndo }));
+      for (const empty of [true, false]) look('restore', parts.progressScreens.restoreScreen({ back, theirs: most, now: most, empty }));
       // Around a match
       for (const el of [null, 'park']) for (const note of [null, 'first', 'stepUp']) {
         const screen = screens.tossScreen({ note, opponent: name, difficulty: { id: 'league' }, onDifficulty: nothing, park: el ? undefined : { id: '', name: 'Finsbury Park' }, onPark: el ? nothing : undefined, onDone: nothing, ...(el && { park: { id: 'finsbury-park' } }) });

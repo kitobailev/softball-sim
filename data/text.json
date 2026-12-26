@@ -39,7 +39,7 @@
     "throw": ["Your throw", "Tap a base. A star means a runner is coming."]
   },
   "levels": {
-    "first": "Friendly is the gentlest, so it is a good one to start on. Change it before any match.",
+    "first": "Friendly is a good place to start. Change it before any match.",
     "stepUp": "Two wins with plenty to spare. Fancy a go at League?"
   },
   "howTitles": { "batting": "Batting", "fielding": "In the field", "aiming": "New: aim your pitches" },
@@ -290,6 +290,38 @@
   },
   "reportGround": { "green": "green and soft", "patchy": "going brown", "tundra": "the full Tundra", "grass": "proper grass", "clay": "proper clay" },
   "reportRounds": { "last16": "last 16", "quarterFinal": "quarter-final", "semiFinal": "semi-final", "final": "final" },
+  "progress": {
+    "title": "Your progress", "button": "Back up",
+    "here": "On this phone", "inIt": "In the backup", "made": "Made {day}",
+    "keep": "Keep a copy", "save": "Save a backup", "copy": "Copy it",
+    "bring": "Bring one back", "open": "Open a backup", "paste": "Paste a copy", "use": "Use this",
+    "note": "A backup goes only where you put it. Nothing is uploaded.",
+    "saved": "Saved to your downloads.", "shared": "Done. Keep it somewhere safe.", "notSaved": "That could not be saved. Try copying it.",
+    "copied": "Copied. Now paste it where you want it.", "notCopied": "That could not be copied. Try saving a backup.",
+    "wait": "Nearly ready. Try again in a moment.",
+    "undo": "Undo last", "homeScreen": "Home screen",
+    "ask": "Bring this back?", "yes": "Bring it back", "no": "Leave it", "replaces": "This takes the place of everything on this phone.", "nothingHere": "There is nothing saved here yet, so there is nothing to lose.",
+    "noRoom": "There is no room for that backup, so nothing has changed.",
+    "pasteHere": "Paste your copy here",
+    "problems": { "notOne": "That is not a backup of this game. Nothing has changed.", "damaged": "That backup is damaged or has been changed, so it cannot be used. Nothing here has changed.", "newer": "That backup is from a newer version. Open the game with a signal to update it, then try again." },
+    "team": "Team", "season": "Season", "career": "Career", "played": "Played", "kept": "Album", "squad": "Squad", "others": "Also",
+    "week": "{n}, week {week}", "over": "{n}, finished", "more": " and {n} more",
+    "matches": ["{n} match", "{n} matches"], "album": ["{n} match", "{n} matches"], "medals": ["{n} medal", "{n} medals"], "legends": ["{n} legend back", "{n} legends back"], "looks": ["{n} new look", "{n} new looks"],
+    "inFile": "A backup of your progress, made on {day}. To use it, open the game on any phone, then Settings, Back up, Open a backup. Please do not change anything below.",
+    "addTitle": "Keep it on your home screen",
+    "why": "It opens like an app, fills the screen and works with no signal.",
+    "whyApple": "It opens like an app, with no signal needed. It is safer too: Safari can clear a game that has not been opened for a week.",
+    "steps": {
+      "copy": "Copy your progress below, as the game on your home screen starts out empty.",
+      "apple": ["Tap Share, the square with an arrow. It may be under the three dots.", "Choose Add to Home Screen, then Add."],
+      "bring": "Open it from your home screen, and paste your progress when it asks.",
+      "android": ["Tap the three dots in the corner of the browser.", "Choose Add to Home screen or Install app."]
+    },
+    "add": "Add it", "later": "Not now", "close": "Got it", "copyMine": "Copy progress",
+    "arrived": "Played this in Safari?", "arrivedWhy": "On an iPhone, the home screen keeps its own progress, so what you did in Safari is not here yet.",
+    "arrivedHow": "In Safari, go to Settings, Back up, and tap Copy it. Then come back here.",
+    "pasteMine": "Paste progress", "fresh": "Start fresh"
+  },
   "team": {
     "title": "Change team",
     "sort": "Find a team",

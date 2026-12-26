@@ -247,7 +247,11 @@ export function toShare(file: File, words: string, apple = isApple()): ShareData
 /** Offers the picture to the phone's own share menu, or saves it where there isn't one. */
 async function share(picture: Blob, name: string, words: string): Promise<'shared' | 'saved' | 'cancelled'> {
   const file = new File([picture], name, { type: 'image/png' });
-  const data = toShare(file, words);
+  return handOver(file, toShare(file, words));
+}
+/** Shares a file if there is a way to, or saves it. data is what goes with it: true for nothing else, and false to save it straight away. */
+export async function handOver(file: File, data: ShareData | boolean | null): Promise<'shared' | 'saved' | 'cancelled'> {
+  if (data === true) data = navigator.canShare?.({ files: [file] }) ? { files: [file] } : null;
   if (data) {
     try {
       await navigator.share(data);
